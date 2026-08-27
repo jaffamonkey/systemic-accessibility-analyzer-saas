@@ -1,0 +1,68 @@
+{
+    "results": [
+        {
+            "ruleId": "form_submit_button_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/div[1]/main[1]/form[1]",
+                "aria": "/document[1]/main[1]/form[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify the <form> element has a submit button or an image button",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 99,
+                "height": 40,
+                "width": 784
+            },
+            "snippet": "<form action=\"submit\" class=\"makeWishContainer\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/form_submit_button_exists.html#%7B%22message%22%3A%22Verify%20the%20%3Cform%3E%20element%20has%20a%20submit%20button%20or%20an%20image%20button%22%2C%22snippet%22%3A%22%3Cform%20action%3D%5C%22submit%5C%22%20class%3D%5C%22makeWishContainer%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22form_submit_button_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 126,
+    "ruleTime": 5,
+    "nls": {
+        "form_submit_button_exists": {
+            "0": "A <form> element should have a submit button or an image button",
+            "Potential_1": "Verify the <form> element has a submit button or an image button"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 1,
+            "elementsViolation": 0,
+            "elementsViolationReview": 1,
+            "violation": 0,
+            "potentialviolation": 1,
+            "recommendation": 0,
+            "potentialrecommendation": 0,
+            "manual": 0,
+            "pass": 125
+        },
+        "scanTime": 20,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787506191066,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3EZoltar%20Speaks%20App%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%3E%3Cnoscript%3EYou%20need%20to%20enable%20JavaScript%20to%20run%20this%20app.%3C%2Fnoscript%3E%3Cdiv%20id%3D%22root%22%3E%3Cdiv%20class%3D%22app%22%3E%3Cmain%20class%3D%22wrapper%20zoltarContainer%22%3E%3Ch1%3EZoltar%20Speaks%3C%2Fh1%3E%3Cimg%20class%3D%22zoltarImage%22%20alt%3D%22Zoltar%20Speaks%20Logo%22%3E%3Cform%20class%3D%22makeWishContainer%22%20action%3D%22submit%22%3E%3Cdiv%20class%3D%22leftForm%22%3E%3Clabel%20for%3D%22wish%22%20class%3D%22wishLabel%20visuallyHidden%22%3EEnter%20a%20wish%20to%20start%3C%2Flabel%3E%3Cinput%20id%3D%22wish%22%20type%3D%22text%22%20placeholder%3D%22Enter%20A%20Wish%20%26amp%3B%20Insert%20Coin%22%20class%3D%22wishInputBox%20%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22buttonLinkContainer%22%3E%3Ca%20href%3D%22%2Fmaze%22%3E%3Cdiv%20class%3D%22submitCard%22%3E%3Cimg%20type%3D%22button%22%20alt%3D%22Coin%20Slot%22%20class%3D%22landingPageButton%22%3E%3Cimg%20type%3D%22button%22%20alt%3D%22Coin%20Slot%22%20class%3D%22landingPageButtonHover%22%3E%3C%2Fdiv%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fform%3E%3C%2Fmain%3E%3Cdiv%20class%3D%22starsContent%22%3E%3Cdiv%20class%3D%22stars%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22stars2%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22stars3%22%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "deb875b9-1245-495c-8ad9-24cd414391ed",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "zoltar-speaks.firebaseapp.com"
+}

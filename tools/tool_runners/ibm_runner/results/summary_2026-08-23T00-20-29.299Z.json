@@ -1,0 +1,256 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 1533,
+        "recommendation": 263,
+        "pass": 105798,
+        "potentialviolation": 1016,
+        "potentialrecommendation": 362,
+        "manual": 21,
+        "elements": 2760,
+        "elementsViolation": 1476,
+        "elementsViolationReview": 2341
+    },
+    "startReport": 1787444429299,
+    "endReport": 1787444479403,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "b96d4a96-bf02-48cf-ac18-35588ca631e6",
+    "pageScanSummary": [
+        {
+            "label": "alison.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 160,
+                "elementsViolation": 116,
+                "elementsViolationReview": 143,
+                "violation": 124,
+                "potentialviolation": 85,
+                "recommendation": 11,
+                "potentialrecommendation": 15,
+                "manual": 1,
+                "pass": 10489
+            }
+        },
+        {
+            "label": "laracasts.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 393,
+                "elementsViolation": 339,
+                "elementsViolationReview": 353,
+                "violation": 339,
+                "potentialviolation": 19,
+                "recommendation": 35,
+                "potentialrecommendation": 5,
+                "manual": 1,
+                "pass": 21163
+            }
+        },
+        {
+            "label": "myrank.co.in",
+            "counts": {
+                "ignored": 0,
+                "elements": 89,
+                "elementsViolation": 74,
+                "elementsViolationReview": 89,
+                "violation": 91,
+                "potentialviolation": 34,
+                "recommendation": 48,
+                "potentialrecommendation": 3,
+                "manual": 1,
+                "pass": 4903
+            }
+        },
+        {
+            "label": "www.confirm.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 122,
+                "elementsViolation": 50,
+                "elementsViolationReview": 115,
+                "violation": 62,
+                "potentialviolation": 75,
+                "recommendation": 26,
+                "potentialrecommendation": 11,
+                "manual": 1,
+                "pass": 5304
+            }
+        },
+        {
+            "label": "www.successcds.net",
+            "counts": {
+                "ignored": 0,
+                "elements": 257,
+                "elementsViolation": 176,
+                "elementsViolationReview": 254,
+                "violation": 179,
+                "potentialviolation": 80,
+                "recommendation": 1,
+                "potentialrecommendation": 8,
+                "manual": 1,
+                "pass": 10013
+            }
+        },
+        {
+            "label": "invoiceninja.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 82,
+                "elementsViolation": 23,
+                "elementsViolationReview": 57,
+                "violation": 23,
+                "potentialviolation": 35,
+                "recommendation": 0,
+                "potentialrecommendation": 28,
+                "manual": 1,
+                "pass": 3349
+            }
+        },
+        {
+            "label": "picpay.com-pt-br-pf",
+            "counts": {
+                "ignored": 0,
+                "elements": 195,
+                "elementsViolation": 75,
+                "elementsViolationReview": 184,
+                "violation": 80,
+                "potentialviolation": 116,
+                "recommendation": 2,
+                "potentialrecommendation": 15,
+                "manual": 2,
+                "pass": 8419
+            }
+        },
+        {
+            "label": "fiberpay.pl",
+            "counts": {
+                "ignored": 0,
+                "elements": 106,
+                "elementsViolation": 77,
+                "elementsViolationReview": 88,
+                "violation": 77,
+                "potentialviolation": 11,
+                "recommendation": 0,
+                "potentialrecommendation": 18,
+                "manual": 1,
+                "pass": 3862
+            }
+        },
+        {
+            "label": "youcan.shop-en",
+            "counts": {
+                "ignored": 0,
+                "elements": 21,
+                "elementsViolation": 10,
+                "elementsViolationReview": 18,
+                "violation": 12,
+                "potentialviolation": 12,
+                "recommendation": 0,
+                "potentialrecommendation": 8,
+                "manual": 1,
+                "pass": 1629
+            }
+        },
+        {
+            "label": "www.starquik.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 655,
+                "elementsViolation": 104,
+                "elementsViolationReview": 540,
+                "violation": 114,
+                "potentialviolation": 471,
+                "recommendation": 131,
+                "potentialrecommendation": 9,
+                "manual": 1,
+                "pass": 13845
+            }
+        },
+        {
+            "label": "bagisto.com-en",
+            "counts": {
+                "ignored": 0,
+                "elements": 140,
+                "elementsViolation": 79,
+                "elementsViolationReview": 105,
+                "violation": 79,
+                "potentialviolation": 34,
+                "recommendation": 3,
+                "potentialrecommendation": 63,
+                "manual": 6,
+                "pass": 5526
+            }
+        },
+        {
+            "label": "flarum.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 144,
+                "elementsViolation": 0,
+                "elementsViolationReview": 26,
+                "violation": 0,
+                "potentialviolation": 29,
+                "recommendation": 2,
+                "potentialrecommendation": 116,
+                "manual": 1,
+                "pass": 6838
+            }
+        },
+        {
+            "label": "laravel.io",
+            "counts": {
+                "ignored": 0,
+                "elements": 168,
+                "elementsViolation": 163,
+                "elementsViolationReview": 167,
+                "violation": 163,
+                "potentialviolation": 3,
+                "recommendation": 0,
+                "potentialrecommendation": 5,
+                "manual": 1,
+                "pass": 4662
+            }
+        },
+        {
+            "label": "ploi.io",
+            "counts": {
+                "ignored": 0,
+                "elements": 89,
+                "elementsViolation": 65,
+                "elementsViolationReview": 74,
+                "violation": 65,
+                "potentialviolation": 8,
+                "recommendation": 3,
+                "potentialrecommendation": 12,
+                "manual": 1,
+                "pass": 3574
+            }
+        },
+        {
+            "label": "anilist.co",
+            "counts": {
+                "ignored": 0,
+                "elements": 139,
+                "elementsViolation": 125,
+                "elementsViolationReview": 128,
+                "violation": 125,
+                "potentialviolation": 4,
+                "recommendation": 1,
+                "potentialrecommendation": 46,
+                "manual": 1,
+                "pass": 2222
+            }
+        }
+    ]
+}

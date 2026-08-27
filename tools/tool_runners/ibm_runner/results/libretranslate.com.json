@@ -1,0 +1,473 @@
+{
+    "results": [
+        {
+            "ruleId": "html_lang_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Specified 'lang' attribute does not include a valid primary language",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 0,
+                "top": 0,
+                "height": 1586,
+                "width": 800
+            },
+            "snippet": "<html lang=\"None\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/html_lang_valid.html#%7B%22message%22%3A%22Specified%20'lang'%20attribute%20does%20not%20include%20a%20valid%20primary%20language%22%2C%22snippet%22%3A%22%3Chtml%20lang%3D%5C%22None%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22html_lang_valid%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "html_skipnav_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 0,
+                "top": 0,
+                "height": 1586,
+                "width": 800
+            },
+            "snippet": "<html lang=\"None\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/html_skipnav_exists.html#%7B%22message%22%3A%22Verify%20there%20is%20a%20way%20to%20bypass%20blocks%20of%20content%20that%20are%20repeated%20on%20multiple%20Web%20pages%22%2C%22snippet%22%3A%22%3Chtml%20lang%3D%5C%22None%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22html_skipnav_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "label_name_visible",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/nav[1]/div[1]/ul[1]/li[4]/a[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]/list[1]/listitem[4]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Accessible name does not match or contain the visible label text",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 101,
+                "height": 18,
+                "width": 53
+            },
+            "snippet": "<a aria-label=\"Set API Key\" title=\"Set API Key\" href=\"javascript:setApiKey()\" class=\"noline\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/label_name_visible.html#%7B%22message%22%3A%22Accessible%20name%20does%20not%20match%20or%20contain%20the%20visible%20label%20text%22%2C%22snippet%22%3A%22%3Ca%20aria-label%3D%5C%22Set%20API%20Key%5C%22%20title%3D%5C%22Set%20API%20Key%5C%22%20href%3D%5C%22javascript%3AsetApiKey()%5C%22%20class%3D%5C%22noline%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22label_name_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "input_label_exists",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/nav[1]/div[1]/ul[1]/li[6]/select[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]/list[1]/listitem[6]/combobox[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Form control element <select> has no associated label",
+            "messageArgs": [
+                "select"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 139,
+                "height": 19,
+                "width": 108
+            },
+            "snippet": "<select id=\"locales\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_exists.html#%7B%22message%22%3A%22Form%20control%20element%20%3Cselect%3E%20has%20no%20associated%20label%22%2C%22snippet%22%3A%22%3Cselect%20id%3D%5C%22locales%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22input_label_exists%22%2C%22msgArgs%22%3A%5B%22select%22%5D%7D"
+        },
+        {
+            "ruleId": "label_name_visible",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/nav[1]/div[1]/ul[2]/li[4]/a[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]/list[2]/listitem[4]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Accessible name does not match or contain the visible label text",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 248,
+                "height": 18,
+                "width": 53
+            },
+            "snippet": "<a aria-label=\"Set API Key\" title=\"Set API Key\" href=\"javascript:setApiKey()\" class=\"noline\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/label_name_visible.html#%7B%22message%22%3A%22Accessible%20name%20does%20not%20match%20or%20contain%20the%20visible%20label%20text%22%2C%22snippet%22%3A%22%3Ca%20aria-label%3D%5C%22Set%20API%20Key%5C%22%20title%3D%5C%22Set%20API%20Key%5C%22%20href%3D%5C%22javascript%3AsetApiKey()%5C%22%20class%3D%5C%22noline%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22label_name_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_id_unique",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/nav[1]/div[1]/ul[2]/li[6]/select[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]/list[2]/listitem[6]/combobox[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_in_use",
+            "message": "The <select> element has the id \"locales\" that is already in use",
+            "messageArgs": [
+                "select",
+                "locales"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 285,
+                "height": 19,
+                "width": 108
+            },
+            "snippet": "<select id=\"locales\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_id_unique.html#%7B%22message%22%3A%22The%20%3Cselect%3E%20element%20has%20the%20id%20%5C%22locales%5C%22%20that%20is%20already%20in%20use%22%2C%22snippet%22%3A%22%3Cselect%20id%3D%5C%22locales%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_in_use%22%2C%22ruleId%22%3A%22element_id_unique%22%2C%22msgArgs%22%3A%5B%22select%22%2C%22locales%22%5D%7D"
+        },
+        {
+            "ruleId": "input_label_exists",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/nav[1]/div[1]/ul[2]/li[6]/select[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]/list[2]/listitem[6]/combobox[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Form control element <select> has no associated label",
+            "messageArgs": [
+                "select"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 285,
+                "height": 19,
+                "width": 108
+            },
+            "snippet": "<select id=\"locales\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_exists.html#%7B%22message%22%3A%22Form%20control%20element%20%3Cselect%3E%20has%20no%20associated%20label%22%2C%22snippet%22%3A%22%3Cselect%20id%3D%5C%22locales%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22input_label_exists%22%2C%22msgArgs%22%3A%5B%22select%22%5D%7D"
+        },
+        {
+            "ruleId": "form_submit_button_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]/div[1]/div[1]/div[1]/form[1]",
+                "aria": "/document[1]/main[1]/form[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify the <form> element has a submit button or an image button",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 403,
+                "height": 602,
+                "width": 784
+            },
+            "snippet": "<form class=\"col s12\" id=\"translation-form\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/form_submit_button_exists.html#%7B%22message%22%3A%22Verify%20the%20%3Cform%3E%20element%20has%20a%20submit%20button%20or%20an%20image%20button%22%2C%22snippet%22%3A%22%3Cform%20class%3D%5C%22col%20s12%5C%22%20id%3D%5C%22translation-form%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22form_submit_button_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "target_spacing_sufficient",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]/div[1]/div[1]/div[1]/form[1]/div[1]/div[1]/select[1]",
+                "aria": "/document[1]/main[1]/form[1]/combobox[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_overlap",
+            "message": "Ensure the overlapped target \"select\" meets a minimum target size or has sufficient spacing from the overlapping target \"button\"",
+            "messageArgs": [
+                "select",
+                "button"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 107,
+                "top": 404,
+                "height": 19,
+                "width": 114
+            },
+            "snippet": "<select style=\"width: 114px;\" class=\"browser-default\" aria-labelledby=\"sourceLangLabel\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/target_spacing_sufficient.html#%7B%22message%22%3A%22Ensure%20the%20overlapped%20target%20%5C%22select%5C%22%20meets%20a%20minimum%20target%20size%20or%20has%20sufficient%20spacing%20from%20the%20overlapping%20target%20%5C%22button%5C%22%22%2C%22snippet%22%3A%22%3Cselect%20style%3D%5C%22width%3A%20114px%3B%5C%22%20class%3D%5C%22browser-default%5C%22%20aria-labelledby%3D%5C%22sourceLangLabel%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_overlap%22%2C%22ruleId%22%3A%22target_spacing_sufficient%22%2C%22msgArgs%22%3A%5B%22select%22%2C%22button%22%5D%7D"
+        },
+        {
+            "ruleId": "label_name_visible",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]/div[1]/div[1]/div[1]/form[1]/div[1]/div[2]/a[1]",
+                "aria": "/document[1]/main[1]/form[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Accessible name does not match or contain the visible label text",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 423,
+                "height": 18,
+                "width": 74
+            },
+            "snippet": "<a class=\"btn-switch-language\" aria-label=\"Swap source and target languages\" href=\"javascript:void(0)\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/label_name_visible.html#%7B%22message%22%3A%22Accessible%20name%20does%20not%20match%20or%20contain%20the%20visible%20label%20text%22%2C%22snippet%22%3A%22%3Ca%20class%3D%5C%22btn-switch-language%5C%22%20aria-label%3D%5C%22Swap%20source%20and%20target%20languages%5C%22%20href%3D%5C%22javascript%3Avoid(0)%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22label_name_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "target_spacing_sufficient",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]/div[1]/div[1]/div[1]/form[1]/div[1]/div[2]/select[1]",
+                "aria": "/document[1]/main[1]/form[1]/combobox[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_overlap",
+            "message": "Ensure the overlapped target \"select\" meets a minimum target size or has sufficient spacing from the overlapping target \"select\"",
+            "messageArgs": [
+                "select",
+                "select"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 178,
+                "top": 423,
+                "height": 19,
+                "width": 92
+            },
+            "snippet": "<select style=\"width: 92px;\" class=\"browser-default\" aria-labelledby=\"targetLangLabel\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/target_spacing_sufficient.html#%7B%22message%22%3A%22Ensure%20the%20overlapped%20target%20%5C%22select%5C%22%20meets%20a%20minimum%20target%20size%20or%20has%20sufficient%20spacing%20from%20the%20overlapping%20target%20%5C%22select%5C%22%22%2C%22snippet%22%3A%22%3Cselect%20style%3D%5C%22width%3A%2092px%3B%5C%22%20class%3D%5C%22browser-default%5C%22%20aria-labelledby%3D%5C%22targetLangLabel%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_overlap%22%2C%22ruleId%22%3A%22target_spacing_sufficient%22%2C%22msgArgs%22%3A%5B%22select%22%2C%22select%22%5D%7D"
+        },
+        {
+            "ruleId": "input_label_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]/div[1]/div[1]/div[1]/form[1]/div[2]/div[1]/textarea[1]",
+                "aria": "/document[1]/main[1]/form[1]/textbox[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_no_label",
+            "message": "The input element does not have an associated visible label",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 115,
+                "top": 442,
+                "height": 256,
+                "width": 183
+            },
+            "snippet": "<textarea style=\"height: 250px;\" dir=\"auto\" maxlength=\"2000\" id=\"textarea1\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_visible.html#%7B%22message%22%3A%22The%20input%20element%20does%20not%20have%20an%20associated%20visible%20label%22%2C%22snippet%22%3A%22%3Ctextarea%20style%3D%5C%22height%3A%20250px%3B%5C%22%20dir%3D%5C%22auto%5C%22%20maxlength%3D%5C%222000%5C%22%20id%3D%5C%22textarea1%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_no_label%22%2C%22ruleId%22%3A%22input_label_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "label_name_visible",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]/div[1]/div[1]/div[1]/form[1]/div[2]/div[1]/button[1]",
+                "aria": "/document[1]/main[1]/form[1]/button[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Accessible name does not match or contain the visible label text",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 302,
+                "top": 683,
+                "height": 22,
+                "width": 48
+            },
+            "snippet": "<button class=\"btn-delete-text\" aria-label=\"Delete text\" title=\"Delete text\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/label_name_visible.html#%7B%22message%22%3A%22Accessible%20name%20does%20not%20match%20or%20contain%20the%20visible%20label%20text%22%2C%22snippet%22%3A%22%3Cbutton%20class%3D%5C%22btn-delete-text%5C%22%20aria-label%3D%5C%22Delete%20text%5C%22%20title%3D%5C%22Delete%20text%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22label_name_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "input_label_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]/div[1]/div[1]/div[1]/form[1]/div[2]/div[2]/textarea[1]",
+                "aria": "/document[1]/main[1]/form[1]/textbox[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_no_label",
+            "message": "The input element does not have an associated visible label",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 107,
+                "top": 723,
+                "height": 256,
+                "width": 183
+            },
+            "snippet": "<textarea style=\"height: 250px;\" dir=\"auto\" id=\"textarea2\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_visible.html#%7B%22message%22%3A%22The%20input%20element%20does%20not%20have%20an%20associated%20visible%20label%22%2C%22snippet%22%3A%22%3Ctextarea%20style%3D%5C%22height%3A%20250px%3B%5C%22%20dir%3D%5C%22auto%5C%22%20id%3D%5C%22textarea2%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_no_label%22%2C%22ruleId%22%3A%22input_label_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 1882,
+    "ruleTime": 33,
+    "nls": {
+        "html_lang_valid": {
+            "0": "The default human language of the page must be valid and specified in accordance with BCP 47",
+            "Fail_1": "Specified 'lang' attribute does not include a valid primary language"
+        },
+        "html_skipnav_exists": {
+            "0": "Provide a way to bypass blocks of content that are repeated on multiple Web pages",
+            "Potential_1": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages"
+        },
+        "target_spacing_sufficient": {
+            "0": "The target must be sufficiently sized or spaced from other targets",
+            "potential_overlap": "Ensure the overlapped target \"{0}\" meets a minimum target size or has sufficient spacing from the overlapping target \"{1}\""
+        },
+        "input_label_exists": {
+            "0": "Each form control must have an associated label",
+            "Fail_1": "Form control element <{0}> has no associated label"
+        },
+        "input_label_visible": {
+            "0": "An input element must have an associated visible label",
+            "potential_no_label": "The input element does not have an associated visible label"
+        },
+        "element_id_unique": {
+            "0": "Element 'id' attribute values must be unique within a document",
+            "potential_in_use": "The <{0}> element has the id \"{1}\" that is already in use"
+        },
+        "label_name_visible": {
+            "0": "Accessible name must match or contain the visible label text",
+            "Fail_1": "Accessible name does not match or contain the visible label text"
+        },
+        "form_submit_button_exists": {
+            "0": "A <form> element should have a submit button or an image button",
+            "Potential_1": "Verify the <form> element has a submit button or an image button"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 15,
+            "elementsViolation": 7,
+            "elementsViolationReview": 12,
+            "violation": 7,
+            "potentialviolation": 7,
+            "recommendation": 1,
+            "potentialrecommendation": 12,
+            "manual": 1,
+            "pass": 1854
+        },
+        "scanTime": 81,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787446134024,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22None%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3ELibreTranslate%20-%20Free%20and%20Open%20Source%20Machine%20Translation%20API%20%F0%9F%8C%90%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%3E%0A%09%3Cheader%3E%0A%09%09%3Cnav%20role%3D%22navigation%22%3E%0A%09%09%09%3Cdiv%20class%3D%22nav-wrapper%20container%22%3E%0A%09%09%09%09%3Cbutton%20data-target%3D%22nav-mobile%22%20class%3D%22sidenav-trigger%22%3E%3Ci%20class%3D%22material-icons%22%3Emenu%3C%2Fi%3E%3C%2Fbutton%3E%0A%09%09%09%09%3Ca%20id%3D%22logo-container%22%20href%3D%22%2F%22%20class%3D%22brand-logo%20noline%22%3E%0A%09%09%09%09%09%3Cimg%20alt%3D%22%22%20class%3D%22logo%22%3E%0A%09%09%09%09%09%3Cspan%3ELibreTranslate%3C%2Fspan%3E%0A%09%09%09%09%3C%2Fa%3E%0A%09%09%09%09%3Cul%20id%3D%22nav%22%20class%3D%22right%20hide-on-med-and-down%20top-nav%20position-relative%22%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fdocs.libretranslate.com%22%3EAPI%20Docs%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fportal.libretranslate.com%22%3EGet%20API%20Key%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fgithub.com%2FLibreTranslate%2FLibreTranslate%22%20target%3D%22_blank%22%20rel%3D%22noopener%20noreferrer%22%3EGitHub%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20class%3D%22noline%22%20href%3D%22javascript%3AsetApiKey()%22%20title%3D%22Set%20API%20Key%22%20aria-label%3D%22Set%20API%20Key%22%3E%3Ci%20class%3D%22material-icons%22%3Evpn_key%3C%2Fi%3E%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%20class%3D%22change-language%22%3E%3Ca%20class%3D%22noline%22%20href%3D%22javascript%3Avoid(0)%22%20title%3D%22Change%20language%22%3E%3Ci%20class%3D%22material-icons%22%3Elanguage%3C%2Fi%3E%3C%2Fa%3E%0A%09%09%09%09%09%3C%2Fli%3E%0A%09%09%09%09%09%3Cli%20class%3D%22locale-panel%22%3E%0A%09%09%09%09%09%09%3Cselect%20id%3D%22locales%22%3E%0A%09%09%09%09%09%09%09%3Coption%20value%3D%22eu%22%3EBasque%3C%2Foption%3E%3Coption%20value%3D%22bg%22%3EBulgarian%3C%2Foption%3E%3Coption%20value%3D%22ca%22%3ECatalan%3C%2Foption%3E%3Coption%20value%3D%22zh%22%3EChinese%3C%2Foption%3E%3Coption%20value%3D%22cs%22%3ECzech%3C%2Foption%3E%3Coption%20value%3D%22nl%22%3EDutch%3C%2Foption%3E%3Coption%20value%3D%22en%22%3EEnglish%3C%2Foption%3E%3Coption%20value%3D%22eo%22%3EEsperanto%3C%2Foption%3E%3Coption%20value%3D%22fr%22%3EFrench%3C%2Foption%3E%3Coption%20value%3D%22de%22%3EGerman%3C%2Foption%3E%3Coption%20value%3D%22hu%22%3EHungarian%3C%2Foption%3E%3Coption%20value%3D%22ga%22%3EIrish%3C%2Foption%3E%3Coption%20value%3D%22it%22%3EItalian%3C%2Foption%3E%3Coption%20value%3D%22ja%22%3EJapanese%3C%2Foption%3E%3Coption%20value%3D%22kab%22%3EKabyle%3C%2Foption%3E%3Coption%20value%3D%22ko%22%3EKorean%3C%2Foption%3E%3Coption%20value%3D%22pt%22%3EPortuguese%3C%2Foption%3E%3Coption%20value%3D%22ru%22%3ERussian%3C%2Foption%3E%3Coption%20value%3D%22gd%22%3EScottish%20gaelic%3C%2Foption%3E%3Coption%20value%3D%22es%22%3ESpanish%3C%2Foption%3E%3Coption%20value%3D%22tr%22%3ETurkish%3C%2Foption%3E%3Coption%20value%3D%22uk%22%3EUkrainian%3C%2Foption%3E%0A%09%09%09%09%09%09%3C%2Fselect%3E%0A%09%09%09%09%09%09%3Ca%20href%3D%22https%3A%2F%2Fhosted.weblate.org%2Fprojects%2Flibretranslate%2Fapp%2FNone%2F%22%3EEdit%3Ci%20class%3D%22material-icons%22%3Ecreate%3C%2Fi%3E%3C%2Fa%3E%0A%09%09%09%09%09%3C%2Fli%3E%0A%09%09%09%09%09%3Cli%20class%3D%22change-theme%22%3E%3Ca%20class%3D%22noline%22%20href%3D%22javascript%3AtoggleColorScheme()%22%20title%3D%22Toggle%20dark%2Flight%20mode%22%3E%3Ci%20class%3D%22material-icons%22%3Elightbulb_outline%3C%2Fi%3E%3C%2Fa%3E%0A%09%09%09%09%09%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%3C%2Ful%3E%0A%09%09%09%09%3Cul%20id%3D%22nav-mobile%22%20class%3D%22sidenav%22%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fdocs.libretranslate.com%22%3EAPI%20Docs%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fportal.libretranslate.com%22%3EGet%20API%20Key%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fgithub.com%2FLibreTranslate%2FLibreTranslate%22%20target%3D%22_blank%22%20rel%3D%22noopener%20noreferrer%22%3EGitHub%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%3E%3Ca%20class%3D%22noline%22%20href%3D%22javascript%3AsetApiKey()%22%20title%3D%22Set%20API%20Key%22%20aria-label%3D%22Set%20API%20Key%22%3E%3Ci%20class%3D%22material-icons%22%3Evpn_key%3C%2Fi%3E%3C%2Fa%3E%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%09%3Cli%20class%3D%22change-language%22%3E%3Ca%20class%3D%22noline%22%20href%3D%22javascript%3Avoid(0)%22%20title%3D%22Change%20language%22%3E%3Ci%20class%3D%22material-icons%22%3Elanguage%3C%2Fi%3E%3C%2Fa%3E%0A%09%09%09%09%09%3C%2Fli%3E%0A%09%09%09%09%09%3Cli%20class%3D%22locale-panel%22%3E%0A%09%09%09%09%09%09%3Cselect%20id%3D%22locales%22%3E%0A%09%09%09%09%09%09%09%3Coption%20value%3D%22eu%22%3EBasque%3C%2Foption%3E%3Coption%20value%3D%22bg%22%3EBulgarian%3C%2Foption%3E%3Coption%20value%3D%22ca%22%3ECatalan%3C%2Foption%3E%3Coption%20value%3D%22zh%22%3EChinese%3C%2Foption%3E%3Coption%20value%3D%22cs%22%3ECzech%3C%2Foption%3E%3Coption%20value%3D%22nl%22%3EDutch%3C%2Foption%3E%3Coption%20value%3D%22en%22%3EEnglish%3C%2Foption%3E%3Coption%20value%3D%22eo%22%3EEsperanto%3C%2Foption%3E%3Coption%20value%3D%22fr%22%3EFrench%3C%2Foption%3E%3Coption%20value%3D%22de%22%3EGerman%3C%2Foption%3E%3Coption%20value%3D%22hu%22%3EHungarian%3C%2Foption%3E%3Coption%20value%3D%22ga%22%3EIrish%3C%2Foption%3E%3Coption%20value%3D%22it%22%3EItalian%3C%2Foption%3E%3Coption%20value%3D%22ja%22%3EJapanese%3C%2Foption%3E%3Coption%20value%3D%22kab%22%3EKabyle%3C%2Foption%3E%3Coption%20value%3D%22ko%22%3EKorean%3C%2Foption%3E%3Coption%20value%3D%22pt%22%3EPortuguese%3C%2Foption%3E%3Coption%20value%3D%22ru%22%3ERussian%3C%2Foption%3E%3Coption%20value%3D%22gd%22%3EScottish%20gaelic%3C%2Foption%3E%3Coption%20value%3D%22es%22%3ESpanish%3C%2Foption%3E%3Coption%20value%3D%22tr%22%3ETurkish%3C%2Foption%3E%3Coption%20value%3D%22uk%22%3EUkrainian%3C%2Foption%3E%0A%09%09%09%09%09%09%3C%2Fselect%3E%0A%09%09%09%09%09%09%3Ca%20href%3D%22https%3A%2F%2Fhosted.weblate.org%2Fprojects%2Flibretranslate%2Fapp%2FNone%2F%22%3EEdit%3Ci%20class%3D%22material-icons%22%3Ecreate%3C%2Fi%3E%3C%2Fa%3E%0A%09%09%09%09%09%3C%2Fli%3E%0A%09%09%09%09%09%3Cli%20class%3D%22change-theme%22%3E%3Ca%20class%3D%22noline%22%20href%3D%22javascript%3AtoggleColorScheme()%22%20title%3D%22Toggle%20dark%2Flight%20mode%22%3E%3Ci%20class%3D%22material-icons%22%3Elightbulb_outline%3C%2Fi%3E%3C%2Fa%3E%0A%09%09%09%09%09%3C%2Fli%3E%0A%09%09%09%09%09%0A%09%09%09%09%3C%2Ful%3E%0A%09%09%09%09%0A%09%09%09%3C%2Fdiv%3E%0A%09%09%3C%2Fnav%3E%0A%09%3C%2Fheader%3E%0A%0A%09%3Cmain%20id%3D%22app%22%20class%3D%22loaded%22%3E%3Cdiv%20class%3D%22component%22%3E%3Cdiv%20class%3D%22section%20no-pad-bot%22%3E%3Cdiv%20class%3D%22container%22%3E%3Cdiv%20class%3D%22row%22%3E%3Ch3%20class%3D%22header%20center%22%3E%0A%09%09%09%09%09%09%0A%09%09%09%09%09%09Translation%20API%0A%09%09%09%09%09%09%0A%09%09%09%09%09%3C%2Fh3%3E%20%3Cdiv%20id%3D%22translation-type-btns%22%20class%3D%22s12%20center%22%3E%3Cbutton%20type%3D%22button%22%20class%3D%22btn%20btn-switch-type%20active%22%3E%3Ci%20aria-hidden%3D%22true%22%20class%3D%22material-icons%22%3Etitle%3C%2Fi%3E%20%3Cspan%20class%3D%22btn-text%22%3ETranslate%20Text%3C%2Fspan%3E%3C%2Fbutton%3E%20%3Cbutton%20type%3D%22button%22%20class%3D%22btn%20btn-switch-type%22%3E%3Ci%20aria-hidden%3D%22true%22%20class%3D%22material-icons%22%3Edescription%3C%2Fi%3E%20%3Cspan%20class%3D%22btn-text%22%3ETranslate%20Files%3C%2Fspan%3E%3C%2Fbutton%3E%3C%2Fdiv%3E%20%3Cform%20id%3D%22translation-form%22%20class%3D%22col%20s12%22%3E%3Cdiv%20class%3D%22row%20mb-0%22%3E%3Cdiv%20class%3D%22col%20s6%20language-select%22%3E%3Cspan%20id%3D%22sourceLangLabel%22%3ETranslate%20from%3C%2Fspan%3E%20%3C!----%3E%20%3Cselect%20aria-labelledby%3D%22sourceLangLabel%22%20class%3D%22browser-default%22%20style%3D%22width%3A%20114px%3B%22%3E%3Coption%20value%3D%22auto%22%20selected%3D%22%22%3EAuto%20Detect%3C%2Foption%3E%3Coption%20value%3D%22sq%22%3EAlbanian%3C%2Foption%3E%3Coption%20value%3D%22ar%22%3EArabic%3C%2Foption%3E%3Coption%20value%3D%22az%22%3EAzerbaijani%3C%2Foption%3E%3Coption%20value%3D%22eu%22%3EBasque%3C%2Foption%3E%3Coption%20value%3D%22bn%22%3EBengali%3C%2Foption%3E%3Coption%20value%3D%22bg%22%3EBulgarian%3C%2Foption%3E%3Coption%20value%3D%22ca%22%3ECatalan%3C%2Foption%3E%3Coption%20value%3D%22zh-Hans%22%3EChinese%3C%2Foption%3E%3Coption%20value%3D%22zh-Hant%22%3EChinese%20(traditional)%3C%2Foption%3E%3Coption%20value%3D%22cs%22%3ECzech%3C%2Foption%3E%3Coption%20value%3D%22da%22%3EDanish%3C%2Foption%3E%3Coption%20value%3D%22nl%22%3EDutch%3C%2Foption%3E%3Coption%20value%3D%22en%22%3EEnglish%3C%2Foption%3E%3Coption%20value%3D%22eo%22%3EEsperanto%3C%2Foption%3E%3Coption%20value%3D%22et%22%3EEstonian%3C%2Foption%3E%3Coption%20value%3D%22fi%22%3EFinnish%3C%2Foption%3E%3Coption%20value%3D%22fr%22%3EFrench%3C%2Foption%3E%3Coption%20value%3D%22gl%22%3EGalician%3C%2Foption%3E%3Coption%20value%3D%22de%22%3EGerman%3C%2Foption%3E%3Coption%20value%3D%22el%22%3EGreek%3C%2Foption%3E%3Coption%20value%3D%22he%22%3EHebrew%3C%2Foption%3E%3Coption%20value%3D%22hi%22%3EHindi%3C%2Foption%3E%3Coption%20value%3D%22hu%22%3EHungarian%3C%2Foption%3E%3Coption%20value%3D%22id%22%3EIndonesian%3C%2Foption%3E%3Coption%20value%3D%22ga%22%3EIrish%3C%2Foption%3E%3Coption%20value%3D%22it%22%3EItalian%3C%2Foption%3E%3Coption%20value%3D%22ja%22%3EJapanese%3C%2Foption%3E%3Coption%20value%3D%22ko%22%3EKorean%3C%2Foption%3E%3Coption%20value%3D%22ky%22%3EKyrgyz%3C%2Foption%3E%3Coption%20value%3D%22lv%22%3ELatvian%3C%2Foption%3E%3Coption%20value%3D%22lt%22%3ELithuanian%3C%2Foption%3E%3Coption%20value%3D%22ms%22%3EMalay%3C%2Foption%3E%3Coption%20value%3D%22nb%22%3ENorwegian%3C%2Foption%3E%3Coption%20value%3D%22fa%22%3EPersian%3C%2Foption%3E%3Coption%20value%3D%22pl%22%3EPolish%3C%2Foption%3E%3Coption%20value%3D%22pt%22%3EPortuguese%3C%2Foption%3E%3Coption%20value%3D%22pt-BR%22%3EPortuguese%20(Brazil)%3C%2Foption%3E%3Coption%20value%3D%22ro%22%3ERomanian%3C%2Foption%3E%3Coption%20value%3D%22ru%22%3ERussian%3C%2Foption%3E%3Coption%20value%3D%22sr%22%3ESerbian%3C%2Foption%3E%3Coption%20value%3D%22sk%22%3ESlovak%3C%2Foption%3E%3Coption%20value%3D%22sl%22%3ESlovenian%3C%2Foption%3E%3Coption%20value%3D%22es%22%3ESpanish%3C%2Foption%3E%3Coption%20value%3D%22sw%22%3ESwahili%3C%2Foption%3E%3Coption%20value%3D%22sv%22%3ESwedish%3C%2Foption%3E%3Coption%20value%3D%22tl%22%3ETagalog%3C%2Foption%3E%3Coption%20value%3D%22th%22%3EThai%3C%2Foption%3E%3Coption%20value%3D%22tr%22%3ETurkish%3C%2Foption%3E%3Coption%20value%3D%22uk%22%3EUkrainian%3C%2Foption%3E%3Coption%20value%3D%22ur%22%3EUrdu%3C%2Foption%3E%3Coption%20value%3D%22vi%22%3EVietnamese%3C%2Foption%3E%3C%2Fselect%3E%3C%2Fdiv%3E%20%3Cdiv%20class%3D%22col%20s6%20language-select%22%3E%3Ca%20href%3D%22javascript%3Avoid(0)%22%20aria-label%3D%22Swap%20source%20and%20target%20languages%22%20class%3D%22btn-switch-language%22%3E%3Ci%20class%3D%22material-icons%22%3Eswap_horiz%3C%2Fi%3E%3C%2Fa%3E%20%3Cspan%20id%3D%22targetLangLabel%22%3ETranslate%20into%3C%2Fspan%3E%20%3Cselect%20aria-labelledby%3D%22targetLangLabel%22%20class%3D%22browser-default%22%20style%3D%22width%3A%2092px%3B%22%3E%3Coption%20value%3D%22sq%22%20selected%3D%22%22%3EAlbanian%3C%2Foption%3E%3Coption%20value%3D%22ar%22%3EArabic%3C%2Foption%3E%3Coption%20value%3D%22az%22%3EAzerbaijani%3C%2Foption%3E%3Coption%20value%3D%22eu%22%3EBasque%3C%2Foption%3E%3Coption%20value%3D%22bn%22%3EBengali%3C%2Foption%3E%3Coption%20value%3D%22bg%22%3EBulgarian%3C%2Foption%3E%3Coption%20value%3D%22ca%22%3ECatalan%3C%2Foption%3E%3Coption%20value%3D%22zh-Hans%22%3EChinese%3C%2Foption%3E%3Coption%20value%3D%22zh-Hant%22%3EChinese%20(traditional)%3C%2Foption%3E%3Coption%20value%3D%22cs%22%3ECzech%3C%2Foption%3E%3Coption%20value%3D%22da%22%3EDanish%3C%2Foption%3E%3Coption%20value%3D%22nl%22%3EDutch%3C%2Foption%3E%3Coption%20value%3D%22en%22%3EEnglish%3C%2Foption%3E%3Coption%20value%3D%22eo%22%3EEsperanto%3C%2Foption%3E%3Coption%20value%3D%22et%22%3EEstonian%3C%2Foption%3E%3Coption%20value%3D%22fi%22%3EFinnish%3C%2Foption%3E%3Coption%20value%3D%22fr%22%3EFrench%3C%2Foption%3E%3Coption%20value%3D%22gl%22%3EGalician%3C%2Foption%3E%3Coption%20value%3D%22de%22%3EGerman%3C%2Foption%3E%3Coption%20value%3D%22el%22%3EGreek%3C%2Foption%3E%3Coption%20value%3D%22he%22%3EHebrew%3C%2Foption%3E%3Coption%20value%3D%22hi%22%3EHindi%3C%2Foption%3E%3Coption%20value%3D%22hu%22%3EHungarian%3C%2Foption%3E%3Coption%20value%3D%22id%22%3EIndonesian%3C%2Foption%3E%3Coption%20value%3D%22ga%22%3EIrish%3C%2Foption%3E%3Coption%20value%3D%22it%22%3EItalian%3C%2Foption%3E%3Coption%20value%3D%22ja%22%3EJapanese%3C%2Foption%3E%3Coption%20value%3D%22ko%22%3EKorean%3C%2Foption%3E%3Coption%20value%3D%22ky%22%3EKyrgyz%3C%2Foption%3E%3Coption%20value%3D%22lv%22%3ELatvian%3C%2Foption%3E%3Coption%20value%3D%22lt%22%3ELithuanian%3C%2Foption%3E%3Coption%20value%3D%22ms%22%3EMalay%3C%2Foption%3E%3Coption%20value%3D%22nb%22%3ENorwegian%3C%2Foption%3E%3Coption%20value%3D%22fa%22%3EPersian%3C%2Foption%3E%3Coption%20value%3D%22pl%22%3EPolish%3C%2Foption%3E%3Coption%20value%3D%22pt%22%3EPortuguese%3C%2Foption%3E%3Coption%20value%3D%22pt-BR%22%3EPortuguese%20(Brazil)%3C%2Foption%3E%3Coption%20value%3D%22ro%22%3ERomanian%3C%2Foption%3E%3Coption%20value%3D%22ru%22%3ERussian%3C%2Foption%3E%3Coption%20value%3D%22sr%22%3ESerbian%3C%2Foption%3E%3Coption%20value%3D%22sk%22%3ESlovak%3C%2Foption%3E%3Coption%20value%3D%22sl%22%3ESlovenian%3C%2Foption%3E%3Coption%20value%3D%22es%22%3ESpanish%3C%2Foption%3E%3Coption%20value%3D%22sw%22%3ESwahili%3C%2Foption%3E%3Coption%20value%3D%22sv%22%3ESwedish%3C%2Foption%3E%3Coption%20value%3D%22tl%22%3ETagalog%3C%2Foption%3E%3Coption%20value%3D%22th%22%3EThai%3C%2Foption%3E%3Coption%20value%3D%22tr%22%3ETurkish%3C%2Foption%3E%3Coption%20value%3D%22uk%22%3EUkrainian%3C%2Foption%3E%3Coption%20value%3D%22ur%22%3EUrdu%3C%2Foption%3E%3Coption%20value%3D%22vi%22%3EVietnamese%3C%2Foption%3E%3C%2Fselect%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%20%3Cdiv%20class%3D%22row%22%3E%3Cdiv%20class%3D%22input-field%20textarea-container%20col%20s12%20m6%22%3E%3Clabel%20for%3D%22textarea1%22%20class%3D%22sr-only%20active%22%3E%0A%09%09%09%09%09%09%09%09%09Text%20to%20translate%0A%09%09%09%09%09%09%09%09%3C%2Flabel%3E%20%3Ctextarea%20id%3D%22textarea1%22%20maxlength%3D%222000%22%20dir%3D%22auto%22%20style%3D%22height%3A%20250px%3B%22%3E%3C%2Ftextarea%3E%20%3Cbutton%20title%3D%22Delete%20text%22%20aria-label%3D%22Delete%20text%22%20class%3D%22btn-delete-text%22%3E%3Ci%20class%3D%22material-icons%22%3Eclose%3C%2Fi%3E%3C%2Fbutton%3E%20%3Cdiv%20class%3D%22characters-limit-container%22%3E%3Clabel%3E0%20%2F%202000%3C%2Flabel%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%20%3Cdiv%20class%3D%22input-field%20textarea-container%20col%20s12%20m6%22%3E%3Clabel%20for%3D%22textarea2%22%20class%3D%22sr-only%22%3E%0A%09%09%09%09%09%09%09%09%09Translated%20text%0A%09%09%09%09%09%09%09%09%3C%2Flabel%3E%20%3Ctextarea%20id%3D%22textarea2%22%20dir%3D%22auto%22%20style%3D%22height%3A%20250px%3B%22%3E%3C%2Ftextarea%3E%20%3Cdiv%20class%3D%22actions%22%3E%3C!----%3E%20%3C!----%3E%20%3C!----%3E%20%3Cbutton%20class%3D%22btn-action%20btn-copy-translated%22%3E%3Cspan%3ECopy%20text%3C%2Fspan%3E%20%3Ci%20aria-hidden%3D%22true%22%20class%3D%22material-icons%22%3Econtent_copy%3C%2Fi%3E%3C%2Fbutton%3E%3C%2Fdiv%3E%20%3Cdiv%20class%3D%22position-relative%22%3E%3C!----%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%20%3C!----%3E%3C%2Fform%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%20%3Cdiv%20class%3D%22section%20no-pad-bot%22%3E%3Cdiv%20class%3D%22container%22%3E%3Cdiv%20class%3D%22row%20center%22%3E%3Cdiv%20class%3D%22col%20s12%20m12%22%3E%3Cdiv%20class%3D%22row%20center%20code-row-wrapper%22%3E%3Cdiv%20class%3D%22col%20s12%20m12%20l6%20left-align%20code-box%22%3E%3Cp%20class%3D%22mb-0%22%3ERequest%3C%2Fp%3E%20%3Cpre%20class%3D%22code%20mt-0%22%3E%3Ccode%20class%3D%22language-javascript%22%3E%3Cspan%20class%3D%22token%20keyword%22%3Econst%3C%2Fspan%3E%20res%20%3Cspan%20class%3D%22token%20operator%22%3E%3D%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20keyword%22%3Eawait%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20function%22%3Efetch%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E(%3C%2Fspan%3E%3Cspan%20class%3D%22token%20string%22%3E%22https%3A%2F%2Flibretranslate.com%2Ftranslate%22%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20punctuation%22%3E%7B%3C%2Fspan%3E%0A%09method%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22POST%22%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%0A%09body%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20constant%22%3EJSON%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E.%3C%2Fspan%3E%3Cspan%20class%3D%22token%20function%22%3Estringify%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E(%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%7B%3C%2Fspan%3E%0A%09%09q%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22%22%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%0A%09%09source%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22auto%22%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%0A%09%09target%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22sq%22%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%0A%09%09format%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22text%22%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%0A%09%09alternatives%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20number%22%3E3%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%0A%09%09api_key%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22%22%3C%2Fspan%3E%0A%09%3Cspan%20class%3D%22token%20punctuation%22%3E%7D%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E)%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%2C%3C%2Fspan%3E%0A%09headers%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20punctuation%22%3E%7B%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22Content-Type%22%3C%2Fspan%3E%3Cspan%20class%3D%22token%20operator%22%3E%3A%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20string%22%3E%22application%2Fjson%22%3C%2Fspan%3E%20%3Cspan%20class%3D%22token%20punctuation%22%3E%7D%3C%2Fspan%3E%0A%3Cspan%20class%3D%22token%20punctuation%22%3E%7D%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E)%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%3B%3C%2Fspan%3E%0A%0Aconsole%3Cspan%20class%3D%22token%20punctuation%22%3E.%3C%2Fspan%3E%3Cspan%20class%3D%22token%20function%22%3Elog%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E(%3C%2Fspan%3E%3Cspan%20class%3D%22token%20keyword%22%3Eawait%3C%2Fspan%3E%20res%3Cspan%20class%3D%22token%20punctuation%22%3E.%3C%2Fspan%3E%3Cspan%20class%3D%22token%20function%22%3Ejson%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E(%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E)%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E)%3C%2Fspan%3E%3Cspan%20class%3D%22token%20punctuation%22%3E%3B%3C%2Fspan%3E%3C%2Fcode%3E%3C%2Fpre%3E%3C%2Fdiv%3E%20%3Cdiv%20class%3D%22col%20s12%20m12%20l6%20left-align%20code-box%22%3E%3Cp%20class%3D%22mb-0%22%3EResponse%3C%2Fp%3E%20%3Cpre%20class%3D%22code%20mt-0%22%3E%3Ccode%20class%3D%22language-javascript%22%3E%3C%2Fcode%3E%3C%2Fpre%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%20%3Cdiv%20class%3D%22section%20no-pad-bot%22%3E%3Cdiv%20class%3D%22container%22%3E%3Cdiv%20class%3D%22row%20center%22%3E%3Cdiv%20class%3D%22col%20s12%20m12%22%3E%3Ch3%20class%3D%22header%22%3EOpen%20Source%20Machine%20Translation%20API%3C%2Fh3%3E%20%3Ch4%20class%3D%22header%22%3EFree%20to%20download.%20Offline%20Capable.%20Easy%20to%20Setup.%3C%2Fh4%3E%20%3Cdiv%20id%3D%22download-btn-wrapper%22%3E%3Ca%20id%3D%22download-btn%22%20href%3D%22https%3A%2F%2Fgithub.com%2FLibreTranslate%2FLibreTranslate%22%20rel%3D%22noopener%20noreferrer%22%20class%3D%22waves-effect%20waves-light%20btn%20btn-large%20teal%20darken-2%22%3E%3Ci%20aria-hidden%3D%22true%22%20class%3D%22material-icons%22%3Ecloud_download%3C%2Fi%3E%20%3Cspan%20class%3D%22btn-text%22%3EDownload%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fmain%3E%0A%0A%09%3Cfooter%20class%3D%22page-footer%22%3E%0A%09%09%3Cdiv%20class%3D%22container%22%3E%0A%09%09%09%3Cdiv%20class%3D%22row%22%3E%0A%09%09%09%09%3Cdiv%20class%3D%22col%20l12%20s12%22%3E%0A%09%09%09%09%09%3Ch5%20class%3D%22white-text%22%3ELibreTranslate%20%3Cspan%20style%3D%22font-size%3A%2016px%22%3Ev1.9.6%3C%2Fspan%3E%3C%2Fh5%3E%0A%09%09%09%09%09%3Cp%20class%3D%22grey-text%20text-lighten-4%22%3EFree%20and%20Open%20Source%20Machine%20Translation%20API%3C%2Fp%3E%0A%09%09%09%09%09%3Cp%3ELicense%3A%20%3Ca%20class%3D%22grey-text%20text-lighten-4%22%20href%3D%22https%3A%2F%2Fwww.gnu.org%2Flicenses%2Fagpl-3.0.en.html%22%20rel%3D%22noopener%20noreferrer%22%3EAGPLv3%3C%2Fa%3E%3C%2Fp%3E%0A%09%09%09%09%3C%2Fdiv%3E%0A%09%09%09%3C%2Fdiv%3E%0A%09%09%3C%2Fdiv%3E%0A%09%09%3Cdiv%20class%3D%22footer-copyright%20center%22%3E%0A%09%09%09%3Cp%20class%3D%22white-text%22%3E%0A%09%09%09%09Made%20with%20%E2%9D%A4%20by%20%3Ca%20class%3D%22white-text%22%20href%3D%22https%3A%2F%2Fgithub.com%2FLibreTranslate%2FLibreTranslate%2Fgraphs%2Fcontributors%22%20rel%3D%22noopener%20noreferrer%22%3ELibreTranslate%20Contributors%3C%2Fa%3E%20and%20powered%20by%20%3Ca%20class%3D%22white-text%20text-lighten-3%22%20href%3D%22https%3A%2F%2Fgithub.com%2Fargosopentech%2Fargos-translate%2F%22%20rel%3D%22noopener%20noreferrer%22%3EArgos%20Translate%3C%2Fa%3E%0A%09%09%09%3C%2Fp%3E%0A%09%09%3C%2Fdiv%3E%0A%09%3C%2Ffooter%3E%0A%0A%09%0A%09%0A%09%0A%09%0A%0A%3Cdiv%20class%3D%22sidenav-overlay%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22drag-target%22%3E%3C%2Fdiv%3E%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "b0461ec9-05a3-440f-998b-78470fadb186",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "libretranslate.com"
+}

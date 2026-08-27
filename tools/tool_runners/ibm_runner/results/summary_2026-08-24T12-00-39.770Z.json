@@ -1,0 +1,181 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 151,
+        "recommendation": 7,
+        "pass": 20658,
+        "potentialviolation": 199,
+        "potentialrecommendation": 48,
+        "manual": 10,
+        "elements": 367,
+        "elementsViolation": 125,
+        "elementsViolationReview": 314
+    },
+    "startReport": 1787572839770,
+    "endReport": 1787572858298,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "3394a49c-b666-4e77-867e-2e2c28ef7ae9",
+    "pageScanSummary": [
+        {
+            "label": "practicalaccessibility.co.uk",
+            "counts": {
+                "ignored": 0,
+                "elements": 20,
+                "elementsViolation": 13,
+                "elementsViolationReview": 17,
+                "violation": 14,
+                "potentialviolation": 5,
+                "recommendation": 3,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 999
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-bio",
+            "counts": {
+                "ignored": 0,
+                "elements": 23,
+                "elementsViolation": 12,
+                "elementsViolationReview": 22,
+                "violation": 15,
+                "potentialviolation": 11,
+                "recommendation": 1,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 1528
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-accessibility-specialist",
+            "counts": {
+                "ignored": 0,
+                "elements": 19,
+                "elementsViolation": 12,
+                "elementsViolationReview": 19,
+                "violation": 15,
+                "potentialviolation": 8,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 1246
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-audit-services",
+            "counts": {
+                "ignored": 0,
+                "elements": 23,
+                "elementsViolation": 12,
+                "elementsViolationReview": 23,
+                "violation": 15,
+                "potentialviolation": 12,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 1614
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-analyzer",
+            "counts": {
+                "ignored": 0,
+                "elements": 36,
+                "elementsViolation": 13,
+                "elementsViolationReview": 34,
+                "violation": 16,
+                "potentialviolation": 22,
+                "recommendation": 0,
+                "potentialrecommendation": 2,
+                "manual": 1,
+                "pass": 2609
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-contact",
+            "counts": {
+                "ignored": 0,
+                "elements": 21,
+                "elementsViolation": 15,
+                "elementsViolationReview": 19,
+                "violation": 16,
+                "potentialviolation": 5,
+                "recommendation": 0,
+                "potentialrecommendation": 4,
+                "manual": 1,
+                "pass": 1041
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-analyzer-roadmap",
+            "counts": {
+                "ignored": 0,
+                "elements": 39,
+                "elementsViolation": 12,
+                "elementsViolationReview": 39,
+                "violation": 15,
+                "potentialviolation": 28,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 2809
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-analyzer-empathy-gap",
+            "counts": {
+                "ignored": 0,
+                "elements": 26,
+                "elementsViolation": 12,
+                "elementsViolationReview": 20,
+                "violation": 15,
+                "potentialviolation": 9,
+                "recommendation": 1,
+                "potentialrecommendation": 5,
+                "manual": 1,
+                "pass": 1375
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-analyzer-accesssibility-debt",
+            "counts": {
+                "ignored": 0,
+                "elements": 55,
+                "elementsViolation": 12,
+                "elementsViolationReview": 39,
+                "violation": 15,
+                "potentialviolation": 28,
+                "recommendation": 1,
+                "potentialrecommendation": 15,
+                "manual": 1,
+                "pass": 2731
+            }
+        },
+        {
+            "label": "practicalaccessibility.co.uk-analyzer-accesssibility-debt-per-framework",
+            "counts": {
+                "ignored": 0,
+                "elements": 105,
+                "elementsViolation": 12,
+                "elementsViolationReview": 82,
+                "violation": 15,
+                "potentialviolation": 71,
+                "recommendation": 1,
+                "potentialrecommendation": 22,
+                "manual": 1,
+                "pass": 4706
+            }
+        }
+    ]
+}

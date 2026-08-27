@@ -1,0 +1,920 @@
+{
+    "results": [
+        {
+            "ruleId": "html_lang_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "Fail_1",
+            "message": "Specified 'lang' attribute does not include a valid primary language",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 0,
+                "top": 0,
+                "height": 2316,
+                "width": 800
+            },
+            "snippet": "<html lang=\"\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/html_lang_valid.html#%7B%22message%22%3A%22Specified%20'lang'%20attribute%20does%20not%20include%20a%20valid%20primary%20language%22%2C%22snippet%22%3A%22%3Chtml%20lang%3D%5C%22%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22html_lang_valid%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "html_lang_exists",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_3",
+            "message": "Page detected as HTML, but does not have a 'lang' attribute",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 0,
+                "top": 0,
+                "height": 2316,
+                "width": 800
+            },
+            "snippet": "<html lang=\"\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/html_lang_exists.html#%7B%22message%22%3A%22Page%20detected%20as%20HTML%2C%20but%20does%20not%20have%20a%20'lang'%20attribute%22%2C%22snippet%22%3A%22%3Chtml%20lang%3D%5C%22%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_3%22%2C%22ruleId%22%3A%22html_lang_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "html_skipnav_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "Potential_1",
+            "message": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 0,
+                "top": 0,
+                "height": 2316,
+                "width": 800
+            },
+            "snippet": "<html lang=\"\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/html_skipnav_exists.html#%7B%22message%22%3A%22Verify%20there%20is%20a%20way%20to%20bypass%20blocks%20of%20content%20that%20are%20repeated%20on%20multiple%20Web%20pages%22%2C%22snippet%22%3A%22%3Chtml%20lang%3D%5C%22%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22html_skipnav_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "skip_main_exists",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The page does not provide a way to quickly navigate to the main content (ARIA \"main\" landmark or a skip link)",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 2300,
+                "width": 784
+            },
+            "snippet": "<body alink=\"#ff0066\" vlink=\"#66cccc\" link=\"#cc99ff\" text=\"#33ffcc\" background=\"img/tile.jpg\" bgcolor=\"#000000\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/skip_main_exists.html#%7B%22message%22%3A%22The%20page%20does%20not%20provide%20a%20way%20to%20quickly%20navigate%20to%20the%20main%20content%20(ARIA%20%5C%22main%5C%22%20landmark%20or%20a%20skip%20link)%22%2C%22snippet%22%3A%22%3Cbody%20alink%3D%5C%22%23ff0066%5C%22%20vlink%3D%5C%22%2366cccc%5C%22%20link%3D%5C%22%23cc99ff%5C%22%20text%3D%5C%22%2333ffcc%5C%22%20background%3D%5C%22img%2Ftile.jpg%5C%22%20bgcolor%3D%5C%22%23000000%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22skip_main_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "style_color_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[1]/font[1]/font[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify color is not used as the only visual means of conveying information",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 152,
+                "top": 27,
+                "height": 36,
+                "width": 176
+            },
+            "snippet": "<font color=\"#ff0000\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/style_color_misuse.html#%7B%22message%22%3A%22Verify%20color%20is%20not%20used%20as%20the%20only%20visual%20means%20of%20conveying%20information%22%2C%22snippet%22%3A%22%3Cfont%20color%3D%5C%22%23ff0000%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22style_color_misuse%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "table_headers_exists",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[1]/table[1]",
+                "aria": "/document[1]/table[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Table has no headers identified",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 40,
+                "top": 64,
+                "height": 354,
+                "width": 722
+            },
+            "snippet": "<table width=\"92%\" border=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/table_headers_exists.html#%7B%22message%22%3A%22Table%20has%20no%20headers%20identified%22%2C%22snippet%22%3A%22%3Ctable%20width%3D%5C%2292%25%5C%22%20border%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22table_headers_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[1]/table[1]",
+                "aria": "/document[1]/table[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 40,
+                "top": 64,
+                "height": 354,
+                "width": 722
+            },
+            "snippet": "<table width=\"92%\" border=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ctable%20width%3D%5C%2292%25%5C%22%20border%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_quoted_correctly",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[1]/table[1]/tbody[1]/tr[2]/td[1]/font[1]",
+                "aria": "/document[1]/table[1]/rowgroup[1]/row[2]/cell[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "If the following text is a quotation, mark it as a <q> or <blockquote> element: \"Kingdom of Heaven\", \"marker\", \" ... rld\", \"graduation\", \"this world\"",
+            "messageArgs": [
+                "\"Kingdom of Heaven\", \"marker\", \" ... rld\", \"graduation\", \"this world\""
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 43,
+                "top": 90,
+                "height": 249,
+                "width": 716
+            },
+            "snippet": "<font size=\"+1\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_quoted_correctly.html#%7B%22message%22%3A%22If%20the%20following%20text%20is%20a%20quotation%2C%20mark%20it%20as%20a%20%3Cq%3E%20or%20%3Cblockquote%3E%20element%3A%20%5C%22Kingdom%20of%20Heaven%5C%22%2C%20%5C%22marker%5C%22%2C%20%5C%22%20...%20rld%5C%22%2C%20%5C%22graduation%5C%22%2C%20%5C%22this%20world%5C%22%22%2C%22snippet%22%3A%22%3Cfont%20size%3D%5C%22%2B1%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22text_quoted_correctly%22%2C%22msgArgs%22%3A%5B%22%5C%22Kingdom%20of%20Heaven%5C%22%2C%20%5C%22marker%5C%22%2C%20%5C%22%20...%20rld%5C%22%2C%20%5C%22graduation%5C%22%2C%20%5C%22this%20world%5C%22%22%5D%7D"
+        },
+        {
+            "ruleId": "text_block_heading",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[2]/font[1]/strong[1]/br[1]",
+                "aria": "/document[1]/strong[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_heading",
+            "message": "Confirm this text 'on Our Website' is used as a heading and if so, modify to use a heading element or role",
+            "messageArgs": [
+                "on Our Website"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 678,
+                "top": 443,
+                "height": 36,
+                "width": 0
+            },
+            "snippet": "<br>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_block_heading.html#%7B%22message%22%3A%22Confirm%20this%20text%20'on%20Our%20Website'%20is%20used%20as%20a%20heading%20and%20if%20so%2C%20modify%20to%20use%20a%20heading%20element%20or%20role%22%2C%22snippet%22%3A%22%3Cbr%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_heading%22%2C%22ruleId%22%3A%22text_block_heading%22%2C%22msgArgs%22%3A%5B%22on%20Our%20Website%22%5D%7D"
+        },
+        {
+            "ruleId": "table_headers_exists",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[2]/table[1]",
+                "aria": "/document[1]/table[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Table has no headers identified",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 533,
+                "height": 494,
+                "width": 784
+            },
+            "snippet": "<table width=\"100%\" cellpadding=\"0\" border=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/table_headers_exists.html#%7B%22message%22%3A%22Table%20has%20no%20headers%20identified%22%2C%22snippet%22%3A%22%3Ctable%20width%3D%5C%22100%25%5C%22%20cellpadding%3D%5C%220%5C%22%20border%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22table_headers_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[2]/table[1]",
+                "aria": "/document[1]/table[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 533,
+                "height": 494,
+                "width": 784
+            },
+            "snippet": "<table width=\"100%\" cellpadding=\"0\" border=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ctable%20width%3D%5C%22100%25%5C%22%20cellpadding%3D%5C%220%5C%22%20border%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_block_heading",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[2]/table[1]/tbody[1]/tr[10]/td[2]/font[1]/strong[1]/a[1]/br[1]",
+                "aria": "/document[1]/table[2]/rowgroup[1]/row[10]/cell[2]/strong[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_heading",
+            "message": "Confirm this text '\"Away Team\" Returns to Level Above Human' is used as a heading and if so, modify to use a heading element or role",
+            "messageArgs": [
+                "\"Away Team\" Returns to Level Above Human"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 442,
+                "top": 968,
+                "height": 27,
+                "width": 0
+            },
+            "snippet": "<br>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_block_heading.html#%7B%22message%22%3A%22Confirm%20this%20text%20'%5C%22Away%20Team%5C%22%20Returns%20to%20Level%20Above%20Human'%20is%20used%20as%20a%20heading%20and%20if%20so%2C%20modify%20to%20use%20a%20heading%20element%20or%20role%22%2C%22snippet%22%3A%22%3Cbr%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_heading%22%2C%22ruleId%22%3A%22text_block_heading%22%2C%22msgArgs%22%3A%5B%22%5C%22Away%20Team%5C%22%20Returns%20to%20Level%20Above%20Human%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/p[2]",
+                "aria": "/document[1]/paragraph[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1143,
+                "height": 28,
+                "width": 784
+            },
+            "snippet": "<p>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Cp%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_block_heading",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/ul[1]/li[1]/font[1]/font[2]/em[1]/br[1]",
+                "aria": "/document[1]/list[1]/listitem[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_heading",
+            "message": "Confirm this text '(Sept. 29, 1996 - 70 min.)' is used as a heading and if so, modify to use a heading element or role",
+            "messageArgs": [
+                "(Sept. 29, 1996 - 70 min.)"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 679,
+                "top": 1224,
+                "height": 27,
+                "width": 0
+            },
+            "snippet": "<br>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_block_heading.html#%7B%22message%22%3A%22Confirm%20this%20text%20'(Sept.%2029%2C%201996%20-%2070%20min.)'%20is%20used%20as%20a%20heading%20and%20if%20so%2C%20modify%20to%20use%20a%20heading%20element%20or%20role%22%2C%22snippet%22%3A%22%3Cbr%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_heading%22%2C%22ruleId%22%3A%22text_block_heading%22%2C%22msgArgs%22%3A%5B%22(Sept.%2029%2C%201996%20-%2070%20min.)%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/ul[1]/li[2]/font[1]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 1279,
+                "height": 27,
+                "width": 248
+            },
+            "snippet": "<a href=\"misc/vt092996.htm\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22misc%2Fvt092996.htm%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/ul[1]/li[2]/font[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[2]/link[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 342,
+                "top": 1284,
+                "height": 20,
+                "width": 143
+            },
+            "snippet": "<a href=\"misc/vg092996.htm\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22misc%2Fvg092996.htm%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/ul[1]/li[4]/font[1]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[4]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 1377,
+                "height": 27,
+                "width": 248
+            },
+            "snippet": "<a href=\"misc/vt100596.htm\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22misc%2Fvt100596.htm%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/ul[1]/li[4]/font[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[4]/link[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 342,
+                "top": 1383,
+                "height": 20,
+                "width": 143
+            },
+            "snippet": "<a href=\"misc/vg100596.htm\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22misc%2Fvg100596.htm%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/ul[1]/li[5]/font[1]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[5]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 92,
+                "top": 1421,
+                "height": 27,
+                "width": 53
+            },
+            "snippet": "<a href=\"book/book.htm\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22book%2Fbook.htm%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/p[5]/strong[1]/a[1]",
+                "aria": "/document[1]/paragraph[5]/strong[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 313,
+                "top": 1581,
+                "height": 18,
+                "width": 93
+            },
+            "snippet": "<a href=\"misc/latest.htm\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22misc%2Flatest.htm%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/p[7]/strong[2]/font[1]/a[1]",
+                "aria": "/document[1]/paragraph[7]/strong[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 361,
+                "top": 1688,
+                "height": 20,
+                "width": 172
+            },
+            "snippet": "<a href=\"mailto:rep@heavensgate.com\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22mailto%3Arep%40heavensgate.com%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_block_heading",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[3]/font[1]/br[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_heading",
+            "message": "Confirm this text '4757 E. Greenway Rd. Ste. 103-178' is used as a heading and if so, modify to use a heading element or role",
+            "messageArgs": [
+                "4757 E. Greenway Rd. Ste. 103-178"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 463,
+                "top": 1762,
+                "height": 20,
+                "width": 0
+            },
+            "snippet": "<br>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_block_heading.html#%7B%22message%22%3A%22Confirm%20this%20text%20'4757%20E.%20Greenway%20Rd.%20Ste.%20103-178'%20is%20used%20as%20a%20heading%20and%20if%20so%2C%20modify%20to%20use%20a%20heading%20element%20or%20role%22%2C%22snippet%22%3A%22%3Cbr%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_heading%22%2C%22ruleId%22%3A%22text_block_heading%22%2C%22msgArgs%22%3A%5B%224757%20E.%20Greenway%20Rd.%20Ste.%20103-178%22%5D%7D"
+        },
+        {
+            "ruleId": "text_block_heading",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/center[3]/font[1]/br[2]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_heading",
+            "message": "Confirm this text 'Phoenix, AZ   85032' is used as a heading and if so, modify to use a heading element or role",
+            "messageArgs": [
+                "Phoenix, AZ   85032"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 531,
+                "top": 1783,
+                "height": 20,
+                "width": 0
+            },
+            "snippet": "<br>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_block_heading.html#%7B%22message%22%3A%22Confirm%20this%20text%20'Phoenix%2C%20AZ%20%20%2085032'%20is%20used%20as%20a%20heading%20and%20if%20so%2C%20modify%20to%20use%20a%20heading%20element%20or%20role%22%2C%22snippet%22%3A%22%3Cbr%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_heading%22%2C%22ruleId%22%3A%22text_block_heading%22%2C%22msgArgs%22%3A%5B%22Phoenix%2C%20AZ%20%20%2085032%22%5D%7D"
+        },
+        {
+            "ruleId": "heading_markup_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/h3[1]",
+                "aria": "/document[1]/heading[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that the heading element is a genuine heading",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1843,
+                "height": 151,
+                "width": 784
+            },
+            "snippet": "<h3>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/heading_markup_misuse.html#%7B%22message%22%3A%22Verify%20that%20the%20heading%20element%20is%20a%20genuine%20heading%22%2C%22snippet%22%3A%22%3Ch3%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22heading_markup_misuse%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/h3[1]/center[1]/a[1]",
+                "aria": "/document[1]/heading[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 81,
+                "top": 1844,
+                "height": 21,
+                "width": 220
+            },
+            "snippet": "<a href=\"book/book.htm\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22book%2Fbook.htm%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_contrast_sufficient",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/font[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_graphic_background",
+            "message": "Verify the contrast ratio of the text against the lightest and the darkest colors of the background meets the WCAG AA minimum requirements for text of size 10px and weight of 400",
+            "messageArgs": [
+                "1.00",
+                10,
+                400
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2018,
+                "height": 122,
+                "width": 781
+            },
+            "snippet": "<font color=\"#000000\" size=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_contrast_sufficient.html#%7B%22message%22%3A%22Verify%20the%20contrast%20ratio%20of%20the%20text%20against%20the%20lightest%20and%20the%20darkest%20colors%20of%20the%20background%20meets%20the%20WCAG%20AA%20minimum%20requirements%20for%20text%20of%20size%2010px%20and%20weight%20of%20400%22%2C%22snippet%22%3A%22%3Cfont%20color%3D%5C%22%23000000%5C%22%20size%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_graphic_background%22%2C%22ruleId%22%3A%22text_contrast_sufficient%22%2C%22msgArgs%22%3A%5B%221.00%22%2C10%2C400%5D%7D"
+        },
+        {
+            "ruleId": "text_contrast_sufficient",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/font[2]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_graphic_background",
+            "message": "Verify the contrast ratio of the text against the lightest and the darkest colors of the background meets the WCAG AA minimum requirements for text of size 10px and weight of 400",
+            "messageArgs": [
+                "1.00",
+                10,
+                400
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2129,
+                "height": 178,
+                "width": 783
+            },
+            "snippet": "<font color=\"#000000\" size=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_contrast_sufficient.html#%7B%22message%22%3A%22Verify%20the%20contrast%20ratio%20of%20the%20text%20against%20the%20lightest%20and%20the%20darkest%20colors%20of%20the%20background%20meets%20the%20WCAG%20AA%20minimum%20requirements%20for%20text%20of%20size%2010px%20and%20weight%20of%20400%22%2C%22snippet%22%3A%22%3Cfont%20color%3D%5C%22%23000000%5C%22%20size%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_graphic_background%22%2C%22ruleId%22%3A%22text_contrast_sufficient%22%2C%22msgArgs%22%3A%5B%221.00%22%2C10%2C400%5D%7D"
+        },
+        {
+            "ruleId": "text_quoted_correctly",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/font[2]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "If the following text is a quotation, mark it as a <q> or <blockquote> element: ' Return, Jesus'",
+            "messageArgs": [
+                "' Return, Jesus'"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2129,
+                "height": 178,
+                "width": 783
+            },
+            "snippet": "<font color=\"#000000\" size=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_quoted_correctly.html#%7B%22message%22%3A%22If%20the%20following%20text%20is%20a%20quotation%2C%20mark%20it%20as%20a%20%3Cq%3E%20or%20%3Cblockquote%3E%20element%3A%20'%20Return%2C%20Jesus'%22%2C%22snippet%22%3A%22%3Cfont%20color%3D%5C%22%23000000%5C%22%20size%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22text_quoted_correctly%22%2C%22msgArgs%22%3A%5B%22'%20Return%2C%20Jesus'%22%5D%7D"
+        },
+        {
+            "ruleId": "text_sensory_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/font[2]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_position",
+            "message": "Confirm the word(s) 'Above' of the user instruction is used to indicate a logical rather than visual position",
+            "messageArgs": [
+                "Above"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2129,
+                "height": 178,
+                "width": 783
+            },
+            "snippet": "<font color=\"#000000\" size=\"0\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_sensory_misuse.html#%7B%22message%22%3A%22Confirm%20the%20word(s)%20'Above'%20of%20the%20user%20instruction%20is%20used%20to%20indicate%20a%20logical%20rather%20than%20visual%20position%22%2C%22snippet%22%3A%22%3Cfont%20color%3D%5C%22%23000000%5C%22%20size%3D%5C%220%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_position%22%2C%22ruleId%22%3A%22text_sensory_misuse%22%2C%22msgArgs%22%3A%5B%22Above%22%5D%7D"
+        }
+    ],
+    "numExecuted": 1384,
+    "ruleTime": 20,
+    "nls": {
+        "html_lang_valid": {
+            "0": "The default human language of the page must be valid and specified in accordance with BCP 47",
+            "Fail_1": "Specified 'lang' attribute does not include a valid primary language"
+        },
+        "html_lang_exists": {
+            "0": "Page must identify the default language of the document with a 'lang' attribute",
+            "Fail_3": "Page detected as HTML, but does not have a 'lang' attribute"
+        },
+        "html_skipnav_exists": {
+            "0": "Provide a way to bypass blocks of content that are repeated on multiple Web pages",
+            "Potential_1": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages"
+        },
+        "aria_content_in_landmark": {
+            "0": "All content must reside within an element with a landmark role",
+            "Fail_1": "Content is not within a landmark element"
+        },
+        "skip_main_exists": {
+            "0": "Pages must provide a way to skip directly to the main content",
+            "Fail_1": "The page does not provide a way to quickly navigate to the main content (ARIA \"main\" landmark or a skip link)"
+        },
+        "text_quoted_correctly": {
+            "0": "Quotations should be marked with <q> or <blockquote> elements",
+            "Potential_1": "If the following text is a quotation, mark it as a <q> or <blockquote> element: {0}"
+        },
+        "style_color_misuse": {
+            "0": "Combine color and descriptive markup to convey information",
+            "Potential_1": "Verify color is not used as the only visual means of conveying information"
+        },
+        "text_contrast_sufficient": {
+            "0": "The contrast ratio of text with its background must meet WCAG AA requirements",
+            "potential_graphic_background": "Verify the contrast ratio of the text against the lightest and the darkest colors of the background meets the WCAG AA minimum requirements for text of size {1}px and weight of {2}"
+        },
+        "table_headers_exists": {
+            "0": "Data table must identify headers",
+            "Fail_1": "Table has no headers identified"
+        },
+        "text_block_heading": {
+            "0": "Heading text should use a heading element or role",
+            "potential_heading": "Confirm this text '{0}' is used as a heading and if so, modify to use a heading element or role"
+        },
+        "heading_markup_misuse": {
+            "0": "Heading elements must not be used for presentation",
+            "Potential_1": "Verify that the heading element is a genuine heading"
+        },
+        "text_sensory_misuse": {
+            "0": "Instructions should be meaningful without relying solely on shape, size, or location words",
+            "potential_position": "Confirm the word(s) '{0}' of the user instruction is used to indicate a logical rather than visual position"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 99,
+            "elementsViolation": 13,
+            "elementsViolationReview": 23,
+            "violation": 16,
+            "potentialviolation": 13,
+            "recommendation": 83,
+            "potentialrecommendation": 0,
+            "manual": 1,
+            "pass": 1271
+        },
+        "scanTime": 73,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787514928524,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3EHeaven's%20Gate%20-%20How%20and%20When%20It%20May%20Be%20Entered%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%20bgcolor%3D%22%23000000%22%20background%3D%22img%2Ftile.jpg%22%20text%3D%22%2333ffcc%22%20link%3D%22%23cc99ff%22%20vlink%3D%22%2366cccc%22%20alink%3D%22%23ff0066%22%3E%20%0A%3Ccenter%3E%0A%3Cimg%20alt%3D%22Red%20Alert%20--%22%3E%0A%3Cbr%3E%0A%3Cfont%20size%3D%226%22%3E%3Cfont%20color%3D%22%23ff0000%22%3EHALE-BOPP%3C%2Ffont%3E%0A%3Cfont%20color%3D%22%2366ffff%22%3E%20Brings%20Closure%20to%3A%3C%2Ffont%3E%3C%2Ffont%3E%0A%0A%3Cimg%20align%3D%22center%22%20alt%3D%22Welcome%22%20to%3D%22%22%20heaven's%3D%22%22%20gate%3D%22%22%3E%0A%3Ca%20name%3D%22top%22%3E%3C%2Fa%3E%0A%3Cbr%3E%0A%3Ctable%20border%3D%220%22%20width%3D%2292%25%22%3E%3Ctbody%3E%3Ctr%3E%0A%3Ctd%3E%3Cbr%3E%3C%2Ftd%3E%3C%2Ftr%3E%3Ctr%3E%0A%3Ctd%3E%3Cfont%20size%3D%22%2B1%22%3EWhether%20Hale-Bopp%20has%20a%20%22companion%22%20or%20not%20is%20irrelevant%20from%20our%20perspective.%20However%2C%20its%20arrival%20is%20joyously%20very%20significant%20to%20us%20at%20%22Heaven's%20Gate.%22%20The%20%3Cstrong%3E%3Cem%3Ejoy%3C%2Fem%3E%3C%2Fstrong%3E%20is%20that%20our%20Older%20Member%20in%20the%20Evolutionary%20Level%20Above%20Human%20(the%20%22Kingdom%20of%20Heaven%22)%20has%20made%20it%20clear%20to%20us%20that%20Hale-Bopp's%20approach%20is%20the%20%22marker%22%20we've%20been%20waiting%20for%20--%20the%20time%20for%20the%20arrival%20of%20the%20spacecraft%20from%20the%20Level%20Above%20Human%20to%20take%20us%20home%20to%20%22Their%20World%22%20--%20in%20the%20literal%20Heavens.%20Our%2022%20years%20of%20classroom%20here%20on%20planet%20Earth%20is%20finally%20coming%20to%20conclusion%20--%20%22graduation%22%20from%20the%20Human%20Evolutionary%20Level.%20We%20are%20happily%20prepared%20to%20leave%20%22this%20world%22%20and%20go%20with%20Ti's%20crew.%0A%3Cp%3E%0AIf%20you%20study%20the%20material%20on%20this%20website%20you%20will%20hopefully%20understand%20our%20joy%20and%20what%20our%20purpose%20here%20on%20Earth%20has%20been.%20You%20may%20even%20find%20your%20%22boarding%20pass%22%20to%20leave%20with%20us%20during%20this%20brief%20%22window.%22%0A%3C%2Fp%3E%3C%2Ffont%3E%3Cp%3E%3Cfont%20size%3D%22%2B1%22%3E%0AWe%20are%20so%20very%20thankful%20that%20we%20have%20been%20recipients%20of%20this%20opportunity%20to%20prepare%20for%20membership%20in%20Their%20Kingdom%2C%20and%20to%20experience%20Their%20boundless%20Caring%20and%20Nurturing.%3C%2Ffont%3E%3C%2Fp%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3C%2Ftbody%3E%3C%2Ftable%3E%0A%3C%2Fcenter%3E%0A%3Cp%3E%0A%3C%2Fp%3E%3Ccenter%3E%0A%3Chr%20width%3D%2280%25%22%20size%3D%221%22%3E%0A%3Cfont%20size%3D%226%22%20color%3D%22%23ff0099%22%3E%3Cstrong%3EKeys%20or%20Bookmarks%20to%20Vital%20Information%0A%3Cbr%3E%0Aon%20Our%20Website%3C%2Fstrong%3E%3C%2Ffont%3E%0A%3Ca%20name%3D%22keys%22%3E%3C%2Fa%3E%0A%3Chr%20width%3D%2280%25%22%20size%3D%221%22%3E%0A%3Ctable%20border%3D%220%22%20cellpadding%3D%220%22%20width%3D%22100%25%22%3E%3Ctbody%3E%3Ctr%3E%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Fintro.htm%22%3E%0A%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Do's%20Intro%3A%20Purpose%20-%20Belief%22%3E%3C%2Fa%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Cstrong%3E%3Ca%20href%3D%22misc%2Fintro.htm%22%3EDo's%20Intro%3A%20%0AOur%20Purpose%20--%20The%20Simple%20Bottom%20Line%3C%2Fa%3E%3C%2Fstrong%3E%3C%2Ffont%3E%3Cstrong%3E%20%3Cfont%20size%3D%224%22%3E%0A%3Cfont%20color%3D%22%23ccffff%22%3E%3Cem%3E(an%20excerpt%20from%20our%20book%3C%2Fem%3E%20%3C%2Ffont%3E%0A%3Cfont%20color%3D%22%23ffff66%22%3EHEAVEN'S%20GATE%3C%2Ffont%3E%3Cfont%20color%3D%22%23ccffff%22%3E%20--%20see%20%0Abelow)%3C%2Ffont%3E%3C%2Ffont%3E%3C%2Fstrong%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%3Ctd%3E%3Ca%20href%3D%22misc%2F95upd96.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Statement%20by%20an%20E.T.%22%3E%3C%2Fa%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Cstrong%3E%3Ca%20href%3D%22misc%2F95upd96.htm%22%3EStatement%20by%20%0Aan%20E.T.%20Presently%20Incarnate%3C%2Fa%3E%3C%2Fstrong%3E%3C%2Ffont%3E%3Cstrong%3E%20%3Cfont%20size%3D%224%22%20color%3D%22%23ccffff%22%3E%3Cem%3E%0A(excerpt%20from%20our%20book)%3C%2Fem%3E%3C%2Ffont%3E%3C%2Fstrong%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Fovrview.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Overview%20of%20Present%20Mission%22%3E%3C%2Fa%3E%3Cbr%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Cstrong%3E%0A%3Ca%20href%3D%22misc%2Fovrview.htm%22%3EOverview%20of%20Present%20Mission%3C%2Fa%3E%3C%2Fstrong%3E%3C%2Ffont%3E%3Cstrong%3E%20%0A%3Cfont%20size%3D%224%22%20color%3D%22%23ccffff%22%3E%3Cem%3E(excerpt%20from%20our%20book%2C%20a%20student%20paper)%3C%2Fem%3E%0A%3C%2Ffont%3E%3C%2Fstrong%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Flastchnc.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Last%20Chance%20To%20Advance%20Beyond%20Human%22%3E%3C%2Fa%3E%0A%3Cbr%3E%3C%2Ftd%3E%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Cstrong%3E%0A%3Ca%20href%3D%22misc%2Flastchnc.htm%22%3ELast%20Chance%20To%20Advance%20Beyond%20Human%3C%2Fa%3E%0A%3C%2Fstrong%3E%3C%2Ffont%3E%3Cstrong%3E%20%0A%3Cfont%20size%3D%224%22%20color%3D%22%23ccffff%22%3E%3Cem%3E(excerpt%20from%20our%20book)%3C%2Fem%3E%3C%2Ffont%3E%3C%2Fstrong%3E%0A%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22book%2Fbook.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22To%20Access%20Our%20Book%3A%20%22%20heaven's%3D%22%22%20gate%22%3D%22%22%3E%3C%2Fa%3E%3Cbr%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%20color%3D%22%23ffff66%22%3E%3Cstrong%3ETo%20Access%20Our%20Book%20%0AOnline%20in%20its%20Entirety%3A%3Cbr%3E%0A%3Ca%20href%3D%22book%2Fbook.htm%22%3E%3Cem%3EHow%20and%20When%20%3C%2Fem%3E%3Cfont%20color%3D%22%23ffff66%22%3EHEAVEN'S%20%0AGATE%3C%2Ffont%3E%3Cem%3E%20May%20Be%20Entered%3C%2Fem%3E%3C%2Fa%3E%3Cbr%3E%0A%3C%2Fstrong%3E%3C%2Ffont%3E%3Cbr%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Flatest.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Transcripts%20of%202%20videos%22%3E%3C%2Fa%3E%3Cbr%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Ca%20href%3D%22misc%2Flatest.htm%22%3E%3Cstrong%3ETranscripts%20%20%0Aof%20Two%20Recent%20Videos%3C%2Fstrong%3E%3C%2Fa%3E%3C%2Ffont%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Fletter.htm%22%3E%0A%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Our%20Position%20Against%20Suicide%22%3E%3C%2Fa%3E%3Cbr%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Cstrong%3E%0A%3Ca%20href%3D%22misc%2Fletter.htm%22%3EOur%20Position%20Against%20Suicide%3C%2Fa%3E%0A%3C%2Fstrong%3E%3C%2Ffont%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Fmember.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22How%20a%20Member%20of%20the%20K.O.H.%20Might%20Appear%22%3E%3C%2Fa%3E%3Cbr%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Ca%20href%3D%22misc%2Fmember.htm%22%3E%3Cstrong%3EHow%20a%20Member%20of%20the%20Kingdom%20of%20Heaven%20Might%20Appear%3C%2Fstrong%3E%3C%2Fa%3E%3C%2Ffont%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Fexit.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Exit%20Statements%22%3E%3C%2Fa%3E%3Cbr%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Cstrong%3E%0A%3Ca%20href%3D%22misc%2Fexit.htm%22%3EEarth%20Exit%20Statements%20by%20Students%3C%2Fa%3E%3C%2Fstrong%3E%3C%2Ffont%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%0A%3Ctd%3E%3Ca%20href%3D%22misc%2Fpressrel.htm%22%3E%3Cimg%20hspace%3D%2225%22%20align%3D%22absmiddle%22%20border%3D%220%22%20alt%3D%22Exit%20Press%20Release%22%3E%3C%2Fa%3E%3Cbr%3E%3C%2Ftd%3E%0A%3Ctd%20valign%3D%22middle%22%3E%3Cfont%20size%3D%225%22%3E%3Cstrong%3E%0A%3Ca%20href%3D%22misc%2Fpressrel.htm%22%3EExit%20Press%20Release%3Cstrong%3E%3A%3C%2Fstrong%3E%3Cbr%3E%0A%22Away%20Team%22%20Returns%20to%20Level%20Above%20Human%3C%2Fa%3E%3C%2Fstrong%3E%3C%2Ffont%3E%3C%2Ftd%3E%0A%3C%2Ftr%3E%3Ctr%3E%0A%3C%2Ftr%3E%3C%2Ftbody%3E%3C%2Ftable%3E%0A%0A%3Cbr%3E%0A%3Chr%20width%3D%2285%25%22%20align%3D%22center%22%20size%3D%221%22%3E%0A%3Cfont%20size%3D%227%22%20color%3D%22%23ff0099%22%3E%0A%3C!---%0AVideos%2C%20Transcripts%2C%20and%20Our%20Book%0A---%3E%0ATo%20Order%20a%20Hard%20Copy%20of%20Our%20Book%0A%0A%3C%2Ffont%3E%0A%3Chr%20width%3D%2285%25%22%20align%3D%22center%22%20size%3D%221%22%3E%0A%3C%2Fcenter%3E%0A%3Cp%3E%0A%3Cfont%20size%3D%22%2B2%22%20color%3D%22%23ffcc66%22%3E%0AThe%20following%20materials%20are%20available%20through%20TELAH%20Services%3A%0A%3C%2Ffont%3E%0A%3C%2Fp%3E%3Cp%3E%0A%3Cfont%20size%3D%22%2B1%22%3EOne%20of%20our%20correspondents%20from%20Germany%20offered%20to%20translate%20%0Athe%20following%20two%20transcripts%20into%20German.%0A%3C%2Ffont%3E%0A%3C%2Fp%3E%3Cul%3E%0A%3Cli%3E%3Cfont%20size%3D%22%2B2%22%3E%3Cfont%20color%3D%22%23ccffff%22%3EVideotape%201%3A%3C%2Ffont%3E%20%0A%3Cem%3ELast%20Chance%20To%20Evacuate%20Earth%20Before%20It's%20%0ARecycled%3C%2Fem%3E%3Cfont%20color%3D%22%23ccffff%22%3E%3Cem%3E%3Cbr%3E%0A(Sept.%2029%2C%201996%20-%2070%20min.)%3C%2Fem%3E%3C%2Ffont%3E%3C%2Ffont%3E%0A%3C%2Fli%3E%3Cli%3E%3Cfont%20size%3D%22%2B2%22%3E%3Ca%20href%3D%22misc%2Fvt092996.htm%22%3ETranscript%20of%20videotape%201.%3C%2Fa%3E%20%0A%3Cfont%20color%3D%22%23000000%22%3E......%3C%2Ffont%3E%3C%2Ffont%3E%3Cfont%20size%3D%22%2B1%22%3E%0A%3Ca%20href%3D%22misc%2Fvg092996.htm%22%3E%3Cem%3EGerman%20translation%3C%2Fem%3E%3C%2Fa%3E%3C%2Ffont%3E%0A%3Cp%3E%0A%3C%2Fp%3E%3C%2Fli%3E%3Cli%3E%3Cfont%20size%3D%22%2B2%22%3E%3Cfont%20color%3D%22%23ccffff%22%3EVideotape%202%3A%3C%2Ffont%3E%20%0A%3Cem%3EPlanet%20Earth%20About%20To%20Be%20Recycled%20--%20Your%20Only%0AChance%20To%20Survive%20--%20Leave%20With%20Us%20%3C%2Fem%3E%3Cfont%20color%3D%22%23ccffff%22%3E%3Cem%3E%0A(Oct.%205%2C%201996%20-%2058%20min.)%3C%2Fem%3E%3C%2Ffont%3E%3C%2Ffont%3E%0A%3C%2Fli%3E%3Cli%3E%3Cfont%20size%3D%22%2B2%22%3E%3Ca%20href%3D%22misc%2Fvt100596.htm%22%3ETranscript%20of%20videotape%202.%3C%2Fa%3E%20%0A%3Cfont%20color%3D%22%23000000%22%3E......%3C%2Ffont%3E%3C%2Ffont%3E%3Cfont%20size%3D%22%2B1%22%3E%0A%3Ca%20href%3D%22misc%2Fvg100596.htm%22%3E%3Cem%3EGerman%20translation%3C%2Fem%3E%3C%2Fa%3E%3C%2Ffont%3E%0A%3Cp%3E%0A%3Ca%20name%3D%22book%22%3E%3C%2Fa%3E%0A%3C%2Fp%3E%3C%2Fli%3E%3Cli%3E%3Cfont%20size%3D%22%2B2%22%3EOur%20%3Ca%20href%3D%22book%2Fbook.htm%22%3EBook%3C%2Fa%3E%2C%20entitled%0A%3Cfont%20color%3D%22%23ccffff%22%3E%3Cem%3EHow%20and%20When%20%22Heaven's%20Gate%22%20May%20Be%20Entered%0A%3C%2Fem%3E%3C%2Ffont%3E%3Cem%3E%3Cbr%3E%0A(An%20Anthology%20%0Aof%20Our%20Materials).%3C%2Fem%3E%3C%2Ffont%3E%0A%3C%2Fli%3E%3C%2Ful%3E%0A%3Cp%3E%0A%3Ca%20name%3D%22telah%22%3E%3C%2Fa%3E%0A%3Cbr%3E%3Cimg%20align%3D%22right%22%20border%3D%220%22%20hspace%3D%2210%22%20alt%3D%22Saturn%20Rings%22%3E%0A%3Cstrong%3E%0A%3Cfont%20color%3D%22%23ffcc66%22%3EIf%20you%20would%20like%20to%20send%20for%20videotapes%2C%20%20%0Athere%20is%20no%20charge.%20If%20you%20would%20like%20to%20copy%20them%20and%20%0Areturn%20the%20originals%20to%20us%2C%20we%20will%20make%20%0Athem%20available%20to%20someone%20else.%20If%20you%20choose%20to%20assist%20%0Awith%20deferring%20our%20expenses%2C%20those%20funds%20would%20be%20reinvested%20towards%20%0Agetting%20this%20information%20out.%3C%2Ffont%3E%3C%2Fstrong%3E%3C%2Fp%3E%3Cp%3E%3Cstrong%3E%0A%0AThe%20transcripts%20of%20videotapes%201%20and%202%20can%20be%20%0A%3Ca%20href%3D%22misc%2Flatest.htm%22%3Eviewed%20online%3C%2Fa%3E%2C%20%0A%3Ca%20href%3D%22misc%2Ftrans.zip%22%3Edownloaded%3C%2Fa%3E%20%0Aor%20requested%20through%20TELAH%20Services.%3C%2Fstrong%3E%3C%2Fp%3E%3Cp%3E%3Cstrong%3E%0A%0A%3Cfont%20color%3D%22%23ccffff%22%3E%0AHard%20copy%20editions%20of%20the%20book%20may%20be%20ordered%20through%20TELAH%20Services%20%0Afor%20%2445%20US.%20This%20includes%20shipping%20and%20handling%2C%20via%20priority%20mail.%0A%3C%2Ffont%3E%3C%2Fstrong%3E%3C%2Fp%3E%3Cp%3E%3Cstrong%3E%3Cbr%3E%0A%3C%2Fstrong%3E%0A%0A%0A%3Cstrong%3E%3Cfont%20size%3D%224%22%3E%0ARequests%20For%20Materials%20Can%20Be%20Emailed%20To%3A%20%26nbsp%3B%0A%3Ca%20href%3D%22mailto%3Arep%40heavensgate.com%22%3E%20%0Arep%40heavensgate.com%3C%2Fa%3E%3C%2Ffont%3E%3C%2Fstrong%3E%3C%2Fp%3E%3Cp%3E%3Cstrong%3E%3Cfont%20size%3D%224%22%3E%0AOr%20Sent%20Via%20Postal%20Service%20To%3A%20%0A%3C%2Ffont%3E%3C%2Fstrong%3E%0A%3C%2Fp%3E%3Ccenter%3E%3Cfont%20color%3D%22%23ffcc66%22%20size%3D%224%22%3ETELAH%20Services%20%3Cbr%3E%0A%204757%20E.%20Greenway%20Rd.%20Ste.%20103-178%3Cbr%3E%0A%20Phoenix%2C%20AZ%20%20%2085032%3C%2Ffont%3E%3C%2Fcenter%3E%0A%20%0A%3Ca%20name%3D%22navbars%22%3E%3C%2Fa%3E%0A%3Ch3%3E%3Ccenter%3E%0A%7C%20%3Ca%20href%3D%22book%2Fbook.htm%22%3ETo%20Access%20Our%20Online%20Book%3C%2Fa%3E%20%0A%3Cfont%20color%3D%22%23ccffff%22%3EHow%20and%20When%20HEAVEN'S%20GATE%20May%20Be%20Entered%3C%2Ffont%3E%20%0A%7C%3Cbr%3E%0A%7C%20%3Ca%20href%3D%22misc%2Fintro.htm%22%3EDo's%20Intro%3A%20Purpose%20-%20Belief%3C%2Fa%3E%20%0A%7C%20%3Ca%20href%3D%22misc%2F95upd96.htm%22%3EStatement%20by%20an%20E.T.%20Presently%20Incarnate%3C%2Fa%3E%20%0A%7C%3Cbr%3E%0A%7C%20%3Ca%20href%3D%22misc%2Fvt092996.htm%22%3ELast%20Chance%20To%20Evacuate%20Earth%3C%2Fa%3E%20%0A%7C%20%3Ca%20href%3D%22misc%2Fvt100596.htm%22%3EPlanet%20About%20To%20Be%20Recycled%3C%2Fa%3E%20%0A%7C%3Cbr%3E%0A%7C%20%3Ca%20href%3D%22misc%2Fovrview.htm%22%3EOverview%20of%20Present%20Mission%3C%2Fa%3E%20%0A%7C%20%3Ca%20href%3D%22misc%2Flastchnc.htm%22%3ELast%20Chance%20To%20Advance%20Beyond%20Human%3C%2Fa%3E%20%0A%7C%3Cbr%3E%0A%7C%20%3Ca%20href%3D%22misc%2Fletter.htm%22%3EOur%20Position%20Against%20Suicide%3C%2Fa%3E%0A%7C%20%3Ca%20href%3D%22misc%2Fmember.htm%22%3EHow%20a%20Member%20of%20the%20Kingdom%20of%20Heaven%20Might%20%0AAppear%3C%2Fa%3E%20%0A%7C%3Cbr%3E%0A%7C%20%3Ca%20href%3D%22misc%2Flink.htm%22%3EConnecting%20Links%3C%2Fa%3E%20%0A%7C%20%3Ca%20href%3D%22misc%2Fsecure.htm%22%3EPrivacy%20Concerns%3C%2Fa%3E%20%0A%7C%3Cbr%3E%0A%7C%20%3Ca%20href%3D%22%23keys%22%3EBack%20to%20Bookmarks%3C%2Fa%3E%20%0A%7C%20%3Ca%20href%3D%22%23top%22%3ETop%20of%20this%20Homepage%3C%2Fa%3E%20%0A%7C%3C%2Fcenter%3E%3C%2Fh3%3E%0A%3C!----%0A%3Ccenter%3E%3Cimg%3E%3C%2Fcenter%3E%0A----%3E%0A%3Cfont%20size%3D%220%22%20color%3D%22%23000000%22%3EHeaven's%20Gate%20%0AHeaven's%20Gate%20Heaven's%20Gate%20Heaven's%20Gate%20Heaven's%20Gate%20Heaven's%20Gate%20%0AHeaven's%20Gate%20Heaven's%20Gate%20ufo%20ufo%20ufo%20ufo%20ufo%20ufo%20ufo%20ufo%20ufo%20ufo%20ufo%20ufo%20%0Aspace%20alien%20space%20alien%20space%20alien%20space%20alien%20space%20alien%20space%20alien%20%0Aspace%20alien%20space%20alien%20space%20alien%20space%20alien%20space%20alien%20space%20alien%20%0Aextraterrestrial%20extraterrestrial%20extraterrestrial%20extraterrestrial%20%0Aextraterrestrial%20extraterrestrial%20extraterrestrial%20extraterrestrial%20%0Aextraterrestrial%20extraterrestrial%20extraterrestrial%20extraterrestrial%20%0Aextraterrestrial%20extraterrestrial%20misinformation%20misinformation%20%0Amisinformation%20misinformation%20misinformation%20misinformation%20misinformation%20%0Amisinformation%20misinformation%20misinformation%20misinformation%20misinformation%20%0Afreedom%20%20freedom%20freedom%20freedom%20freedom%20freedom%20freedom%20freedom%20freedom%20%0Afreedom%20freedom%20freedom%20second%20coming%20second%20coming%20second%20coming%20second%20%0Acoming%20second%20coming%20second%20coming%20second%20coming%20second%20%20coming%20second%20%0Acoming%20second%20coming%20angels%20angels%20angels%20angels%20angels%20angels%20angels%20%0Aangels%20angels%20angels%20end%20end%20times%20times%20end%20times%20end%20times%20end%20times%20end%20%0Atimes%20end%20times%20end%20times%20end%20times%20end%20times%20end%20times%20%3C%2Ffont%3E%0A%3Cfont%20size%3D%220%22%20color%3D%22%23000000%22%3EKey%20Words%3A%20(for%20search%20engines)%20144%2C000%2C%20%0AAbductees%2C%20Agnostic%2C%20Alien%2C%20Allah%2C%20Alternative%2C%20Angels%2C%20Antichrist%2C%20%0AApocalypse%2C%20Armageddon%2C%20Ascension%2C%20Atheist%2C%20Awakening%2C%20Away%20Team%2C%20Beyond%20%0AHuman%2C%20Blasphemy%2C%20Boddhisattva%2C%20Book%20of%20Revelation%2C%20Buddha%2C%20Channeling%2C%20%0AChildren%20of%20God%2C%20Christ%2C%20Christ's%20Teachings%2C%20Consciousness%2C%20Contactees%2C%20%0ACorruption%2C%20Creation%2C%20Death%2C%20Discarnate%2C%20Discarnates%2C%20Disciple%2C%20Disciples%2C%20%0ADisinformation%2C%20Dying%2C%20Ecumenical%2C%20End%20of%20the%20Age%2C%20End%20of%20the%20World%2C%20%0AEternal%20Life%2C%20Eunuch%2C%20Evolution%2C%20Evolutionary%2C%20Extraterrestrial%2C%20Freedom%2C%20%0AFulfilling%20Prophecy%2C%20Genderless%2C%20Glorified%20Body%2C%20God%2C%20God's%20Children%2C%20God's%20%0AChosen%2C%20God's%20Heaven%2C%20God's%20Laws%2C%20God's%20Son%2C%20Guru%2C%20Harvest%20Time%2C%20He's%20Back%2C%20%0AHeaven%2C%20Heaven's%20Gate%2C%20Heavenly%20Kingdom%2C%20Higher%20Consciousness%2C%20His%20Church%2C%20%0AHuman%20Metamorphosis%2C%20Human%20Spirit%2C%20Implant%2C%20Incarnation%2C%20Interfaith%2C%20Jesus%2C%20%0AJesus'%20Return%2C%20Jesus'%20Teaching%2C%20Kingdom%20of%20God%2C%20Kingdom%20of%20Heaven%2C%20Krishna%20%0AConsciousness%2C%20Lamb%20of%20God%2C%20Last%20Days%2C%20Level%20Above%20Human%2C%20Life%20After%20Death%2C%20%0ALuciferian%2C%20Luciferians%2C%20Meditation%2C%20Members%20of%20the%20Next%20Level%2C%20Messiah%2C%20%0AMetamorphosis%2C%20Metaphysical%2C%20Millennium%2C%20Misinformation%2C%20Mothership%2C%20Mystic%2C%20%0ANext%20Level%2C%20Non%20Perishable%2C%20Non%20Temporal%2C%20Older%20Member%2C%20Our%20Lords%20Return%2C%20%0AOut%20of%20Body%20Experience%2C%20Overcomers%2C%20Overcoming%2C%20Past%20Lives%2C%20Prophecy%2C%20%0AProphecy%20Fulfillment%2C%20Rapture%2C%20Reactive%20Mind%2C%20Recycling%20the%20Planet%2C%20%0AReincarnation%2C%20Religion%2C%20Resurrection%2C%20Revelations%2C%20Saved%2C%20Second%20Coming%2C%20%0ASoul%2C%20Space%20Alien%2C%20Spacecraft%2C%20Spirit%2C%20Spirit%20Filled%2C%20Spirit%20Guide%2C%20%0ASpiritual%2C%20Spiritual%20Awakening%2C%20Star%20People%2C%20Super%20Natural%2C%20Telepathy%2C%20%0AThe%20Remnant%2C%20The%20Two%2C%20Theosophy%2C%20Ti%20and%20Do%2C%20Truth%2C%20Two%20Witnesses%2C%20UFO%2C%20%0AVirginity%2C%20Walk-ins%2C%20Yahweh%2C%20Yeshua%2C%20Yoda%2C%20Yoga%2C%3C%2Ffont%3E%0A%0A%3Cdiv%20id%3D%22linkbyme%22%20style%3D%22display%3A%20none%3B%22%3E%3Cli%3E%3Ca%20href%3D%22http%3A%2F%2Fwww.heavensgate.com%2Fimg%2Findex.asp%3Findex%3Dbogner-ski-wear-11sa.php%22%3Ebogner%20ski%20wear%3C%2Fa%3E%3C%2Fli%3E%3C%2Fdiv%3E%0A%0A%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "06ac78ed-82b2-4569-b07f-b92cd2d170f4",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "www.heavensgate.com"
+}

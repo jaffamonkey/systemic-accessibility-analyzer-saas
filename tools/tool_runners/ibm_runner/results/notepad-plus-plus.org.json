@@ -1,0 +1,198 @@
+{
+    "results": [
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/a[1]",
+                "aria": "/document[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 18,
+                "width": 95
+            },
+            "snippet": "<a href=\"#main\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%23main%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/header[1]/div[1]/div[1]/a[1]",
+                "aria": "/document[1]/banner[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 27,
+                "height": 18,
+                "width": 0
+            },
+            "snippet": "<a aria-label=\"Notepad++ home page\" href=\"/\" class=\"logo\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20aria-label%3D%5C%22Notepad%2B%2B%20home%20page%5C%22%20href%3D%5C%22%2F%5C%22%20class%3D%5C%22logo%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/header[1]/div[1]/div[2]/div[1]/span[1]/span[1]/a[1]",
+                "aria": "/document[1]/banner[1]/link[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7861,
+                "height": 18,
+                "width": 116
+            },
+            "snippet": "<a rel=\"noopener sponsored\" target=\"_blank\" class=\"carbon-img\" href=\"https://srv.carbonads.net/ads/click/x/GTND427YCABDV2JWC6YLYKQUFTSITKQJCTYI4Z3JCAADK537F67DEKQKCABDVK3LC67IVK7JCT7IK53LCYBDKKJKC6SIE27WCE7I6K3EHJNCLSIZ\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20rel%3D%5C%22noopener%20sponsored%5C%22%20target%3D%5C%22_blank%5C%22%20class%3D%5C%22carbon-img%5C%22%20href%3D%5C%22https%3A%2F%2Fsrv.carbonads.net%2Fads%2Fclick%2Fx%2FGTND427YCABDV2JWC6YLYKQUFTSITKQJCTYI4Z3JCAADK537F67DEKQKCABDVK3LC67IVK7JCT7IK53LCYBDKKJKC6SIE27WCE7I6K3EHJNCLSIZ%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_sensory_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/div[1]/div[1]/main[1]/p[2]",
+                "aria": "/document[1]/main[1]/paragraph[2]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_other",
+            "message": "Confirm the user instruction is still understandable without the word(s) 'smaller, size'",
+            "messageArgs": [
+                "smaller, size"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8050,
+                "height": 74,
+                "width": 784
+            },
+            "snippet": "<p>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_sensory_misuse.html#%7B%22message%22%3A%22Confirm%20the%20user%20instruction%20is%20still%20understandable%20without%20the%20word(s)%20'smaller%2C%20size'%22%2C%22snippet%22%3A%22%3Cp%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_other%22%2C%22ruleId%22%3A%22text_sensory_misuse%22%2C%22msgArgs%22%3A%5B%22smaller%2C%20size%22%5D%7D"
+        },
+        {
+            "ruleId": "input_label_after",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/div[1]/div[1]/footer[1]/div[1]/label[1]/input[1]",
+                "aria": "/document[1]/contentinfo[1]/checkbox[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Checkbox or radio button is nested in label, so label is not after the input control",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 92,
+                "top": 8212,
+                "height": 13,
+                "width": 13
+            },
+            "snippet": "<input class=\"vh\" id=\"themer\" type=\"checkbox\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_after.html#%7B%22message%22%3A%22Checkbox%20or%20radio%20button%20is%20nested%20in%20label%2C%20so%20label%20is%20not%20after%20the%20input%20control%22%2C%22snippet%22%3A%22%3Cinput%20class%3D%5C%22vh%5C%22%20id%3D%5C%22themer%5C%22%20type%3D%5C%22checkbox%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22input_label_after%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 563,
+    "ruleTime": 7,
+    "nls": {
+        "aria_content_in_landmark": {
+            "0": "All content must reside within an element with a landmark role",
+            "Fail_1": "Content is not within a landmark element"
+        },
+        "element_tabbable_unobscured": {
+            "0": "When an element receives focus, it is not entirely covered by other content",
+            "potential_obscured": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus"
+        },
+        "element_tabbable_visible": {
+            "0": "A tabbable element should be visible on the screen when it has keyboard focus",
+            "potential_visible": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus"
+        },
+        "text_sensory_misuse": {
+            "0": "Instructions should be meaningful without relying solely on shape, size, or location words",
+            "potential_other": "Confirm the user instruction is still understandable without the word(s) '{0}'"
+        },
+        "input_label_after": {
+            "0": "Checkboxes and radio buttons must have a label after the input control",
+            "Fail_1": "Checkbox or radio button is nested in label, so label is not after the input control"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 11,
+            "elementsViolation": 2,
+            "elementsViolationReview": 5,
+            "violation": 2,
+            "potentialviolation": 3,
+            "recommendation": 4,
+            "potentialrecommendation": 3,
+            "manual": 0,
+            "pass": 551
+        },
+        "scanTime": 27,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787443580443,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3ENotepad%2B%2B%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%3E%0A%20%20%20%20%3Ca%20href%3D%22%23main%22%3Eskip%20to%20content%3C%2Fa%3E%0A%20%20%20%20%3Csvg%20style%3D%22display%3A%20none%22%3E%0A%20%20%3Csymbol%20id%3D%22bookmark%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%3Cg%20transform%3D%22translate(2266%203206.2)%22%3E%0A%20%20%20%20%3Cpath%20style%3D%22stroke%3AcurrentColor%3Bstroke-width%3A3.2637%3Bfill%3Anone%22%20d%3D%22m-2262.2-3203.4-.2331%2042.195%2016.319-16.318%2016.318%2016.318.2331-42.428z%22%3E%3C%2Fpath%3E%0A%20%20%20%3C%2Fg%3E%0A%20%20%3C%2Fsymbol%3E%0A%0A%20%20%3Csymbol%20id%3D%22w3c%22%20viewBox%3D%220%200%20127.09899%2067.763%22%3E%0A%20%20%20%3Ctext%20font-size%3D%2283%22%20style%3D%22font-size%3A83px%3Bfont-family%3ATrebuchet%3Bletter-spacing%3A-12%3Bfill-opacity%3A0%22%20letter-spacing%3D%22-12%22%20y%3D%2267.609352%22%20x%3D%22-26.782778%22%3EW3C%3C%2Ftext%3E%0A%20%20%20%3Ctext%20font-size%3D%2283%22%20style%3D%22font-size%3A83px%3Bfont-weight%3Abold%3Bfont-family%3ATrebuchet%3Bfill-opacity%3A0%22%20y%3D%2267.609352%22%20x%3D%22153.21722%22%20font-weight%3D%22bold%22%3ESVG%3C%2Ftext%3E%0A%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%3Bimage-rendering%3AoptimizeQuality%3Bshape-rendering%3AgeometricPrecision%22%20d%3D%22m33.695.377%2012.062%2041.016%2012.067-41.016h8.731l-19.968%2067.386h-.831l-12.48-41.759-12.479%2041.759h-.832l-19.965-67.386h8.736l12.061%2041.016%208.154-27.618-3.993-13.397h8.737z%22%3E%3C%2Fpath%3E%0A%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%3Bimage-rendering%3AoptimizeQuality%3Bshape-rendering%3AgeometricPrecision%22%20d%3D%22m91.355%2046.132c0%206.104-1.624%2011.234-4.862%2015.394-3.248%204.158-7.45%206.237-12.607%206.237-3.882%200-7.263-1.238-10.148-3.702-2.885-2.47-5.02-5.812-6.406-10.022l6.82-2.829c1.001%202.552%202.317%204.562%203.953%206.028%201.636%201.469%203.56%202.207%205.781%202.207%202.329%200%204.3-1.306%205.909-3.911%201.609-2.606%202.411-5.738%202.411-9.401%200-4.049-.861-7.179-2.582-9.399-1.995-2.604-5.129-3.912-9.397-3.912h-3.327v-3.991l11.646-20.133h-14.062l-3.911%206.655h-2.493v-14.976h32.441v4.075l-12.31%2021.217c4.324%201.385%207.596%203.911%209.815%207.571%202.22%203.659%203.329%207.953%203.329%2012.892z%22%3E%3C%2Fpath%3E%0A%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%3Bimage-rendering%3AoptimizeQuality%3Bshape-rendering%3AgeometricPrecision%22%20d%3D%22m125.21%200%201.414%208.6-5.008%209.583s-1.924-4.064-5.117-6.314c-2.693-1.899-4.447-2.309-7.186-1.746-3.527.73-7.516%204.938-9.258%2010.13-2.084%206.21-2.104%209.218-2.178%2011.978-.115%204.428.58%207.043.58%207.043s-3.04-5.626-3.011-13.866c.018-5.882.947-11.218%203.666-16.479%202.404-4.627%205.954-7.404%209.114-7.728%203.264-.343%205.848%201.229%207.841%202.938%202.089%201.788%204.213%205.698%204.213%205.698l4.94-9.837z%22%3E%3C%2Fpath%3E%0A%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%3Bimage-rendering%3AoptimizeQuality%3Bshape-rendering%3AgeometricPrecision%22%20d%3D%22m125.82%2048.674s-2.208%203.957-3.589%205.48c-1.379%201.524-3.849%204.209-6.896%205.555-3.049%201.343-4.646%201.598-7.661%201.306-3.01-.29-5.807-2.032-6.786-2.764-.979-.722-3.486-2.864-4.897-4.854-1.42-2-3.634-5.995-3.634-5.995s1.233%204.001%202.007%205.699c.442.977%201.81%203.965%203.749%206.572%201.805%202.425%205.315%206.604%2010.652%207.545%205.336.945%209.002-1.449%209.907-2.031.907-.578%202.819-2.178%204.032-3.475%201.264-1.351%202.459-3.079%203.116-4.108.487-.758%201.276-2.286%201.276-2.286l-1.276-6.644z%22%3E%3C%2Fpath%3E%0A%20%20%3C%2Fsymbol%3E%0A%0A%20%20%3Csymbol%20id%3D%22tag%22%20viewBox%3D%220%200%20177.16535%20177.16535%22%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(0%20-875.2)%22%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22fill-rule%3Aevenodd%3Bstroke-width%3A0%3Bfill%3AcurrentColor%22%20d%3D%22m159.9%20894.3-68.79%208.5872-75.42%2077.336%2061.931%2060.397%2075.429-76.565%206.8495-69.755zm-31.412%2031.835a10.813%2010.813%200%200%201%201.8443%202.247%2010.813%2010.813%200%200%201%20-3.5174%2014.872l-.0445.0275a10.813%2010.813%200%200%201%20-14.86%20-3.5714%2010.813%2010.813%200%200%201%203.5563%20-14.863%2010.813%2010.813%200%200%201%2013.022%201.2884z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%3C%2Fsymbol%3E%0A%0A%20%20%3Csymbol%20id%3D%22balloon%22%20viewBox%3D%220%200%20141.73228%20177.16535%22%3E%0A%20%20%20%3Cg%20transform%3D%22translate(0%20-875.2)%22%3E%0A%20%20%20%20%3Cg%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%22%20d%3D%22m68.156%20882.83-.88753%201.4269c-4.9564%207.9666-6.3764%2017.321-5.6731%2037.378.36584%2010.437%201.1246%2023.51%201.6874%2029.062.38895%203.8372%203.8278%2032.454%204.6105%2038.459%204.6694-.24176%209.2946.2879%2014.377%201.481%201.2359-3.2937%205.2496-13.088%208.886-21.623%206.249-14.668%208.4128-21.264%2010.253-31.252%201.2464-6.7626%201.6341-12.156%201.4204-19.764-.36325-12.93-2.1234-19.487-6.9377-25.843-2.0833-2.7507-6.9865-7.6112-7.9127-7.8436-.79716-.20019-6.6946-1.0922-6.7755-1.0248-.02213.0182-5.0006-.41858-7.5248-.22808l-2.149-.22808h-3.3738z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%22%20d%3D%22m61.915%20883.28-3.2484.4497c-1.7863.24724-3.5182.53481-3.8494.63994-2.4751.33811-4.7267.86957-6.7777%201.5696-.28598%200-1.0254.20146-2.3695.58589-5.0418%201.4418-6.6374%202.2604-8.2567%204.2364-6.281%207.6657-11.457%2018.43-12.932%2026.891-1.4667%208.4111.71353%2022.583%205.0764%2032.996%203.8064%209.0852%2013.569%2025.149%2022.801%2037.517%201.3741%201.841%202.1708%202.9286%202.4712%203.5792%203.5437-1.1699%206.8496-1.9336%2010.082-2.3263-1.3569-5.7831-4.6968-21.86-6.8361-33.002-.92884-4.8368-2.4692-14.322-3.2452-19.991-.68557-5.0083-.77707-6.9534-.74159-15.791.04316-10.803.41822-16.162%201.5026-21.503%201.4593-5.9026%203.3494-11.077%206.3247-15.852z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%22%20d%3D%22m94.499%20885.78c-.10214-.0109-.13691%200-.0907.0409.16033.13489%201.329%201.0675%202.5976%202.0723%206.7003%205.307%2011.273%2014.568%2012.658%2025.638.52519%204.1949.24765%2014.361-.5059%2018.523-2.4775%2013.684-9.7807%2032.345-20.944%2053.519l-3.0559%205.7971c2.8082.76579%205.7915%201.727%208.9926%202.8441%2011.562-11.691%2018.349-19.678%2024.129-28.394%207.8992-11.913%2011.132-20.234%2012.24-31.518.98442-10.02-1.5579-20.876-6.7799-28.959-.2758-.4269-.57803-.86856-.89617-1.3166-3.247-6.13-9.752-12.053-21.264-16.131-2.3687-.86369-6.3657-2.0433-7.0802-2.1166z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%22%20d%3D%22m32.52%20892.22c-.20090-.13016-1.4606.81389-3.9132%202.7457-11.486%209.0476-17.632%2024.186-16.078%2039.61.79699%207.9138%202.4066%2013.505%205.9184%2020.562%205.8577%2011.77%2014.749%2023.219%2030.087%2038.74.05838.059.12188.1244.18052.1838%201.3166-.5556%202.5965-1.0618%203.8429-1.5199-.66408-.32448-1.4608-1.3297-3.8116-4.4602-5.0951-6.785-8.7512-11.962-13.051-18.486-5.1379-7.7948-5.0097-7.5894-8.0586-13.054-6.2097-11.13-8.2674-17.725-8.6014-27.563-.21552-6.3494.13041-9.2733%201.775-14.987%202.1832-7.5849%203.9273-10.986%209.2693-18.07%201.7839-2.3656%202.6418-3.57%202.4409-3.7003z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22fill%3AcurrentColor%22%20d%3D%22m69.133%20992.37c-6.2405.0309-12.635.76718-19.554%202.5706%204.6956%204.7759%209.935%2010.258%2012.05%2012.625l4.1272%204.6202h11.493l3.964-4.4516c2.0962-2.3541%207.4804-7.9845%2012.201-12.768-8.378-1.4975-16.207-2.6353-24.281-2.5955z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Crect%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20ry%3D%222.0328%22%20height%3D%2227.746%22%20width%3D%2222.766%22%20y%3D%221017.7%22%20x%3D%2260.201%22%3E%3C%2Frect%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%3C%2Fg%3E%0A%20%20%3C%2Fsymbol%3E%0A%0A%20%20%3Csymbol%20id%3D%22info%22%20viewBox%3D%220%200%2041.667%2041.667%22%3E%0A%20%20%20%3Cg%20transform%3D%22translate(-37.035%20-1004.6)%22%3E%0A%20%20%20%20%3Cpath%20style%3D%22stroke-linejoin%3Around%3Bstroke%3AcurrentColor%3Bstroke-linecap%3Around%3Bstroke-width%3A3.728%3Bfill%3Anone%22%20d%3D%22m76.25%201030.2a18.968%2018.968%200%200%201%20-23.037%2013.709%2018.968%2018.968%200%200%201%20-13.738%20-23.019%2018.968%2018.968%200%200%201%2023.001%20-13.768%2018.968%2018.968%200%200%201%2013.798%2022.984%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cg%20transform%3D%22matrix(1.1146%200%200%201.1146%20-26.276%20-124.92)%22%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22stroke%3AcurrentColor%3Bstroke-linecap%3Around%3Bstroke-width%3A3.728%3Bfill%3Anone%22%20d%3D%22m75.491%201039.5v-8.7472%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20transform%3D%22scale(-1)%22%20d%3D%22m-73.193-1024.5a2.3719%202.3719%200%200%201%20-2.8807%201.7142%202.3719%202.3719%200%200%201%20-1.718%20-2.8785%202.3719%202.3719%200%200%201%202.8763%20-1.7217%202.3719%202.3719%200%200%201%201.7254%202.8741%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%3C%2Fg%3E%0A%20%20%3C%2Fsymbol%3E%0A%0A%20%20%3Csymbol%20id%3D%22warning%22%20viewBox%3D%220%200%2048.430474%2041.646302%22%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(-1.1273%20-1010.2)%22%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22stroke-linejoin%3Around%3Bstroke%3AcurrentColor%3Bstroke-linecap%3Around%3Bstroke-width%3A4.151%3Bfill%3Anone%22%20d%3D%22m25.343%201012.3-22.14%2037.496h44.28z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22stroke%3AcurrentColor%3Bstroke-linecap%3Around%3Bstroke-width%3A4.1512%3Bfill%3Anone%22%20d%3D%22m25.54%201027.7v8.7472%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20d%3D%22m27.839%201042.8a2.3719%202.3719%200%200%201%20-2.8807%201.7143%202.3719%202.3719%200%200%201%20-1.718%20-2.8785%202.3719%202.3719%200%200%201%202.8763%20-1.7217%202.3719%202.3719%200%200%201%201.7254%202.8741%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%3C%2Fsymbol%3E%0A%0A%20%20%3Csymbol%20id%3D%22menu%22%20viewBox%3D%220%200%2050%2050%22%3E%0A%20%20%20%20%20%3Crect%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20height%3D%2210%22%20width%3D%2250%22%20y%3D%220%22%20x%3D%220%22%3E%3C%2Frect%3E%0A%20%20%20%20%20%3Crect%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20height%3D%2210%22%20width%3D%2250%22%20y%3D%2220%22%20x%3D%220%22%3E%3C%2Frect%3E%0A%20%20%20%20%20%3Crect%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20height%3D%2210%22%20width%3D%2250%22%20y%3D%2240%22%20x%3D%220%22%3E%3C%2Frect%3E%0A%20%20%20%3C%2Fsymbol%3E%0A%0A%20%20%20%3Csymbol%20id%3D%22link%22%20viewBox%3D%220%200%2050%2050%22%3E%0A%20%20%20%20%3Cg%20transform%3D%22translate(0%20-1002.4)%22%3E%0A%20%20%20%20%20%3Cg%20transform%3D%22matrix(.095670%200%200%20.095670%202.3233%201004.9)%22%3E%0A%20%20%20%20%20%20%3Cg%3E%0A%20%20%20%20%20%20%20%3Cpath%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20d%3D%22m452.84%20192.9-128.65%20128.65c-35.535%2035.54-93.108%2035.54-128.65%200l-42.881-42.886%2042.881-42.876%2042.884%2042.876c11.845%2011.822%2031.064%2011.846%2042.886%200l128.64-128.64c11.816-11.831%2011.816-31.066%200-42.9l-42.881-42.881c-11.822-11.814-31.064-11.814-42.887%200l-45.928%2045.936c-21.292-12.531-45.491-17.905-69.449-16.291l72.501-72.526c35.535-35.521%2093.136-35.521%20128.64%200l42.886%2042.881c35.535%2035.523%2035.535%2093.141-.001%20128.66zm-254.28%20168.51-45.903%2045.9c-11.845%2011.846-31.064%2011.817-42.881%200l-42.884-42.881c-11.845-11.821-11.845-31.041%200-42.886l128.65-128.65c11.819-11.814%2031.069-11.814%2042.884%200l42.886%2042.886%2042.876-42.886-42.876-42.881c-35.54-35.521-93.113-35.521-128.65%200l-128.65%20128.64c-35.538%2035.545-35.538%2093.146%200%20128.65l42.883%2042.882c35.51%2035.54%2093.11%2035.54%20128.65%200l72.496-72.499c-23.956%201.597-48.092-3.784-69.474-16.283z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%20%3C%2Fg%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%3C%2Fsymbol%3E%0A%0A%20%20%3Csymbol%20id%3D%22doc%22%20viewBox%3D%220%200%2035%2045%22%3E%0A%20%20%20%3Cg%20transform%3D%22translate(-147.53%20-539.83)%22%3E%0A%20%20%20%20%3Cpath%20style%3D%22stroke%3AcurrentColor%3Bstroke-width%3A2.4501%3Bfill%3Anone%22%20d%3D%22m149.38%20542.67v39.194h31.354v-39.194z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cg%20style%3D%22stroke-width%3A25%22%20transform%3D%22matrix(.098003%200%200%20.098003%20133.69%20525.96)%22%3E%0A%20%20%20%20%20%3Cpath%20d%3D%22m220%20252.36h200%22%20style%3D%22stroke%3AcurrentColor%3Bstroke-width%3A25%3Bfill%3Anone%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20style%3D%22stroke%3AcurrentColor%3Bstroke-width%3A25%3Bfill%3Anone%22%20d%3D%22m220%20409.95h200%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20d%3D%22m220%20488.74h200%22%20style%3D%22stroke%3AcurrentColor%3Bstroke-width%3A25%3Bfill%3Anone%22%3E%3C%2Fpath%3E%0A%20%20%20%20%20%3Cpath%20d%3D%22m220%20331.15h200%22%20style%3D%22stroke%3AcurrentColor%3Bstroke-width%3A25%3Bfill%3Anone%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3C%2Fg%3E%0A%20%20%20%3C%2Fg%3E%0A%20%3C%2Fsymbol%3E%0A%0A%20%3Csymbol%20id%3D%22tick%22%20viewBox%3D%220%200%20177.16535%20177.16535%22%3E%0A%20%20%3Cg%20transform%3D%22translate(0%20-875.2)%22%3E%0A%20%20%20%3Crect%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20transform%3D%22rotate(30)%22%20height%3D%22155%22%20width%3D%2240%22%20y%3D%22702.99%22%20x%3D%22556.82%22%3E%3C%2Frect%3E%0A%20%20%20%3Crect%20style%3D%22stroke-width%3A0%3Bfill%3AcurrentColor%22%20transform%3D%22rotate(30)%22%20height%3D%2240%22%20width%3D%2290.404%22%20y%3D%22817.99%22%20x%3D%22506.42%22%3E%3C%2Frect%3E%0A%20%20%3C%2Fg%3E%0A%20%3C%2Fsymbol%3E%0A%3C%2Fsvg%3E%0A%0A%20%20%20%20%3Cdiv%20class%3D%22wrapper%22%3E%0A%20%20%20%20%20%20%3Cheader%20class%3D%22intro-and-nav%22%20role%3D%22banner%22%3E%0A%20%20%3Cdiv%3E%0A%20%20%20%20%3Cdiv%20class%3D%22intro%22%3E%0A%20%20%20%20%20%20%3Ca%20class%3D%22logo%22%20href%3D%22%2F%22%20aria-label%3D%22Notepad%2B%2B%20home%20page%22%3E%0A%20%20%20%20%20%20%20%20%3Cimg%20alt%3D%22%22%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%3Cp%20class%3D%22library-desc%22%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2Fdownloads%2Fv8.9.7%2F%22%3E%3Cstrong%3ECurrent%20Version%208.9.7%3C%2Fstrong%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%3C%2Fp%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%3Cnav%20id%3D%22patterns-nav%22%20class%3D%22patterns%22%20role%3D%22navigation%22%3E%0A%20%20%3Ch2%20class%3D%22vh%22%3EMain%20navigation%3C%2Fh2%3E%0A%20%20%3Cbutton%20id%3D%22menu-button%22%20aria-expanded%3D%22false%22%3E%0A%20%20%20%20%3Csvg%20viewBox%3D%220%200%2050%2050%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%0A%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23menu%22%3E%3C%2Fuse%3E%0A%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20Menu%0A%20%20%3C%2Fbutton%3E%0A%20%20%0A%20%20%3Cul%20id%3D%22patterns-list%22%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2F%22%20aria-current%3D%22page%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3EHome%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fdownloads%2F%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3EDownload%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fnews%2F%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3ENews%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fonline-help%2F%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3EOnline%20Help%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fresources%2F%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3EResources%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Findex.xml%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3ERSS%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fdonate%2F%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3EDonate%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%20%20%3Cli%20class%3D%22pattern%22%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fauthor%2F%22%3E%0A%20%20%20%20%20%20%20%20%3Csvg%20class%3D%22bookmark-icon%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%20viewBox%3D%220%200%2040%2050%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cuse%20xlink%3Ahref%3D%22%23bookmark%22%3E%3C%2Fuse%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22text%22%3EAuthor%3C%2Fspan%3E%0A%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%3C%2Fli%3E%0A%20%20%0A%20%20%3C%2Ful%3E%0A%3C%2Fnav%3E%0A%0A%3Cdiv%20id%3D%22carbon-block%22%3E%3Cdiv%20id%3D%22carbonads%22%3E%3Cspan%3E%0A%0A%3Cspan%20class%3D%22carbon-wrap%22%3E%0A%09%3Ca%20href%3D%22https%3A%2F%2Fsrv.carbonads.net%2Fads%2Fclick%2Fx%2FGTND427YCABDV2JWC6YLYKQUFTSITKQJCTYI4Z3JCAADK537F67DEKQKCABDVK3LC67IVK7JCT7IK53LCYBDKKJKC6SIE27WCE7I6K3EHJNCLSIZ%22%20class%3D%22carbon-img%22%20target%3D%22_blank%22%20rel%3D%22noopener%20sponsored%22%3E%0A%09%09%3Cimg%20alt%3D%22ads%20via%20Carbon%22%20border%3D%220%22%20height%3D%22100%22%20width%3D%22130%22%20data-statview%3D%22https%3A%2F%2Fsrv.carbonads.net%2Fads%2Fviewable%2Fx%2FGTND427YCABDV2JWC6YLYKQUFTSITKQJCTYI4Z3JCAADK537F67DEKQKCABDVK3LC67IVK7JCT7IK53LCYBDKKJKC6SIE27WCE7I6K3EHJSCL7ZUKHJCY7V%3Fsegment%3Dplacement%3Anotepad-plus-plusorg%22%3E%0A%09%3C%2Fa%3E%0A%09%3Ca%20href%3D%22https%3A%2F%2Fsrv.carbonads.net%2Fads%2Fclick%2Fx%2FGTND427YCABDV2JWC6YLYKQUFTSITKQJCTYI4Z3JCAADK537F67DEKQKCABDVK3LC67IVK7JCT7IK53LCYBDKKJKC6SIE27WCE7I6K3EHJNCLSIZ%22%20class%3D%22carbon-text%22%20target%3D%22_blank%22%20rel%3D%22noopener%20sponsored%22%3E%0A%09%09Sovereign%20cloud%20with%20no%20lock-in%20or%20egress%20fees.%20Scale%20with%20fair%20pricing%2C%20built-in%20security%20%26amp%3B%20private%20networking.%0A%09%3C%2Fa%3E%0A%3C%2Fspan%3E%0A%3Ca%20href%3D%22http%3A%2F%2Fcarbonads.net%2F%3Futm_source%3Dnotepad-plus-plusorg%26amp%3Butm_medium%3Dad_via_link%26amp%3Butm_campaign%3Din_unit%26amp%3Butm_term%3Dcarbon%22%20class%3D%22carbon-poweredby%22%20target%3D%22_blank%22%20rel%3D%22noopener%20sponsored%22%3Eads%20via%20Carbon%3C%2Fa%3E%0A%3Cdiv%20class%3D%22carbon-pixels%22%20style%3D%22display%3A%20none%3B%22%3E%3Cimg%20border%3D%220%22%20height%3D%221%22%20width%3D%221%22%20alt%3D%22ads%20via%20Carbon%22%20style%3D%22display%3A%20none%3B%22%3E%3C%2Fdiv%3E%3C%2Fspan%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%0A%0A%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fheader%3E%0A%20%20%20%20%20%20%3Cdiv%20class%3D%22main-and-footer%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%0A%20%20%3Cmain%20id%3D%22main%22%3E%0A%20%20%20%20%3Ch1%3EWhat%20is%20Notepad%2B%2B%3C%2Fh1%3E%0A%20%20%20%20%3Cp%3ENotepad%2B%2B%20is%20a%20free%20(as%20in%20%E2%80%9Cfree%20speech%E2%80%9D%20and%20also%20as%20in%20%E2%80%9Cfree%20beer%E2%80%9D)%20source%20code%20editor%20and%20Notepad%20replacement%20that%20supports%20several%20programming%20languages.%20Running%20in%20the%20MS%20Windows%20environment%2C%20its%20use%20is%20governed%20by%20%3Ca%20href%3D%22https%3A%2F%2Fwww.gnu.org%2Flicenses%2Fold-licenses%2Fgpl-2.0.html%22%3EGNU%20General%20Public%20License%3C%2Fa%3E.%3C%2Fp%3E%0A%0A%3Cp%3EBased%20on%20the%20powerful%20editing%20component%20%3Ca%20href%3D%22https%3A%2F%2Fwww.scintilla.org%2F%22%3EScintilla%3C%2Fa%3E%2C%20Notepad%2B%2B%20is%20written%20in%20C%2B%2B%20and%20uses%20pure%20Win32%20API%20and%20STL%20which%20ensures%20a%20higher%20execution%20speed%20and%20smaller%20program%20size.%20By%20optimizing%20as%20many%20routines%20as%20possible%20without%20losing%20user%20friendliness%2C%20Notepad%2B%2B%20is%20trying%20to%20reduce%20the%20world%20carbon%20dioxide%20emissions.%20When%20using%20less%20CPU%20power%2C%20the%20PC%20can%20throttle%20down%20and%20reduce%20power%20consumption%2C%20resulting%20in%20a%20greener%20environment.%3C%2Fp%3E%0A%0A%3Cp%3E%3Cimg%20alt%3D%22%22%3E%3C%2Fp%3E%0A%0A%3Cp%3EI%20hope%20you%20enjoy%20Notepad%2B%2B%20as%20much%20as%20I%20enjoy%20coding%20it.%3C%2Fp%3E%0A%0A%20%20%3C%2Fmain%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cfooter%20role%3D%22contentinfo%22%3E%0A%20%20%3Cdiv%3E%0A%20%20%20%20%3Clabel%20for%3D%22themer%22%3E%0A%20%20%20%20%20%20dark%20theme%3A%20%3Cinput%20type%3D%22checkbox%22%20id%3D%22themer%22%20class%3D%22vh%22%3E%0A%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%3C%2Fspan%3E%0A%20%20%20%20%3C%2Flabel%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%0A%3C%2Ffooter%3E%0A%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%0A%0A%0A%20%20%20%20%0A%20%20%20%20%0A%20%20%0A%0A%20%20%0A%0A%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "2e833c50-4d89-4d8d-8f92-c7d74ac65a7f",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "notepad-plus-plus.org"
+}

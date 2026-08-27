@@ -1,0 +1,1520 @@
+{
+    "results": [
+        {
+            "ruleId": "html_skipnav_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 0,
+                "top": 0,
+                "height": 14160,
+                "width": 800
+            },
+            "snippet": "<html lang=\"en-US\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/html_skipnav_exists.html#%7B%22message%22%3A%22Verify%20there%20is%20a%20way%20to%20bypass%20blocks%20of%20content%20that%20are%20repeated%20on%20multiple%20Web%20pages%22%2C%22snippet%22%3A%22%3Chtml%20lang%3D%5C%22en-US%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22html_skipnav_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "svg_graphics_labelled",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/svg[1]",
+                "aria": "/document[1]/graphics-document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "The SVG element has no accessible name",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 101,
+                "width": 784
+            },
+            "snippet": "<svg style=\"opacity: 1; visibility: inherit;\" viewBox=\"0 0 294.2 37.7\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/svg_graphics_labelled.html#%7B%22message%22%3A%22The%20SVG%20element%20has%20no%20accessible%20name%22%2C%22snippet%22%3A%22%3Csvg%20style%3D%5C%22opacity%3A%201%3B%20visibility%3A%20inherit%3B%5C%22%20viewBox%3D%5C%220%200%20294.2%2037.7%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22svg_graphics_labelled%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "a_text_purpose",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/a[2]",
+                "aria": "/document[1]/link[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "Hyperlink has no link text, label or image with a text alternative",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 199,
+                "height": 18,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" href=\"https://www.landia.com\" class=\"logo\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/a_text_purpose.html#%7B%22message%22%3A%22Hyperlink%20has%20no%20link%20text%2C%20label%20or%20image%20with%20a%20text%20alternative%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%5C%22%20class%3D%5C%22logo%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22a_text_purpose%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "svg_graphics_labelled",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/a[2]/svg[1]",
+                "aria": "/document[1]/link[2]/graphics-document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "The SVG element has no accessible name",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 113,
+                "height": 101,
+                "width": 784
+            },
+            "snippet": "<svg class=\"logo-text\" viewBox=\"0 0 294.2 37.7\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/svg_graphics_labelled.html#%7B%22message%22%3A%22The%20SVG%20element%20has%20no%20accessible%20name%22%2C%22snippet%22%3A%22%3Csvg%20class%3D%5C%22logo-text%5C%22%20viewBox%3D%5C%220%200%20294.2%2037.7%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22svg_graphics_labelled%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "svg_graphics_labelled",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/svg[1]",
+                "aria": "/document[1]/graphics-document[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "The SVG element has no accessible name",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 217,
+                "height": 455,
+                "width": 784
+            },
+            "snippet": "<svg viewBox=\"0 0 25 14.5\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/svg_graphics_labelled.html#%7B%22message%22%3A%22The%20SVG%20element%20has%20no%20accessible%20name%22%2C%22snippet%22%3A%22%3Csvg%20viewBox%3D%5C%220%200%2025%2014.5%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22svg_graphics_labelled%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "style_color_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]",
+                "aria": "/document[1]/banner[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "Potential_1",
+            "message": "Verify color is not used as the only visual means of conveying information",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 676,
+                "height": 380,
+                "width": 784
+            },
+            "snippet": "<header style=\"background-image: url();\" stat=\"diff\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/style_color_misuse.html#%7B%22message%22%3A%22Verify%20color%20is%20not%20used%20as%20the%20only%20visual%20means%20of%20conveying%20information%22%2C%22snippet%22%3A%22%3Cheader%20style%3D%5C%22background-image%3A%20url()%3B%5C%22%20stat%3D%5C%22diff%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22style_color_misuse%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "svg_graphics_labelled",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[1]/p[1]/svg[1]",
+                "aria": "/document[1]/banner[1]/paragraph[1]/graphics-document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "The SVG element has no accessible name",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 914,
+                "height": 104,
+                "width": 784
+            },
+            "snippet": "<svg class=\"small-arrow\" viewBox=\"0 0 45.5 6.001\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/svg_graphics_labelled.html#%7B%22message%22%3A%22The%20SVG%20element%20has%20no%20accessible%20name%22%2C%22snippet%22%3A%22%3Csvg%20class%3D%5C%22small-arrow%5C%22%20viewBox%3D%5C%220%200%2045.5%206.001%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22svg_graphics_labelled%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[1]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1056,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[1]/div[1]/a[1]",
+                "aria": "/document[1]/link[3]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1231,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/oreo-cows/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Foreo-cows%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[2]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1354,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[2]/div[1]/a[1]",
+                "aria": "/document[1]/link[4]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1529,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/paparazzi/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fpaparazzi%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[3]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1651,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[3]/div[1]/a[1]",
+                "aria": "/document[1]/link[5]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1826,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/yellow-races/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fyellow-races%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[4]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1949,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[4]/div[1]/a[1]",
+                "aria": "/document[1]/link[6]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2124,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/100-years/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2F100-years%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[5]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2246,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[5]/div[1]/a[1]",
+                "aria": "/document[1]/link[7]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2422,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/vikings/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fvikings%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[6]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2544,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[6]/div[1]/a[1]",
+                "aria": "/document[1]/link[8]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2719,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"_self\" href=\"director\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22_self%5C%22%20href%3D%5C%22director%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[7]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2842,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[7]/div[1]/a[1]",
+                "aria": "/document[1]/link[9]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3017,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/empresabios/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fempresabios%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[8]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3139,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[8]/div[1]/a[1]",
+                "aria": "/document[1]/link[10]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3314,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/elbow/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Felbow%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[9]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3437,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[9]/div[1]/a[1]",
+                "aria": "/document[1]/link[11]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3612,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/el-lazo-de-petra/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fel-lazo-de-petra%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[10]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3734,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[10]/div[1]/a[1]",
+                "aria": "/document[1]/link[12]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3910,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/small-talks/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fsmall-talks%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[11]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4032,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[11]/div[1]/a[1]",
+                "aria": "/document[1]/link[13]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4207,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/conquistadores/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fconquistadores%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[12]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4330,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[12]/div[1]/a[1]",
+                "aria": "/document[1]/link[14]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4505,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/put-the-best/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fput-the-best%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[13]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4627,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[13]/div[1]/a[1]",
+                "aria": "/document[1]/link[15]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4802,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/this-is-not-a-game/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fthis-is-not-a-game%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[14]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4925,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[14]/div[1]/a[1]",
+                "aria": "/document[1]/link[16]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 5100,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/the-king/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fthe-king%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[15]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 5222,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[15]/div[1]/a[1]",
+                "aria": "/document[1]/link[17]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 5398,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/olympic-spirit/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Folympic-spirit%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[16]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 5520,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[16]/div[1]/a[1]",
+                "aria": "/document[1]/link[18]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 5695,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/nba/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fnba%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[17]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 5818,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[17]/div[1]/a[1]",
+                "aria": "/document[1]/link[19]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 5993,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/treatment-you-will-actually-love-dc/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Ftreatment-you-will-actually-love-dc%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[18]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 6115,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[18]/div[1]/a[1]",
+                "aria": "/document[1]/link[20]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 6290,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/whispers/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fwhispers%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "caption_track_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[19]/div[1]/div[2]/video[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 6413,
+                "height": 150,
+                "width": 300
+            },
+            "snippet": "<video preload=\"none\" playsinline=\"\" loop=\"\" muted=\"\" class=\"appear ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/caption_track_exists.html#%7B%22message%22%3A%22Verify%20that%20captions%20are%20available%20for%20any%20meaningful%20audio%20or%20provide%20a%20caption%20track%20for%20the%20%3Cvideo%3E%20element%22%2C%22snippet%22%3A%22%3Cvideo%20preload%3D%5C%22none%5C%22%20playsinline%3D%5C%22%5C%22%20loop%3D%5C%22%5C%22%20muted%3D%5C%22%5C%22%20class%3D%5C%22appear%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22caption_track_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/div[19]/div[1]/a[1]",
+                "aria": "/document[1]/link[21]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 6588,
+                "height": 102,
+                "width": 784
+            },
+            "snippet": "<a stat=\"diff\" class=\"texts\" target=\"\" href=\"https://www.landia.com/video-project/eggs/\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20stat%3D%5C%22diff%5C%22%20class%3D%5C%22texts%5C%22%20target%3D%5C%22%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Feggs%2F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/footer[1]/div[2]/div[2]/a[1]",
+                "aria": "/document[1]/contentinfo[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7564,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/landiagram\" class=\"instagram\" stat=\"gravity\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.instagram.com%2Flandiagram%5C%22%20class%3D%5C%22instagram%5C%22%20stat%3D%5C%22gravity%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "a_text_purpose",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/footer[1]/div[2]/div[2]/a[1]",
+                "aria": "/document[1]/contentinfo[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "Hyperlink has no link text, label or image with a text alternative",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7564,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/landiagram\" class=\"instagram\" stat=\"gravity\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/a_text_purpose.html#%7B%22message%22%3A%22Hyperlink%20has%20no%20link%20text%2C%20label%20or%20image%20with%20a%20text%20alternative%22%2C%22snippet%22%3A%22%3Ca%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.instagram.com%2Flandiagram%5C%22%20class%3D%5C%22instagram%5C%22%20stat%3D%5C%22gravity%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22a_text_purpose%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/footer[1]/div[2]/div[2]/a[2]",
+                "aria": "/document[1]/contentinfo[1]/link[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7564,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a rel=\"noopener\" target=\"_blank\" href=\"https://www.vimeo.com/landiaproductioncompany\" class=\"vimeo\" stat=\"gravity\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.vimeo.com%2Flandiaproductioncompany%5C%22%20class%3D%5C%22vimeo%5C%22%20stat%3D%5C%22gravity%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "a_text_purpose",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/footer[1]/div[2]/div[2]/a[2]",
+                "aria": "/document[1]/contentinfo[1]/link[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "Hyperlink has no link text, label or image with a text alternative",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7564,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a rel=\"noopener\" target=\"_blank\" href=\"https://www.vimeo.com/landiaproductioncompany\" class=\"vimeo\" stat=\"gravity\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/a_text_purpose.html#%7B%22message%22%3A%22Hyperlink%20has%20no%20link%20text%2C%20label%20or%20image%20with%20a%20text%20alternative%22%2C%22snippet%22%3A%22%3Ca%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.vimeo.com%2Flandiaproductioncompany%5C%22%20class%3D%5C%22vimeo%5C%22%20stat%3D%5C%22gravity%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22a_text_purpose%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/footer[1]/div[2]/div[2]/a[3]",
+                "aria": "/document[1]/contentinfo[1]/link[3]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7564,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/landia\" class=\"linkedin\" stat=\"gravity\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Flandia%5C%22%20class%3D%5C%22linkedin%5C%22%20stat%3D%5C%22gravity%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "a_text_purpose",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[3]/div[1]/footer[1]/div[2]/div[2]/a[3]",
+                "aria": "/document[1]/contentinfo[1]/link[3]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "Hyperlink has no link text, label or image with a text alternative",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7564,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/landia\" class=\"linkedin\" stat=\"gravity\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/a_text_purpose.html#%7B%22message%22%3A%22Hyperlink%20has%20no%20link%20text%2C%20label%20or%20image%20with%20a%20text%20alternative%22%2C%22snippet%22%3A%22%3Ca%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%20href%3D%5C%22https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Flandia%5C%22%20class%3D%5C%22linkedin%5C%22%20stat%3D%5C%22gravity%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22a_text_purpose%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "svg_graphics_labelled",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/svg[1]",
+                "aria": "/document[1]/graphics-document[3]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "The SVG element has no accessible name",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 7564,
+                "height": 784,
+                "width": 784
+            },
+            "snippet": "<svg style=\"top: 0px; left: 0px;\" xml:space=\"preserve\" viewBox=\"0 0 44.9 44.9\" id=\"cursor\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/svg_graphics_labelled.html#%7B%22message%22%3A%22The%20SVG%20element%20has%20no%20accessible%20name%22%2C%22snippet%22%3A%22%3Csvg%20style%3D%5C%22top%3A%200px%3B%20left%3A%200px%3B%5C%22%20xml%3Aspace%3D%5C%22preserve%5C%22%20viewBox%3D%5C%220%200%2044.9%2044.9%5C%22%20id%3D%5C%22cursor%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22svg_graphics_labelled%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 1920,
+    "ruleTime": 23,
+    "nls": {
+        "html_skipnav_exists": {
+            "0": "Provide a way to bypass blocks of content that are repeated on multiple Web pages",
+            "Potential_1": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages"
+        },
+        "aria_content_in_landmark": {
+            "0": "All content must reside within an element with a landmark role",
+            "Fail_1": "Content is not within a landmark element"
+        },
+        "style_color_misuse": {
+            "0": "Combine color and descriptive markup to convey information",
+            "Potential_1": "Verify color is not used as the only visual means of conveying information"
+        },
+        "svg_graphics_labelled": {
+            "0": "A non-decorative SVG element must have an accessible name",
+            "fail_acc_name": "The SVG element has no accessible name"
+        },
+        "element_tabbable_visible": {
+            "0": "A tabbable element should be visible on the screen when it has keyboard focus",
+            "potential_visible": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus"
+        },
+        "a_text_purpose": {
+            "0": "Hyperlinks must have an accessible name for their purpose",
+            "fail_acc_name": "Hyperlink has no link text, label or image with a text alternative"
+        },
+        "caption_track_exists": {
+            "0": "A <video> element must have a text alternative for any meaningful audio content",
+            "Potential_1": "Verify that captions are available for any meaningful audio or provide a caption track for the <video> element"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 52,
+            "elementsViolation": 28,
+            "elementsViolationReview": 50,
+            "violation": 28,
+            "potentialviolation": 24,
+            "recommendation": 1,
+            "potentialrecommendation": 4,
+            "manual": 21,
+            "pass": 1842
+        },
+        "scanTime": 81,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787598511474,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en-US%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3ELANDIA%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%20class%3D%22home%20wp-singular%20page-template-default%20page%20page-id-11%20wp-theme-landia-theme%20loading%22%20style%3D%22height%3A%2014144px%3B%22%3E%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fcdn-cgi%2Fcontent%3Fid%3Dm31aPd2e4mxcPZegQTFRohGsvEJnV3SxMm5NGrAXz.w-1787598509.139377-1.2.1.1-8tmyRUL_5ebDy0jAoiu9yDlevJzeLZPHmpNhgsxlevapG0veO_tEOE_LTePAQH5o%22%20aria-hidden%3D%22true%22%20rel%3D%22nofollow%20noopener%22%20style%3D%22display%3A%20none%20!important%3B%20visibility%3A%20hidden%20!important%22%3E%3C%2Fa%3E%0A%0A%09%3Cdiv%20class%3D%22intro%22%3E%0A%09%09%3Csvg%20viewBox%3D%220%200%20294.2%2037.7%22%20style%3D%22opacity%3A%201%3B%20visibility%3A%20inherit%3B%22%3E%0A%09%09%09%09%3Cpath%20class%3D%22intro-logo-part%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%201%3B%20visibility%3A%20inherit%3B%22%20d%3D%22M10.3%2C29.2V0H0v37.7h40.4v-8.5H10.3z%22%20data-svg-origin%3D%220%200%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C0)%22%3E%3C%2Fpath%3E%0A%09%09%09%09%3Cpath%20class%3D%22intro-logo-part%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%200.9763%3B%20visibility%3A%20inherit%3B%22%20d%3D%22M81.6%2C0H70.2L44.9%2C37.7H56l5-7.6h28.6l4.8%2C7.6H106L81.6%2C0z%20M75.5%2C7.5l1.9%2C3.3%09c1.4%2C2.2%2C2.6%2C4.1%2C3.6%2C5.8l3.4%2C5.3H66.3l7.2-11.1L75.5%2C7.5z%22%20data-svg-origin%3D%2244.900001525878906%200%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C0.7115)%22%3E%3C%2Fpath%3E%0A%09%09%09%09%3Cpath%20class%3D%22intro-logo-part%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%200.8747%3B%20visibility%3A%20inherit%3B%22%20d%3D%22M148%2C0v25.7L119.7%2C0h-10.6v37.7h10.1V12.1l28.4%2C25.6h10.2V0H148z%22%20data-svg-origin%3D%22109.0999984741211%200%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C3.7595)%22%3E%3C%2Fpath%3E%0A%09%09%09%09%3Cpath%20class%3D%22intro-logo-part%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%200.6931%3B%20visibility%3A%20inherit%3B%22%20d%3D%22M215%2C13.5c-0.3-1.5-0.7-2.9-1.4-4.3c-0.7-1.4-1.7-2.8-2.8-3.9%09c-1.2-1.2-2.7-2.2-4.2-2.9c-1.8-0.9-3.8-1.5-5.8-1.8c-2.5-0.4-5-0.6-7.5-0.6h-29.1v37.7h29.1c5.5%2C0%2C9.9-0.9%2C13.2-2.6%09c3.1-1.5%2C5.6-4.1%2C7.1-7.2l0%2C0c0.6-1.4%2C1.1-2.9%2C1.4-4.5c0.3-1.7%2C0.4-3.4%2C0.4-5.1C215.4%2C16.7%2C215.2%2C15.1%2C215%2C13.5%20M204.6%2C21.9%09c-0.2%2C0.9-0.4%2C1.8-0.9%2C2.6c-0.9%2C1.7-2.4%2C3-4.2%2C3.7c-2.6%2C0.9-5.4%2C1.4-8.2%2C1.2h-16.9V8.1h17.3c2.7-0.1%2C5.3%2C0.3%2C7.8%2C1.3%09c1.8%2C0.7%2C3.3%2C2.1%2C4.2%2C3.8c0.7%2C1.8%2C1.1%2C3.6%2C1.1%2C5.5C204.9%2C19.8%2C204.8%2C20.9%2C204.6%2C21.9%22%20data-svg-origin%3D%22164.1999969482422%20-3.5762786865234375e-7%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C9.2075)%22%3E%3C%2Fpath%3E%0A%09%09%09%09%3Crect%20class%3D%22intro-logo-part%22%20x%3D%22219.1%22%20y%3D%220%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%200.4315%3B%20visibility%3A%20inherit%3B%22%20width%3D%2210.5%22%20height%3D%2237.7%22%20data-svg-origin%3D%22219.10000610351562%200%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C17.0555)%22%3E%3C%2Frect%3E%0A%09%09%09%09%3Cpath%20class%3D%22intro-logo-part%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%200.0899%3B%20visibility%3A%20inherit%3B%22%20d%3D%22M269.8%2C0h-11.4l-25.2%2C37.7h11.1l5-7.6h28.6l4.8%2C7.6h11.5L269.8%2C0z%20M263.8%2C7.5l1.9%2C3.3%20c1.4%2C2.2%2C2.6%2C4.1%2C3.6%2C5.8l3.4%2C5.3h-18.1l7.2-11.1L263.8%2C7.5z%22%20data-svg-origin%3D%22233.1999969482422%200%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C27.3035)%22%3E%3C%2Fpath%3E%0A%09%09%09%09%3Cpath%20class%3D%22intro-logo-part%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%200%3B%20visibility%3A%20hidden%3B%22%20d%3D%22M282.9%2C1.1h1.9v2.7h1.2V1.1h1.9v-1h-5L282.9%2C1.1z%22%20data-svg-origin%3D%22282.8999938964844%200.10000002384185791%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C30)%22%3E%3C%2Fpath%3E%0A%09%09%09%09%3Cpath%20class%3D%22intro-logo-part%22%20style%3D%22fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20transform-origin%3A%200px%200px%3B%20opacity%3A%200%3B%20visibility%3A%20hidden%3B%22%20d%3D%22M292.6%2C0.1l-1.5%2C2.5l-1.5-2.5h-1.3v3.7h1.1v-2l1.1%2C2h1l1.2-2v2h1.1V0.1H292.6z%22%20data-svg-origin%3D%22288.3000183105469%200.09999990463256836%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C30)%22%3E%3C%2Fpath%3E%0A%09%09%3C%2Fsvg%3E%0A%09%3C%2Fdiv%3E%0A%09%0A%09%3Ca%20class%3D%22logo%22%20href%3D%22https%3A%2F%2Fwww.landia.com%22%20stat%3D%22diff%22%3E%0A%20%20%3Csvg%20viewBox%3D%220%200%20294.2%2037.7%22%20class%3D%22logo-text%22%3E%0A%20%20%20%20%3Cpath%20style%3D%22fill%3A%23FFFFFF%3B%22%20d%3D%22M282.9%2C1.1h1.9v2.7h1.2V1.1h1.9v-1h-5L282.9%2C1.1z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cpath%20style%3D%22fill%3A%23FFFFFF%3B%22%20d%3D%22M292.6%2C0.1l-1.5%2C2.5l-1.5-2.5h-1.3v3.7h1.1v-2l1.1%2C2h1l1.2-2v2h1.1V0.1H292.6z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cpath%20style%3D%22fill%3A%23FFFFFF%3B%22%20d%3D%22M10.3%2C29.2V0H0v37.7h40.4v-8.5H10.3z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cpath%20style%3D%22fill%3A%23FFFFFF%3B%22%20d%3D%22M81.6%2C0H70.2L44.9%2C37.7H56l5-7.6h28.6l4.8%2C7.6H106L81.6%2C0z%20M75.5%2C7.5l1.9%2C3.3%09c1.4%2C2.2%2C2.6%2C4.1%2C3.6%2C5.8l3.4%2C5.3H66.3l7.2-11.1L75.5%2C7.5z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cpath%20style%3D%22fill%3A%23FFFFFF%3B%22%20d%3D%22M148%2C0v25.7L119.7%2C0h-10.6v37.7h10.1V12.1l28.4%2C25.6h10.2V0H148z%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cpath%20style%3D%22fill%3A%23FFFFFF%3B%22%20d%3D%22M215%2C13.5c-0.3-1.5-0.7-2.9-1.4-4.3c-0.7-1.4-1.7-2.8-2.8-3.9%09c-1.2-1.2-2.7-2.2-4.2-2.9c-1.8-0.9-3.8-1.5-5.8-1.8c-2.5-0.4-5-0.6-7.5-0.6h-29.1v37.7h29.1c5.5%2C0%2C9.9-0.9%2C13.2-2.6%09c3.1-1.5%2C5.6-4.1%2C7.1-7.2l0%2C0c0.6-1.4%2C1.1-2.9%2C1.4-4.5c0.3-1.7%2C0.4-3.4%2C0.4-5.1C215.4%2C16.7%2C215.2%2C15.1%2C215%2C13.5%20M204.6%2C21.9%09c-0.2%2C0.9-0.4%2C1.8-0.9%2C2.6c-0.9%2C1.7-2.4%2C3-4.2%2C3.7c-2.6%2C0.9-5.4%2C1.4-8.2%2C1.2h-16.9V8.1h17.3c2.7-0.1%2C5.3%2C0.3%2C7.8%2C1.3%09c1.8%2C0.7%2C3.3%2C2.1%2C4.2%2C3.8c0.7%2C1.8%2C1.1%2C3.6%2C1.1%2C5.5C204.9%2C19.8%2C204.8%2C20.9%2C204.6%2C21.9%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Crect%20x%3D%22219.1%22%20y%3D%220%22%20style%3D%22fill%3A%23FFFFFF%3B%22%20width%3D%2210.5%22%20height%3D%2237.7%22%3E%3C%2Frect%3E%0A%20%20%20%20%3Cpath%20style%3D%22fill%3A%23FFFFFF%3B%22%20d%3D%22M269.8%2C0h-11.4l-25.2%2C37.7h11.1l5-7.6h28.6l4.8%2C7.6h11.5L269.8%2C0z%20M263.8%2C7.5l1.9%2C3.3%20c1.4%2C2.2%2C2.6%2C4.1%2C3.6%2C5.8l3.4%2C5.3h-18.1l7.2-11.1L263.8%2C7.5z%22%3E%3C%2Fpath%3E%0A%20%20%3C%2Fsvg%3E%0A%3C%2Fa%3E%0A%0A%0A%3Cdiv%20class%3D%22burguer%22%20stat%3D%22gravity%22%3E%0A%20%20%3Csvg%20viewBox%3D%220%200%2025%2014.5%22%3E%0A%20%20%20%20%3Cline%20vector-effect%3D%22non-scaling-stroke%22%20style%3D%22fill%3Anone%3Bstroke%3A%23FFFFFF%3Bstroke-width%3A2%3B%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%2225%22%20y2%3D%221%22%3E%3C%2Fline%3E%0A%20%20%20%20%3Cline%20vector-effect%3D%22non-scaling-stroke%22%20style%3D%22fill%3Anone%3Bstroke%3A%23FFFFFF%3Bstroke-width%3A2%3B%22%20x1%3D%220%22%20y1%3D%2213.5%22%20x2%3D%2225%22%20y2%3D%2213.5%22%3E%3C%2Fline%3E%0A%20%20%20%20%3Cline%20vector-effect%3D%22non-scaling-stroke%22%20style%3D%22fill%3Anone%3Bstroke%3A%23FFFFFF%3Bstroke-width%3A2%3B%22%20x1%3D%220%22%20y1%3D%227.5%22%20x2%3D%2225%22%20y2%3D%227.5%22%3E%3C%2Fline%3E%0A%20%20%3C%2Fsvg%3E%0A%3C%2Fdiv%3E%0A%0A%0A%3Cheader%20stat%3D%22diff%22%20style%3D%22background-image%3A%20url()%3B%22%3E%0A%20%20%3C!--%20%3Cdiv%20class%3D%22img-bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%0A%20%20%20%20%3Cvideo%20%20autoplay%20preload%20loop%20muted%20playsinline%3E%3C%2Fvideo%3E%0A%20%20%3C%2Fdiv%3E%20--%3E%0A%0A%20%20%3Cdiv%20class%3D%22wrapper%22%3E%0A%0A%20%20%20%20%3Cdiv%20class%3D%22tabs%22%3E%0A%20%20%20%20%20%20%3Cdiv%20class%3D%22tabs__titles%22%20header-animation-items%3D%22%22%3E%0A%20%20%20%20%20%20%20%20%3Cli%20id%3D%22menu-item-178%22%20class%3D%22menu-item%20menu-item-type-custom%20menu-item-object-custom%20menu-item-178%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Ca%20href%3D%22%23directors-tab%22%20class%3D%22active-tab%22%3EDirectors%3C%2Fa%3E%3C%2Fli%3E%0A%3Cli%20id%3D%22menu-item-1884%22%20class%3D%22menu-item%20menu-item-type-post_type%20menu-item-object-page%20menu-item-1884%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fcontent%2F%22%3EContent%20%2B%20Projects%3C%2Fa%3E%3C%2Fli%3E%0A%3Cli%20id%3D%22menu-item-70%22%20class%3D%22movement%20menu-item%20menu-item-type-custom%20menu-item-object-custom%20menu-item-70%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Ca%20target%3D%22_blank%22%20href%3D%22https%3A%2F%2Fthemovement.land%2F%22%3EThe%20Movement%3C%2Fa%3E%3C%2Fli%3E%0A%3Cli%20id%3D%22menu-item-68%22%20class%3D%22menu-item%20menu-item-type-post_type%20menu-item-object-page%20menu-item-68%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fabout%2F%22%3EAbout%3C%2Fa%3E%3C%2Fli%3E%0A%3Cli%20id%3D%22menu-item-69%22%20class%3D%22menu-item%20menu-item-type-post_type%20menu-item-object-page%20menu-item-69%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fcontact%2F%22%3EContact%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%0A%20%20%20%20%20%20%3Cdiv%20class%3D%22tabs__content%22%20header-animation%3D%22%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22directors-tab%20tab%20active%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fagustin-alberdi%2F%22%20id%3D%224%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EAgust%C3%ADn%20Alberdi%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fagustin-carbonere%2F%22%20id%3D%2253%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EAgustin%20Carbonere%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fagustin-puente%2F%22%20id%3D%22390%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EAgust%C3%ADn%20Puente%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Falan-masferrer%2F%22%20id%3D%22369%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EAlan%20Masferrer%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fandy-fogwill%2F%22%20id%3D%223%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EAndy%20Fogwill%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fariel-danziger%2F%22%20id%3D%22269%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EAriel%20Danziger%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fcinco%2F%22%20id%3D%2222%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ECinco%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fclan%2F%22%20id%3D%22513%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ECLAN%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Ffederico-mazzarisi%2F%22%20id%3D%22571%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EFederico%20Mazzarisi%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Ffinal-frontier%2F%22%20id%3D%22107%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EFinal%20Frontier%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Ffloyd-russ%2F%22%20id%3D%22503%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EFloyd%20Russ%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Ffran-colombatti%2F%22%20id%3D%22487%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EFran%20Colombatti%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fgui-bohn%2F%22%20id%3D%22488%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EGui%20Bohn%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fian-pons-jewell%2F%22%20id%3D%22370%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EIan%20Pons%20Jewell%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fjuli-fernandez%2F%22%20id%3D%22371%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EJuli%20Fern%C3%A1ndez%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fjulien-quentin%2F%22%20id%3D%22660%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EJulien%20%26amp%3B%20Quentin%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Flucrecia%2F%22%20id%3D%22372%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ELucrecia%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmanu-mazzaro%2F%22%20id%3D%22421%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EManu%20Mazzaro%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmarco-gentile%2F%22%20id%3D%22414%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMarco%20Gentile%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmarco-prestini%2F%22%20id%3D%22581%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMarco%20Prestini%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmartin-werner%2F%22%20id%3D%22373%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMartin%20Werner%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmartin-de-thurah%2F%22%20id%3D%22374%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMartin%20de%20Thurah%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmatias-moltrasio%2F%22%20id%3D%2211%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMat%C3%ADas%20Moltrasio%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmaureen-hufnagel%2F%22%20id%3D%2252%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMaureen%20Hufnagel%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmaxi-blanco%2F%22%20id%3D%222%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMaxi%20Blanco%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmichel-hamonet%2F%22%20id%3D%22521%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMichel%20Hamonet%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmiguel-campana%2F%22%20id%3D%2260%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMiguel%20Campa%C3%B1a%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fmilton-kremer%2F%22%20id%3D%2215%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EMilton%20Kremer%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fnina-torres%2F%22%20id%3D%22493%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ENina%20Torres%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fnono%2F%22%20id%3D%22508%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ENONO%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Folivia-lang%2F%22%20id%3D%22595%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EOlivia%20Lang%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fpoly%2F%22%20id%3D%22445%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EPolY%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fposse%2F%22%20id%3D%22442%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EPosse%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Frobert-llauro%2F%22%20id%3D%2210%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ERobert%20Llaur%C3%B3%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Frocio-gastaldi%2F%22%20id%3D%22520%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ERocio%20Gastaldi%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fsalomon-lightelm%2F%22%20id%3D%22548%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ESalomon%20Lightelm%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fshannon%2F%22%20id%3D%2213%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EShannon%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fsofia-jamardo%2F%22%20id%3D%22604%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ESof%C3%ADa%20Jamardo%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Ftati-charriere%2F%22%20id%3D%22667%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ETati%20Charriere%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Ftomi-quartino%2F%22%20id%3D%22479%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3ETomi%20Quartino%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fdirector%2Fveronica-von%2F%22%20id%3D%2254%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EVer%C3%B3nica%20von%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22photographers-tab%20tab%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fphotographer%2Fphotographer-1%2F%22%20id%3D%2229%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EPhotographer%201%3C%2Fspan%3E%3C%2Fa%3E%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fphotographer%2Fphotographer-2%2F%22%20id%3D%2230%22%20style%3D%22opacity%3A%200%3B%20visibility%3A%20hidden%3B%20transform%3A%20translate(-5%25%2C%200%25)%3B%22%3E%3Cspan%3EPhotographer%202%3C%2Fspan%3E%3C%2Fa%3E%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%0A%20%20%3C%2Fdiv%3E%0A%20%20%20%20%0A%20%20%3Cdiv%20class%3D%22network-zone%22%3E%0A%20%20%20%20%3Cdiv%20class%3D%22first-col%22%3E%0A%20%20%20%20%20%20%3Cp%3ENetwork%3Csvg%20viewBox%3D%220%200%2045.5%206.001%22%20class%3D%22small-arrow%22%3E%0A%20%20%3Cpath%20d%3D%22M-5745.332-6194.181H-5786v-1.637h40.668V-6198l4.832%2C3-4.832%2C3Z%22%20transform%3D%22translate(5786%206198)%22%20fill%3D%22%23fff%22%3E%3C%2Fpath%3E%0A%3C%2Fsvg%3E%3C%2Fp%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%3Cdiv%20class%3D%22sites%22%3E%0A%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fbuenos-aires%2F%22%20class%3D%22no-swup%22%3EBuenos%20Aires%3C%2Fa%3E%0A%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fmexico%2F%22%20class%3D%22no-swup%22%3EMexico%3C%2Fa%3E%0A%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fsao-paulo%2F%22%20class%3D%22no-swup%22%3ESao%20Paulo%3C%2Fa%3E%0A%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fespana%2F%22%20class%3D%22no-swup%22%3EMadrid%20%2F%20Barcelona%3C%2Fa%3E%0A%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fus%2F%22%20class%3D%22no-swup%22%3EUS%3C%2Fa%3E%0A%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fespana%2F%22%20class%3D%22no-swup%22%3ELisbon%3C%2Fa%3E%0A%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fsantiago%2F%22%20class%3D%22no-swup%22%3ESantiago%3C%2Fa%3E%0A%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fbogota%2F%22%20class%3D%22no-swup%22%3EBogota%3C%2Fa%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%0A%20%20%0A%3C%2Fheader%3E%0A%0A%09%0A%0A%3Cdiv%20class%3D%22home__wrapper%22%3E%0A%20%20%3Cdiv%20class%3D%22slides-wrapper%22%20style%3D%22transform%3A%20translate3d(0px%2C%200px%2C%200px)%3B%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%20is-visible%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Foreo-cows%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Oreo%20Cows%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EOreo%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EAgust%C3%ADn%20Carbonere%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fpaparazzi%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Paparazzi%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EStella%20Artois%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EAndy%20Fogwill%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fyellow-races%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Yellow%20Races%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EMercado%20Libre%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EAgustin%20Alberdi%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2F100-years%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98100%20A%C3%B1os%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3ECorona%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EPosse%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fvikings%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Vikings%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3ECitr%C3%B6en%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EManu%20Mazzaro%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22director%22%20target%3D%22_self%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Navidad%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EMercado%20Libre%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EAgustin%20Carbonere%20%26amp%3B%20Tom%C3%A1s%20Garc%C3%ADa%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fempresabios%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Empresabios%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EOmint%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EMaureen%20Hufnagel%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Felbow%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Elbow%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3ESpirit%20Airlines%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EFran%20Colombatti%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fel-lazo-de-petra%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98El%20Lazo%20De%20Petra%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EApple%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EGigi%20Saul%20Guerrero%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fsmall-talks%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Small%20Talks%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3ESalud%20Por%20Derecho%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EMaxi%20Blanco%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fconquistadores%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Conquistadores%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EFernet%20Branca%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3ETomi%20Quartino%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fput-the-best%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Poner%20Lo%20Mejor%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EYPF%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EMaureen%20Hufnagel%20%26amp%3B%20Sof%C3%ADa%20Jamardo%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fthis-is-not-a-game%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98This%20Is%20Not%20A%20Game%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EMovistar%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EShannon%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fthe-king%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98The%20King%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EBurger%20King%20x%20Call%20of%20Duty%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3ECLAN%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Folympic-spirit%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Olympic%20Spirit%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EInternational%20Olympic%20Committee%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3ERobert%20Llaur%C3%B3%26nbsp%3B%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fnba%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98NBA%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EMichelob%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EMartin%20Werner%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Ftreatment-you-will-actually-love-dc%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Treatment%20You%20Will%20Actually%20Love%20(dc)%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EHims%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EAriel%20Danziger%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Fwhispers%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Whispers%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EWhatsApp%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EVer%C3%B3nica%20von%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide%22%20stat%3D%22default%22%3E%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22slide-hold%22%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22bg%22%20style%3D%22background-image%3A%20url()%3B%22%3E%3C%2Fdiv%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22video-cover%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cvideo%20class%3D%22appear%20ready%22%20muted%3D%22%22%20loop%3D%22%22%20playsinline%3D%22%22%20preload%3D%22none%22%3E%3C%2Fvideo%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20href%3D%22https%3A%2F%2Fwww.landia.com%2Fvideo-project%2Feggs%2F%22%20target%3D%22%22%20class%3D%22texts%22%20stat%3D%22diff%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22sub%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ch4%3E%E2%80%98Eggs%E2%80%99%3C%2Fh4%3E%0A%3Ch3%3EQuickbook%3C%2Fh3%3E%0A%3Ch4%3E%3Cem%3EIan%20Pons%20Jewell%3C%2Fem%3E%3C%2Fh4%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%0A%20%20%20%20%0A%3Cfooter%20stat%3D%22diff%22%3E%0A%0A%20%20%3Cdiv%20class%3D%22info%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Caddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%20class%3D%22name%22%3ELos%20Angeles%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3E11693%26nbsp%3BSan%20Vicente%20Blvd.%20%23158%20Los%20Angeles%2C%26nbsp%3BCA.%26nbsp%3B90049%2C%3Cbr%3EUnited%20States%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ET.%20%3Ca%20href%3D%22tel%3A%2B1%20310%20581%200519%22%20stat%3D%22diff%22%3E%2B1%20310%20581%200519%3C%2Fa%3E%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3C%2Faddress%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Caddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%20class%3D%22name%22%3EMadrid%20%2F%20Barcelona%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3EConde%20De%20Xiquena%205%2C%3Cbr%3E1%C2%BA%20Izquierda%2028004%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ET.%20%3Ca%20href%3D%22tel%3A%2B34%20910527%20490%22%20stat%3D%22diff%22%3E%2B34%20910527%20490%3C%2Fa%3E%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3C%2Faddress%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Caddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%20class%3D%22name%22%3ELisbon%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3EAvenida%20da%20Liberdade%2C%3Cbr%3E38-1%C2%BA%201250-145%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ET.%20%3Ca%20href%3D%22tel%3A%2B34%20910527%20490%22%20stat%3D%22diff%22%3E%2B34%20910527%20490%3C%2Fa%3E%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3C%2Faddress%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Caddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%20class%3D%22name%22%3ESao%20Paulo%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ERua%20Cear%C3%A1%20480%2C%3Cbr%3EHigien%C3%B3polis%20%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ET.%20%3Ca%20href%3D%22tel%3A%2B55%2011%203721%207977%22%20stat%3D%22diff%22%3E%2B55%2011%203721%207977%3C%2Fa%3E%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3C%2Faddress%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Caddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%20class%3D%22name%22%3EBuenos%20Aires%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3EAvenida%20Dorrego%201246%2C%3Cbr%3EC.P.%201414%2C%20Capital%20Federal%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ET.%20%3Ca%20href%3D%22tel%3A%2B54%2011%203220%203310%22%20stat%3D%22diff%22%3E%2B54%2011%203220%203310%3C%2Fa%3E%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3C%2Faddress%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Caddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%20class%3D%22name%22%3EMexico%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ECampos%20El%C3%ADseos%20247%2C%3Cbr%3EPiso%204%2C%20Polanco%2C%20CDMX%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ET.%20%3Ca%20href%3D%22tel%3A%2B52%2055%209256%205164%22%20stat%3D%22diff%22%3E%2B52%2055%209256%205164%3C%2Fa%3E%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3C%2Faddress%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Caddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%20class%3D%22name%22%3ESantiago%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3EAv.%20Pte.%20Sebasti%C3%A1n%20Pi%C3%B1era%2C%3Cbr%3EE%20420%20(7570171)%2C%20Santiago%20de%20Chile%2C%20Metropolitana%2C%20Chile%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cp%3ET.%20%3Ca%20href%3D%22tel%3A%2B54%209%2011%205042%202222%22%20stat%3D%22diff%22%3E%2B54%209%2011%205042%202222%3C%2Fa%3E%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3C%2Faddress%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%0A%20%20%3Cdiv%20class%3D%22socials%22%3E%0A%20%20%0A%20%20%20%20%3Cdiv%20class%3D%22nl%22%3E%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%3Cdiv%20class%3D%22sn%22%3E%0A%20%20%20%20%20%20%3Ca%20stat%3D%22gravity%22%20class%3D%22instagram%22%20href%3D%22https%3A%2F%2Fwww.instagram.com%2Flandiagram%22%20target%3D%22_blank%22%20rel%3D%22noopener%22%3E%3C%2Fa%3E%3Ca%20stat%3D%22gravity%22%20class%3D%22vimeo%22%20href%3D%22https%3A%2F%2Fwww.vimeo.com%2Flandiaproductioncompany%22%20target%3D%22_blank%22%20rel%3D%22noopener%22%3E%3C%2Fa%3E%3Ca%20stat%3D%22gravity%22%20class%3D%22linkedin%22%20href%3D%22https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Flandia%22%20target%3D%22_blank%22%20rel%3D%22noopener%22%3E%3C%2Fa%3E%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%0A%3C%2Ffooter%3E%0A%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%09%0A%09%3Cdiv%20id%3D%22swup%22%20class%3D%22swup-tab%22%20data-swup%3D%220%22%3E%0A%0A%0A%20%20%3C%2Fdiv%3E%0A%0A%20%20%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%0A%20%20%3Csvg%20id%3D%22cursor%22%20viewBox%3D%220%200%2044.9%2044.9%22%20xml%3Aspace%3D%22preserve%22%20style%3D%22top%3A%200px%3B%20left%3A%200px%3B%22%3E%0A%20%20%20%20%3Ccircle%20vector-effect%3D%22non-scaling-stroke%22%20class%3D%22inner%22%20cx%3D%2222.4%22%20cy%3D%2222.4%22%20r%3D%2221.9%22%20data-svg-origin%3D%2222.399999618530273%2022.399999618530273%22%20style%3D%22transform-origin%3A%200px%200px%3B%20fill%3A%20rgb(255%2C%20255%2C%20255)%3B%20stroke-width%3A%200px%3B%20stroke%3A%20rgba(255%2C%20255%2C%20255%2C%200)%3B%22%20transform%3D%22matrix(1%2C0%2C0%2C1%2C0%2C0)%22%3E%3C%2Fcircle%3E%0A%20%20%20%20%3Cpath%20vector-effect%3D%22non-scaling-stroke%22%20class%3D%22prev%22%20d%3D%22M32.6%2C2.3L12.3%2C22.5l20.2%2C20.2%22%20data-svg-origin%3D%2222.449999809265137%2022.500000715255737%22%20style%3D%22transform-origin%3A%200px%200px%3B%22%20transform%3D%22matrix(0%2C0%2C0%2C0%2C22.45%2C22.5)%22%3E%3C%2Fpath%3E%0A%20%20%20%20%3Cpath%20vector-effect%3D%22non-scaling-stroke%22%20class%3D%22next%22%20d%3D%22M12.3%2C42.7l20.3-20.2L12.3%2C2.3%22%20data-svg-origin%3D%2222.449999809265137%2022.500000715255737%22%20style%3D%22transform-origin%3A%200px%200px%3B%22%20transform%3D%22matrix(0%2C0%2C0%2C0%2C22.45%2C22.5)%22%3E%3C%2Fpath%3E%0A%20%20%3C%2Fsvg%3E%0A%0A%0A%3C!--%20fix%20network%20links%20--%3E%0A%0A%0A%0A%0A%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "8e84eaa9-58ae-43d7-8e63-e7ee4efc01c6",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "www.landia.com"
+}

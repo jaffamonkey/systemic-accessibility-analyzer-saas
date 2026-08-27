@@ -1,0 +1,256 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 625,
+        "recommendation": 168,
+        "pass": 64353,
+        "potentialviolation": 780,
+        "potentialrecommendation": 117,
+        "manual": 42,
+        "elements": 1548,
+        "elementsViolation": 607,
+        "elementsViolationReview": 1344
+    },
+    "startReport": 1787446871174,
+    "endReport": 1787446907908,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "a63a39f5-140c-4864-a0ab-aa5285918064",
+    "pageScanSummary": [
+        {
+            "label": "noma.dk",
+            "counts": {
+                "ignored": 0,
+                "elements": 34,
+                "elementsViolation": 8,
+                "elementsViolationReview": 18,
+                "violation": 8,
+                "potentialviolation": 11,
+                "recommendation": 12,
+                "potentialrecommendation": 5,
+                "manual": 2,
+                "pass": 2257
+            }
+        },
+        {
+            "label": "kobu.agency",
+            "counts": {
+                "ignored": 0,
+                "elements": 127,
+                "elementsViolation": 90,
+                "elementsViolationReview": 111,
+                "violation": 90,
+                "potentialviolation": 24,
+                "recommendation": 18,
+                "potentialrecommendation": 10,
+                "manual": 3,
+                "pass": 6505
+            }
+        },
+        {
+            "label": "www.landia.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 52,
+                "elementsViolation": 28,
+                "elementsViolationReview": 50,
+                "violation": 28,
+                "potentialviolation": 24,
+                "recommendation": 1,
+                "potentialrecommendation": 4,
+                "manual": 21,
+                "pass": 1842
+            }
+        },
+        {
+            "label": "www.enabloo.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 160,
+                "elementsViolation": 7,
+                "elementsViolationReview": 153,
+                "violation": 7,
+                "potentialviolation": 143,
+                "recommendation": 4,
+                "potentialrecommendation": 4,
+                "manual": 6,
+                "pass": 4967
+            }
+        },
+        {
+            "label": "www.sasaki.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 120,
+                "elementsViolation": 96,
+                "elementsViolationReview": 100,
+                "violation": 96,
+                "potentialviolation": 4,
+                "recommendation": 14,
+                "potentialrecommendation": 7,
+                "manual": 1,
+                "pass": 2429
+            }
+        },
+        {
+            "label": "austinkleon.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 57,
+                "elementsViolation": 26,
+                "elementsViolationReview": 37,
+                "violation": 26,
+                "potentialviolation": 16,
+                "recommendation": 6,
+                "potentialrecommendation": 28,
+                "manual": 1,
+                "pass": 3023
+            }
+        },
+        {
+            "label": "wpmayor.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 432,
+                "elementsViolation": 77,
+                "elementsViolationReview": 400,
+                "violation": 80,
+                "potentialviolation": 334,
+                "recommendation": 52,
+                "potentialrecommendation": 6,
+                "manual": 1,
+                "pass": 16436
+            }
+        },
+        {
+            "label": "bloggingx.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 94,
+                "elementsViolation": 46,
+                "elementsViolationReview": 91,
+                "violation": 46,
+                "potentialviolation": 44,
+                "recommendation": 1,
+                "potentialrecommendation": 4,
+                "manual": 1,
+                "pass": 5245
+            }
+        },
+        {
+            "label": "www.thealiceparadox.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 96,
+                "elementsViolation": 16,
+                "elementsViolationReview": 56,
+                "violation": 17,
+                "potentialviolation": 40,
+                "recommendation": 39,
+                "potentialrecommendation": 1,
+                "manual": 1,
+                "pass": 3069
+            }
+        },
+        {
+            "label": "porterandyork.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 55,
+                "elementsViolation": 41,
+                "elementsViolationReview": 49,
+                "violation": 43,
+                "potentialviolation": 7,
+                "recommendation": 3,
+                "potentialrecommendation": 3,
+                "manual": 1,
+                "pass": 4605
+            }
+        },
+        {
+            "label": "www.emilylisbethjewellery.co.uk",
+            "counts": {
+                "ignored": 0,
+                "elements": 57,
+                "elementsViolation": 7,
+                "elementsViolationReview": 45,
+                "violation": 10,
+                "potentialviolation": 42,
+                "recommendation": 10,
+                "potentialrecommendation": 2,
+                "manual": 1,
+                "pass": 3898
+            }
+        },
+        {
+            "label": "www.opusonewinery.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 10,
+                "elementsViolation": 7,
+                "elementsViolationReview": 10,
+                "violation": 7,
+                "potentialviolation": 3,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 0,
+                "pass": 1076
+            }
+        },
+        {
+            "label": "www.noguchi.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 150,
+                "elementsViolation": 78,
+                "elementsViolationReview": 140,
+                "violation": 79,
+                "potentialviolation": 68,
+                "recommendation": 3,
+                "potentialrecommendation": 15,
+                "manual": 1,
+                "pass": 5475
+            }
+        },
+        {
+            "label": "www.artgalleryofballarat.com.au",
+            "counts": {
+                "ignored": 0,
+                "elements": 69,
+                "elementsViolation": 65,
+                "elementsViolationReview": 67,
+                "violation": 73,
+                "potentialviolation": 11,
+                "recommendation": 1,
+                "potentialrecommendation": 6,
+                "manual": 2,
+                "pass": 2281
+            }
+        },
+        {
+            "label": "www.websitecarbon.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 35,
+                "elementsViolation": 15,
+                "elementsViolationReview": 17,
+                "violation": 15,
+                "potentialviolation": 9,
+                "recommendation": 4,
+                "potentialrecommendation": 22,
+                "manual": 0,
+                "pass": 1245
+            }
+        }
+    ]
+}

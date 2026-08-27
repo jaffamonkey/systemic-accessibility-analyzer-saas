@@ -1,0 +1,256 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 359,
+        "recommendation": 213,
+        "pass": 61895,
+        "potentialviolation": 525,
+        "potentialrecommendation": 199,
+        "manual": 41,
+        "elements": 1044,
+        "elementsViolation": 330,
+        "elementsViolationReview": 823
+    },
+    "startReport": 1787443569597,
+    "endReport": 1787443603364,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "2e833c50-4d89-4d8d-8f92-c7d74ac65a7f",
+    "pageScanSummary": [
+        {
+            "label": "getbootstrap.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 53,
+                "elementsViolation": 7,
+                "elementsViolationReview": 31,
+                "violation": 7,
+                "potentialviolation": 23,
+                "recommendation": 1,
+                "potentialrecommendation": 22,
+                "manual": 1,
+                "pass": 5321
+            }
+        },
+        {
+            "label": "kubernetes.io",
+            "counts": {
+                "ignored": 0,
+                "elements": 88,
+                "elementsViolation": 22,
+                "elementsViolationReview": 87,
+                "violation": 23,
+                "potentialviolation": 66,
+                "recommendation": 1,
+                "potentialrecommendation": 10,
+                "manual": 2,
+                "pass": 2846
+            }
+        },
+        {
+            "label": "letsencrypt.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 42,
+                "elementsViolation": 5,
+                "elementsViolationReview": 36,
+                "violation": 5,
+                "potentialviolation": 31,
+                "recommendation": 3,
+                "potentialrecommendation": 7,
+                "manual": 0,
+                "pass": 3960
+            }
+        },
+        {
+            "label": "joinmastodon.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 67,
+                "elementsViolation": 9,
+                "elementsViolationReview": 34,
+                "violation": 9,
+                "potentialviolation": 28,
+                "recommendation": 55,
+                "potentialrecommendation": 33,
+                "manual": 1,
+                "pass": 5477
+            }
+        },
+        {
+            "label": "budibase.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 64,
+                "elementsViolation": 38,
+                "elementsViolationReview": 53,
+                "violation": 38,
+                "potentialviolation": 17,
+                "recommendation": 0,
+                "potentialrecommendation": 21,
+                "manual": 1,
+                "pass": 6333
+            }
+        },
+        {
+            "label": "notepad-plus-plus.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 11,
+                "elementsViolation": 2,
+                "elementsViolationReview": 5,
+                "violation": 2,
+                "potentialviolation": 3,
+                "recommendation": 4,
+                "potentialrecommendation": 3,
+                "manual": 0,
+                "pass": 551
+            }
+        },
+        {
+            "label": "kopia.io",
+            "counts": {
+                "ignored": 0,
+                "elements": 11,
+                "elementsViolation": 2,
+                "elementsViolationReview": 7,
+                "violation": 2,
+                "potentialviolation": 4,
+                "recommendation": 2,
+                "potentialrecommendation": 5,
+                "manual": 1,
+                "pass": 624
+            }
+        },
+        {
+            "label": "brave.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 70,
+                "elementsViolation": 12,
+                "elementsViolationReview": 35,
+                "violation": 17,
+                "potentialviolation": 22,
+                "recommendation": 2,
+                "potentialrecommendation": 41,
+                "manual": 1,
+                "pass": 4195
+            }
+        },
+        {
+            "label": "www.datadoghq.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 238,
+                "elementsViolation": 40,
+                "elementsViolationReview": 214,
+                "violation": 42,
+                "potentialviolation": 175,
+                "recommendation": 24,
+                "potentialrecommendation": 11,
+                "manual": 16,
+                "pass": 10883
+            }
+        },
+        {
+            "label": "www.anheuser-busch.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 75,
+                "elementsViolation": 22,
+                "elementsViolationReview": 68,
+                "violation": 24,
+                "potentialviolation": 46,
+                "recommendation": 23,
+                "potentialrecommendation": 22,
+                "manual": 7,
+                "pass": 4611
+            }
+        },
+        {
+            "label": "www.michelobultra.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 2,
+                "elementsViolation": 2,
+                "elementsViolationReview": 2,
+                "violation": 4,
+                "potentialviolation": 1,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 13
+            }
+        },
+        {
+            "label": "fireship.dev",
+            "counts": {
+                "ignored": 0,
+                "elements": 45,
+                "elementsViolation": 6,
+                "elementsViolationReview": 17,
+                "violation": 7,
+                "potentialviolation": 11,
+                "recommendation": 22,
+                "potentialrecommendation": 6,
+                "manual": 1,
+                "pass": 2192
+            }
+        },
+        {
+            "label": "nozbe.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 163,
+                "elementsViolation": 123,
+                "elementsViolationReview": 154,
+                "violation": 133,
+                "potentialviolation": 55,
+                "recommendation": 34,
+                "potentialrecommendation": 12,
+                "manual": 8,
+                "pass": 6024
+            }
+        },
+        {
+            "label": "about.gitlab.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 103,
+                "elementsViolation": 32,
+                "elementsViolationReview": 70,
+                "violation": 38,
+                "potentialviolation": 39,
+                "recommendation": 40,
+                "potentialrecommendation": 6,
+                "manual": 1,
+                "pass": 8142
+            }
+        },
+        {
+            "label": "scipy.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 12,
+                "elementsViolation": 8,
+                "elementsViolationReview": 10,
+                "violation": 8,
+                "potentialviolation": 4,
+                "recommendation": 2,
+                "potentialrecommendation": 0,
+                "manual": 0,
+                "pass": 723
+            }
+        }
+    ]
+}

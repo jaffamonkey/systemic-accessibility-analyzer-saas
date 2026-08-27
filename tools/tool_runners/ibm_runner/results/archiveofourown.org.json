@@ -1,0 +1,96 @@
+{
+    "results": [
+        {
+            "ruleId": "aria_main_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]",
+                "aria": "/document[1]/main[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Multiple elements with \"main\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 80,
+                "height": 86,
+                "width": 784
+            },
+            "snippet": "<main>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_main_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22main%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cmain%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_main_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_main_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/main[1]/div[1]",
+                "aria": "/document[1]/main[1]/main[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Multiple elements with \"main\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 166,
+                "height": 0,
+                "width": 784
+            },
+            "snippet": "<div role=\"main\" class=\"main-wrapper\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_main_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22main%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cdiv%20role%3D%5C%22main%5C%22%20class%3D%5C%22main-wrapper%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_main_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 138,
+    "ruleTime": 3,
+    "nls": {
+        "aria_main_label_unique": {
+            "0": "Each element with \"main\" role must have unique label that describes its purposes",
+            "Fail_1": "Multiple elements with \"main\" role do not have unique labels"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 5,
+            "elementsViolation": 2,
+            "elementsViolationReview": 3,
+            "violation": 2,
+            "potentialviolation": 0,
+            "recommendation": 3,
+            "potentialrecommendation": 0,
+            "manual": 1,
+            "pass": 132
+        },
+        "scanTime": 8,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787446123561,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3EJust%20a%20moment...%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%3E%0A%20%20%20%20%3Cheader%3E%0A%20%20%20%20%20%20%20%20%3Ch1%3EArchive%20of%20Our%20Own%3C%2Fh1%3E%0A%20%20%20%20%3C%2Fheader%3E%0A%20%20%20%20%3Cmain%3E%0A%20%20%20%20%20%20%20%20%3Ch2%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cimg%20class%3D%22logo%22%20alt%3D%22Archive%20Of%20Our%20Own%20logo%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20Shields%20are%20up!%3C%2Fh2%3E%0A%20%20%20%20%20%20%20%20%3Cp%3EWe%20apologize%20for%20the%20interruption%2C%20please%20prove%20that%20you%20are%20not%20a%20robot%3A%3C%2Fp%3E%0A%20%20%20%20%20%20%20%20%3Cp%3E%3C%2Fp%3E%3Cdiv%20class%3D%22main-wrapper%22%20role%3D%22main%22%3E%3Cdiv%20class%3D%22main-content%22%3E%3Ch2%20id%3D%22Awso7%22%3E%3C%2Fh2%3E%3Cp%20id%3D%22NlCO0%22%3E%3C%2Fp%3E%3Cdiv%20id%3D%22VjQXz6%22%20style%3D%22display%3A%20grid%3B%22%3E%3Cdiv%3E%3Cdiv%3E%3Cdiv%3E%3C%2Fdiv%3E%3Cinput%20type%3D%22hidden%22%20name%3D%22cf-turnstile-response%22%20id%3D%22cf-chl-widget-6fxlm_response%22%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20id%3D%22cHbPN7%22%20style%3D%22display%3A%20none%3B%22%3E%3Cdiv%3EVerification%20successful.%20Waiting%20for%20archiveofourown.org%20to%20respond%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20id%3D%22SkKl0%22%20class%3D%22QsBQ8%20PzyvR1%22%20style%3D%22display%3A%20none%3B%20visibility%3A%20hidden%3B%22%3E%3Cdiv%20class%3D%22gdYkF6%22%3E%3Cdiv%3E%3C%2Fdiv%3E%3Cdiv%3E%3C%2Fdiv%3E%3Cdiv%3E%3C%2Fdiv%3E%3Cdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cnoscript%3E%3Cdiv%20class%3D%22h2%22%3E%3Cspan%20id%3D%22challenge-error-text%22%3EEnable%20JavaScript%20and%20cookies%20to%20continue%3C%2Fspan%3E%3C%2Fdiv%3E%3C%2Fnoscript%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cp%3E%3C%2Fp%3E%0A%20%20%20%20%3C%2Fmain%3E%0A%20%20%20%20%3Cfooter%3E%0A%20%20%20%20%20%20%20%20%3Csmall%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cb%3ERay%20ID%3A%3C%2Fb%3E%20a2f61cf6bd45cd35%20%2F%2F%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cb%3EYour%20IP%3A%3C%2Fb%3E%20%3Ca%20id%3D%22client-ip-reveal%22%20type%3D%22button%22%3EShow%20IP%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20id%3D%22client-ip%22%20class%3D%22hidden%22%3E78.145.166.52%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsmall%3E%0A%20%20%20%20%3C%2Ffooter%3E%0A%20%20%20%20%0A%0A%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "b0461ec9-05a3-440f-998b-78470fadb186",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "archiveofourown.org"
+}

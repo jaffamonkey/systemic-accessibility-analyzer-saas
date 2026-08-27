@@ -1,0 +1,46 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 37,
+        "recommendation": 113,
+        "pass": 935,
+        "potentialviolation": 25,
+        "potentialrecommendation": 0,
+        "manual": 1,
+        "elements": 164,
+        "elementsViolation": 34,
+        "elementsViolationReview": 59
+    },
+    "startReport": 1787517874533,
+    "endReport": 1787517875522,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "556ef32b-4bb9-4b11-9162-c15db5601299",
+    "pageScanSummary": [
+        {
+            "label": "toastytech.com-evil",
+            "counts": {
+                "ignored": 0,
+                "elements": 164,
+                "elementsViolation": 34,
+                "elementsViolationReview": 59,
+                "violation": 37,
+                "potentialviolation": 25,
+                "recommendation": 113,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 935
+            }
+        }
+    ]
+}

@@ -1,0 +1,724 @@
+{
+    "results": [
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/a[1]",
+                "aria": "/document[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 18,
+                "width": 145
+            },
+            "snippet": "<a href=\"#main-content\" class=\"px-3 py-1 text-sm -translate-y-8 rounded-b-lg bg-primary-200 focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-neutral-600\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%23main-content%5C%22%20class%3D%5C%22px-3%20py-1%20text-sm%20-translate-y-8%20rounded-b-lg%20bg-primary-200%20focus%3Atranslate-y-0%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20dark%3Abg-neutral-600%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_attribute_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[1]/nav[1]/a[6]",
+                "aria": "/document[1]/banner[1]/navigation[1]/generic[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_invalid_implicit_role_attr",
+            "message": "The ARIA attributes \"aria-label\" are not valid for the element <a> with implicit ARIA role \"generic\"",
+            "messageArgs": [
+                "aria-label",
+                "a",
+                "generic"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 506,
+                "top": 318,
+                "height": 18,
+                "width": 0
+            },
+            "snippet": "<a aria-label=\"\" class=\"flex items-center bf-icon-color-hover focus:outline-none focus:ring-2 focus:ring-primary-500 rounded p-1\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_attribute_valid.html#%7B%22message%22%3A%22The%20ARIA%20attributes%20%5C%22aria-label%5C%22%20are%20not%20valid%20for%20the%20element%20%3Ca%3E%20with%20implicit%20ARIA%20role%20%5C%22generic%5C%22%22%2C%22snippet%22%3A%22%3Ca%20aria-label%3D%5C%22%5C%22%20class%3D%5C%22flex%20items-center%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_invalid_implicit_role_attr%22%2C%22ruleId%22%3A%22aria_attribute_valid%22%2C%22msgArgs%22%3A%5B%22aria-label%22%2C%22a%22%2C%22generic%22%5D%7D"
+        },
+        {
+            "ruleId": "input_label_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[1]/nav[1]/div[1]/button[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]/button[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_no_label",
+            "message": "The input element does not have an associated visible label",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 336,
+                "height": 37,
+                "width": 16
+            },
+            "snippet": "<button title=\"Switch to light appearance\" class=\"relative focus:z-10 text-sm bf-icon-color-hover focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg p-1\" type=\"button\" aria-label=\"Switch to light appearance\" id=\"appearance-switcher\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_visible.html#%7B%22message%22%3A%22The%20input%20element%20does%20not%20have%20an%20associated%20visible%20label%22%2C%22snippet%22%3A%22%3Cbutton%20title%3D%5C%22Switch%20to%20light%20appearance%5C%22%20class%3D%5C%22relative%20focus%3Az-10%20text-sm%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded-lg%20p-1%5C%22%20type%3D%5C%22button%5C%22%20aria-label%3D%5C%22Switch%20to%20light%20appearance%5C%22%20id%3D%5C%22appearance-switcher%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_no_label%22%2C%22ruleId%22%3A%22input_label_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "input_label_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/button[1]",
+                "aria": "/document[1]/banner[1]/button[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_no_label",
+            "message": "The input element does not have an associated visible label",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 373,
+                "height": 37,
+                "width": 16
+            },
+            "snippet": "<button title=\"Switch to light appearance\" class=\"relative focus:z-10 flex items-center justify-center text-neutral-900 hover:text-primary-600 dark:text-neutral-200 dark:hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 rounded-lg p-1\" aria-label=\"Switch to light appearance\" type=\"button\" id=\"appearance-switcher-mobile\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_visible.html#%7B%22message%22%3A%22The%20input%20element%20does%20not%20have%20an%20associated%20visible%20label%22%2C%22snippet%22%3A%22%3Cbutton%20title%3D%5C%22Switch%20to%20light%20appearance%5C%22%20class%3D%5C%22relative%20focus%3Az-10%20flex%20items-center%20justify-center%20text-neutral-900%20hover%3Atext-primary-600%20dark%3Atext-neutral-200%20dark%3Ahover%3Atext-primary-400%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded-lg%20p-1%5C%22%20aria-label%3D%5C%22Switch%20to%20light%20appearance%5C%22%20type%3D%5C%22button%5C%22%20id%3D%5C%22appearance-switcher-mobile%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_no_label%22%2C%22ruleId%22%3A%22input_label_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/input[1]",
+                "aria": "/document[1]/banner[1]/button[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'button' is not valid for the element <input>",
+            "messageArgs": [
+                "button",
+                "input"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 32,
+                "top": 391,
+                "height": 13,
+                "width": 13
+            },
+            "snippet": "<input class=\"peer absolute w-0 h-0 opacity-0 focus:outline-none\" aria-label=\"Main menu\" aria-controls=\"mobile-menu-dialog\" aria-expanded=\"false\" role=\"button\" autocomplete=\"off\" id=\"mobile-menu-toggle\" type=\"checkbox\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'button'%20is%20not%20valid%20for%20the%20element%20%3Cinput%3E%22%2C%22snippet%22%3A%22%3Cinput%20class%3D%5C%22peer%20absolute%20w-0%20h-0%20opacity-0%20focus%3Aoutline-none%5C%22%20aria-label%3D%5C%22Main%20menu%5C%22%20aria-controls%3D%5C%22mobile-menu-dialog%5C%22%20aria-expanded%3D%5C%22false%5C%22%20role%3D%5C%22button%5C%22%20autocomplete%3D%5C%22off%5C%22%20id%3D%5C%22mobile-menu-toggle%5C%22%20type%3D%5C%22checkbox%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22button%22%2C%22input%22%5D%7D"
+        },
+        {
+            "ruleId": "input_label_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/input[1]",
+                "aria": "/document[1]/banner[1]/button[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_no_label",
+            "message": "The input element does not have an associated visible label",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 32,
+                "top": 391,
+                "height": 13,
+                "width": 13
+            },
+            "snippet": "<input class=\"peer absolute w-0 h-0 opacity-0 focus:outline-none\" aria-label=\"Main menu\" aria-controls=\"mobile-menu-dialog\" aria-expanded=\"false\" role=\"button\" autocomplete=\"off\" id=\"mobile-menu-toggle\" type=\"checkbox\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/input_label_visible.html#%7B%22message%22%3A%22The%20input%20element%20does%20not%20have%20an%20associated%20visible%20label%22%2C%22snippet%22%3A%22%3Cinput%20class%3D%5C%22peer%20absolute%20w-0%20h-0%20opacity-0%20focus%3Aoutline-none%5C%22%20aria-label%3D%5C%22Main%20menu%5C%22%20aria-controls%3D%5C%22mobile-menu-dialog%5C%22%20aria-expanded%3D%5C%22false%5C%22%20role%3D%5C%22button%5C%22%20autocomplete%3D%5C%22off%5C%22%20id%3D%5C%22mobile-menu-toggle%5C%22%20type%3D%5C%22checkbox%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_no_label%22%2C%22ruleId%22%3A%22input_label_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "label_content_exists",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/label[1]",
+                "aria": "/document[1]/banner[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The <label> element does not have descriptive text that identifies the expected input",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 1292,
+                "height": 18,
+                "width": 784
+            },
+            "snippet": "<label class=\"flex items-center justify-center cursor-pointer bf-icon-color-hover peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 rounded-lg p-1\" for=\"mobile-menu-toggle\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/label_content_exists.html#%7B%22message%22%3A%22The%20%3Clabel%3E%20element%20does%20not%20have%20descriptive%20text%20that%20identifies%20the%20expected%20input%22%2C%22snippet%22%3A%22%3Clabel%20class%3D%5C%22flex%20items-center%20justify-center%20cursor-pointer%20bf-icon-color-hover%20peer-focus-visible%3Aring-2%20peer-focus-visible%3Aring-primary-500%20rounded-lg%20p-1%5C%22%20for%3D%5C%22mobile-menu-toggle%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22label_content_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "form_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/label[1]",
+                "aria": "/document[1]/banner[1]/dialog[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Form control has more than one label",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2550,
+                "height": 18,
+                "width": 784
+            },
+            "snippet": "<label class=\"fixed end-8 top-5 z-50 h-12 w-12 rounded-full flex items-center justify-center cursor-pointer select-none bf-icon-color-hover border bf-border-color bf-border-color-hover bg-neutral-50 dark:bg-neutral-900 hover:ring-2 hover:ring-primary-500\" aria-label=\"Close menu\" for=\"mobile-menu-toggle\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/form_label_unique.html#%7B%22message%22%3A%22Form%20control%20has%20more%20than%20one%20label%22%2C%22snippet%22%3A%22%3Clabel%20class%3D%5C%22fixed%20end-8%20top-5%20z-50%20h-12%20w-12%20rounded-full%20flex%20items-center%20justify-center%20cursor-pointer%20select-none%20bf-icon-color-hover%20border%20bf-border-color%20bf-border-color-hover%20bg-neutral-50%20dark%3Abg-neutral-900%20hover%3Aring-2%20hover%3Aring-primary-500%5C%22%20aria-label%3D%5C%22Close%20menu%5C%22%20for%3D%5C%22mobile-menu-toggle%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22form_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_attribute_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/label[1]",
+                "aria": "/document[1]/banner[1]/dialog[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_invalid_role_attr",
+            "message": "The ARIA attributes \"aria-label\" are not valid for the element <label> with ARIA role \"none\"",
+            "messageArgs": [
+                "aria-label",
+                "label",
+                "none"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2550,
+                "height": 18,
+                "width": 784
+            },
+            "snippet": "<label class=\"fixed end-8 top-5 z-50 h-12 w-12 rounded-full flex items-center justify-center cursor-pointer select-none bf-icon-color-hover border bf-border-color bf-border-color-hover bg-neutral-50 dark:bg-neutral-900 hover:ring-2 hover:ring-primary-500\" aria-label=\"Close menu\" for=\"mobile-menu-toggle\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_attribute_valid.html#%7B%22message%22%3A%22The%20ARIA%20attributes%20%5C%22aria-label%5C%22%20are%20not%20valid%20for%20the%20element%20%3Clabel%3E%20with%20ARIA%20role%20%5C%22none%5C%22%22%2C%22snippet%22%3A%22%3Clabel%20class%3D%5C%22fixed%20end-8%20top-5%20z-50%20h-12%20w-12%20rounded-full%20flex%20items-center%20justify-center%20cursor-pointer%20select-none%20bf-icon-color-hover%20border%20bf-border-color%20bf-border-color-hover%20bg-neutral-50%20dark%3Abg-neutral-900%20hover%3Aring-2%20hover%3Aring-primary-500%5C%22%20aria-label%3D%5C%22Close%20menu%5C%22%20for%3D%5C%22mobile-menu-toggle%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_invalid_role_attr%22%2C%22ruleId%22%3A%22aria_attribute_valid%22%2C%22msgArgs%22%3A%5B%22aria-label%22%2C%22label%22%2C%22none%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/nav[1]/div[6]/div[1]/a[1]",
+                "aria": "/document[1]/banner[1]/dialog[1]/navigation[1]/link[6]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2661,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a class=\"flex grow items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200 focus:outline-none\" aria-label=\"\" href=\"\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20class%3D%5C%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%5C%22%20aria-label%3D%5C%22%5C%22%20href%3D%5C%22%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "a_text_purpose",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[2]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/nav[1]/div[6]/div[1]/a[1]",
+                "aria": "/document[1]/banner[1]/dialog[1]/navigation[1]/link[6]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "Hyperlink has no link text, label or image with a text alternative",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2661,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a class=\"flex grow items-center gap-4 group bf-icon-color-hover text-neutral-700 dark:text-neutral-200 focus:outline-none\" aria-label=\"\" href=\"\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/a_text_purpose.html#%7B%22message%22%3A%22Hyperlink%20has%20no%20link%20text%2C%20label%20or%20image%20with%20a%20text%20alternative%22%2C%22snippet%22%3A%22%3Ca%20class%3D%5C%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%5C%22%20aria-label%3D%5C%22%5C%22%20href%3D%5C%22%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22a_text_purpose%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_landmark_name_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[1]/div[1]/nav[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[1]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" landmarks within the same parent region are not distinguished from one another because they have the same \"Table of Contents\" label",
+            "messageArgs": [
+                "navigation",
+                "Table of Contents"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2816,
+                "height": 93,
+                "width": 784
+            },
+            "snippet": "<nav aria-label=\"Table of Contents\" id=\"TableOfContents\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_landmark_name_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20landmarks%20within%20the%20same%20parent%20region%20are%20not%20distinguished%20from%20one%20another%20because%20they%20have%20the%20same%20%5C%22Table%20of%20Contents%5C%22%20label%22%2C%22snippet%22%3A%22%3Cnav%20aria-label%3D%5C%22Table%20of%20Contents%5C%22%20id%3D%5C%22TableOfContents%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_landmark_name_unique%22%2C%22msgArgs%22%3A%5B%22navigation%22%2C%22Table%20of%20Contents%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_navigation_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[1]/div[1]/nav[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[1]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2816,
+                "height": 93,
+                "width": 784
+            },
+            "snippet": "<nav aria-label=\"Table of Contents\" id=\"TableOfContents\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_navigation_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cnav%20aria-label%3D%5C%22Table%20of%20Contents%5C%22%20id%3D%5C%22TableOfContents%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_navigation_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_landmark_name_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[2]/div[1]/nav[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[2]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" landmarks within the same parent region are not distinguished from one another because they have the same \"Table of Contents\" label",
+            "messageArgs": [
+                "navigation",
+                "Table of Contents"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2959,
+                "height": 93,
+                "width": 784
+            },
+            "snippet": "<nav aria-label=\"Table of Contents\" id=\"TableOfContentsMobile\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_landmark_name_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20landmarks%20within%20the%20same%20parent%20region%20are%20not%20distinguished%20from%20one%20another%20because%20they%20have%20the%20same%20%5C%22Table%20of%20Contents%5C%22%20label%22%2C%22snippet%22%3A%22%3Cnav%20aria-label%3D%5C%22Table%20of%20Contents%5C%22%20id%3D%5C%22TableOfContentsMobile%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_landmark_name_unique%22%2C%22msgArgs%22%3A%5B%22navigation%22%2C%22Table%20of%20Contents%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_navigation_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[2]/div[1]/nav[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[2]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 2959,
+                "height": 93,
+                "width": 784
+            },
+            "snippet": "<nav aria-label=\"Table of Contents\" id=\"TableOfContentsMobile\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_navigation_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cnav%20aria-label%3D%5C%22Table%20of%20Contents%5C%22%20id%3D%5C%22TableOfContentsMobile%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_navigation_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[2]/div[1]/nav[1]/ul[1]/li[1]/a[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[2]/navigation[1]/list[1]/listitem[1]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 2959,
+                "height": 18,
+                "width": 157
+            },
+            "snippet": "<a href=\"#what-i-do--how-i-help\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%23what-i-do--how-i-help%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[2]/div[1]/nav[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[2]/navigation[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 2978,
+                "height": 18,
+                "width": 72
+            },
+            "snippet": "<a href=\"#experience\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%23experience%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[2]/div[1]/nav[1]/ul[1]/li[3]/a[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[2]/navigation[1]/list[1]/listitem[3]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 2996,
+                "height": 18,
+                "width": 72
+            },
+            "snippet": "<a href=\"#experience-1\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%23experience-1%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[2]/div[1]/nav[1]/ul[1]/li[4]/a[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[2]/navigation[1]/list[1]/listitem[4]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 3015,
+                "height": 18,
+                "width": 140
+            },
+            "snippet": "<a href=\"#accessibility-services\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%23accessibility-services%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[1]/div[1]/details[2]/div[1]/nav[1]/ul[1]/li[5]/a[1]",
+                "aria": "/document[1]/main[1]/article[1]/group[2]/navigation[1]/list[1]/listitem[5]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 3033,
+                "height": 18,
+                "width": 102
+            },
+            "snippet": "<a href=\"#what-drives-me\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%23what-drives-me%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "blockquote_cite_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[2]/div[1]/blockquote[1]",
+                "aria": "/document[1]/main[1]/article[1]/blockquote[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify that <blockquote> should have a 'cite' attribute and not be used for indentation only",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 2959,
+                "height": 19,
+                "width": 704
+            },
+            "snippet": "<blockquote>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/blockquote_cite_exists.html#%7B%22message%22%3A%22Verify%20that%20%3Cblockquote%3E%20should%20have%20a%20'cite'%20attribute%20and%20not%20be%20used%20for%20indentation%20only%22%2C%22snippet%22%3A%22%3Cblockquote%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22blockquote_cite_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_sensory_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/article[1]/section[1]/div[2]/div[1]/p[2]",
+                "aria": "/document[1]/main[1]/article[1]/paragraph[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_position",
+            "message": "Confirm the word(s) 'right' of the user instruction is used to indicate a logical rather than visual position",
+            "messageArgs": [
+                "right"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3065,
+                "height": 56,
+                "width": 784
+            },
+            "snippet": "<p>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_sensory_misuse.html#%7B%22message%22%3A%22Confirm%20the%20word(s)%20'right'%20of%20the%20user%20instruction%20is%20used%20to%20indicate%20a%20logical%20rather%20than%20visual%20position%22%2C%22snippet%22%3A%22%3Cp%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_position%22%2C%22ruleId%22%3A%22text_sensory_misuse%22%2C%22msgArgs%22%3A%5B%22right%22%5D%7D"
+        }
+    ],
+    "numExecuted": 1553,
+    "ruleTime": 35,
+    "nls": {
+        "aria_content_in_landmark": {
+            "0": "All content must reside within an element with a landmark role",
+            "Fail_1": "Content is not within a landmark element"
+        },
+        "element_tabbable_unobscured": {
+            "0": "When an element receives focus, it is not entirely covered by other content",
+            "potential_obscured": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus"
+        },
+        "element_tabbable_visible": {
+            "0": "A tabbable element should be visible on the screen when it has keyboard focus",
+            "potential_visible": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus"
+        },
+        "a_text_purpose": {
+            "0": "Hyperlinks must have an accessible name for their purpose",
+            "fail_acc_name": "Hyperlink has no link text, label or image with a text alternative"
+        },
+        "aria_attribute_valid": {
+            "0": "ARIA attributes should be valid for the element and ARIA role to which they are assigned",
+            "Fail_invalid_implicit_role_attr": "The ARIA attributes \"{0}\" are not valid for the element <{1}> with implicit ARIA role \"{2}\"",
+            "Fail_invalid_role_attr": "The ARIA attributes \"{0}\" are not valid for the element <{1}> with ARIA role \"{2}\""
+        },
+        "aria_role_valid": {
+            "0": "ARIA roles must be valid for the element to which they are assigned",
+            "Fail_1": "The ARIA role '{0}' is not valid for the element <{1}>"
+        },
+        "aria_navigation_label_unique": {
+            "0": "Each element with \"navigation\" role must have a unique label that describes its purpose",
+            "fail_label_not_unique": "Multiple elements with \"navigation\" role do not have unique labels"
+        },
+        "input_label_visible": {
+            "0": "An input element must have an associated visible label",
+            "potential_no_label": "The input element does not have an associated visible label"
+        },
+        "form_label_unique": {
+            "0": "Form controls should have exactly one label",
+            "Fail_1": "Form control has more than one label"
+        },
+        "label_content_exists": {
+            "0": "A <label> element must have non-empty descriptive text that identifies the purpose of the interactive component",
+            "Fail_1": "The <label> element does not have descriptive text that identifies the expected input"
+        },
+        "aria_landmark_name_unique": {
+            "0": "Each landmark should have a unique 'aria-labelledby' or 'aria-label' or be nested in a different parent region",
+            "fail_label_not_unique": "Multiple elements with \"{0}\" landmarks within the same parent region are not distinguished from one another because they have the same \"{1}\" label"
+        },
+        "blockquote_cite_exists": {
+            "0": "Use <blockquote> only for quotations, not indentation",
+            "Potential_1": "Verify that <blockquote> should have a 'cite' attribute and not be used for indentation only"
+        },
+        "text_sensory_misuse": {
+            "0": "Instructions should be meaningful without relying solely on shape, size, or location words",
+            "potential_position": "Confirm the word(s) '{0}' of the user instruction is used to indicate a logical rather than visual position"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 19,
+            "elementsViolation": 8,
+            "elementsViolationReview": 18,
+            "violation": 11,
+            "potentialviolation": 11,
+            "recommendation": 1,
+            "potentialrecommendation": 0,
+            "manual": 1,
+            "pass": 1529
+        },
+        "scanTime": 76,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787595194332,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en-gb%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3EAbout%20us%20%C2%B7%20Practical%20Accessibility%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%20class%3D%22flex%20flex-col%20h-screen%20m-auto%20leading-7%20max-w-7xl%20px-6%20sm%3Apx-14%20md%3Apx-24%20lg%3Apx-32%20text-lg%20bg-neutral%20text-neutral-900%20dark%3Abg-neutral-800%20dark%3Atext-neutral%20bf-scrollbar%22%3E%3Cdiv%20id%3D%22the-top%22%20class%3D%22absolute%20flex%20self-center%20z-50%22%3E%3Ca%20class%3D%22px-3%20py-1%20text-sm%20-translate-y-8%20rounded-b-lg%20bg-primary-200%20focus%3Atranslate-y-0%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20dark%3Abg-neutral-600%22%20href%3D%22%23main-content%22%3E%3Cspan%20aria-hidden%3D%22true%22%20class%3D%22font-bold%20text-primary-600%20pe-2%20dark%3Atext-primary-400%22%3E%E2%86%93%3C%2Fspan%3E%0ASkip%20to%20main%20content%3C%2Fa%3E%3C%2Fdiv%3E%3Cheader%3E%3Cdiv%20class%3D%22min-h-%5B148px%5D%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22fixed%20top-0%20inset-x-0%20z-100%22%3E%3Cdiv%20id%3D%22menu-blur%22%20class%3D%22absolute%20opacity-0%20inset-x-0%20top-0%20h-full%20single_hero_background%20nozoom%20backdrop-blur-2xl%20shadow-2xl%20bg-neutral%2F25%20dark%3Abg-neutral-800%2F25%22%20role%3D%22presentation%22%20tabindex%3D%22-1%22%20style%3D%22opacity%3A%200%3B%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22relative%20m-auto%20leading-7%20max-w-7xl%20px-6%20sm%3Apx-14%20md%3Apx-24%20lg%3Apx-32%22%3E%3Cdiv%20class%3D%22main-menu%20flex%20items-center%20w-full%20gap-2%20p-1%20pl-0%22%3E%3Cdiv%3E%3Ca%20href%3D%22%2F%22%20class%3D%22flex%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20aria-label%3D%22Practical%20Accessibility%22%3E%3Cimg%20width%3D%22250%22%20height%3D%22250%22%20class%3D%22logo%20max-h-20%20max-w-20%20object-scale-down%20object-left%20nozoom%22%20alt%3D%22%22%3E%3C%2Fa%3E%3C%2Fdiv%3E%3Ca%20href%3D%22%2F%22%20class%3D%22text-base%20font-medium%20truncate%20min-w-0%20shrink%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3EPractical%20Accessibility%3C%2Fa%3E%3Cdiv%20class%3D%22flex%20items-center%20ms-auto%22%3E%3Cdiv%20class%3D%22hidden%20md%3Aflex%22%3E%3Cspan%20id%3D%22desktop-nav-label%22%20class%3D%22absolute%20w-0%20h-0%20overflow-hidden%20text-transparent%20select-none%22%3EMain%20menu%3C%2Fspan%3E%3Cnav%20aria-labelledby%3D%22desktop-nav-label%22%20class%3D%22flex%20items-center%20gap-x-5%20h-12%22%3E%3Ca%20class%3D%22flex%20items-center%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3E%3Cspan%20class%3D%22text-sm%20font-medium%20break-normal%22%3EAbout%20us%0A%3C%2Fspan%3E%3C%2Fa%3E%3Ca%20href%3D%22%2Faccessibility-specialist%2F%22%20class%3D%22flex%20items-center%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3E%3Cspan%20class%3D%22text-sm%20font-medium%20break-normal%22%3ESpecialist%20support%0A%3C%2Fspan%3E%3C%2Fa%3E%3Ca%20href%3D%22%2Faudit-services%2F%22%20class%3D%22flex%20items-center%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3E%3Cspan%20class%3D%22text-sm%20font-medium%20break-normal%22%3EAccessibility%20audit%0A%3C%2Fspan%3E%3C%2Fa%3E%3Ca%20href%3D%22%2Fanalyzer%2F%22%20class%3D%22flex%20items-center%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3E%3Cspan%20class%3D%22text-sm%20font-medium%20break-normal%22%3EAccessibility%20analyzer%0A%3C%2Fspan%3E%3C%2Fa%3E%3Ca%20href%3D%22%2Fcontact%2F%22%20class%3D%22flex%20items-center%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3E%3Cspan%20class%3D%22text-sm%20font-medium%20break-normal%22%3EContact%0A%3C%2Fspan%3E%3C%2Fa%3E%3Ca%20class%3D%22flex%20items-center%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20aria-label%3D%22%22%3E%3C%2Fa%3E%3Cdiv%20class%3D%22flex%20items-center%22%3E%3Cbutton%20id%3D%22appearance-switcher%22%20aria-label%3D%22Switch%20to%20light%20appearance%22%20type%3D%22button%22%20class%3D%22relative%20focus%3Az-10%20text-sm%20bf-icon-color-hover%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded-lg%20p-1%22%20title%3D%22Switch%20to%20light%20appearance%22%3E%3Cdiv%20class%3D%22flex%20items-center%20justify-center%20dark%3Ahidden%22%3E%3Cspan%20class%3D%22relative%20block%20icon%22%3E%3Csvg%20aria-hidden%3D%22true%22%20role%3D%22presentation%22%20focusable%3D%22false%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M32%20256C32%20132.2%20132.3%2032%20255.8%2032c11.36.0%2029.7%201.668%2040.9%203.746%209.616%201.777%2011.75%2014.63%203.279%2019.44C245%2086.5%20211.2%20144.6%20211.2%20207.8c0%20109.7%2099.71%20193%20208.3%20172.3%209.561-1.805%2016.28%209.324%2010.11%2016.95C387.9%20448.6%20324.8%20480%20255.8%20480%20132.1%20480%2032%20379.6%2032%20256z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fspan%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22items-center%20justify-center%20hidden%20dark%3Aflex%22%3E%3Cspan%20class%3D%22relative%20block%20icon%22%3E%3Csvg%20aria-hidden%3D%22true%22%20role%3D%22presentation%22%20focusable%3D%22false%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M256%20159.1c-53.02.0-95.1%2042.98-95.1%2095.1s41.2%2096.9%2095.1%2096.9%2095.1-42.98%2095.1-95.1S309%20159.1%20256%20159.1zM509.3%20347l-63.2-91.9%2063.15-91.01c6.332-9.125%201.104-21.74-9.826-23.72l-109-19.7-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256%2065.89%20164.1%202.736c-9.125-6.332-21.74-1.107-23.72%209.824L121.6%20121.6%2012.56%20141.3C1.633%20143.2-3.596%20155.9%202.736%20164.1L65.89%20256%202.74%20347.01c-6.332%209.125-1.105%2021.74%209.824%2023.72l109%2019.7%2019.7%20109c1.975%2010.93%2014.59%2016.16%2023.72%209.824L256%20446.1l91.01%2063.15c9.127%206.334%2021.75%201.107%2023.72-9.822l19.7-109%20109-19.7C510.4%20368.8%20515.6%20356.1%20509.3%20347zM256%20383.1c-70.69.0-127.1-57.31-127.1-127.1.0-70.69%2057.31-127.1%20127.1-127.1S383.1%20186.2%20383.1%20256c0%2070.7-56.4%20127.1-127.1%20127.1z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fspan%3E%3C%2Fdiv%3E%3C%2Fbutton%3E%3C%2Fdiv%3E%3C%2Fnav%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22flex%20md%3Ahidden%22%3E%3Cdiv%20class%3D%22mobile-header-row%20mobile-menu-fullscreen%20relative%20flex%20items-center%20h-14%20gap-4%22%3E%3Cbutton%20id%3D%22appearance-switcher-mobile%22%20type%3D%22button%22%20aria-label%3D%22Switch%20to%20light%20appearance%22%20class%3D%22relative%20focus%3Az-10%20flex%20items-center%20justify-center%20text-neutral-900%20hover%3Atext-primary-600%20dark%3Atext-neutral-200%20dark%3Ahover%3Atext-primary-400%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded-lg%20p-1%22%20title%3D%22Switch%20to%20light%20appearance%22%3E%3Cdiv%20class%3D%22dark%3Ahidden%22%3E%3Cspan%20class%3D%22relative%20block%20icon%22%3E%3Csvg%20aria-hidden%3D%22true%22%20role%3D%22presentation%22%20focusable%3D%22false%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M32%20256C32%20132.2%20132.3%2032%20255.8%2032c11.36.0%2029.7%201.668%2040.9%203.746%209.616%201.777%2011.75%2014.63%203.279%2019.44C245%2086.5%20211.2%20144.6%20211.2%20207.8c0%20109.7%2099.71%20193%20208.3%20172.3%209.561-1.805%2016.28%209.324%2010.11%2016.95C387.9%20448.6%20324.8%20480%20255.8%20480%20132.1%20480%2032%20379.6%2032%20256z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fspan%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22hidden%20dark%3Ablock%22%3E%3Cspan%20class%3D%22relative%20block%20icon%22%3E%3Csvg%20aria-hidden%3D%22true%22%20role%3D%22presentation%22%20focusable%3D%22false%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M256%20159.1c-53.02.0-95.1%2042.98-95.1%2095.1s41.2%2096.9%2095.1%2096.9%2095.1-42.98%2095.1-95.1S309%20159.1%20256%20159.1zM509.3%20347l-63.2-91.9%2063.15-91.01c6.332-9.125%201.104-21.74-9.826-23.72l-109-19.7-19.7-109c-1.975-10.93-14.59-16.16-23.72-9.824L256%2065.89%20164.1%202.736c-9.125-6.332-21.74-1.107-23.72%209.824L121.6%20121.6%2012.56%20141.3C1.633%20143.2-3.596%20155.9%202.736%20164.1L65.89%20256%202.74%20347.01c-6.332%209.125-1.105%2021.74%209.824%2023.72l109%2019.7%2019.7%20109c1.975%2010.93%2014.59%2016.16%2023.72%209.824L256%20446.1l91.01%2063.15c9.127%206.334%2021.75%201.107%2023.72-9.822l19.7-109%20109-19.7C510.4%20368.8%20515.6%20356.1%20509.3%20347zM256%20383.1c-70.69.0-127.1-57.31-127.1-127.1.0-70.69%2057.31-127.1%20127.1-127.1S383.1%20186.2%20383.1%20256c0%2070.7-56.4%20127.1-127.1%20127.1z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fspan%3E%3C%2Fdiv%3E%3C%2Fbutton%3E%0A%3Cinput%20type%3D%22checkbox%22%20id%3D%22mobile-menu-toggle%22%20autocomplete%3D%22off%22%20role%3D%22button%22%20aria-expanded%3D%22false%22%20aria-controls%3D%22mobile-menu-dialog%22%20aria-label%3D%22Main%20menu%22%20class%3D%22peer%20absolute%20w-0%20h-0%20opacity-0%20focus%3Aoutline-none%22%3E%0A%3Clabel%20for%3D%22mobile-menu-toggle%22%20class%3D%22flex%20items-center%20justify-center%20cursor-pointer%20bf-icon-color-hover%20peer-focus-visible%3Aring-2%20peer-focus-visible%3Aring-primary-500%20rounded-lg%20p-1%22%3E%3Cspan%20class%3D%22relative%20block%20icon%22%3E%3Csvg%20aria-hidden%3D%22true%22%20role%3D%22presentation%22%20focusable%3D%22false%22%20viewBox%3D%220%200%20448%20512%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M0%2096C0%2078.33%2014.33%2064%2032%2064H416c17.7.0%2032%2014.33%2032%2032%200%2017.7-14.3%2032-32%2032H32C14.33%20128%200%20113.7.0%2096zM0%20256c0-17.7%2014.33-32%2032-32H416c17.7.0%2032%2014.3%2032%2032s-14.3%2032-32%2032H32c-17.67.0-32-14.3-32-32zM416%20448H32c-17.67.0-32-14.3-32-32s14.33-32%2032-32H416c17.7.0%2032%2014.3%2032%2032s-14.3%2032-32%2032z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fspan%3E%3C%2Flabel%3E%3Cdiv%20id%3D%22mobile-menu-dialog%22%20role%3D%22dialog%22%20aria-modal%3D%22true%22%20aria-label%3D%22Main%20menu%22%20style%3D%22scrollbar-gutter%3Astable%22%20class%3D%22z-50%20invisible%20overflow-y-auto%20opacity-0%20transition-%5Bopacity%2Cvisibility%5D%20duration-300%20peer-checked%3Avisible%20peer-checked%3Aopacity-100%0Afixed%20inset-0%20px-6%20py-20%20bg-neutral-50%2F97%20dark%3Abg-neutral-900%2F99%0Abf-scrollbar%22%3E%3Clabel%20for%3D%22mobile-menu-toggle%22%20aria-label%3D%22Close%20menu%22%20class%3D%22fixed%20end-8%20top-5%20z-50%20h-12%20w-12%20rounded-full%20flex%20items-center%20justify-center%20cursor-pointer%20select-none%20bf-icon-color-hover%20border%20bf-border-color%20bf-border-color-hover%20bg-neutral-50%20dark%3Abg-neutral-900%20hover%3Aring-2%20hover%3Aring-primary-500%22%3E%3Cspan%20class%3D%22relative%20block%20icon%22%3E%3Csvg%20aria-hidden%3D%22true%22%20role%3D%22presentation%22%20focusable%3D%22false%22%20viewBox%3D%220%200%20320%20512%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M310.6%20361.4c12.5%2012.5%2012.5%2032.75.0%2045.25C304.4%20412.9%20296.2%20416%20288%20416s-16.38-3.125-22.62-9.375L160%20301.3%2054.63%20406.6C48.38%20412.9%2040.19%20416%2032%20416S15.63%20412.9%209.375%20406.6c-12.5-12.5-12.5-32.75.0-45.25l105.4-105.4L9.375%20150.6c-12.5-12.5-12.5-32.75.0-45.25s32.75-12.5%2045.25.0L160%20210.8l105.4-105.4c12.5-12.5%2032.75-12.5%2045.25.0s12.5%2032.75.0%2045.25l-105.4%20105.4L310.6%20361.4z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fspan%3E%3C%2Flabel%3E%3Cnav%20aria-label%3D%22Mobile%20menu%22%20class%3D%22mx-auto%20max-w-md%20space-y-6%22%3E%3Cdiv%20class%3D%22px-2%20relative%20focus-within%3Aring-2%20focus-within%3Aring-primary-500%20focus-within%3Arounded-lg%22%3E%3Cdiv%20class%3D%22flex%20items-center%20gap-4%22%3E%3Ca%20href%3D%22%22%20class%3D%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%22%3E%3Cspan%20class%3D%22text-2xl%20font-bold%20tracking-tight%22%3EAbout%20us%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22px-2%20relative%20focus-within%3Aring-2%20focus-within%3Aring-primary-500%20focus-within%3Arounded-lg%22%3E%3Cdiv%20class%3D%22flex%20items-center%20gap-4%22%3E%3Ca%20href%3D%22%2Faccessibility-specialist%2F%22%20class%3D%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%22%3E%3Cspan%20class%3D%22text-2xl%20font-bold%20tracking-tight%22%3ESpecialist%20support%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22px-2%20relative%20focus-within%3Aring-2%20focus-within%3Aring-primary-500%20focus-within%3Arounded-lg%22%3E%3Cdiv%20class%3D%22flex%20items-center%20gap-4%22%3E%3Ca%20href%3D%22%2Faudit-services%2F%22%20class%3D%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%22%3E%3Cspan%20class%3D%22text-2xl%20font-bold%20tracking-tight%22%3EAccessibility%20audit%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22px-2%20relative%20focus-within%3Aring-2%20focus-within%3Aring-primary-500%20focus-within%3Arounded-lg%22%3E%3Cdiv%20class%3D%22flex%20items-center%20gap-4%22%3E%3Ca%20href%3D%22%2Fanalyzer%2F%22%20class%3D%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%22%3E%3Cspan%20class%3D%22text-2xl%20font-bold%20tracking-tight%22%3EAccessibility%20analyzer%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22px-2%20relative%20focus-within%3Aring-2%20focus-within%3Aring-primary-500%20focus-within%3Arounded-lg%22%3E%3Cdiv%20class%3D%22flex%20items-center%20gap-4%22%3E%3Ca%20href%3D%22%2Fcontact%2F%22%20class%3D%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%22%3E%3Cspan%20class%3D%22text-2xl%20font-bold%20tracking-tight%22%3EContact%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22px-2%20relative%20focus-within%3Aring-2%20focus-within%3Aring-primary-500%20focus-within%3Arounded-lg%22%3E%3Cdiv%20class%3D%22flex%20items-center%20gap-4%22%3E%3Ca%20href%3D%22%22%20aria-label%3D%22%22%20class%3D%22flex%20grow%20items-center%20gap-4%20group%20bf-icon-color-hover%20text-neutral-700%20dark%3Atext-neutral-200%20focus%3Aoutline-none%22%3E%3C%2Fa%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fnav%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fheader%3E%3Cdiv%20class%3D%22relative%20flex%20flex-col%20grow%22%3E%3Cmain%20id%3D%22main-content%22%20class%3D%22grow%22%3E%3Carticle%3E%3Cheader%20id%3D%22single_header%22%20class%3D%22mt-5%20max-w-prose%22%3E%3Col%20class%3D%22text-sm%20text-neutral-500%20dark%3Atext-neutral-400%20print%3Ahidden%22%3E%3Cli%20class%3D%22hidden%22%3E%3Ca%20class%3D%22hover%3Aunderline%20decoration-neutral-300%20dark%3Aunderline-neutral-600%22%20href%3D%22%2F%22%3EAccessibility%20Specialist%20%26amp%3B%20Audit%20Services%3C%2Fa%3E%3Cspan%20class%3D%22px-1%20text-primary-500%22%3E%2F%3C%2Fspan%3E%3C%2Fli%3E%3Cli%20class%3D%22hidden%22%3E%3Ca%20class%3D%22hover%3Aunderline%20decoration-neutral-300%20dark%3Aunderline-neutral-600%22%20href%3D%22%2Fbio%2F%22%3EAbout%20us%3C%2Fa%3E%3Cspan%20class%3D%22px-1%20text-primary-500%22%3E%2F%3C%2Fspan%3E%3C%2Fli%3E%3C%2Fol%3E%3Ch1%20class%3D%22mt-0%20text-4xl%20font-extrabold%20text-neutral-900%20dark%3Atext-neutral%22%3EAbout%20us%3C%2Fh1%3E%3Cdiv%20class%3D%22mt-1%20mb-6%20text-base%20text-neutral-500%20dark%3Atext-neutral-400%20print%3Ahidden%22%3E%3Cdiv%20class%3D%22flex%20flex-row%20flex-wrap%20items-center%22%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fheader%3E%3Csection%20class%3D%22flex%20flex-col%20max-w-full%20mt-0%20prose%20dark%3Aprose-invert%20lg%3Aflex-row%22%3E%3Cdiv%20class%3D%22order-first%20lg%3Ams-auto%20px-0%20lg%3Aorder-last%20lg%3Aps-8%20lg%3Amax-w-2xs%22%3E%3Cdiv%20class%3D%22toc%20ps-5%20print%3Ahidden%20lg%3Asticky%20lg%3Atop-%5B140px%5D%22%3E%3Cdetails%20open%3D%22%22%20id%3D%22TOCView%22%20class%3D%22toc-right%20mt-0%20overflow-y-auto%20overscroll-contain%20bf-scrollbar%20rounded-lg%20-ms-5%20ps-5%20pe-2%20hidden%20lg%3Ablock%22%3E%3Csummary%20class%3D%22block%20py-1%20text-lg%20font-semibold%20cursor-pointer%20bg-neutral-100%20text-neutral-800%20-ms-5%20ps-5%20dark%3Abg-neutral-700%20dark%3Atext-neutral-100%20lg%3Ahidden%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3ETable%20of%20Contents%3C%2Fsummary%3E%3Cdiv%20class%3D%22min-w-%5B220px%5D%20py-2%20border-dotted%20border-s-1%20-ms-5%20ps-5%20dark%3Aborder-neutral-600%20%5B%26amp%3B_a%5D%3Afocus%3Aoutline-none%20%5B%26amp%3B_a%5D%3Afocus%3Aring-2%20%5B%26amp%3B_a%5D%3Afocus%3Aring-primary-500%20%5B%26amp%3B_a%5D%3Arounded%22%3E%3Cnav%20id%3D%22TableOfContents%22%20aria-label%3D%22Table%20of%20Contents%22%3E%3Cul%3E%3Cli%3E%3Ca%20href%3D%22%23what-i-do--how-i-help%22%3EWhat%20I%20do%20%26amp%3B%20How%20I%20help%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23experience%22%3EExperience%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23experience-1%22%3EExperience%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23accessibility-services%22%3EAccessibility%20services%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23what-drives-me%22%3EWhat%20drives%20me%3C%2Fa%3E%3C%2Fli%3E%3C%2Ful%3E%3C%2Fnav%3E%3C%2Fdiv%3E%3C%2Fdetails%3E%3Cdetails%20class%3D%22toc-inside%20mt-0%20overflow-hidden%20rounded-lg%20-ms-5%20ps-5%20lg%3Ahidden%22%3E%3Csummary%20class%3D%22py-1%20text-lg%20font-semibold%20cursor-pointer%20bg-neutral-100%20text-neutral-800%20-ms-5%20ps-5%20dark%3Abg-neutral-700%20dark%3Atext-neutral-100%20lg%3Ahidden%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%3ETable%20of%20Contents%3C%2Fsummary%3E%3Cdiv%20class%3D%22py-2%20border-dotted%20border-neutral-300%20border-s-1%20-ms-5%20ps-5%20dark%3Aborder-neutral-600%20%5B%26amp%3B_a%5D%3Afocus%3Aoutline-none%20%5B%26amp%3B_a%5D%3Afocus%3Aring-2%20%5B%26amp%3B_a%5D%3Afocus%3Aring-primary-500%20%5B%26amp%3B_a%5D%3Arounded%22%3E%3Cnav%20id%3D%22TableOfContentsMobile%22%20aria-label%3D%22Table%20of%20Contents%22%3E%3Cul%3E%3Cli%3E%3Ca%20href%3D%22%23what-i-do--how-i-help%22%3EWhat%20I%20do%20%26amp%3B%20How%20I%20help%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23experience%22%3EExperience%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23experience-1%22%3EExperience%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23accessibility-services%22%3EAccessibility%20services%3C%2Fa%3E%3C%2Fli%3E%3Cli%3E%3Ca%20href%3D%22%23what-drives-me%22%3EWhat%20drives%20me%3C%2Fa%3E%3C%2Fli%3E%3C%2Ful%3E%3C%2Fnav%3E%3C%2Fdiv%3E%3C%2Fdetails%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22min-w-0%20min-h-0%20max-w-fit%22%3E%3Cdiv%20class%3D%22article-content%20max-w-prose%20mb-20%22%3E%3Cblockquote%3E%3Cp%3E%E2%80%9CI%E2%80%99ve%20never%20heard%20of%20you%E2%80%9D%20~%20A%20world-famous%20Agile%20coach.%3C%2Fp%3E%3C%2Fblockquote%3E%3Cp%3EI%E2%80%99m%20%3Cstrong%3EPaul%20Littlebury%3C%2Fstrong%3E%2C%20a%20quality%20engineer%2C%20software%20developer%2C%20and%20accessibility%20consultant%20with%20more%20than%2025%20years%20of%20experience.%20I%20help%20teams%20ship%20better%20digital%20products%20through%20smarter%20testing%2C%20robust%20automation%2C%20and%20a%20deeply%20human%20approach%20to%20quality.%3C%2Fp%3E%3Cp%3EI%20believe%20quality-whether%20that%E2%80%99s%20bulletproof%20code%2C%20seamless%20automation%2C%20or%20inclusive%20accessibility-is%20not%20a%20final%20box%20to%20tick%20at%20the%20end%20of%20delivery.%20It%20is%20a%20mindset%20and%20a%20culture%20based%20entirely%20on%20%3Cstrong%3Eoutcomes%3C%2Fstrong%3E.%20Done%20right%2C%20it%20reduces%20friction%2C%20boosts%20delivery%20confidence%2C%20and%20fundamentally%20elevates%20the%20experience%20of%20the%20people%20using%20the%20product.%3C%2Fp%3E%3Cp%3E%3C%2Fp%3E%3Cfigure%3E%3Cimg%20class%3D%22my-0%20rounded-md%20medium-zoom-image%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20fetchpriority%3D%22auto%22%20alt%3D%22Past%20clients%22%20width%3D%22991%22%20height%3D%22244%22%20sizes%3D%22(min-width%3A%20768px)%2050vw%2C%2065vw%22%20data-zoom-src%3D%22%2Fbio%2Fclients.png%22%3E%3C%2Ffigure%3E%3Cp%3E%3C%2Fp%3E%3Ch2%20class%3D%22relative%20group%22%3EWhat%20I%20do%20%26amp%3B%20How%20I%20help%3Cdiv%20id%3D%22what-i-do--how-i-help%22%20class%3D%22anchor%22%3E%3C%2Fdiv%3E%3Cspan%20class%3D%22absolute%20top-0%20w-6%20-start-6%20not-prose%20select-none%22%3E%3Ca%20class%3D%22block%20w-full%20h-full%20text-transparent%20transition-colors%20group-hover%3Atext-primary-300%20dark%3Agroup-hover%3Atext-neutral-700%20focus%3Atext-primary-300%20dark%3Afocus%3Atext-neutral-700%20!no-underline%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%22%20href%3D%22%23what-i-do--how-i-help%22%20aria-label%3D%22Anchor%22%3E%23%3C%2Fa%3E%3C%2Fspan%3E%3C%2Fh2%3E%3Cp%3EI%20blend%20hands-on%20technical%20engineering%20with%20collaborative%20problem-solving%20across%20five%20core%20areas%3A%3C%2Fp%3E%3Cul%3E%3Cli%3E%3Cstrong%3EAccessibility%3A%3C%2Fstrong%3E%20Operating%20Practical%20Accessibility%20Ltd%2C%20I%20treat%20inclusive%20UX%20as%20a%20first-class%20quality%20concern.%20I%20specialize%20in%20reducing%20cognitive%20friction%20and%20ensuring%20digital%20spaces%20work%20for%20everyone%2C%20including%20neurodivergent%20users.%3C%2Fli%3E%3Cli%3E%3Cstrong%3ETest%20engineering%20%26amp%3B%20Systemic%20Analysis%3A%3C%2Fstrong%3E%20Moving%20beyond%20endless%20spreadsheets%20of%20bugs.%20I%20build%20custom%20automated%20tooling%20(utilizing%20modern%20stacks%20like%20Python%2C%20PostgreSQL%2C%20and%20Playwright)%20to%20test%20web%2C%20mobile%2C%20and%20APIs%20efficiently%20to%20find%20root-cause%20issues.%3C%2Fli%3E%3Cli%3E%3Cstrong%3EDevOps%20%26amp%3B%20CI%2FCD%3A%3C%2Fstrong%3E%20Building%20robust%2C%20maintainable%20frameworks%20and%20embedding%20quality%20seamlessly%20into%20delivery%20pipelines.%3C%2Fli%3E%3Cli%3E%3Cstrong%3EStrategy%20%26amp%3B%20coaching%3A%3C%2Fstrong%3E%20Helping%20teams%20step%20away%20from%20%E2%80%9Cpass%2Ffail%E2%80%9D%20compliance%20to%20take%20shared%20ownership%20of%20user-centred%20thinking.%3C%2Fli%3E%3Cli%3E%3Cstrong%3EConversational%20AI%3A%3C%2Fstrong%3E%20Exploring%20and%20testing%20complex%20AI%20systems%20to%20uncover%20logic%20and%20usability%20issues%20early.%3C%2Fli%3E%3C%2Ful%3E%3Cp%3EI%20love%20bringing%20order%20to%20complex%20systems-fixing%20the%20root%20cause%20rather%20than%20chasing%20symptoms-so%20teams%20can%20feel%20genuinely%20confident%20in%20what%20they%20release.%3C%2Fp%3E%3Ch2%20class%3D%22relative%20group%22%3EExperience%3Cdiv%20id%3D%22experience%22%20class%3D%22anchor%22%3E%3C%2Fdiv%3E%3Cspan%20class%3D%22absolute%20top-0%20w-6%20-start-6%20not-prose%20select-none%22%3E%3Ca%20class%3D%22block%20w-full%20h-full%20text-transparent%20transition-colors%20group-hover%3Atext-primary-300%20dark%3Agroup-hover%3Atext-neutral-700%20focus%3Atext-primary-300%20dark%3Afocus%3Atext-neutral-700%20!no-underline%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%22%20href%3D%22%23experience%22%20aria-label%3D%22Anchor%22%3E%23%3C%2Fa%3E%3C%2Fspan%3E%3C%2Fh2%3E%3Cp%3EI%20have%20worked%20across%20healthcare%2C%20fintech%2C%20telecoms%2C%20public%20services%2C%20and%20high-traffic%20consumer%20products.%20Highlights%20include%3A%3C%2Fp%3E%3Cul%3E%3Cli%3E%3Cstrong%3EAcorn%20Compliance%3C%2Fstrong%3E%20-%20Focused%20on%20conversational%20AI%20quality%20and%20automation%20frameworks.%3C%2Fli%3E%3Cli%3E%3Cstrong%3Ebet365%3C%2Fstrong%3E%20-%20Rebuilt%20mobile%20UI%20and%20API%20test%20frameworks%20for%20Android%20and%20iOS.%3C%2Fli%3E%3Cli%3E%3Cstrong%3ECGI%3C%2Fstrong%3E%20-%20Led%20as%20SDET%20Lead%20across%20four%20Scrum%20teams%20working%20on%20a%20major%20Flutter%20banking%20app.%3C%2Fli%3E%3Cli%3E%3Cstrong%3ECeta%20Insurance%3C%2Fstrong%3E%20-%20Shaped%20test%20strategy%2C%20UI%2FAPI%20automation%2C%20load%20testing%2C%20and%20CI%20pipelines.%3C%2Fli%3E%3Cli%3E%3Cstrong%3ETele2%3C%2Fstrong%3E%20-%20Delivered%20quality%20engineering%20for%20a%20custom%20AI%20chatbot.%3C%2Fli%3E%3Cli%3E%3Cstrong%3EEnterprise%20Systems%3C%2Fstrong%3E%20-%20Scale%20experience%20with%20%3Cstrong%3EDocComs%2C%20KPMG%2C%20Wowcher%2C%20TNT%3C%2Fstrong%3E%2C%20and%20more.%3C%2Fli%3E%3C%2Ful%3E%3Cp%3EEvery%20project%20has%20strengthened%20my%20belief%20that%20the%20best%20engineering%20happens%20when%20we%20stop%20treating%20users%20like%20data%20points%20and%20start%20designing%20for%20real%20human%20behavior.%3C%2Fp%3E%3Ch2%20class%3D%22relative%20group%22%3EExperience%3Cdiv%20id%3D%22experience-1%22%20class%3D%22anchor%22%3E%3C%2Fdiv%3E%3Cspan%20class%3D%22absolute%20top-0%20w-6%20-start-6%20not-prose%20select-none%22%3E%3Ca%20class%3D%22block%20w-full%20h-full%20text-transparent%20transition-colors%20group-hover%3Atext-primary-300%20dark%3Agroup-hover%3Atext-neutral-700%20focus%3Atext-primary-300%20dark%3Afocus%3Atext-neutral-700%20!no-underline%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%22%20href%3D%22%23experience-1%22%20aria-label%3D%22Anchor%22%3E%23%3C%2Fa%3E%3C%2Fspan%3E%3C%2Fh2%3E%3Cp%3EI%20have%20spent%20more%20than%2025%20years%20building%20and%20improving%20testing%20approaches%20across%20complex%20digital%20products.%20My%20focus%20is%20on%20helping%20teams%20identify%20meaningful%20barriers%20and%20fix%20them%20in%20a%20way%20that%20actually%20works%20in%20delivery%2C%20actively%20avoiding%20%E2%80%9Caccessibility%20theatre%E2%80%9D%20and%20simple%20box-ticking.%3C%2Fp%3E%3Cp%3EI%20have%20led%20quality%20assurance%20and%20test%20engineering%20across%20healthcare%2C%20fintech%2C%20telecoms%2C%20and%20high-traffic%20consumer%20products%2C%20working%20with%20major%20global%20brands%20including%20%3Cstrong%3Ethe%20BBC%2C%20Nike%2C%20Sony%2C%20Reuters%2C%20and%20bet365%3C%2Fstrong%3E%20Highlights%20include%3A%3C%2Fp%3E%3Cul%3E%3Cli%3E%3Cstrong%3EConversational%20AI%20%26amp%3B%20Chatbots%3A%3C%2Fstrong%3E%20Designed%20and%20executed%20automated%20and%20exploratory%20test%20frameworks%20for%20AI%20systems%20at%20Acorn%20Compliance%20and%20Tele2%5Bcite%3A%202%5D.%20I%20built%20structured%20test%20suites%20to%20assess%20NLP%20accuracy%20and%20multi-turn%20logic%2C%20while%20also%20conducting%20deep%20UX%20testing%20to%20ensure%20the%20chatbot%E2%80%99s%20%E2%80%9Cpersonality%E2%80%9D%20remained%20empathetic%2C%20inclusive%2C%20and%20cognitively%20accessible%20for%20neurodivergent%20users.%3C%2Fli%3E%3Cli%3E%3Cstrong%3ETest%20Engineering%20Leadership%3A%3C%2Fstrong%3E%20Served%20as%20Lead%20SDET%20and%20QA%20Manager%20across%20dozens%20of%20complex%20digital%20transformations%5Bcite%3A%202%5D.%20I%20architect%20robust%20UI%20and%20API%20test%20frameworks%20(utilizing%20tools%20like%20Playwright%2C%20Mocha%2FChai%2C%20and%20Specflow)%20and%20embed%20continuous%20testing%20directly%20into%20CI%2FCD%20pipelines.%3C%2Fli%3E%3Cli%3E%3Cstrong%3ESystemic%20Accessibility%3A%3C%2Fstrong%3E%20Moving%20beyond%20page-by-page%20checks%2C%20I%20build%20tooling%20and%20analysis%20approaches%20that%20help%20teams%20handle%20accessibility%20evidence%20at%20scale%5Bcite%3A%202%5D.%20This%20includes%20multi-tool%20reporting%2C%20repeated%20pattern%20analysis%2C%20and%20generating%20clear%20technical%20guidance%20for%20developers.%3C%2Fli%3E%3C%2Ful%3E%3Ch2%20class%3D%22relative%20group%22%3EAccessibility%20services%3Cdiv%20id%3D%22accessibility-services%22%20class%3D%22anchor%22%3E%3C%2Fdiv%3E%3Cspan%20class%3D%22absolute%20top-0%20w-6%20-start-6%20not-prose%20select-none%22%3E%3Ca%20class%3D%22block%20w-full%20h-full%20text-transparent%20transition-colors%20group-hover%3Atext-primary-300%20dark%3Agroup-hover%3Atext-neutral-700%20focus%3Atext-primary-300%20dark%3Afocus%3Atext-neutral-700%20!no-underline%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%22%20href%3D%22%23accessibility-services%22%20aria-label%3D%22Anchor%22%3E%23%3C%2Fa%3E%3C%2Fspan%3E%3C%2Fh2%3E%3Cp%3EAlongside%20broader%20quality%20engineering%2C%20I%20provide%20focused%2C%20outcomes-based%20accessibility%20services%20for%20websites%20and%20mobile%20apps%3A%3C%2Fp%3E%3Cul%3E%3Cli%3E%3Cstrong%3E%3Ca%20href%3D%22%2Faudit-services%2F%22%3EAccessibility%20Audit%3C%2Fa%3E%3C%2Fstrong%3E%20-%20Choose%20this%20for%20a%20structured%20assessment%20of%20your%20current%20state%2C%20systemic%20issue%20analysis%2C%20and%20a%20transparent%20roadmap%20forward.%3C%2Fli%3E%3Cli%3E%3Cstrong%3E%3Ca%20href%3D%22%2Faccessibility-specialist%2F%22%3EAccessibility%20Support%3C%2Fa%3E%3C%2Fstrong%3E%20-%20Choose%20this%20for%20an%20embedded%20co-pilot%20offering%20hands-on%20help%20during%20design%2C%20development%2C%20testing%2C%20and%20release.%3C%2Fli%3E%3C%2Ful%3E%3Ch2%20class%3D%22relative%20group%22%3EWhat%20drives%20me%3Cdiv%20id%3D%22what-drives-me%22%20class%3D%22anchor%22%3E%3C%2Fdiv%3E%3Cspan%20class%3D%22absolute%20top-0%20w-6%20-start-6%20not-prose%20select-none%22%3E%3Ca%20class%3D%22block%20w-full%20h-full%20text-transparent%20transition-colors%20group-hover%3Atext-primary-300%20dark%3Agroup-hover%3Atext-neutral-700%20focus%3Atext-primary-300%20dark%3Afocus%3Atext-neutral-700%20!no-underline%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%22%20href%3D%22%23what-drives-me%22%20aria-label%3D%22Anchor%22%3E%23%3C%2Fa%3E%3C%2Fspan%3E%3C%2Fh2%3E%3Cp%3EUltimately%2C%20I%20am%20motivated%20by%20making%20things%20better%3A%3C%2Fp%3E%3Cul%3E%3Cli%3E%3Cstrong%3EBetter%20experiences%3C%2Fstrong%3E%20that%20reduce%20cognitive%20friction%20for%20the%20end%20user.%3C%2Fli%3E%3Cli%3E%3Cstrong%3EBetter%20practices%3C%2Fstrong%3E%20for%20engineering%20teams%20through%20smart%2C%20systemic%20tooling.%3C%2Fli%3E%3Cli%3E%3Cstrong%3EBetter%20communication%3C%2Fstrong%3E%20across%20disciplines%20by%20translating%20complex%20rules%20into%20plain%20English.%3C%2Fli%3E%3Cli%3E%3Cstrong%3EBetter%20confidence%3C%2Fstrong%3E%20in%20every%20single%20release.%3C%2Fli%3E%3C%2Ful%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Fsection%3E%3Cfooter%20class%3D%22pt-8%20max-w-prose%20print%3Ahidden%22%3E%3Cdiv%20class%3D%22pt-8%22%3E%3Chr%20class%3D%22border-dotted%20border-neutral-300%20dark%3Aborder-neutral-600%22%3E%3Cdiv%20class%3D%22flex%20justify-between%20pt-3%22%3E%3Cspan%20class%3D%22flex%20flex-col%22%3E%3Ca%20class%3D%22flex%20text-neutral-700%20hover%3Atext-primary-600%20dark%3Atext-neutral%20dark%3Ahover%3Atext-primary-400%22%20href%3D%22%2Faccessibility-statement%2F%22%3E%3Cspan%20class%3D%22leading-6%22%3E%3Cspan%20class%3D%22inline-block%20rtl%3Arotate-180%22%3E%E2%86%90%3C%2Fspan%3E%E2%80%82Accessibility%20statement%0A%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fspan%3E%3Cspan%20class%3D%22flex%20flex-col%20items-end%22%3E%3C%2Fspan%3E%3C%2Fdiv%3E%3C%2Fdiv%3E%3C%2Ffooter%3E%3C%2Farticle%3E%3C%2Fmain%3E%3Cfooter%20id%3D%22site-footer%22%20class%3D%22py-10%20print%3Ahidden%22%3E%3Cnav%20aria-label%3D%22Footer%20menu%22%20class%3D%22flex%20flex-row%20pb-4%20text-base%20font-medium%20text-neutral-500%20dark%3Atext-neutral-400%22%3E%3Cul%20class%3D%22flex%20list-none%20flex-col%20sm%3Aflex-row%22%3E%3Cli%20class%3D%22flex%20mb-1%20text-end%20sm%3Amb-0%20sm%3Ame-7%20sm%3Alast%3Ame-0%22%3E%3Ca%20class%3D%22decoration-primary-500%20hover%3Aunderline%20hover%3Adecoration-2%20hover%3Aunderline-offset-2%20flex%20items-center%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22%22%3EAbout%20us%3C%2Fa%3E%3C%2Fli%3E%3Cli%20class%3D%22flex%20mb-1%20text-end%20sm%3Amb-0%20sm%3Ame-7%20sm%3Alast%3Ame-0%22%3E%3Ca%20class%3D%22decoration-primary-500%20hover%3Aunderline%20hover%3Adecoration-2%20hover%3Aunderline-offset-2%20flex%20items-center%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22%2Faccessibility-specialist%2F%22%3ESpecialist%20support%3C%2Fa%3E%3C%2Fli%3E%3Cli%20class%3D%22flex%20mb-1%20text-end%20sm%3Amb-0%20sm%3Ame-7%20sm%3Alast%3Ame-0%22%3E%3Ca%20class%3D%22decoration-primary-500%20hover%3Aunderline%20hover%3Adecoration-2%20hover%3Aunderline-offset-2%20flex%20items-center%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22%2Faudit-services%2F%22%3EAccessibility%20audit%3C%2Fa%3E%3C%2Fli%3E%3Cli%20class%3D%22flex%20mb-1%20text-end%20sm%3Amb-0%20sm%3Ame-7%20sm%3Alast%3Ame-0%22%3E%3Ca%20class%3D%22decoration-primary-500%20hover%3Aunderline%20hover%3Adecoration-2%20hover%3Aunderline-offset-2%20flex%20items-center%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22%2Fanalyzer%2F%22%3EAccessibility%20analyzer%3C%2Fa%3E%3C%2Fli%3E%3Cli%20class%3D%22flex%20mb-1%20text-end%20sm%3Amb-0%20sm%3Ame-7%20sm%3Alast%3Ame-0%22%3E%3Ca%20class%3D%22decoration-primary-500%20hover%3Aunderline%20hover%3Adecoration-2%20hover%3Aunderline-offset-2%20flex%20items-center%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22%2Faccessibility-statement%2F%22%3EAccessibility%20statement%3C%2Fa%3E%3C%2Fli%3E%3Cli%20class%3D%22flex%20mb-1%20text-end%20sm%3Amb-0%20sm%3Ame-7%20sm%3Alast%3Ame-0%22%3E%3Ca%20class%3D%22decoration-primary-500%20hover%3Aunderline%20hover%3Adecoration-2%20hover%3Aunderline-offset-2%20flex%20items-center%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22%2Fcontact%2F%22%3EContact%3C%2Fa%3E%3C%2Fli%3E%3C%2Ful%3E%3C%2Fnav%3E%3Cdiv%20class%3D%22flex%20items-center%20justify-between%22%3E%3Cp%20class%3D%22text-sm%20text-neutral-500%20dark%3Atext-neutral-400%22%3E%C2%A9%0A2026%0APractical%20Accessibility%3C%2Fp%3E%3Cp%20class%3D%22text-xs%20text-neutral-500%20dark%3Atext-neutral-400%22%3EPowered%20by%20%3Ca%20class%3D%22hover%3Aunderline%20hover%3Adecoration-primary-400%20hover%3Atext-primary-500%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22https%3A%2F%2Fgohugo.io%2F%22%20target%3D%22_blank%22%20rel%3D%22noopener%20noreferrer%22%3EHugo%3Cspan%20class%3D%22absolute%20w-0%20h-0%20overflow-hidden%20text-transparent%20select-none%22%3E%20(opens%20in%20a%20new%20tab)%3C%2Fspan%3E%3C%2Fa%3E%20%26amp%3B%20%3Ca%20class%3D%22hover%3Aunderline%20hover%3Adecoration-primary-400%20hover%3Atext-primary-500%20focus%3Aoutline-none%20focus%3Aring-2%20focus%3Aring-primary-500%20rounded%20p-1%22%20href%3D%22https%3A%2F%2Fblowfish.page%2F%22%20target%3D%22_blank%22%20rel%3D%22noopener%20noreferrer%22%3EBlowfish%3Cspan%20class%3D%22absolute%20w-0%20h-0%20overflow-hidden%20text-transparent%20select-none%22%3E%20(opens%20in%20a%20new%20tab)%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fp%3E%3C%2Fdiv%3E%3C%2Ffooter%3E%3C%2Fdiv%3E%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "9c8c22ca-d939-41bf-afb2-cf942bf6d8d2",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "practicalaccessibility.co.uk-bio"
+}

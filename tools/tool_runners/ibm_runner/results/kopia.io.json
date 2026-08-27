@@ -1,0 +1,222 @@
+{
+    "results": [
+        {
+            "ruleId": "label_name_visible",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/span[1]/a[1]",
+                "aria": "/document[1]/dialog[1]/button[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Accessible name does not match or contain the visible label text",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 521,
+                "top": 8,
+                "height": 18,
+                "width": 70
+            },
+            "snippet": "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://kopia.io/docs/privacy-policy/\" class=\"cc-link\" tabindex=\"0\" role=\"button\" aria-label=\"learn more about cookies\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/label_name_visible.html#%7B%22message%22%3A%22Accessible%20name%20does%20not%20match%20or%20contain%20the%20visible%20label%20text%22%2C%22snippet%22%3A%22%3Ca%20target%3D%5C%22_blank%5C%22%20rel%3D%5C%22noopener%20noreferrer%20nofollow%5C%22%20href%3D%5C%22https%3A%2F%2Fkopia.io%2Fdocs%2Fprivacy-policy%2F%5C%22%20class%3D%5C%22cc-link%5C%22%20tabindex%3D%5C%220%5C%22%20role%3D%5C%22button%5C%22%20aria-label%3D%5C%22learn%20more%20about%20cookies%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22label_name_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "label_name_visible",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/div[1]/a[1]",
+                "aria": "/document[1]/dialog[1]/button[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Accessible name does not match or contain the visible label text",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 27,
+                "height": 18,
+                "width": 43
+            },
+            "snippet": "<a class=\"cc-btn cc-dismiss\" tabindex=\"0\" role=\"button\" aria-label=\"dismiss cookie message\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/label_name_visible.html#%7B%22message%22%3A%22Accessible%20name%20does%20not%20match%20or%20contain%20the%20visible%20label%20text%22%2C%22snippet%22%3A%22%3Ca%20class%3D%5C%22cc-btn%20cc-dismiss%5C%22%20tabindex%3D%5C%220%5C%22%20role%3D%5C%22button%5C%22%20aria-label%3D%5C%22dismiss%20cookie%20message%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22label_name_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "style_color_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/section[2]/div[1]/div[1]/div[1]/div[1]",
+                "aria": "/document[1]/main[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify color is not used as the only visual means of conveying information",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 449,
+                "height": 0,
+                "width": 784
+            },
+            "snippet": "<div style=\"display: block; float: none; overflow: hidden; padding: 0px; margin: 1.5em 0px; color-scheme: light dark;\" class=\"asciicast\" id=\"asciicast-container-299387\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/style_color_misuse.html#%7B%22message%22%3A%22Verify%20color%20is%20not%20used%20as%20the%20only%20visual%20means%20of%20conveying%20information%22%2C%22snippet%22%3A%22%3Cdiv%20style%3D%5C%22display%3A%20block%3B%20float%3A%20none%3B%20overflow%3A%20hidden%3B%20padding%3A%200px%3B%20margin%3A%201.5em%200px%3B%20color-scheme%3A%20light%20dark%3B%5C%22%20class%3D%5C%22asciicast%5C%22%20id%3D%5C%22asciicast-container-299387%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22style_color_misuse%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_sensory_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/main[1]/section[4]/div[1]/div[1]/div[1]/div[2]/p[1]",
+                "aria": "/document[1]/main[1]/paragraph[5]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_other",
+            "message": "Confirm the user instruction is still understandable without the word(s) 'small, large'",
+            "messageArgs": [
+                "small, large"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 619,
+                "height": 19,
+                "width": 784
+            },
+            "snippet": "<p>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_sensory_misuse.html#%7B%22message%22%3A%22Confirm%20the%20user%20instruction%20is%20still%20understandable%20without%20the%20word(s)%20'small%2C%20large'%22%2C%22snippet%22%3A%22%3Cp%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_other%22%2C%22ruleId%22%3A%22text_sensory_misuse%22%2C%22msgArgs%22%3A%5B%22small%2C%20large%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/footer[1]/div[1]/div[1]/div[1]/ul[1]/li[1]/a[1]",
+                "aria": "/document[1]/contentinfo[1]/list[1]/listitem[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 812,
+                "height": 18,
+                "width": 0
+            },
+            "snippet": "<a aria-label=\"Kopia Forum\" href=\"https://kopia.discourse.group\" rel=\"noopener\" target=\"_blank\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20aria-label%3D%5C%22Kopia%20Forum%5C%22%20href%3D%5C%22https%3A%2F%2Fkopia.discourse.group%5C%22%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[2]/footer[1]/div[1]/div[1]/div[2]/ul[1]/li[1]/a[1]",
+                "aria": "/document[1]/contentinfo[1]/list[2]/listitem[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 847,
+                "height": 18,
+                "width": 0
+            },
+            "snippet": "<a aria-label=\"GitHub\" href=\"https://github.com/kopia/kopia\" rel=\"noopener\" target=\"_blank\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20aria-label%3D%5C%22GitHub%5C%22%20href%3D%5C%22https%3A%2F%2Fgithub.com%2Fkopia%2Fkopia%5C%22%20rel%3D%5C%22noopener%5C%22%20target%3D%5C%22_blank%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 638,
+    "ruleTime": 5,
+    "nls": {
+        "style_color_misuse": {
+            "0": "Combine color and descriptive markup to convey information",
+            "Potential_1": "Verify color is not used as the only visual means of conveying information"
+        },
+        "element_tabbable_visible": {
+            "0": "A tabbable element should be visible on the screen when it has keyboard focus",
+            "potential_visible": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus"
+        },
+        "label_name_visible": {
+            "0": "Accessible name must match or contain the visible label text",
+            "Fail_1": "Accessible name does not match or contain the visible label text"
+        },
+        "text_sensory_misuse": {
+            "0": "Instructions should be meaningful without relying solely on shape, size, or location words",
+            "potential_other": "Confirm the user instruction is still understandable without the word(s) '{0}'"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 11,
+            "elementsViolation": 2,
+            "elementsViolationReview": 7,
+            "violation": 2,
+            "potentialviolation": 4,
+            "recommendation": 2,
+            "potentialrecommendation": 5,
+            "manual": 1,
+            "pass": 624
+        },
+        "scanTime": 32,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787443582507,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3EKopia%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%20class%3D%22td-home%22%3E%3Cdiv%20role%3D%22dialog%22%20aria-live%3D%22polite%22%20aria-label%3D%22cookieconsent%22%20aria-describedby%3D%22cookieconsent%3Adesc%22%20class%3D%22cc-window%20cc-floating%20cc-type-info%20cc-theme-block%20cc-bottom%20cc-right%20cc-color-override--1518487596%20%22%20style%3D%22%22%3E%3C!--googleoff%3A%20all--%3E%3Cspan%20id%3D%22cookieconsent%3Adesc%22%20class%3D%22cc-message%22%3EThis%20website%20uses%20cookies%20to%20ensure%20you%20get%20the%20best%20experience%20on%20our%20website.%20%3Ca%20aria-label%3D%22learn%20more%20about%20cookies%22%20role%3D%22button%22%20tabindex%3D%220%22%20class%3D%22cc-link%22%20href%3D%22https%3A%2F%2Fkopia.io%2Fdocs%2Fprivacy-policy%2F%22%20rel%3D%22noopener%20noreferrer%20nofollow%22%20target%3D%22_blank%22%3ERead%20more%3C%2Fa%3E%3C%2Fspan%3E%3Cdiv%20class%3D%22cc-compliance%22%3E%3Ca%20aria-label%3D%22dismiss%20cookie%20message%22%20role%3D%22button%22%20tabindex%3D%220%22%20class%3D%22cc-btn%20cc-dismiss%22%3EGot%20it!%3C%2Fa%3E%3C%2Fdiv%3E%3C!--googleon%3A%20all--%3E%3C%2Fdiv%3E%0A%20%20%20%20%3Cheader%3E%0A%20%20%20%20%20%20%3Cnav%20class%3D%22td-navbar%20navbar-dark%20js-navbar-scroll%20td-navbar-cover%22%3E%0A%3Cdiv%20class%3D%22container-fluid%20flex-column%20flex-md-row%22%3E%0A%20%20%3Ca%20class%3D%22navbar-brand%22%20href%3D%22%2F%22%3E%3Cspan%20class%3D%22navbar-brand__logo%20navbar-logo%22%3E%3Csvg%20version%3D%221.2%22%20viewBox%3D%220%200%2068.505156%2045.063541%22%20width%3D%2268.505157%22%20height%3D%2245.063541%22%20id%3D%22svg7%22%20sodipodi%3Adocname%3D%22kopia-white.svg%22%20inkscape%3Aversion%3D%221.2.1%20(9c6d41e%2C%202022-07-14)%22%20inkscape%3Aexport-filename%3D%22kopia-app-1024.png%22%20inkscape%3Aexport-xdpi%3D%2296%22%20inkscape%3Aexport-ydpi%3D%2296%22%20xmlns%3Ainkscape%3D%22http%3A%2F%2Fwww.inkscape.org%2Fnamespaces%2Finkscape%22%20xmlns%3Asodipodi%3D%22http%3A%2F%2Fsodipodi.sourceforge.net%2FDTD%2Fsodipodi-0.dtd%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Asvg%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Ardf%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%22%20xmlns%3Acc%3D%22http%3A%2F%2Fcreativecommons.org%2Fns%23%22%20xmlns%3Adc%3D%22http%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%22%3E%3Cdefs%20id%3D%22defs11%22%3E%3C%2Fdefs%3E%3Csodipodi%3Anamedview%20id%3D%22namedview9%22%20pagecolor%3D%22%23ffffff%22%20bordercolor%3D%22%23000000%22%20borderopacity%3D%22.25%22%20inkscape%3Ashowpageshadow%3D%222%22%20inkscape%3Apageopacity%3D%220%22%20inkscape%3Apagecheckerboard%3D%22true%22%20inkscape%3Adeskcolor%3D%22%23d1d1d1%22%20showgrid%3D%22false%22%20inkscape%3Azoom%3D%221%22%20inkscape%3Acx%3D%2223%22%20inkscape%3Acy%3D%22125.5%22%20inkscape%3Awindow-width%3D%221487%22%20inkscape%3Awindow-height%3D%22801%22%20inkscape%3Awindow-x%3D%220%22%20inkscape%3Awindow-y%3D%2238%22%20inkscape%3Awindow-maximized%3D%220%22%20inkscape%3Acurrent-layer%3D%22svg7%22%3E%3C%2Fsodipodi%3Anamedview%3E%3Ctitle%20id%3D%22title2%22%3Ekopia-svg%3C%2Ftitle%3E%3Cpath%20id%3D%22Shape%201%22%20class%3D%22s0%22%20d%3D%22M22.000556%2011.250997C33.190028-10.42371%2062.11891%202.5811144%2059.662682%2021.943853c12.008216%201.733979%2012.008216%2022.830688-1.364569%2022.830688-3.274965.289001-13.696041.289001-13.696041.289001v-9.247873l5.731197-6.357916-9.774565-18.495748-10.451812%2018.495748%206.004106%206.357916v9.247873H11.356911c-12.826958.0-16.6477545-22.252699-1.637487-26.00964-.5458266-5.201934%205.185367-10.4038655%2012.008216-7.802901z%22%20style%3D%22fill%3A%23fff%3Bfill-opacity%3A1%3Bstroke%3Anone%3Bstroke-width%3A.312552%3Bstroke-linejoin%3Around%3Bstroke-dasharray%3Anone%22%20sodipodi%3Anodetypes%3D%22ccccccccccsccc%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fspan%3E%3Cspan%20class%3D%22navbar-brand__name%22%3EKOPIA%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%3Cdiv%20class%3D%22td-navbar-nav-scroll%20ms-md-auto%22%20id%3D%22main_navbar%22%3E%0A%20%20%20%20%3Cul%20class%3D%22navbar-nav%22%3E%0A%20%20%20%20%20%20%3Cli%20class%3D%22nav-item%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22nav-link%22%20href%3D%22%2Fdocs%2Ffeatures%2F%22%3E%3Cspan%3EFeatures%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%3C%2Fli%3E%0A%20%20%20%20%20%20%3Cli%20class%3D%22nav-item%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22nav-link%22%20href%3D%22%2Fdocs%2Fgetting-started%2F%22%3E%3Cspan%3EGetting%20Started%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%3C%2Fli%3E%0A%20%20%20%20%20%20%3Cli%20class%3D%22nav-item%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22nav-link%22%20href%3D%22%2Fdocs%2Finstallation%2F%22%3E%3Cspan%3EDownload%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%3C%2Fli%3E%0A%20%20%20%20%20%20%3Cli%20class%3D%22nav-item%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22nav-link%22%20href%3D%22https%3A%2F%2Fgithub.com%2Fkopia%2Fkopia%2F%22%20target%3D%22_blank%22%20rel%3D%22noopener%22%3E%3Ci%20class%3D%22fa-brands%20fa-github%22%3E%3C%2Fi%3E%3Cspan%3EGitHub%3C%2Fspan%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3C%2Fnav%3E%0A%20%20%20%20%3C%2Fheader%3E%0A%20%20%20%20%3Cdiv%20class%3D%22container-fluid%20td-default%20td-outer%22%3E%0A%20%20%20%20%20%20%3Cmain%20role%3D%22main%22%20class%3D%22td-main%22%3E%0A%20%20%20%20%20%20%20%20%0A%0A%0A%3Clink%20rel%3D%22preload%22%20as%3D%22image%22%20href%3D%22%2Ffeatured-background_huddb775ba79e4c08a76d0a1f227d33166_776941_960x540_fill_q75_catmullrom_top.jpg%22%20media%3D%22(max-width%3A%201200px)%22%3E%0A%3Clink%20rel%3D%22preload%22%20as%3D%22image%22%20href%3D%22%2Ffeatured-background_huddb775ba79e4c08a76d0a1f227d33166_776941_1920x1080_fill_q75_catmullrom_top.jpg%22%20media%3D%22(min-width%3A%201200px)%22%3E%0A%0A%3Csection%20id%3D%22td-cover-block-0%22%20class%3D%22row%20td-cover-block%20td-cover-block--height-min%20js-td-cover%20td-overlay%20td-overlay--dark%20-bg-primary%22%3E%0A%20%20%3Cdiv%20class%3D%22col-12%22%3E%0A%20%20%20%20%3Cdiv%20class%3D%22container%20td-overlay__inner%22%3E%0A%20%20%20%20%20%20%3Cdiv%20class%3D%22text-center%22%3E%0A%20%20%20%20%20%20%20%20%3Ch1%20class%3D%22display-1%20mt-0%20mt-md-5%20pb-4%22%3EFast%20and%20Secure%20Open-Source%20Backup%20Software%3C%2Fh1%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3Cdiv%20class%3D%22pt-3%20lead%22%3E%0A%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%0A%3Cp%20class%3D%22lead%20mt-5%22%3E%3C%2Fp%3E%0A%3Cdiv%20class%3D%22mx-auto%22%3E%0A%09%3Ca%20class%3D%22btn%20btn-lg%20btn-primary%20mr-3%20mb-4%22%20href%3D%22%2Fdocs%2F%22%3E%0A%09%09Learn%20More%0A%09%3C%2Fa%3E%0A%09%3Ca%20class%3D%22btn%20btn-lg%20btn-secondary%20mr-3%20mb-4%22%20href%3D%22%2Fdocs%2Finstallation%2F%22%3E%0A%09%09Download%0A%09%3C%2Fa%3E%0A%09%3Ca%20class%3D%22btn%20btn-lg%20btn-warning%20mr-3%20mb-4%22%20href%3D%22https%3A%2F%2Fkopia.discourse.group%22%3E%0A%09%09User%20Forum%0A%09%3C%2Fa%3E%0A%09%3Cbr%3E%0A%09%3Cp%20class%3D%22font-weight-bold%20h3%20mt-5%22%3EEncrypted%2C%20Compressed%2C%20and%20Deduplicated%20Backups%20Using%20the%20Cloud%20Storage%20You%20Pick.%3C%2Fp%3E%0A%09%3Cp%3ESupports%20GUI%20and%20CLI%20on%20Windows%2C%20macOS%20and%20Linux.%3C%2Fp%3E%0A%3C%2Fdiv%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%0A%3C%2Fsection%3E%0A%0A%0A%3Cdiv%3E%3Ca%20id%3D%22td-block-1%22%20class%3D%22td-offset-anchor%22%3E%3C%2Fa%3E%3C%2Fdiv%3E%0A%3Csection%20class%3D%22row%20td-box%20td-box--1%20td-box--height-auto%22%3E%0A%3Cdiv%20class%3D%22col%22%3E%0A%3Cdiv%20class%3D%22row%22%3E%0A%0A%0A%3Cdiv%20class%3D%22col%20text-center%22%3E%0A%3Ch2%20class%3D%22text-center%20pb-3%22%3EDemo%20of%20Kopia's%20Command-Line%20Interface%3C%2Fh2%3E%0A%0AView%20a%20recorded%20demo%20of%20Kopia%20using%20Google%20Cloud%20Storage%20with%20pluggable%20encryption%20and%20compression.%0A%0A%3Cdiv%20id%3D%22asciicast-container-299387%22%20class%3D%22asciicast%22%20style%3D%22display%3A%20block%3B%20float%3A%20none%3B%20overflow%3A%20hidden%3B%20padding%3A%200px%3B%20margin%3A%201.5em%200px%3B%20color-scheme%3A%20light%20dark%3B%22%3E%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%0A%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3C%2Fsection%3E%0A%0A%0A%3Cdiv%3E%3Ca%20id%3D%22td-block-2%22%20class%3D%22td-offset-anchor%22%3E%3C%2Fa%3E%3C%2Fdiv%3E%0A%3Csection%20class%3D%22row%20td-box%20td-box--2%20td-box--height-auto%22%3E%0A%3Cdiv%20class%3D%22col%22%3E%0A%3Cdiv%20class%3D%22row%22%3E%0A%0A%0A%3Cdiv%20class%3D%22col%20text-center%22%3E%0A%3Ch2%20class%3D%22text-center%20pb-3%22%3EDemo%20of%20Kopia's%20Graphical%20User%20Interface%3C%2Fh2%3E%0A%0A%3Cp%3EKopia%20comes%20with%20a%20user-friendly%20desktop%20app%20for%20Windows%2C%20macOS%2C%20and%20Linux%20which%20allows%20you%20to%20create%20snapshots%2C%20define%20policies%2C%20and%20restore%20files%20quickly.%3C%2Fp%3E%0A%0A%0A%0A%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%3C%2Fsection%3E%0A%0A%0A%3Cdiv%3E%3Ca%20id%3D%22td-block-3%22%20class%3D%22td-offset-anchor%22%3E%3C%2Fa%3E%3C%2Fdiv%3E%0A%3Csection%20class%3D%22row%20td-box%20td-box--3%20td-box--height-auto%22%3E%0A%3Cdiv%20class%3D%22col%22%3E%0A%3Cdiv%20class%3D%22row%22%3E%0A%0A%0A%0A%3Cdiv%20class%3D%22col-lg-4%20mb-5%20mb-lg-0%20text-center%22%3E%0A%3Cdiv%20class%3D%22mb-4%20h1%22%3E%0A%20%20%3Ci%20class%3D%22fas%20fa-lightbulb%22%3E%3C%2Fi%3E%0A%3C%2Fdiv%3E%0A%3Ch4%20class%3D%22h3%22%3EFast%20and%20Encrypted%20Backups%3C%2Fh4%3E%0A%3Cdiv%20class%3D%22mb-0%22%3E%0A%3Cp%3EWith%20a%20secure%20and%20scalable%20architecture%2C%20%3Cstrong%3EKopia%3C%2Fstrong%3E%20can%20back%20up%20everything%20from%20small%20laptops%20to%20large%20servers.%3C%2Fp%3E%0A%0A%3C%2Fdiv%3E%0A%0A%3C%2Fdiv%3E%0A%0A%0A%3Cdiv%20class%3D%22col-lg-4%20mb-5%20mb-lg-0%20text-center%22%3E%0A%3Cdiv%20class%3D%22mb-4%20h1%22%3E%0A%20%20%3Ci%20class%3D%22fas%20fa-comments%22%3E%3C%2Fi%3E%0A%3C%2Fdiv%3E%0A%3Ch4%20class%3D%22h3%22%3EJoin%20The%20Conversation%3C%2Fh4%3E%0A%3Cdiv%20class%3D%22mb-0%22%3E%0A%3Cp%3EJoin%20the%20%3Ca%20href%3D%22https%3A%2F%2Fkopia.discourse.group%22%3Euser%20forum%3C%2Fa%3E%20to%20get%20started%20with%20using%20%3Cstrong%3EKopia%3C%2Fstrong%3E%2C%20discuss%20features%20and%20issues.%3C%2Fp%3E%0A%0A%3C%2Fdiv%3E%0A%0A%3C%2Fdiv%3E%0A%0A%0A%3Cdiv%20class%3D%22col-lg-4%20mb-5%20mb-lg-0%20text-center%22%3E%0A%3Cdiv%20class%3D%22mb-4%20h1%22%3E%0A%20%20%3Ci%20class%3D%22fab%20fa-github%22%3E%3C%2Fi%3E%0A%3C%2Fdiv%3E%0A%3Ch4%20class%3D%22h3%22%3EContributing%3C%2Fh4%3E%0A%3Cdiv%20class%3D%22mb-0%22%3E%0A%0A%3C%2Fdiv%3E%0A%3Cp%3E%3Ca%20href%3D%22https%3A%2F%2Fgithub.com%2Fkopia%2Fkopia%2Fblob%2Fmaster%2FGOVERNANCE.md%22%3ERead%20more%20%E2%80%A6%3C%2Fa%3E%3C%2Fp%3E%0A%3C%2Fdiv%3E%0A%0A%0A%0A%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3C%2Fsection%3E%0A%0A%0A%0A%0A%20%20%20%20%20%20%3C%2Fmain%3E%0A%20%20%20%20%20%20%3Cfooter%20class%3D%22td-footer%20row%20d-print-none%22%3E%0A%20%20%3Cdiv%20class%3D%22container-fluid%22%3E%0A%20%20%20%20%3Cdiv%20class%3D%22row%20mx-md-2%22%3E%0A%20%20%20%20%20%20%3Cdiv%20class%3D%22col-6%20col-sm-4%20text-xs-center%20order-sm-2%22%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%0A%3Cul%20class%3D%22td-footer__links-list%22%3E%0A%20%20%0A%20%20%3Cli%20class%3D%22td-footer__links-item%22%20data-bs-toggle%3D%22tooltip%22%20aria-label%3D%22Kopia%20Forum%22%20data-bs-original-title%3D%22Kopia%20Forum%22%3E%0A%20%20%20%20%3Ca%20target%3D%22_blank%22%20rel%3D%22noopener%22%20href%3D%22https%3A%2F%2Fkopia.discourse.group%22%20aria-label%3D%22Kopia%20Forum%22%3E%0A%20%20%20%20%20%20%3Ci%20class%3D%22fas%20fa-comments%22%3E%3C%2Fi%3E%0A%20%20%20%20%3C%2Fa%3E%0A%20%20%3C%2Fli%3E%0A%20%20%0A%3C%2Ful%3E%0A%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3Cdiv%20class%3D%22col-6%20col-sm-4%20text-end%20text-xs-center%20order-sm-3%22%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%0A%3Cul%20class%3D%22td-footer__links-list%22%3E%0A%20%20%0A%20%20%3Cli%20class%3D%22td-footer__links-item%22%20data-bs-toggle%3D%22tooltip%22%20aria-label%3D%22GitHub%22%20data-bs-original-title%3D%22GitHub%22%3E%0A%20%20%20%20%3Ca%20target%3D%22_blank%22%20rel%3D%22noopener%22%20href%3D%22https%3A%2F%2Fgithub.com%2Fkopia%2Fkopia%22%20aria-label%3D%22GitHub%22%3E%0A%20%20%20%20%20%20%3Ci%20class%3D%22fab%20fa-github%22%3E%3C%2Fi%3E%0A%20%20%20%20%3C%2Fa%3E%0A%20%20%3C%2Fli%3E%0A%20%20%0A%3C%2Ful%3E%0A%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%20%20%3Cdiv%20class%3D%22td-footer__copyright-etc%20col-12%20col-sm-4%20text-center%20py-2%20order-sm-2%22%3E%0A%20%20%20%20%20%20%20%20%3Cspan%3E%C2%A9%202026%20Kopia%20Project%20All%20Rights%20Reserved%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22ms-1%22%3E%3Ca%20href%3D%22https%3A%2F%2Fkopia.io%2Fdocs%2Fprivacy-policy%2F%22%20target%3D%22_blank%22%20rel%3D%22noopener%22%3EPrivacy%20Policy%3C%2Fa%3E%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%0A%20%20%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Ffooter%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%20%20%0A%20%20%0A%0A%0A%20%0A%20%0A%20%20%0A%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "2e833c50-4d89-4d8d-8f92-c7d74ac65a7f",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "kopia.io"
+}

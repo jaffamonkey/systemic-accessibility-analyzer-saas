@@ -1,0 +1,45 @@
+services:
+  # 1. The Public Hub / Dashboard (Formerly Port 8000)
+  - type: web
+    name: systemic-hub
+    env: docker
+    dockerCommand: uvicorn analyzer.app.main:app --host 0.0.0.0 --port $PORT
+    plan: starter
+    envVars:
+      # Render will ask you to securely input these in the dashboard later
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+
+  # 2. The Job Submission API (Formerly Port 8001)
+  - type: web
+    name: systemic-api
+    env: docker
+    dockerCommand: uvicorn tools.main:app --host 0.0.0.0 --port $PORT
+    plan: starter
+    envVars:
+      # This automatically pulls the connection string from the Redis instance below
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: celery-broker
+          property: connectionString
+
+  # 3. The Celery Worker (The heavy lifter)
+  - type: worker
+    name: systemic-worker
+    env: docker
+    dockerCommand: celery -A tools.service.celery_worker worker --loglevel=info
+    plan: standard # Workers need a bit more RAM for headless browsers
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: celery-broker
+          property: connectionString
+
+# 4. The Message Broker (Redis)
+redis:
+  - name: celery-broker
+    plan: starter

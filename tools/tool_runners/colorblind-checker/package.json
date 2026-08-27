@@ -1,0 +1,21 @@
+{
+  "name": "colorblind-screenshot-tool",
+  "version": "1.0.0",
+  "description": "Automated tool to capture screenshots under different color vision deficiencies",
+  "main": "index.js",
+  "scripts": {
+    "test:cvd": "node run_colorblind_check.js"
+  },
+  "keywords": [
+    "accessibility",
+    "colorblind",
+    "playwright",
+    "screenshot",
+    "testing"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

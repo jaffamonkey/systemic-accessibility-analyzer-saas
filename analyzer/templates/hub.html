@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Audits - Systemic Accessibility Analyzer</title>
+  
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-soft: #f7f9fc;
+      --text: #333;
+      --muted: #6b7280;
+      --border: #e6ebf2;
+      --primary: #1d4ed8;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .doc-shell { max-width: 1000px; margin: 0 auto; }
+
+    .doc-header, .doc-body {
+      background: var(--panel);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .prose h2 { font-size: 1.6rem; margin-top: 0; margin-bottom: 0.5em; }
+    .prose p { line-height: 1.65; color: var(--muted); }
+
+    /* --- ADMIN PANEL & FORM STYLES --- */
+    #adminPanel {
+      display: none; /* Hidden for public visitors! */
+      background: #eef8f2;
+      border: 1px solid #dcefe2;
+      padding: 24px;
+      border-radius: 10px;
+      margin-bottom: 32px;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-weight: 600; font-size: 0.95rem; }
+    .hint { font-size: 0.85rem; color: #166534; opacity: 0.8; }
+    
+    .form-input, textarea, select {
+      width: 100%; padding: 10px; border: 1px solid #a7d7b9;
+      border-radius: 8px; font-family: inherit; background: #ffffff;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    
+    .tools-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;
+      background: #ffffff; padding: 16px; border-radius: 8px; border: 1px solid #a7d7b9;
+    }
+    .tool-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+
+    .form-button {
+      background: var(--primary); color: #fff; padding: 12px 20px;
+      border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+      margin-top: 16px; width: 100%; transition: 0.2s ease;
+    }
+    .form-button:hover { background: #1e3a8a; }
+    .form-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .logout-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 6px; cursor: pointer; float: right; font-size: 0.85rem;
+    }
+    #formStatus { margin-top: 12px; font-weight: 600; text-align: center; font-size: 0.9rem; }
+
+    /* --- TABLE STYLES --- */
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 14px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #edf1f6; }
+    th { font-size: 12px; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+    
+    .status-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700;
+    }
+    .status-completed { background: #eef8f2; color: #166534; }
+    .status-running { background: #fff4ea; color: #92400e; }
+    .status-queued { background: #e0f2fe; color: #075985; }
+    .status-failed { background: #fee2e2; color: #991b1b; }
+
+    .view-btn {
+      text-decoration: none; background: #f6f0ff; color: #4b5563;
+      padding: 6px 12px; border-radius: 6px; border: 1px solid #dbe7f5;
+      font-size: 0.85rem; font-weight: 600;
+    }
+    .view-btn:hover { background: #e8f0ff; color: #1d4ed8; border-color: #bfd3fb; }
+  </style>
+</head>
+<body>
+
+  <div class="doc-shell">
+    <div class="doc-header prose">
+      <button id="logoutBtn" class="logout-btn" style="display: none;">Sign Out</button>
+      <div style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 8px;">Practical Accessibility Ltd</div>
+      <h2>Systemic Analyzer Hub</h2>
+      <p>A public directory of recent systemic accessibility audits. Select an audit below to view the interactive dashboard, WCAG compliance metrics, and component heatmaps.</p>
+    </div>
+
+    <div class="doc-body prose">
+      
+      <!-- Hidden Admin Panel with Comprehensive Form -->
+      <div id="adminPanel">
+        <h3 style="margin-top: 0; color: #166534; border-bottom: 1px solid #a7d7b9; padding-bottom: 10px;">Launch New Analysis</h3>
+        
+        <form id="jobForm">
+          <div class="grid">
+            <div class="field">
+              <label for="job_name">Job Name</label>
+              <input id="job_name" name="job_name" class="form-input" type="text" value="systemic-audit" required />
+            </div>
+
+            <div class="field">
+              <label for="target_wcag_level">Target WCAG Level</label>
+              <select id="target_wcag_level" name="target_wcag_level" class="form-input">
+                <option value="A">Level A (Minimum Compliance)</option>
+                <option value="AA" selected>Level AA (Global Legal Baseline)</option>
+                <option value="AAA">Level AAA (Strict / Enhanced)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom: 18px;">
+            <label for="target_urls">URLs to test</label>
+            <textarea id="target_urls" name="target_urls" class="form-input" placeholder="https://example.com/&#10;https://example.com/about" required></textarea>
+            <div class="hint">Enter one URL per line (Maximum 50 URLs).</div>
+          </div>
+
+          <div class="field" style="margin-bottom: 18px;">
+            <label>Accessibility tools to run</label>
+            <div class="tools-grid">
+              <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk" checked /> a11yhawk</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="axe-core" checked /> axe-core</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer" checked /> html-sniffer</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="oobee" checked /> oobee</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse" checked /> lighthouse</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="ibm" checked /> ibm</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="uuv" checked /> uuv</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="alfa" checked /> alfa</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="speca11y" checked /> speca11y</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="pa11y" checked /> pa11y</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker" /> nu-html</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="axe-scan" /> axe-scan</label>
+            </div>
+          </div>
+          </div>
+
+          <button id="submitBtn" type="submit" class="form-button">Start Analysis Run</button>
+          <div id="formStatus"></div>
+        </form>
+      </div>
+
+      <!-- Public Jobs Table -->
+      <h3>Recent Public Audits</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Target / Slug</th>
+            <th>Status</th>
+            <th>Report</th>
+          </tr>
+        </thead>
+        <tbody id="jobsTableBody">
+          <tr><td colspan="4" style="text-align: center; color: #6b7280;">Loading recent audits...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 2. Fetch and render the public jobs
+    async function loadRecentJobs() {
+      try {
+        const response = await fetch('/api/recent-jobs');
+        const data = await response.json();
+        const tbody = document.getElementById('jobsTableBody');
+        
+        if (!data.jobs || data.jobs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No audits found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data.jobs.map(job => {
+          const date = new Date(job.created_at).toLocaleDateString('en-GB', { 
+            day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit' 
+          });
+          
+          let statusClass = 'status-queued';
+          if (job.status === 'completed') statusClass = 'status-completed';
+          if (job.status === 'running') statusClass = 'status-running';
+          if (job.status === 'failed') statusClass = 'status-failed';
+
+          const reportLink = job.status === 'completed' 
+            ? `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`
+            : `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
+
+          return `
+            <tr>
+              <td>${date}</td>
+              <td style="font-weight: 600;">${job.public_slug || job.id.split('-')[0]}</td>
+              <td><span class="status-pill ${statusClass}">${job.status}</span></td>
+              <td>${reportLink}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (error) {
+        console.error('Failed to load jobs:', error);
+      }
+    }
+
+    // 3. Handle Form Submission directly to FastAPI
+    document.getElementById('jobForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const form = e.target;
+      const fd = new FormData(form);
+      const statusEl = document.getElementById('formStatus');
+      const submitBtn = document.getElementById('submitBtn');
+
+      // Extract and clean the URLs
+      const targetUrls = (fd.get("target_urls") || "")
+        .split(/\r?\n/)
+        .map(v => v.trim())
+        .filter(Boolean);
+
+      // Validation Rules
+      if (targetUrls.length === 0) {
+        statusEl.innerText = "Error: Please enter at least one URL.";
+        statusEl.style.color = "#991b1b";
+        return;
+      }
+      if (targetUrls.length > 50) {
+        statusEl.innerText = `Error: Too many URLs (${targetUrls.length}/50). Please reduce the list.`;
+        statusEl.style.color = "#991b1b";
+        return;
+      }
+
+      const tools = Array.from(document.querySelectorAll('input[name="tools"]:checked')).map(el => el.value);
+
+      const payload = {
+        job_name: fd.get("job_name").trim(),
+        target_urls: targetUrls,
+        tools: tools,
+        target_wcag_level: fd.get("target_wcag_level")
+      };
+
+      // Lock the UI
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting to worker...";
+      statusEl.innerText = "";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8001/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error("Submission failed. Check backend logs.");
+
+        statusEl.innerText = "Success! Job added to queue.";
+        statusEl.style.color = "#166534";
+        form.reset();
+        
+        // Instantly refresh the table to show the new job!
+        loadRecentJobs();
+        
+      } catch (err) {
+        statusEl.innerText = String(err);
+        statusEl.style.color = "#991b1b";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Analysis Run";
+      }
+    });
+
+    // 4. Check Authentication Status
+    async function checkAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('logoutBtn').style.display = 'block';
+      }
+    }
+
+    // 5. Handle Logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      window.location.reload(); 
+    });
+
+    // Boot up!
+    loadRecentJobs();
+    checkAuth();
+    
+    // Auto-refresh the public table every 10 seconds to watch jobs complete
+    setInterval(loadRecentJobs, 10000); 
+  </script>
+</body>
+</html>

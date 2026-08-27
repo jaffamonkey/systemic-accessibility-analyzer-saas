@@ -1,0 +1,256 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 1568,
+        "recommendation": 536,
+        "pass": 100957,
+        "potentialviolation": 649,
+        "potentialrecommendation": 409,
+        "manual": 33,
+        "elements": 2259,
+        "elementsViolation": 1531,
+        "elementsViolationReview": 2074
+    },
+    "startReport": 1787442707915,
+    "endReport": 1787442782796,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "ec40904e-aecd-45dd-b7e8-ca854fdb4a4f",
+    "pageScanSummary": [
+        {
+            "label": "protonvpn.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 116,
+                "elementsViolation": 68,
+                "elementsViolationReview": 98,
+                "violation": 68,
+                "potentialviolation": 29,
+                "recommendation": 15,
+                "potentialrecommendation": 3,
+                "manual": 1,
+                "pass": 8347
+            }
+        },
+        {
+            "label": "proton.me",
+            "counts": {
+                "ignored": 0,
+                "elements": 89,
+                "elementsViolation": 59,
+                "elementsViolationReview": 86,
+                "violation": 67,
+                "potentialviolation": 26,
+                "recommendation": 3,
+                "potentialrecommendation": 0,
+                "manual": 2,
+                "pass": 8906
+            }
+        },
+        {
+            "label": "www.llamaindex.ai",
+            "counts": {
+                "ignored": 0,
+                "elements": 177,
+                "elementsViolation": 147,
+                "elementsViolationReview": 176,
+                "violation": 149,
+                "potentialviolation": 40,
+                "recommendation": 0,
+                "potentialrecommendation": 1,
+                "manual": 9,
+                "pass": 11412
+            }
+        },
+        {
+            "label": "jsoneditoronline.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 80,
+                "elementsViolation": 42,
+                "elementsViolationReview": 62,
+                "violation": 46,
+                "potentialviolation": 21,
+                "recommendation": 45,
+                "potentialrecommendation": 26,
+                "manual": 1,
+                "pass": 5245
+            }
+        },
+        {
+            "label": "openmoji.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 302,
+                "elementsViolation": 292,
+                "elementsViolationReview": 294,
+                "violation": 292,
+                "potentialviolation": 5,
+                "recommendation": 1,
+                "potentialrecommendation": 293,
+                "manual": 1,
+                "pass": 7922
+            }
+        },
+        {
+            "label": "theguardian.engineering",
+            "counts": {
+                "ignored": 0,
+                "elements": 13,
+                "elementsViolation": 2,
+                "elementsViolationReview": 4,
+                "violation": 2,
+                "potentialviolation": 1,
+                "recommendation": 6,
+                "potentialrecommendation": 3,
+                "manual": 1,
+                "pass": 1080
+            }
+        },
+        {
+            "label": "www.garmin.com-en-GB",
+            "counts": {
+                "ignored": 0,
+                "elements": 221,
+                "elementsViolation": 137,
+                "elementsViolationReview": 194,
+                "violation": 137,
+                "potentialviolation": 61,
+                "recommendation": 91,
+                "potentialrecommendation": 1,
+                "manual": 3,
+                "pass": 8908
+            }
+        },
+        {
+            "label": "www.maersk.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 40,
+                "elementsViolation": 20,
+                "elementsViolationReview": 34,
+                "violation": 25,
+                "potentialviolation": 14,
+                "recommendation": 6,
+                "potentialrecommendation": 4,
+                "manual": 3,
+                "pass": 2598
+            }
+        },
+        {
+            "label": "www.belkin.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 833,
+                "elementsViolation": 615,
+                "elementsViolationReview": 820,
+                "violation": 625,
+                "potentialviolation": 283,
+                "recommendation": 334,
+                "potentialrecommendation": 11,
+                "manual": 1,
+                "pass": 33411
+            }
+        },
+        {
+            "label": "www.dilmahtea.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 214,
+                "elementsViolation": 51,
+                "elementsViolationReview": 183,
+                "violation": 52,
+                "potentialviolation": 144,
+                "recommendation": 0,
+                "potentialrecommendation": 51,
+                "manual": 5,
+                "pass": 4898
+            }
+        },
+        {
+            "label": "dayofthedead.holiday",
+            "counts": {
+                "ignored": 0,
+                "elements": 96,
+                "elementsViolation": 48,
+                "elementsViolationReview": 58,
+                "violation": 50,
+                "potentialviolation": 9,
+                "recommendation": 33,
+                "potentialrecommendation": 5,
+                "manual": 3,
+                "pass": 4180
+            }
+        },
+        {
+            "label": "markhorn.dev",
+            "counts": {
+                "ignored": 0,
+                "elements": 34,
+                "elementsViolation": 25,
+                "elementsViolationReview": 27,
+                "violation": 30,
+                "potentialviolation": 2,
+                "recommendation": 0,
+                "potentialrecommendation": 7,
+                "manual": 0,
+                "pass": 888
+            }
+        },
+        {
+            "label": "mckerlie.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 14,
+                "elementsViolation": 10,
+                "elementsViolationReview": 14,
+                "violation": 10,
+                "potentialviolation": 2,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 2,
+                "pass": 1224
+            }
+        },
+        {
+            "label": "silvertaza.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 9,
+                "elementsViolation": 4,
+                "elementsViolationReview": 6,
+                "violation": 4,
+                "potentialviolation": 3,
+                "recommendation": 0,
+                "potentialrecommendation": 3,
+                "manual": 0,
+                "pass": 510
+            }
+        },
+        {
+            "label": "tharum.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 21,
+                "elementsViolation": 11,
+                "elementsViolationReview": 18,
+                "violation": 11,
+                "potentialviolation": 9,
+                "recommendation": 2,
+                "potentialrecommendation": 1,
+                "manual": 1,
+                "pass": 1428
+            }
+        }
+    ]
+}

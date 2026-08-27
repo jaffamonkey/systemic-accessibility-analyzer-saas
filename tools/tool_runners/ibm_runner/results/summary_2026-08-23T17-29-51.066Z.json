@@ -1,0 +1,61 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 0,
+        "recommendation": 0,
+        "pass": 1415,
+        "potentialviolation": 4,
+        "potentialrecommendation": 0,
+        "manual": 0,
+        "elements": 4,
+        "elementsViolation": 0,
+        "elementsViolationReview": 4
+    },
+    "startReport": 1787506191066,
+    "endReport": 1787506193864,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "deb875b9-1245-495c-8ad9-24cd414391ed",
+    "pageScanSummary": [
+        {
+            "label": "zoltar-speaks.firebaseapp.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 1,
+                "elementsViolation": 0,
+                "elementsViolationReview": 1,
+                "violation": 0,
+                "potentialviolation": 1,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 0,
+                "pass": 125
+            }
+        },
+        {
+            "label": "zoltar-speaks.firebaseapp.com-maze",
+            "counts": {
+                "ignored": 0,
+                "elements": 3,
+                "elementsViolation": 0,
+                "elementsViolationReview": 3,
+                "violation": 0,
+                "potentialviolation": 3,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 0,
+                "pass": 1290
+            }
+        }
+    ]
+}

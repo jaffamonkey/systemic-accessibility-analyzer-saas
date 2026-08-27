@@ -1,0 +1,1801 @@
+{
+    "results": [
+        {
+            "ruleId": "html_skipnav_exists",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]",
+                "aria": "/document[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "Potential_1",
+            "message": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 0,
+                "top": 0,
+                "height": 3622,
+                "width": 800
+            },
+            "snippet": "<html lang=\"en\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/html_skipnav_exists.html#%7B%22message%22%3A%22Verify%20there%20is%20a%20way%20to%20bypass%20blocks%20of%20content%20that%20are%20repeated%20on%20multiple%20Web%20pages%22%2C%22snippet%22%3A%22%3Chtml%20lang%3D%5C%22en%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22html_skipnav_exists%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_visible",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/a[1]",
+                "aria": "/document[1]/banner[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_visible",
+            "message": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a title=\"Lobsters (Current traffic: 14%)\" href=\"/\" style=\"background-color: #690000;\" id=\"logo\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_visible.html#%7B%22message%22%3A%22Confirm%20the%20element%20should%20be%20tabbable%20and%20if%20so%2C%20it%20becomes%20visible%20when%20it%20has%20keyboard%20focus%22%2C%22snippet%22%3A%22%3Ca%20title%3D%5C%22Lobsters%20(Current%20traffic%3A%2014%25)%5C%22%20href%3D%5C%22%2F%5C%22%20style%3D%5C%22background-color%3A%20%23690000%3B%5C%22%20id%3D%5C%22logo%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_visible%22%2C%22ruleId%22%3A%22element_tabbable_visible%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "style_color_misuse",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/a[1]",
+                "aria": "/document[1]/banner[1]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Potential_1",
+            "message": "Verify color is not used as the only visual means of conveying information",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 0,
+                "width": 0
+            },
+            "snippet": "<a title=\"Lobsters (Current traffic: 14%)\" href=\"/\" style=\"background-color: #690000;\" id=\"logo\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/style_color_misuse.html#%7B%22message%22%3A%22Verify%20color%20is%20not%20used%20as%20the%20only%20visual%20means%20of%20conveying%20information%22%2C%22snippet%22%3A%22%3Ca%20title%3D%5C%22Lobsters%20(Current%20traffic%3A%2014%25)%5C%22%20href%3D%5C%22%2F%5C%22%20style%3D%5C%22background-color%3A%20%23690000%3B%5C%22%20id%3D%5C%22logo%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22Potential_1%22%2C%22ruleId%22%3A%22style_color_misuse%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_landmark_name_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[1]/nav[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" landmarks within the same parent region are not distinguished from one another because they have the same \"\" label",
+            "messageArgs": [
+                "navigation",
+                ""
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 19,
+                "width": 784
+            },
+            "snippet": "<nav class=\"links\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_landmark_name_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20landmarks%20within%20the%20same%20parent%20region%20are%20not%20distinguished%20from%20one%20another%20because%20they%20have%20the%20same%20%5C%22%5C%22%20label%22%2C%22snippet%22%3A%22%3Cnav%20class%3D%5C%22links%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_landmark_name_unique%22%2C%22msgArgs%22%3A%5B%22navigation%22%2C%22%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_navigation_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/div[1]/nav[1]",
+                "aria": "/document[1]/banner[1]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 8,
+                "height": 19,
+                "width": 784
+            },
+            "snippet": "<nav class=\"links\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_navigation_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cnav%20class%3D%5C%22links%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_navigation_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_landmark_name_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/nav[1]",
+                "aria": "/document[1]/banner[1]/navigation[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" landmarks within the same parent region are not distinguished from one another because they have the same \"\" label",
+            "messageArgs": [
+                "navigation",
+                ""
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 27,
+                "height": 19,
+                "width": 784
+            },
+            "snippet": "<nav class=\"corner\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_landmark_name_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20landmarks%20within%20the%20same%20parent%20region%20are%20not%20distinguished%20from%20one%20another%20because%20they%20have%20the%20same%20%5C%22%5C%22%20label%22%2C%22snippet%22%3A%22%3Cnav%20class%3D%5C%22corner%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_landmark_name_unique%22%2C%22msgArgs%22%3A%5B%22navigation%22%2C%22%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_navigation_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/nav[1]",
+                "aria": "/document[1]/banner[1]/navigation[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 27,
+                "height": 19,
+                "width": 784
+            },
+            "snippet": "<nav class=\"corner\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_navigation_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cnav%20class%3D%5C%22corner%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_navigation_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_content_in_landmark",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]",
+                "aria": "/document[1]/list[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "Fail_1",
+            "message": "Content is not within a landmark element",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 61,
+                "height": 3500,
+                "width": 784
+            },
+            "snippet": "<ol class=\"stories list \">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_content_in_landmark.html#%7B%22message%22%3A%22Content%20is%20not%20within%20a%20landmark%20element%22%2C%22snippet%22%3A%22%3Col%20class%3D%5C%22stories%20list%20%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_content_in_landmark%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[1]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[1]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 192,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fwww.seangoedecke.com%2Fyou-should-never-be-angry-at-work%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.seangoedecke.com%252Fyou-should-never-be-angry-at-work%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[1]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[1]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 174,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/mbmn1f/you_should_never_be_angry_at_work\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fmbmn1f%2Fyou_should_never_be_angry_at_work%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[2]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[2]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 342,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Ftypesanitizer.com%2Fblog%2Fperformance-issues.html\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Ftypesanitizer.com%252Fblog%252Fperformance-issues.html%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[2]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[2]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 323,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/zibquu/there_continue_be_reasons_for_software_be\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fzibquu%2Fthere_continue_be_reasons_for_software_be%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[3]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[3]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 473,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fmail-index.netbsd.org%2Fnetbsd-advocacy%2F2005%2F09%2F10%2F0000.html\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fmail-index.netbsd.org%252Fnetbsd-advocacy%252F2005%252F09%252F10%252F0000.html%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[3]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[3]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 454,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/a23bk3/netbsd_my_life_2005\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fa23bk3%2Fnetbsd_my_life_2005%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[4]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[4]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 604,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fmatduggan.com%2Fotel-isnt-going-well-and-i-made-a-spreadsheet-about-it%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fmatduggan.com%252Fotel-isnt-going-well-and-i-made-a-spreadsheet-about-it%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[4]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[4]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 585,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/ubeyqf/otel_isn_t_going_well_i_made_spreadsheet\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fubeyqf%2Fotel_isn_t_going_well_i_made_spreadsheet%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[5]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[5]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 735,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fblog.wybxc.cc%2Fblog%2Frust-gui-survey-2026%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fblog.wybxc.cc%252Fblog%252Frust-gui-survey-2026%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[5]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[5]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 716,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/83yugk/2026_survey_rust_gui_libraries\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2F83yugk%2F2026_survey_rust_gui_libraries%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[6]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[6]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 884,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fgithub.com%2Ftorvalds%2Flinux%2Fcommit%2F818bebeb63dd6bf5f4e07e145f6cdbace520a34c\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fgithub.com%252Ftorvalds%252Flinux%252Fcommit%252F818bebeb63dd6bf5f4e07e145f6cdbace520a34c%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[6]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[6]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 866,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/eyaz5f/linus_torvalds_uses_ai_debug_intel_gpu\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Feyaz5f%2Flinus_torvalds_uses_ai_debug_intel_gpu%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[7]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[7]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 1015,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fa.baez.link%2F3mtdbbp2dmc27\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fa.baez.link%252F3mtdbbp2dmc27%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[7]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[7]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 997,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/lzgbrv/cool_things_gleam\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Flzgbrv%2Fcool_things_gleam%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[8]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[8]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 1146,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fblog.rust-lang.org%2F2026%2F08%2F21%2Fenabling-next-solver-on-nightly%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fblog.rust-lang.org%252F2026%252F08%252F21%252Fenabling-next-solver-on-nightly%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[8]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[8]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 1128,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/3giezs/enabling_next_generation_trait_solver_on\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2F3giezs%2Fenabling_next_generation_trait_solver_on%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[9]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[9]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 1277,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Faengelke.net%2Fllvm23-ct.html\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Faengelke.net%252Fllvm23-ct.html%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[9]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[9]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 1259,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/ku4v3b/compile_time_improvements_llvm_23\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fku4v3b%2Fcompile_time_improvements_llvm_23%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[10]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[10]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 1445,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fcodeberg.org%2Ffelixs%2Fnss-userhosts\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fcodeberg.org%252Ffelixs%252Fnss-userhosts%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[10]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[10]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 1427,
+                "height": 18,
+                "width": 72
+            },
+            "snippet": "<a href=\"/s/qvlroc/nss_userhosts_hosts_files_for\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fqvlroc%2Fnss_userhosts_hosts_files_for%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[11]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[11]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 1576,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fhackernoon.com%2Fhow-i-hacked-and-turned-my-casio-f-91w-into-a-contactless-payment-device\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fhackernoon.com%252Fhow-i-hacked-and-turned-my-casio-f-91w-into-a-contactless-payment-device%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[11]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[11]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 1558,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/bhzp2z/turning_my_casio_f_91w_into_contactless\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fbhzp2z%2Fturning_my_casio_f_91w_into_contactless%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[12]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[12]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 1726,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fwww.thebyteattic.com%2F2026%2F08%2Fthe-immortal-macintosh-restoration-diary.html\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.thebyteattic.com%252F2026%252F08%252Fthe-immortal-macintosh-restoration-diary.html%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[12]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[12]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 1707,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/er8kot/immortal_1984_macintosh_restoration\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fer8kot%2Fimmortal_1984_macintosh_restoration%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[13]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[13]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 1894,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fwww.xda-developers.com%2Fjapan-tried-build-operating-system-entire-world-us-government-intervened%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.xda-developers.com%252Fjapan-tried-build-operating-system-entire-world-us-government-intervened%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[13]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[13]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 1875,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/mfo0fd/japan_tried_build_operating_system_for\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fmfo0fd%2Fjapan_tried_build_operating_system_for%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[14]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[14]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 2025,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Flina.sh%2Fblog%2Fhijacking-e164-arpa\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Flina.sh%252Fblog%252Fhijacking-e164-arpa%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[14]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[14]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2006,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/dyswyz/i_accidentally_logged_hundreds\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fdyswyz%2Fi_accidentally_logged_hundreds%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[15]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[15]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 2156,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fwww.felonybench.com%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.felonybench.com%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[15]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[15]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2137,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/pywde0/felony_bench_be_ai_do_crime\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fpywde0%2Ffelony_bench_be_ai_do_crime%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[16]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[16]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 2287,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fsockpuppet.org%2Fblog%2F2026%2F08%2F20%2Fstop-making-tuis%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fsockpuppet.org%252Fblog%252F2026%252F08%252F20%252Fstop-making-tuis%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[16]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[16]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2268,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/kyb21s/stop_making_tuis\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fkyb21s%2Fstop_making_tuis%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[17]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[17]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 2418,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fburakemir.ch%2Fpost%2Fformal-semantics%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fburakemir.ch%252Fpost%252Fformal-semantics%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[17]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[17]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2399,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/lmpkkr/programming_language_semantics_memory\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Flmpkkr%2Fprogramming_language_semantics_memory%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[18]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[18]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 2587,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fentropicthoughts.com%2Fai-comment-classifier\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fentropicthoughts.com%252Fai-comment-classifier%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[18]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[18]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2568,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/ilfiqa/robot_comment_classifier\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Filfiqa%2Frobot_comment_classifier%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[19]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[19]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 2736,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Flore.kernel.org%2Fntfs3%2FCAGBKPgPiXyKWtjgYSACnugmG1XPs%3DmPg-Zu-xQziUZ1k921%2BqA%40mail.gmail.com%2FT%2F%23mc251816dfcb7d4dcbf07368f0d288dbfb1b8e1c9\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Flore.kernel.org%252Fntfs3%252FCAGBKPgPiXyKWtjgYSACnugmG1XPs%253DmPg-Zu-xQziUZ1k921%252BqA%2540mail.gmail.com%252FT%252F%2523mc251816dfcb7d4dcbf07368f0d288dbfb1b8e1c9%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[19]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[19]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2718,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/2mvgzt/injectionbunny_ntfs3_suid_injection_for\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2F2mvgzt%2Finjectionbunny_ntfs3_suid_injection_for%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[20]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[20]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 2868,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fyashgarg.dev%2Fposts%2Fthe-schrodinger-email%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fyashgarg.dev%252Fposts%252Fthe-schrodinger-email%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[20]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[20]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2850,
+                "height": 18,
+                "width": 72
+            },
+            "snippet": "<a href=\"/s/qtsnvd/schrodinger_email\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fqtsnvd%2Fschrodinger_email%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[21]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[21]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 3000,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fblog.roomy.space%2F3mplw6vvw4s23\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fblog.roomy.space%252F3mplw6vvw4s23%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[21]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[21]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 2982,
+                "height": 18,
+                "width": 78
+            },
+            "snippet": "<a href=\"/s/zfew3n/roomy_is_generally_available\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fzfew3n%2Froomy_is_generally_available%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[22]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[22]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 3131,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fakselmo.dev%2Fposts%2Fkde-linux-experiences%2F\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fakselmo.dev%252Fposts%252Fkde-linux-experiences%252F%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[22]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[22]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 3113,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/ate5gb/kde_linux_experiences\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fate5gb%2Fkde_linux_experiences%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[23]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[23]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 3281,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Fmatklad.github.io%2F2026%2F08%2F20%2Fbetter-batteries.html\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fmatklad.github.io%252F2026%252F08%252F20%252Fbetter-batteries.html%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[23]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[23]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 3262,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/qxvz7f/better_batteries\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fqxvz7f%2Fbetter_batteries%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "element_tabbable_unobscured",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[24]/div[1]/div[2]/div[1]/details[1]/ul[1]/li[2]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[24]/group[1]/list[1]/listitem[2]/link[1]"
+            },
+            "ruleTime": 1,
+            "reasonId": "potential_obscured",
+            "message": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 88,
+                "top": 3412,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"https://ghostarchive.org/search?term=https%3A%2F%2Flapcatsoftware.com%2Farticles%2F2026%2F8%2F7.html\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/element_tabbable_unobscured.html#%7B%22message%22%3A%22Confirm%20that%20when%20the%20element%20receives%20focus%2C%20it%20is%20not%20covered%20or%2C%20if%20covered%20by%20user%20action%2C%20can%20be%20uncovered%20without%20moving%20focus%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Flapcatsoftware.com%252Farticles%252F2026%252F8%252F7.html%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_obscured%22%2C%22ruleId%22%3A%22element_tabbable_unobscured%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[24]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[24]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 3393,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/xkngcm/hdiutil_is_deprecated_macos_27_golden\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fxkngcm%2Fhdiutil_is_deprecated_macos_27_golden%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_role_valid",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/ol[1]/li[25]/div[1]/div[2]/div[1]/span[3]/a[1]",
+                "aria": "/document[1]/list[1]/listitem[25]/heading[2]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "The ARIA role 'heading' is not valid for the element <a>",
+            "messageArgs": [
+                "heading",
+                "a"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 56,
+                "top": 3543,
+                "height": 18,
+                "width": 86
+            },
+            "snippet": "<a href=\"/s/zcgvtz/music_theory_for_programmers\" aria-level=\"2\" role=\"heading\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_role_valid.html#%7B%22message%22%3A%22The%20ARIA%20role%20'heading'%20is%20not%20valid%20for%20the%20element%20%3Ca%3E%22%2C%22snippet%22%3A%22%3Ca%20href%3D%5C%22%2Fs%2Fzcgvtz%2Fmusic_theory_for_programmers%5C%22%20aria-level%3D%5C%222%5C%22%20role%3D%5C%22heading%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_role_valid%22%2C%22msgArgs%22%3A%5B%22heading%22%2C%22a%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_navigation_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/div[1]/nav[1]",
+                "aria": "/document[1]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3577,
+                "height": 19,
+                "width": 784
+            },
+            "snippet": "<nav class=\"morelink\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_navigation_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cnav%20class%3D%5C%22morelink%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_navigation_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "aria_navigation_label_unique",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/footer[1]/nav[1]",
+                "aria": "/document[1]/contentinfo[1]/navigation[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_label_not_unique",
+            "message": "Multiple elements with \"navigation\" role do not have unique labels",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 3596,
+                "height": 19,
+                "width": 784
+            },
+            "snippet": "<nav>",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_navigation_label_unique.html#%7B%22message%22%3A%22Multiple%20elements%20with%20%5C%22navigation%5C%22%20role%20do%20not%20have%20unique%20labels%22%2C%22snippet%22%3A%22%3Cnav%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_label_not_unique%22%2C%22ruleId%22%3A%22aria_navigation_label_unique%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 5464,
+    "ruleTime": 184,
+    "nls": {
+        "html_skipnav_exists": {
+            "0": "Provide a way to bypass blocks of content that are repeated on multiple Web pages",
+            "Potential_1": "Verify there is a way to bypass blocks of content that are repeated on multiple Web pages"
+        },
+        "aria_content_in_landmark": {
+            "0": "All content must reside within an element with a landmark role",
+            "Fail_1": "Content is not within a landmark element"
+        },
+        "element_tabbable_visible": {
+            "0": "A tabbable element should be visible on the screen when it has keyboard focus",
+            "potential_visible": "Confirm the element should be tabbable and if so, it becomes visible when it has keyboard focus"
+        },
+        "style_color_misuse": {
+            "0": "Combine color and descriptive markup to convey information",
+            "Potential_1": "Verify color is not used as the only visual means of conveying information"
+        },
+        "aria_landmark_name_unique": {
+            "0": "Each landmark should have a unique 'aria-labelledby' or 'aria-label' or be nested in a different parent region",
+            "fail_label_not_unique": "Multiple elements with \"{0}\" landmarks within the same parent region are not distinguished from one another because they have the same \"{1}\" label"
+        },
+        "aria_navigation_label_unique": {
+            "0": "Each element with \"navigation\" role must have a unique label that describes its purpose",
+            "fail_label_not_unique": "Multiple elements with \"navigation\" role do not have unique labels"
+        },
+        "element_tabbable_unobscured": {
+            "0": "When an element receives focus, it is not entirely covered by other content",
+            "potential_obscured": "Confirm that when the element receives focus, it is not covered or, if covered by user action, can be uncovered without moving focus"
+        },
+        "aria_role_valid": {
+            "0": "ARIA roles must be valid for the element to which they are assigned",
+            "Fail_1": "The ARIA role '{0}' is not valid for the element <{1}>"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 57,
+            "elementsViolation": 30,
+            "elementsViolationReview": 56,
+            "violation": 32,
+            "potentialviolation": 27,
+            "recommendation": 1,
+            "potentialrecommendation": 0,
+            "manual": 1,
+            "pass": 5403
+        },
+        "scanTime": 292,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787446144966,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3ELobsters%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%20data-username%3D%22%22%3E%0A%20%20%3Cheader%20id%3D%22nav%22%3E%0A%20%20%20%20%3Ca%20id%3D%22logo%22%20style%3D%22background-color%3A%20%23690000%3B%22%20href%3D%22%2F%22%20title%3D%22Lobsters%20(Current%20traffic%3A%2014%25)%22%3E%3C%2Fa%3E%0A%20%20%20%20%0A%0A%20%20%20%20%3Cdiv%20class%3D%22navholder%22%3E%0A%20%20%20%20%20%20%3Cnav%20class%3D%22links%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22%22%20href%3D%22%2Factive%22%3EActive%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22%22%20href%3D%22%2Frecent%22%3ERecent%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22%22%20href%3D%22%2Fcomments%22%3EComments%3C%2Fa%3E%0A%0A%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22%22%20href%3D%22%2Fsearch%22%3ESearch%3C%2Fa%3E%0A%0A%0A%20%20%20%20%20%20%20%20%20%20%3Ca%20class%3D%22corner%22%20href%3D%22%2Flogin%22%3ELogin%3C%2Fa%3E%0A%20%20%20%20%20%20%3C%2Fnav%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%0A%20%20%20%20%3Cnav%20class%3D%22corner%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22corner%22%20href%3D%22%2Flogin%22%3ELogin%3C%2Fa%3E%0A%20%20%20%20%3C%2Fnav%3E%0A%20%20%3C%2Fheader%3E%0A%0A%0A%20%20%3Cdiv%20id%3D%22inside%22%3E%0A%0A%0A%20%20%20%20%0A%0A%3Col%20class%3D%22stories%20list%20%22%3E%0A%0A%0A%3Cli%20id%3D%22story_mbmn1f%22%20data-shortid%3D%22mbmn1f%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E66%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fwww.seangoedecke.com%2Fyou-should-never-be-angry-at-work%2F%22%20rel%3D%22ugc%20noreferrer%22%3EYou%20should%20never%20be%20angry%20at%20work%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20practices%22%20class%3D%22tag%20tag_practices%22%20title%3D%22Development%20and%20team%20practices%22%20href%3D%22%2Ft%2Fpractices%22%3Epractices%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fseangoedecke.com%22%3Eseangoedecke.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~MooreMachine%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~MooreMachine%22%3EMooreMachine%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2007%3A41%3A39%22%20datetime%3D%222026-08-22%2007%3A41%3A39%22%20data-at-unix%3D%221787402499%22%3E12%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fwww.seangoedecke.com%252Fyou-should-never-be-angry-at-work%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.seangoedecke.com%252Fyou-should-never-be-angry-at-work%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fmbmn1f%2Fyou_should_never_be_angry_at_work%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2035%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fmbmn1f%2Fyou_should_never_be_angry_at_work%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E35%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_zibquu%22%20data-shortid%3D%22zibquu%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E17%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Ftypesanitizer.com%2Fblog%2Fperformance-issues.html%22%20rel%3D%22ugc%20noreferrer%22%3EThere%20continue%20to%20be%20reasons%20for%20software%20to%20be%20slow%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20performance%22%20class%3D%22tag%20tag_performance%22%20title%3D%22Performance%20and%20optimization%22%20href%3D%22%2Ft%2Fperformance%22%3Eperformance%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20vibecoding%22%20class%3D%22tag%20tag_vibecoding%22%20title%3D%22Using%20AI%2FLLM%2C%20coding%20tools.%20Don't%20also%20tag%20with%20%60ai%60.%22%20href%3D%22%2Ft%2Fvibecoding%22%3Evibecoding%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Ftypesanitizer.com%22%3Etypesanitizer.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~typesanitizer%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20authored%20by%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22user_is_author%22%20href%3D%22%2F~typesanitizer%22%3Etypesanitizer%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2009%3A31%3A21%22%20datetime%3D%222026-08-22%2009%3A31%3A21%22%20data-at-unix%3D%221787409081%22%3E10%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Ftypesanitizer.com%252Fblog%252Fperformance-issues.html%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Ftypesanitizer.com%252Fblog%252Fperformance-issues.html%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fzibquu%2Fthere_continue_be_reasons_for_software_be%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2015%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fzibquu%2Fthere_continue_be_reasons_for_software_be%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E15%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_a23bk3%22%20data-shortid%3D%22a23bk3%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E21%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fmail-index.netbsd.org%2Fnetbsd-advocacy%2F2005%2F09%2F10%2F0000.html%22%20rel%3D%22ugc%20noreferrer%22%3ENetBSD%20and%20my%20life%20(2005)%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20netbsd%22%20class%3D%22tag%20tag_netbsd%22%20title%3D%22NetBSD%22%20href%3D%22%2Ft%2Fnetbsd%22%3Enetbsd%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fmail-index.netbsd.org%22%3Email-index.netbsd.org%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~gnyeki%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~gnyeki%22%3Egnyeki%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2014%3A08%3A47%22%20datetime%3D%222026-08-22%2014%3A08%3A47%22%20data-at-unix%3D%221787425727%22%3E5%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fmail-index.netbsd.org%252Fnetbsd-advocacy%252F2005%252F09%252F10%252F0000.html%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fmail-index.netbsd.org%252Fnetbsd-advocacy%252F2005%252F09%252F10%252F0000.html%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fa23bk3%2Fnetbsd_my_life_2005%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%202%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fa23bk3%2Fnetbsd_my_life_2005%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E2%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_ubeyqf%22%20data-shortid%3D%22ubeyqf%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E38%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fmatduggan.com%2Fotel-isnt-going-well-and-i-made-a-spreadsheet-about-it%2F%22%20rel%3D%22ugc%20noreferrer%22%3EOTel%20Isn't%20Going%20Well%20(And%20I%20Made%20A%20Spreadsheet%20About%20It)%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20distributed%22%20class%3D%22tag%20tag_distributed%22%20title%3D%22Distributed%20systems%22%20href%3D%22%2Ft%2Fdistributed%22%3Edistributed%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fmatduggan.com%22%3Ematduggan.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~pondidum%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~pondidum%22%3Epondidum%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2002%3A27%3A26%22%20datetime%3D%222026-08-22%2002%3A27%3A26%22%20data-at-unix%3D%221787383646%22%3E17%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fmatduggan.com%252Fotel-isnt-going-well-and-i-made-a-spreadsheet-about-it%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fmatduggan.com%252Fotel-isnt-going-well-and-i-made-a-spreadsheet-about-it%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fubeyqf%2Fotel_isn_t_going_well_i_made_spreadsheet%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2016%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fubeyqf%2Fotel_isn_t_going_well_i_made_spreadsheet%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E16%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_83yugk%22%20data-shortid%3D%2283yugk%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E12%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fblog.wybxc.cc%2Fblog%2Frust-gui-survey-2026%2F%22%20rel%3D%22ugc%20noreferrer%22%3EA%202026%20Survey%20of%20Rust%20GUI%20Libraries%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20rust%22%20class%3D%22tag%20tag_rust%22%20title%3D%22Rust%20programming%22%20href%3D%22%2Ft%2Frust%22%3Erust%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fblog.wybxc.cc%22%3Eblog.wybxc.cc%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~dkess%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~dkess%22%3Edkess%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2012%3A52%3A17%22%20datetime%3D%222026-08-22%2012%3A52%3A17%22%20data-at-unix%3D%221787421137%22%3E6%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fblog.wybxc.cc%252Fblog%252Frust-gui-survey-2026%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fblog.wybxc.cc%252Fblog%252Frust-gui-survey-2026%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2F83yugk%2F2026_survey_rust_gui_libraries%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%206%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2F83yugk%2F2026_survey_rust_gui_libraries%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E6%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_eyaz5f%22%20data-shortid%3D%22eyaz5f%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E12%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fgithub.com%2Ftorvalds%2Flinux%2Fcommit%2F818bebeb63dd6bf5f4e07e145f6cdbace520a34c%22%20rel%3D%22ugc%20noreferrer%22%3ELinus%20Torvalds%20uses%20AI%20to%20debug%20an%20Intel%20GPU%20driver%20bug%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20linux%22%20class%3D%22tag%20tag_linux%22%20title%3D%22Linux%22%20href%3D%22%2Ft%2Flinux%22%3Elinux%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20vibecoding%22%20class%3D%22tag%20tag_vibecoding%22%20title%3D%22Using%20AI%2FLLM%2C%20coding%20tools.%20Don't%20also%20tag%20with%20%60ai%60.%22%20href%3D%22%2Ft%2Fvibecoding%22%3Evibecoding%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Forigins%2Fgithub.com%252Ftorvalds%22%3Egithub.com%2Ftorvalds%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~Yogthos%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~Yogthos%22%3EYogthos%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2011%3A04%3A51%22%20datetime%3D%222026-08-22%2011%3A04%3A51%22%20data-at-unix%3D%221787414691%22%3E8%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fgithub.com%252Ftorvalds%252Flinux%252Fcommit%252F818bebeb63dd6bf5f4e07e145f6cdbace520a34c%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fgithub.com%252Ftorvalds%252Flinux%252Fcommit%252F818bebeb63dd6bf5f4e07e145f6cdbace520a34c%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Feyaz5f%2Flinus_torvalds_uses_ai_debug_intel_gpu%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2011%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Feyaz5f%2Flinus_torvalds_uses_ai_debug_intel_gpu%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E11%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_lzgbrv%22%20data-shortid%3D%22lzgbrv%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E39%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fa.baez.link%2F3mtdbbp2dmc27%22%20rel%3D%22ugc%20noreferrer%22%3EThe%20cool%20things%20of%20Gleam%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20gleam%22%20class%3D%22tag%20tag_gleam%22%20title%3D%22Strongly-typed%20BEAM%20language%22%20href%3D%22%2Ft%2Fgleam%22%3Egleam%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fa.baez.link%22%3Ea.baez.link%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~giacomo_cavalieri%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~giacomo_cavalieri%22%3Egiacomo_cavalieri%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2001%3A16%3A08%22%20datetime%3D%222026-08-22%2001%3A16%3A08%22%20data-at-unix%3D%221787379368%22%3E18%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fa.baez.link%252F3mtdbbp2dmc27%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fa.baez.link%252F3mtdbbp2dmc27%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Flzgbrv%2Fcool_things_gleam%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2010%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Flzgbrv%2Fcool_things_gleam%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E10%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_3giezs%22%20data-shortid%3D%223giezs%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E98%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fblog.rust-lang.org%2F2026%2F08%2F21%2Fenabling-next-solver-on-nightly%2F%22%20rel%3D%22ugc%20noreferrer%22%3EEnabling%20the%20next-generation%20trait%20solver%20on%20nightly%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20rust%22%20class%3D%22tag%20tag_rust%22%20title%3D%22Rust%20programming%22%20href%3D%22%2Ft%2Frust%22%3Erust%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fblog.rust-lang.org%22%3Eblog.rust-lang.org%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~jana%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20authored%20by%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22user_is_author%22%20href%3D%22%2F~jana%22%3Ejana%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-21%2010%3A15%3A16%22%20datetime%3D%222026-08-21%2010%3A15%3A16%22%20data-at-unix%3D%221787325316%22%3E33%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fblog.rust-lang.org%252F2026%252F08%252F21%252Fenabling-next-solver-on-nightly%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fblog.rust-lang.org%252F2026%252F08%252F21%252Fenabling-next-solver-on-nightly%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2F3giezs%2Fenabling_next_generation_trait_solver_on%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2020%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2F3giezs%2Fenabling_next_generation_trait_solver_on%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E20%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_ku4v3b%22%20data-shortid%3D%22ku4v3b%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E23%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Faengelke.net%2Fllvm23-ct.html%22%20rel%3D%22ugc%20noreferrer%22%3ECompile-Time%20Improvements%20in%20LLVM%2023%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20compilers%22%20class%3D%22tag%20tag_compilers%22%20title%3D%22Compiler%20design%22%20href%3D%22%2Ft%2Fcompilers%22%3Ecompilers%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Faengelke.net%22%3Eaengelke.net%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~MaskRay%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~MaskRay%22%3EMaskRay%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2001%3A37%3A19%22%20datetime%3D%222026-08-22%2001%3A37%3A19%22%20data-at-unix%3D%221787380639%22%3E18%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Faengelke.net%252Fllvm23-ct.html%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Faengelke.net%252Fllvm23-ct.html%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fku4v3b%2Fcompile_time_improvements_llvm_23%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%206%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fku4v3b%2Fcompile_time_improvements_llvm_23%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E6%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_qvlroc%22%20data-shortid%3D%22qvlroc%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E7%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fcodeberg.org%2Ffelixs%2Fnss-userhosts%22%20rel%3D%22ugc%20noreferrer%22%3Enss-userhosts%20-%20hosts%20files%20for%20unprivileged%20users%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20show%22%20class%3D%22tag%20tag_show%20tag_is_media%22%20title%3D%22Show%20Lobsters%20%2F%20Projects%22%20href%3D%22%2Ft%2Fshow%22%3Eshow%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20linux%22%20class%3D%22tag%20tag_linux%22%20title%3D%22Linux%22%20href%3D%22%2Ft%2Flinux%22%3Elinux%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20rust%22%20class%3D%22tag%20tag_rust%22%20title%3D%22Rust%20programming%22%20href%3D%22%2Ft%2Frust%22%3Erust%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Forigins%2Fcodeberg.org%252Ffelixs%22%3Ecodeberg.org%2Ffelixs%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~felixs%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20authored%20by%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22user_is_author%22%20href%3D%22%2F~felixs%22%3Efelixs%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2010%3A56%3A18%22%20datetime%3D%222026-08-22%2010%3A56%3A18%22%20data-at-unix%3D%221787414178%22%3E8%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fcodeberg.org%252Ffelixs%252Fnss-userhosts%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fcodeberg.org%252Ffelixs%252Fnss-userhosts%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fqvlroc%2Fnss_userhosts_hosts_files_for%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%201%20comment%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fqvlroc%2Fnss_userhosts_hosts_files_for%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E1%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_bhzp2z%22%20data-shortid%3D%22bhzp2z%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E25%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fhackernoon.com%2Fhow-i-hacked-and-turned-my-casio-f-91w-into-a-contactless-payment-device%22%20rel%3D%22ugc%20noreferrer%22%3ETurning%20My%20CASIO%20F-91W%20Into%20a%20Contactless%20Payment%20Device%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20hardware%22%20class%3D%22tag%20tag_hardware%22%20title%3D%22Hardware%22%20href%3D%22%2Ft%2Fhardware%22%3Ehardware%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fhackernoon.com%22%3Ehackernoon.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~yashgarg%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~yashgarg%22%3Eyashgarg%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2000%3A08%3A21%22%20datetime%3D%222026-08-22%2000%3A08%3A21%22%20data-at-unix%3D%221787375301%22%3E19%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fhackernoon.com%252Fhow-i-hacked-and-turned-my-casio-f-91w-into-a-contactless-payment-device%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fhackernoon.com%252Fhow-i-hacked-and-turned-my-casio-f-91w-into-a-contactless-payment-device%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fbhzp2z%2Fturning_my_casio_f_91w_into_contactless%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%204%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fbhzp2z%2Fturning_my_casio_f_91w_into_contactless%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E4%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_er8kot%22%20data-shortid%3D%22er8kot%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E4%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fwww.thebyteattic.com%2F2026%2F08%2Fthe-immortal-macintosh-restoration-diary.html%22%20rel%3D%22ugc%20noreferrer%22%3EThe%20immortal%201984%20Macintosh%20(restoration%20diary)%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20mac%22%20class%3D%22tag%20tag_mac%22%20title%3D%22Apple%20macOS%22%20href%3D%22%2Ft%2Fmac%22%3Emac%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20retrocomputing%22%20class%3D%22tag%20tag_retrocomputing%22%20title%3D%22Reproductions%2C%20emulators%2C%20and%20other%20revivals%20of%20historic%20technologies%22%20href%3D%22%2Ft%2Fretrocomputing%22%3Eretrocomputing%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fthebyteattic.com%22%3Ethebyteattic.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~ggpsv%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~ggpsv%22%3Eggpsv%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2018%3A17%3A44%22%20datetime%3D%222026-08-22%2018%3A17%3A44%22%20data-at-unix%3D%221787440664%22%3E1%20hour%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fwww.thebyteattic.com%252F2026%252F08%252Fthe-immortal-macintosh-restoration-diary.html%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.thebyteattic.com%252F2026%252F08%252Fthe-immortal-macintosh-restoration-diary.html%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fer8kot%2Fimmortal_1984_macintosh_restoration%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20no%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fer8kot%2Fimmortal_1984_macintosh_restoration%22%20class%3D%22mobile_comments%20zero%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E0%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_mfo0fd%22%20data-shortid%3D%22mfo0fd%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E100%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fwww.xda-developers.com%2Fjapan-tried-build-operating-system-entire-world-us-government-intervened%2F%22%20rel%3D%22ugc%20noreferrer%22%3EJapan%20tried%20to%20build%20an%20operating%20system%20for%20the%20entire%20world%2C%20then%20the%20US%20government%20intervened%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20historical%22%20class%3D%22tag%20tag_historical%22%20title%3D%22History%20and%20retrospectives%20(not%20for%20things%20that%20happen%20to%20be%20old)%22%20href%3D%22%2Ft%2Fhistorical%22%3Ehistorical%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20osdev%22%20class%3D%22tag%20tag_osdev%22%20title%3D%22Operating%20system%20design%20and%20development%20when%20no%20specific%20OS%20tag%20exists%22%20href%3D%22%2Ft%2Fosdev%22%3Eosdev%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20retrocomputing%22%20class%3D%22tag%20tag_retrocomputing%22%20title%3D%22Reproductions%2C%20emulators%2C%20and%20other%20revivals%20of%20historic%20technologies%22%20href%3D%22%2Ft%2Fretrocomputing%22%3Eretrocomputing%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fxda-developers.com%22%3Exda-developers.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~lproven%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~lproven%22%3Elproven%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-21%2007%3A47%3A30%22%20datetime%3D%222026-08-21%2007%3A47%3A30%22%20data-at-unix%3D%221787316450%22%3E36%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fwww.xda-developers.com%252Fjapan-tried-build-operating-system-entire-world-us-government-intervened%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.xda-developers.com%252Fjapan-tried-build-operating-system-entire-world-us-government-intervened%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fmfo0fd%2Fjapan_tried_build_operating_system_for%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2014%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fmfo0fd%2Fjapan_tried_build_operating_system_for%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E14%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_dyswyz%22%20data-shortid%3D%22dyswyz%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E162%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Flina.sh%2Fblog%2Fhijacking-e164-arpa%22%20rel%3D%22ugc%20noreferrer%22%3EI%20accidentally%20logged%20hundreds%20of%20thousands%20of%20phone%20calls%20to%20military%20bases%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20security%22%20class%3D%22tag%20tag_security%22%20title%3D%22Netsec%2C%20appsec%2C%20and%20infosec%22%20href%3D%22%2Ft%2Fsecurity%22%3Esecurity%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Flina.sh%22%3Elina.sh%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~taavi%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~taavi%22%3Etaavi%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-21%2007%3A05%3A00%22%20datetime%3D%222026-08-21%2007%3A05%3A00%22%20data-at-unix%3D%221787313900%22%3E36%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Flina.sh%252Fblog%252Fhijacking-e164-arpa%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Flina.sh%252Fblog%252Fhijacking-e164-arpa%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fdyswyz%2Fi_accidentally_logged_hundreds%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%206%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fdyswyz%2Fi_accidentally_logged_hundreds%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E6%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_pywde0%22%20data-shortid%3D%22pywde0%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E50%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fwww.felonybench.com%2F%22%20rel%3D%22ugc%20noreferrer%22%3EFelony%20Bench%3A%20Be%20AI%2C%20Do%20Crime%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20vibecoding%22%20class%3D%22tag%20tag_vibecoding%22%20title%3D%22Using%20AI%2FLLM%2C%20coding%20tools.%20Don't%20also%20tag%20with%20%60ai%60.%22%20href%3D%22%2Ft%2Fvibecoding%22%3Evibecoding%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Ffelonybench.com%22%3Efelonybench.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~pushcx%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~pushcx%22%3Epushcx%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-21%2012%3A23%3A02%22%20datetime%3D%222026-08-21%2012%3A23%3A02%22%20data-at-unix%3D%221787332982%22%3E31%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fwww.felonybench.com%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fwww.felonybench.com%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fpywde0%2Ffelony_bench_be_ai_do_crime%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2020%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fpywde0%2Ffelony_bench_be_ai_do_crime%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E20%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_kyb21s%22%20data-shortid%3D%22kyb21s%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E11%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fsockpuppet.org%2Fblog%2F2026%2F08%2F20%2Fstop-making-tuis%2F%22%20rel%3D%22ugc%20noreferrer%22%3EStop%20Making%20TUIs%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20vibecoding%22%20class%3D%22tag%20tag_vibecoding%22%20title%3D%22Using%20AI%2FLLM%2C%20coding%20tools.%20Don't%20also%20tag%20with%20%60ai%60.%22%20href%3D%22%2Ft%2Fvibecoding%22%3Evibecoding%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fsockpuppet.org%22%3Esockpuppet.org%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~tusharhero%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~tusharhero%22%3Etusharhero%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2001%3A52%3A31%22%20datetime%3D%222026-08-22%2001%3A52%3A31%22%20data-at-unix%3D%221787381551%22%3E17%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fsockpuppet.org%252Fblog%252F2026%252F08%252F20%252Fstop-making-tuis%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fsockpuppet.org%252Fblog%252F2026%252F08%252F20%252Fstop-making-tuis%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fkyb21s%2Fstop_making_tuis%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2023%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fkyb21s%2Fstop_making_tuis%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E23%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_lmpkkr%22%20data-shortid%3D%22lmpkkr%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E14%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fburakemir.ch%2Fpost%2Fformal-semantics%2F%22%20rel%3D%22ugc%20noreferrer%22%3EProgramming%20Language%20Semantics%20and%20Memory%20Safety%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20plt%22%20class%3D%22tag%20tag_plt%22%20title%3D%22Programming%20language%20theory%2C%20types%2C%20design%22%20href%3D%22%2Ft%2Fplt%22%3Eplt%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fburakemir.ch%22%3Eburakemir.ch%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~abhin4v%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~abhin4v%22%3Eabhin4v%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-21%2023%3A19%3A40%22%20datetime%3D%222026-08-21%2023%3A19%3A40%22%20data-at-unix%3D%221787372380%22%3E20%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fburakemir.ch%252Fpost%252Fformal-semantics%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fburakemir.ch%252Fpost%252Fformal-semantics%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Flmpkkr%2Fprogramming_language_semantics_memory%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2013%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Flmpkkr%2Fprogramming_language_semantics_memory%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E13%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_ilfiqa%22%20data-shortid%3D%22ilfiqa%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E4%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fentropicthoughts.com%2Fai-comment-classifier%22%20rel%3D%22ugc%20noreferrer%22%3ERobot%20comment%20classifier%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Ca%20aria-label%3D%22Description%20text%20for%3A%20Robot%20comment%20classifier%22%20class%3D%22description_present%22%20title%3D%22(I%20used%20both%20AI%20and%20vibecoding%20tags%20because%20the%20article%20describes%20training%20a%20logistic%20regression%2FSVM%20on%20LLM%20output.%20I%20thought%20there%20was%20a%20statistics%20tag%20that%20would%20have%20been%20appropriate%20but%20apparently%20not!)%22%20href%3D%22%2Fs%2Filfiqa%2Frobot_comment_classifier%22%3E%E2%98%B6%3C%2Fa%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20ai%22%20class%3D%22tag%20tag_ai%22%20title%3D%22Developing%20artificial%20intelligence%2C%20machine%20learning.%20Tag%20AI%20usage%20only%20with%20%60vibecoding%60.%22%20href%3D%22%2Ft%2Fai%22%3Eai%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20practices%22%20class%3D%22tag%20tag_practices%22%20title%3D%22Development%20and%20team%20practices%22%20href%3D%22%2Ft%2Fpractices%22%3Epractices%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20vibecoding%22%20class%3D%22tag%20tag_vibecoding%22%20title%3D%22Using%20AI%2FLLM%2C%20coding%20tools.%20Don't%20also%20tag%20with%20%60ai%60.%22%20href%3D%22%2Ft%2Fvibecoding%22%3Evibecoding%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fentropicthoughts.com%22%3Eentropicthoughts.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~kqr%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20authored%20by%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22user_is_author%22%20href%3D%22%2F~kqr%22%3Ekqr%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2005%3A18%3A39%22%20datetime%3D%222026-08-22%2005%3A18%3A39%22%20data-at-unix%3D%221787393919%22%3E14%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fentropicthoughts.com%252Fai-comment-classifier%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fentropicthoughts.com%252Fai-comment-classifier%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Filfiqa%2Frobot_comment_classifier%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%202%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Filfiqa%2Frobot_comment_classifier%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E2%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_2mvgzt%22%20data-shortid%3D%222mvgzt%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E4%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Flore.kernel.org%2Fntfs3%2FCAGBKPgPiXyKWtjgYSACnugmG1XPs%3DmPg-Zu-xQziUZ1k921%2BqA%40mail.gmail.com%2FT%2F%23mc251816dfcb7d4dcbf07368f0d288dbfb1b8e1c9%22%20rel%3D%22ugc%20noreferrer%22%3EInjectionBunny%2C%20a%20NTFS3%20SUID%20injection%20for%20privilege%20escalation%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20linux%22%20class%3D%22tag%20tag_linux%22%20title%3D%22Linux%22%20href%3D%22%2Ft%2Flinux%22%3Elinux%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20security%22%20class%3D%22tag%20tag_security%22%20title%3D%22Netsec%2C%20appsec%2C%20and%20infosec%22%20href%3D%22%2Ft%2Fsecurity%22%3Esecurity%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Flore.kernel.org%22%3Elore.kernel.org%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~alemi%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~alemi%22%3Ealemi%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2010%3A25%3A07%22%20datetime%3D%222026-08-22%2010%3A25%3A07%22%20data-at-unix%3D%221787412307%22%3E9%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Flore.kernel.org%252Fntfs3%252FCAGBKPgPiXyKWtjgYSACnugmG1XPs%253DmPg-Zu-xQziUZ1k921%252BqA%2540mail.gmail.com%252FT%252F%2523mc251816dfcb7d4dcbf07368f0d288dbfb1b8e1c9%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Flore.kernel.org%252Fntfs3%252FCAGBKPgPiXyKWtjgYSACnugmG1XPs%253DmPg-Zu-xQziUZ1k921%252BqA%2540mail.gmail.com%252FT%252F%2523mc251816dfcb7d4dcbf07368f0d288dbfb1b8e1c9%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2F2mvgzt%2Finjectionbunny_ntfs3_suid_injection_for%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%202%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2F2mvgzt%2Finjectionbunny_ntfs3_suid_injection_for%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E2%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_qtsnvd%22%20data-shortid%3D%22qtsnvd%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E4%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fyashgarg.dev%2Fposts%2Fthe-schrodinger-email%2F%22%20rel%3D%22ugc%20noreferrer%22%3EThe%20Schr%C3%B6dinger%20Email%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Ca%20aria-label%3D%22Description%20text%20for%3A%20The%20Schr%C3%B6dinger%20Email%22%20class%3D%22description_present%22%20title%3D%22Tracing%20my%20way%20around%20a%20failed%20email%20redirection.%22%20href%3D%22%2Fs%2Fqtsnvd%2Fschrodinger_email%22%3E%E2%98%B6%3C%2Fa%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20email%22%20class%3D%22tag%20tag_email%22%20title%3D%22e-mail%22%20href%3D%22%2Ft%2Femail%22%3Eemail%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fyashgarg.dev%22%3Eyashgarg.dev%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~yashgarg%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20authored%20by%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22user_is_author%22%20href%3D%22%2F~yashgarg%22%3Eyashgarg%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2004%3A53%3A02%22%20datetime%3D%222026-08-22%2004%3A53%3A02%22%20data-at-unix%3D%221787392382%22%3E14%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fyashgarg.dev%252Fposts%252Fthe-schrodinger-email%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fyashgarg.dev%252Fposts%252Fthe-schrodinger-email%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fqtsnvd%2Fschrodinger_email%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%201%20comment%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fqtsnvd%2Fschrodinger_email%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E1%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_zfew3n%22%20data-shortid%3D%22zfew3n%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E8%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fblog.roomy.space%2F3mplw6vvw4s23%22%20rel%3D%22ugc%20noreferrer%22%3ERoomy%20is%20generally%20available%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Ca%20aria-label%3D%22Description%20text%20for%3A%20Roomy%20is%20generally%20available%22%20class%3D%22description_present%22%20title%3D%22Roomy%20is%20an%20open-source%20Discord%20alternative%20for%20the%20decentralized%20web%2C%20built%20around%20public%2C%20forum-like%20community%20spaces%20rather%20than%20private%20messaging.%20It%20uses%20Bluesky's%20AT%20Protocol%20for%20identity%20and%20social%20discovery.%22%20href%3D%22%2Fs%2Fzfew3n%2Froomy_is_generally_available%22%3E%E2%98%B6%3C%2Fa%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20release%22%20class%3D%22tag%20tag_release%22%20title%3D%22Software%20releases%20and%20announcements%22%20href%3D%22%2Ft%2Frelease%22%3Erelease%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fblog.roomy.space%22%3Eblog.roomy.space%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~vegai%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~vegai%22%3Evegai%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2000%3A19%3A19%22%20datetime%3D%222026-08-22%2000%3A19%3A19%22%20data-at-unix%3D%221787375959%22%3E19%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fblog.roomy.space%252F3mplw6vvw4s23%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fblog.roomy.space%252F3mplw6vvw4s23%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fzfew3n%2Froomy_is_generally_available%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%205%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fzfew3n%2Froomy_is_generally_available%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E5%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_ate5gb%22%20data-shortid%3D%22ate5gb%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E2%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fakselmo.dev%2Fposts%2Fkde-linux-experiences%2F%22%20rel%3D%22ugc%20noreferrer%22%3EKDE%20Linux%20experiences%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20linux%22%20class%3D%22tag%20tag_linux%22%20title%3D%22Linux%22%20href%3D%22%2Ft%2Flinux%22%3Elinux%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fakselmo.dev%22%3Eakselmo.dev%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~w8l%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~w8l%22%3Ew8l%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2016%3A21%3A43%22%20datetime%3D%222026-08-22%2016%3A21%3A43%22%20data-at-unix%3D%221787433703%22%3E3%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fakselmo.dev%252Fposts%252Fkde-linux-experiences%252F%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fakselmo.dev%252Fposts%252Fkde-linux-experiences%252F%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fate5gb%2Fkde_linux_experiences%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20no%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fate5gb%2Fkde_linux_experiences%22%20class%3D%22mobile_comments%20zero%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E0%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_qxvz7f%22%20data-shortid%3D%22qxvz7f%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E74%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Fmatklad.github.io%2F2026%2F08%2F20%2Fbetter-batteries.html%22%20rel%3D%22ugc%20noreferrer%22%3EBetter%20Batteries%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20plt%22%20class%3D%22tag%20tag_plt%22%20title%3D%22Programming%20language%20theory%2C%20types%2C%20design%22%20href%3D%22%2Ft%2Fplt%22%3Eplt%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20programming%22%20class%3D%22tag%20tag_programming%22%20title%3D%22Use%20when%20every%20tag%20or%20no%20specific%20tag%20applies%22%20href%3D%22%2Ft%2Fprogramming%22%3Eprogramming%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Fmatklad.github.io%22%3Ematklad.github.io%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~olex%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~olex%22%3Eolex%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-21%2002%3A47%3A50%22%20datetime%3D%222026-08-21%2002%3A47%3A50%22%20data-at-unix%3D%221787298470%22%3E41%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Fmatklad.github.io%252F2026%252F08%252F20%252Fbetter-batteries.html%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Fmatklad.github.io%252F2026%252F08%252F20%252Fbetter-batteries.html%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fqxvz7f%2Fbetter_batteries%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2019%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fqxvz7f%2Fbetter_batteries%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E19%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_xkngcm%22%20data-shortid%3D%22xkngcm%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E2%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Flapcatsoftware.com%2Farticles%2F2026%2F8%2F7.html%22%20rel%3D%22ugc%20noreferrer%22%3Ehdiutil%20is%20deprecated%20in%20macOS%2027%20Golden%20Gate%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20mac%22%20class%3D%22tag%20tag_mac%22%20title%3D%22Apple%20macOS%22%20href%3D%22%2Ft%2Fmac%22%3Emac%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Flapcatsoftware.com%22%3Elapcatsoftware.com%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~classichasclass%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~classichasclass%22%3Eclassichasclass%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-22%2015%3A11%3A30%22%20datetime%3D%222026-08-22%2015%3A11%3A30%22%20data-at-unix%3D%221787429490%22%3E4%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Flapcatsoftware.com%252Farticles%252F2026%252F8%252F7.html%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Flapcatsoftware.com%252Farticles%252F2026%252F8%252F7.html%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fxkngcm%2Fhdiutil_is_deprecated_macos_27_golden%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20no%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fxkngcm%2Fhdiutil_is_deprecated_macos_27_golden%22%20class%3D%22mobile_comments%20zero%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E0%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%0A%0A%3Cli%20id%3D%22story_zcgvtz%22%20data-shortid%3D%22zcgvtz%22%20class%3D%22story%20%0A%0A%0A%0A%0A%22%3E%0A%3Cdiv%20class%3D%22story_liner%20h-entry%22%3E%0A%20%20%3Cdiv%20class%3D%22voters%22%3E%0A%20%20%20%20%3Ca%20class%3D%22upvoter%22%20href%3D%22%2Flogin%22%3E37%3C%2Fa%3E%0A%20%20%3C%2Fdiv%3E%0A%20%20%3Cdiv%20class%3D%22details%22%3E%0A%20%20%20%20%3Cspan%20role%3D%22heading%22%20aria-level%3D%221%22%20class%3D%22link%20h-cite%20u-repost-of%22%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22u-url%22%20href%3D%22https%3A%2F%2Frunjs.app%2Fblog%2Fmusic-theory-for-programmers%22%20rel%3D%22ugc%20noreferrer%22%3EMusic%20theory%20for%20programmers%3C%2Fa%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%3Cul%20class%3D%22tags%22%20aria-label%3D%22Tags%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20art%22%20class%3D%22tag%20tag_art%22%20title%3D%22Art%22%20href%3D%22%2Ft%2Fart%22%3Eart%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20aria-label%3D%22Tag%20math%22%20class%3D%22tag%20tag_math%22%20title%3D%22Mathematics%22%20href%3D%22%2Ft%2Fmath%22%3Emath%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%3Ca%20class%3D%22domain%22%20href%3D%22%2Fdomains%2Frunjs.app%22%3Erunjs.app%3C%2Fa%3E%0A%0A%0A%20%20%20%20%3Cdiv%20class%3D%22byline%22%3E%0A%20%20%20%20%20%20%3Ca%20tabindex%3D%22-1%22%20aria-hidden%3D%22true%22%20href%3D%22%2F~thev%22%3E%3Cimg%20class%3D%22avatar%22%20alt%3D%22%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%2216%22%20height%3D%2216%22%3E%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%3E%20via%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%3Ca%20href%3D%22%2F~thev%22%3Ethev%3C%2Fa%3E%20%0A%0A%20%20%20%20%20%20%20%20%3Ctime%20title%3D%222026-08-21%2007%3A03%3A04%22%20datetime%3D%222026-08-21%2007%3A03%3A04%22%20data-at-unix%3D%221787313784%22%3E36%20hours%20ago%3C%2Ftime%3E%0A%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdetails%20class%3D%22caches%22%20name%3D%22caches%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Csummary%3Ecaches%3C%2Fsummary%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cul%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fweb.archive.org%2Fweb%2F3%2Fhttps%253A%252F%252Frunjs.app%252Fblog%252Fmusic-theory-for-programmers%22%3EArchive.org%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cli%3E%3Ca%20href%3D%22https%3A%2F%2Fghostarchive.org%2Fsearch%3Fterm%3Dhttps%253A%252F%252Frunjs.app%252Fblog%252Fmusic-theory-for-programmers%22%3EGhostarchive%3C%2Fa%3E%3C%2Fli%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Ful%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdetails%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cspan%20class%3D%22comments_label%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Cspan%20aria-hidden%3D%22true%22%3E%20%7C%20%3C%2Fspan%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3Ca%20role%3D%22heading%22%20aria-level%3D%222%22%20href%3D%22%2Fs%2Fzcgvtz%2Fmusic_theory_for_programmers%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%2031%20comments%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fa%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fspan%3E%0A%20%20%20%20%3C%2Fdiv%3E%0A%20%20%3C%2Fdiv%3E%0A%3C%2Fdiv%3E%0A%3Ca%20href%3D%22%2Fs%2Fzcgvtz%2Fmusic_theory_for_programmers%22%20class%3D%22mobile_comments%20%22%20style%3D%22display%3A%20none%3B%22%3E%0A%20%20%3Cspan%3E31%3C%2Fspan%3E%0A%3C%2Fa%3E%0A%3C%2Fli%3E%0A%0A%3C%2Fol%3E%0A%0A%0A%0A%3Cnav%20class%3D%22morelink%22%3E%0A%0A%20%20%20%20%3Ca%20rel%3D%22next%22%20href%3D%22%2Fpage%2F2%22%3EPage%202%3C%2Fa%3E%0A%3C%2Fnav%3E%0A%0A%20%20%3C%2Fdiv%3E%0A%0A%20%20%3Cfooter%3E%0A%20%20%20%20%3Cspan%20id%3D%22office-hours-live%22%3E%0A%20%20%20%20%3C%2Fspan%3E%0A%0A%20%20%20%20%3Cnav%3E%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fabout%22%3EAbout%3C%2Fa%3E%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Ftags%22%3ETags%3C%2Fa%3E%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Ffilters%22%3EFilter%3C%2Fa%3E%0A%20%20%20%20%20%20%3Ca%20href%3D%22%2Fmoderations%22%3EModeration%20Log%3C%2Fa%3E%0A%20%20%20%20%3C%2Fnav%3E%0A%20%20%3C%2Ffooter%3E%0A%0A%20%20%3Cspan%20id%3D%22iab-pcm-sdk%22%3E%3C%2Fspan%3E%3Cspan%20id%3D%22iab-autofill-sdk%22%3E%3C%2Fspan%3E%0A%0A%0A%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "b0461ec9-05a3-440f-998b-78470fadb186",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "lobste.rs"
+}

@@ -1,0 +1,256 @@
+{
+    "counts": {
+        "ignored": 0,
+        "violation": 1042,
+        "recommendation": 208,
+        "pass": 55537,
+        "potentialviolation": 351,
+        "potentialrecommendation": 193,
+        "manual": 37,
+        "elements": 1555,
+        "elementsViolation": 1000,
+        "elementsViolationReview": 1279
+    },
+    "startReport": 1787441883384,
+    "endReport": 1787441916655,
+    "toolID": "accessibility-checker-v4.0.10",
+    "policies": [
+        "IBM_Accessibility"
+    ],
+    "reportLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "failLevels": [
+        "violation",
+        "potentialviolation"
+    ],
+    "scanID": "97e9c2c1-611c-4e2e-815f-3a06c251133c",
+    "pageScanSummary": [
+        {
+            "label": "archiveofourown.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 5,
+                "elementsViolation": 2,
+                "elementsViolationReview": 3,
+                "violation": 2,
+                "potentialviolation": 0,
+                "recommendation": 3,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 132
+            }
+        },
+        {
+            "label": "itch.io",
+            "counts": {
+                "ignored": 0,
+                "elements": 265,
+                "elementsViolation": 255,
+                "elementsViolationReview": 264,
+                "violation": 257,
+                "potentialviolation": 23,
+                "recommendation": 2,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 7525
+            }
+        },
+        {
+            "label": "rubygems.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 16,
+                "elementsViolation": 14,
+                "elementsViolationReview": 16,
+                "violation": 14,
+                "potentialviolation": 6,
+                "recommendation": 2,
+                "potentialrecommendation": 0,
+                "manual": 0,
+                "pass": 1098
+            }
+        },
+        {
+            "label": "genius.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 5,
+                "elementsViolation": 2,
+                "elementsViolationReview": 3,
+                "violation": 2,
+                "potentialviolation": 0,
+                "recommendation": 3,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 111
+            }
+        },
+        {
+            "label": "libretranslate.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 15,
+                "elementsViolation": 7,
+                "elementsViolationReview": 12,
+                "violation": 7,
+                "potentialviolation": 7,
+                "recommendation": 1,
+                "potentialrecommendation": 12,
+                "manual": 1,
+                "pass": 1854
+            }
+        },
+        {
+            "label": "www.discourse.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 121,
+                "elementsViolation": 90,
+                "elementsViolationReview": 100,
+                "violation": 90,
+                "potentialviolation": 10,
+                "recommendation": 2,
+                "potentialrecommendation": 25,
+                "manual": 1,
+                "pass": 5625
+            }
+        },
+        {
+            "label": "hashnode.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 190,
+                "elementsViolation": 22,
+                "elementsViolationReview": 149,
+                "violation": 22,
+                "potentialviolation": 126,
+                "recommendation": 1,
+                "potentialrecommendation": 57,
+                "manual": 1,
+                "pass": 8816
+            }
+        },
+        {
+            "label": "theascent.pub",
+            "counts": {
+                "ignored": 0,
+                "elements": 2,
+                "elementsViolation": 2,
+                "elementsViolationReview": 2,
+                "violation": 2,
+                "potentialviolation": 0,
+                "recommendation": 0,
+                "potentialrecommendation": 0,
+                "manual": 0,
+                "pass": 27
+            }
+        },
+        {
+            "label": "www.opensuse.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 66,
+                "elementsViolation": 50,
+                "elementsViolationReview": 51,
+                "violation": 50,
+                "potentialviolation": 0,
+                "recommendation": 3,
+                "potentialrecommendation": 21,
+                "manual": 1,
+                "pass": 1893
+            }
+        },
+        {
+            "label": "lobste.rs",
+            "counts": {
+                "ignored": 0,
+                "elements": 57,
+                "elementsViolation": 30,
+                "elementsViolationReview": 56,
+                "violation": 32,
+                "potentialviolation": 27,
+                "recommendation": 1,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 5403
+            }
+        },
+        {
+            "label": "pixelfed.org",
+            "counts": {
+                "ignored": 0,
+                "elements": 16,
+                "elementsViolation": 4,
+                "elementsViolationReview": 10,
+                "violation": 4,
+                "potentialviolation": 5,
+                "recommendation": 0,
+                "potentialrecommendation": 7,
+                "manual": 4,
+                "pass": 1676
+            }
+        },
+        {
+            "label": "feedbin.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 100,
+                "elementsViolation": 91,
+                "elementsViolationReview": 99,
+                "violation": 92,
+                "potentialviolation": 8,
+                "recommendation": 1,
+                "potentialrecommendation": 0,
+                "manual": 1,
+                "pass": 1808
+            }
+        },
+        {
+            "label": "vimeo.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 538,
+                "elementsViolation": 300,
+                "elementsViolationReview": 374,
+                "violation": 337,
+                "potentialviolation": 108,
+                "recommendation": 189,
+                "potentialrecommendation": 20,
+                "manual": 23,
+                "pass": 15741
+            }
+        },
+        {
+            "label": "pleroma.social",
+            "counts": {
+                "ignored": 0,
+                "elements": 40,
+                "elementsViolation": 31,
+                "elementsViolationReview": 32,
+                "violation": 31,
+                "potentialviolation": 9,
+                "recommendation": 0,
+                "potentialrecommendation": 20,
+                "manual": 0,
+                "pass": 741
+            }
+        },
+        {
+            "label": "buymeacoffee.com",
+            "counts": {
+                "ignored": 0,
+                "elements": 119,
+                "elementsViolation": 100,
+                "elementsViolationReview": 108,
+                "violation": 100,
+                "potentialviolation": 22,
+                "recommendation": 0,
+                "potentialrecommendation": 31,
+                "manual": 1,
+                "pass": 3087
+            }
+        }
+    ]
+}

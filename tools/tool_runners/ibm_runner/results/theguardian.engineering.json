@@ -1,0 +1,134 @@
+{
+    "results": [
+        {
+            "ruleId": "svg_graphics_labelled",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/ul[1]/li[1]/a[1]/svg[1]",
+                "aria": "/document[1]/banner[1]/list[1]/listitem[1]/link[1]/graphics-document[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "fail_acc_name",
+            "message": "The SVG element has no accessible name",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 48,
+                "top": 35,
+                "height": 744,
+                "width": 744
+            },
+            "snippet": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 16 16\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/svg_graphics_labelled.html#%7B%22message%22%3A%22The%20SVG%20element%20has%20no%20accessible%20name%22%2C%22snippet%22%3A%22%3Csvg%20xmlns%3D%5C%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%5C%22%20fill%3D%5C%22none%5C%22%20viewBox%3D%5C%220%200%2016%2016%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22fail_acc_name%22%2C%22ruleId%22%3A%22svg_graphics_labelled%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        },
+        {
+            "ruleId": "text_block_heading",
+            "value": [
+                "VIOLATION",
+                "POTENTIAL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/header[1]/h1[1]/br[1]",
+                "aria": "/document[1]/banner[1]/heading[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "potential_heading",
+            "message": "Confirm this text '@ The Guardian' is used as a heading and if so, modify to use a heading element or role",
+            "messageArgs": [
+                "@ The Guardian"
+            ],
+            "apiArgs": [],
+            "bounds": {
+                "left": 176,
+                "top": 2356,
+                "height": 36,
+                "width": 0
+            },
+            "snippet": "<br data-astro-cid-fvhemjle=\"\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "potentialviolation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/text_block_heading.html#%7B%22message%22%3A%22Confirm%20this%20text%20'%40%20The%20Guardian'%20is%20used%20as%20a%20heading%20and%20if%20so%2C%20modify%20to%20use%20a%20heading%20element%20or%20role%22%2C%22snippet%22%3A%22%3Cbr%20data-astro-cid-fvhemjle%3D%5C%22%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22POTENTIAL%22%5D%2C%22reasonId%22%3A%22potential_heading%22%2C%22ruleId%22%3A%22text_block_heading%22%2C%22msgArgs%22%3A%5B%22%40%20The%20Guardian%22%5D%7D"
+        },
+        {
+            "ruleId": "aria_complementary_labelled",
+            "value": [
+                "VIOLATION",
+                "FAIL"
+            ],
+            "path": {
+                "dom": "/html[1]/body[1]/astro-island[1]/aside[1]",
+                "aria": "/document[1]/complementary[1]"
+            },
+            "ruleTime": 0,
+            "reasonId": "Fail_1",
+            "message": "Element with \"complementary\" role does not have a label",
+            "messageArgs": [],
+            "apiArgs": [],
+            "bounds": {
+                "left": 8,
+                "top": 4011,
+                "height": 0,
+                "width": 784
+            },
+            "snippet": "<aside class=\"svelte-1ljwu8b ready\">",
+            "source": null,
+            "category": "Accessibility",
+            "level": "violation",
+            "ignored": false,
+            "help": "https://able.ibm.com/rules/archives/2026.07.13/doc/en-US/aria_complementary_labelled.html#%7B%22message%22%3A%22Element%20with%20%5C%22complementary%5C%22%20role%20does%20not%20have%20a%20label%22%2C%22snippet%22%3A%22%3Caside%20class%3D%5C%22svelte-1ljwu8b%20ready%5C%22%3E%22%2C%22value%22%3A%5B%22VIOLATION%22%2C%22FAIL%22%5D%2C%22reasonId%22%3A%22Fail_1%22%2C%22ruleId%22%3A%22aria_complementary_labelled%22%2C%22msgArgs%22%3A%5B%5D%7D"
+        }
+    ],
+    "numExecuted": 1093,
+    "ruleTime": 10,
+    "nls": {
+        "svg_graphics_labelled": {
+            "0": "A non-decorative SVG element must have an accessible name",
+            "fail_acc_name": "The SVG element has no accessible name"
+        },
+        "text_block_heading": {
+            "0": "Heading text should use a heading element or role",
+            "potential_heading": "Confirm this text '{0}' is used as a heading and if so, modify to use a heading element or role"
+        },
+        "aria_complementary_labelled": {
+            "0": "Each element with \"complementary\" role must have a label that describes its purpose",
+            "Fail_1": "Element with \"complementary\" role does not have a label"
+        }
+    },
+    "summary": {
+        "counts": {
+            "ignored": 0,
+            "elements": 13,
+            "elementsViolation": 2,
+            "elementsViolationReview": 4,
+            "violation": 2,
+            "potentialviolation": 1,
+            "recommendation": 6,
+            "potentialrecommendation": 3,
+            "manual": 1,
+            "pass": 1080
+        },
+        "scanTime": 30,
+        "ruleArchive": "Latest Deployment (latest)",
+        "policies": [
+            "IBM_Accessibility"
+        ],
+        "reportLevels": [
+            "violation",
+            "potentialviolation"
+        ],
+        "startScan": 1787442721762,
+        "URL": "data:text/html;charset=utf-8,%3C!doctype%20html%3E%0A%3Chtml%20lang%3D%22en%22%3E%0A%3Chead%3E%0A%20%20%3Cmeta%20charset%3D%22utf-8%22%3E%0A%20%20%3Ctitle%3EThe%20Guardian%20%3A%20Engineering%3C%2Ftitle%3E%0A%3C%2Fhead%3E%0A%3Cbody%3E%0A%3Cbody%20style%3D%22--body%3A%20GuardianTextEgyptian%2C%20%26quot%3BGuardian%20Text%20Egyptian%20Web%26quot%3B%2C%20Georgia%2C%20serif%3B--heading%3A%20%26quot%3BGT%20Guardian%20Titlepiece%26quot%3B%2C%20Georgia%2C%20serif%3B%22%3E%3Cheader%20style%3D%22--body%3A%20GuardianTextEgyptian%2C%20%26quot%3BGuardian%20Text%20Egyptian%20Web%26quot%3B%2C%20Georgia%2C%20serif%3B--heading%3A%20%26quot%3BGT%20Guardian%20Titlepiece%26quot%3B%2C%20Georgia%2C%20serif%3B%22%3E%3Cul%20id%3D%22social-presence%22%20data-astro-cid-fvhemjle%3D%22%22%3E%3Cli%20data-astro-cid-fvhemjle%3D%22%22%3E%3Ca%20href%3D%22https%3A%2F%2Fgithub.com%2Fguardian%22%20target%3D%22_blank%22%20data-astro-cid-fvhemjle%3D%22%22%3E%3Cspan%20class%3D%22hidden%22%20data-astro-cid-fvhemjle%3D%22%22%3EGithub%20%40guardian%3C%2Fspan%3E%3Csvg%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20fill%3D%22currentColor%22%20fill-rule%3D%22evenodd%22%20d%3D%22M8%200C3.58%200%200%203.58%200%208c0%203.54%202.29%206.53%205.47%207.59.4.07.55-.17.55-.38%200-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01%201.08.58%201.23.82.72%201.21%201.87.87%202.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95%200-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12%200%200%20.67-.21%202.2.82.64-.18%201.32-.27%202-.27.68%200%201.36.09%202%20.27%201.53-1.04%202.2-.82%202.2-.82.44%201.1.16%201.92.08%202.12.51.56.82%201.27.82%202.15%200%203.07-1.87%203.75-3.65%203.95.29.25.54.73.54%201.48%200%201.07-.01%201.93-.01%202.2%200%20.21.15.46.55.38A8.013%208.013%200%200016%208c0-4.42-3.58-8-8-8z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fa%3E%3C%2Fli%3E%3Cli%20data-astro-cid-fvhemjle%3D%22%22%3E%3Ca%20href%3D%22https%3A%2F%2Fwww.theguardian.com%22%20target%3D%22_blank%22%20data-astro-cid-fvhemjle%3D%22%22%3E%3Cspan%20class%3D%22hidden%22%20data-astro-cid-fvhemjle%3D%22%22%3EThe%20Guardian%3C%2Fspan%3E%3Csvg%20viewBox%3D%220%200%2042%2042%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20focusable%3D%22false%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2221%22%20r%3D%2221%22%20fill%3D%22%23052962%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22M33.7%2022.15l-2.16.96v9.94a17.44%2017.44%200%2001-7.27%203.58V22.9l-2.3-.81v-.6H33.7v.66z%0A%09%09%09%09M22.95%205.6h-.06c-4.86%200-7.64%206.55-7.5%2015.38-.14%208.87%202.64%2015.43%207.5%2015.43h.06v.68c-7.28.48-17.23-4.94-17.09-16.07-.14-11.17%209.8-16.6%2017.1-16.1v.68zm1.47-.72c2.85.44%206.1%202.31%207.32%203.64v6.13h-.7l-6.62-9.09v-.68z%22%20fill%3D%22white%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3Cspan%20class%3D%22css-1p0hins%22%3EThe%20Guardian%3C%2Fspan%3E%3C%2Fa%3E%3C%2Fli%3E%3Cli%20data-astro-cid-fvhemjle%3D%22%22%3E%3Ca%20href%3D%22https%3A%2F%2Fworkforus.theguardian.com%2F%22%20target%3D%22_blank%22%20class%3D%22pill%22%20data-astro-cid-fvhemjle%3D%22%22%3E%3Cspan%20data-astro-cid-fvhemjle%3D%22%22%3EJobs%3C%2Fspan%3E%3Csvg%20viewBox%3D%22-3%20-3%2030%2030%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20focusable%3D%22false%22%20aria-hidden%3D%22true%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20clip-rule%3D%22evenodd%22%20d%3D%22M1%2012.956h18.274l-7.167%208.575.932.932L23%2012.478v-.956l-9.96-9.985-.932.932%207.166%208.575H1v1.912Z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E%3C%2Fa%3E%3C%2Fli%3E%3C%2Ful%3E%3Ch1%20data-astro-cid-fvhemjle%3D%22%22%3E%3Cspan%20class%3D%22white%22%20data-astro-cid-fvhemjle%3D%22%22%3EEngineering%20%3C%2Fspan%3E%20%3Cbr%20data-astro-cid-fvhemjle%3D%22%22%3E%20%40%20The%20Guardian%E2%80%8A%3C%2Fh1%3E%3C%2Fheader%3E%3Cdiv%20class%3D%22frame%22%20style%3D%22--body%3A%20GuardianTextEgyptian%2C%20%26quot%3BGuardian%20Text%20Egyptian%20Web%26quot%3B%2C%20Georgia%2C%20serif%3B--heading%3A%20%26quot%3BGT%20Guardian%20Titlepiece%26quot%3B%2C%20Georgia%2C%20serif%3B%22%3E%3Cnav%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-wpvy4v7s%3D%22%22%3E%3Ca%20class%3D%22%22%20href%3D%22%2F%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-wpvy4v7s%3D%22%22%3E%20Home%3C%2Fa%3E%3Ca%20class%3D%22%22%20href%3D%22%2Fopen-people%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-wpvy4v7s%3D%22%22%3EOpen%20People%3C%2Fa%3E%3Ca%20class%3D%22%22%20href%3D%22%2Fopen-source%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-wpvy4v7s%3D%22%22%3EOpen%20Source%3C%2Fa%3E%3Ca%20class%3D%22%22%20href%3D%22%2Fdiversity%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-wpvy4v7s%3D%22%22%3EDiversity%3C%2Fa%3E%3Ca%20class%3D%22%22%20href%3D%22%2Fprogression%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-wpvy4v7s%3D%22%22%3EProgression%3C%2Fa%3E%3Ca%20class%3D%22%22%20href%3D%22%2Fblog%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-wpvy4v7s%3D%22%22%3EBlog%3C%2Fa%3E%3C%2Fnav%3E%3Cmain%20id%3D%22content%22%20style%3D%22--body%3A%20GuardianTextEgyptian%2C%20%26quot%3BGuardian%20Text%20Egyptian%20Web%26quot%3B%2C%20Georgia%2C%20serif%3B--heading%3A%20%26quot%3BGT%20Guardian%20Titlepiece%26quot%3B%2C%20Georgia%2C%20serif%3B%22%3E%3Csection%20id%3D%22shaping-the-future-of-digital-journalism%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Cdiv%20class%3D%22flexedText%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ch2%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3EWe're%20shaping%20the%20future%20of%20digital%20journalism.%3C%2Fh2%3E%3Ch2%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ca%20href%3D%22https%3A%2F%2Fworkforus.theguardian.com%2Fcareers%2Fproduct-engineering%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3EJoin%20Us.%3C%2Fa%3E%3C%2Fh2%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22flexedImage%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Cimg%20id%3D%22home%22%20alt%3D%22Five%20people%20gathered%20around%20a%20table%2C%20with%20a%20man%20in%20the%20centre%20wearing%20an%20'I%20heart%20the%20Guardian'%20tshirt%22%20data-astro-cid-lcdefpme%3D%22true%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20width%3D%221001%22%20height%3D%22600%22%3E%3C%2Fdiv%3E%3C%2Fsection%3E%3Csection%20id%3D%22build-for-a-greater-cause%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ch3%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3EWe%20build%20in%20pursuit%20of%20a%20cause%20that%20is%20greater%20than%20ourselves.%3C%2Fh3%3E%3Cul%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Cli%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ch4%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3EEmpowering%20journalists%3C%2Fh4%3EWe%20build%20products%20that%20make%20it%20easier%20for%20journalists%20to%20publish%20informative%20and%20delightful%20stories.%3C%2Fli%3E%3Cli%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ch4%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3ECoding%20in%20the%20open%3C%2Fh4%3EWe%20do%20much%20of%20our%20coding%20in%20public.%20Check%20out%20%3Ca%20href%3D%22https%3A%2F%2Fgithub.com%2Fguardian%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3Eour%20GitHub%20profile%3C%2Fa%3E%20to%20see%20what%20we%E2%80%99ve%20been%20working%20on.%3C%2Fli%3E%3Cli%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ch4%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3EMoving%20fast%3C%2Fh4%3EWe%20spend%20our%20energy%20on%20the%20right%20things%2C%20shipping%20code%20and%20then%20rapidly%20iterating%20on%20it.%20Move%20fast%2C%20break%20news.%3C%2Fli%3E%3Cli%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ch4%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3EUsing%20the%20best%20tool%20for%20the%20job%3C%2Fh4%3EWe%20mostly%20program%20in%20Scala%20and%20TypeScript%2C%20but%20we%20use%20the%20best%20tool%20that%20solves%20the%20problem.%3C%2Fli%3E%3C%2Ful%3E%3C%2Fsection%3E%3Csection%20id%3D%22engineering-blog-posts%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-lcdefpme%3D%22%22%3E%3Ch3%20data-astro-cid-bm6iqxxc%3D%22%22%3ELatest%20Engineering%20blog%20posts%3C%2Fh3%3E%3Cul%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cli%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Ca%20href%3D%22%2Fblog%2Fday-in-the-life-stefano-le-pera.html%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cfigure%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cimg%20alt%3D%22A%20picture%20of%20Stefano%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3C%2Ffigure%3E%3Ch4%20data-astro-cid-bm6iqxxc%3D%22%22%3EDay%20in%20the%20Life%3A%20Stefano%20Le%20Pera%3C%2Fh4%3E%3Ch5%20class%3D%22byline%22%20data-astro-cid-bm6iqxxc%3D%22%22%3ERasha%20Ardati%3C%2Fh5%3E%3Ch5%20data-astro-cid-bm6iqxxc%3D%22%22%3E6%20May%202026%3C%2Fh5%3E%3C%2Fa%3E%3C%2Fli%3E%3Cli%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Ca%20href%3D%22%2Fblog%2Fberger-hack-day%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cfigure%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cimg%20alt%3D%22Berger%20Hack%20Day%20header%20image%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3C%2Ffigure%3E%3Ch4%20data-astro-cid-bm6iqxxc%3D%22%22%3EBerger%20Hack%20Day%3A%20more%20global%2C%20more%20digital%20and%20more%20visual%3C%2Fh4%3E%3Ch5%20class%3D%22byline%22%20data-astro-cid-bm6iqxxc%3D%22%22%3ERasha%20Ardati%3C%2Fh5%3E%3Ch5%20data-astro-cid-bm6iqxxc%3D%22%22%3E17%20Feb%202026%3C%2Fh5%3E%3C%2Fa%3E%3C%2Fli%3E%3Cli%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Ca%20href%3D%22%2Fblog%2Ffaster-cheaper-messier-lessons-from-switch-to-self-hosted-github-actions%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cfigure%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cimg%20alt%3D%22Female%20technician%20using%20digital%20tablet%20examining%20in%20server%20room%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3C%2Ffigure%3E%3Ch4%20data-astro-cid-bm6iqxxc%3D%22%22%3EFaster%2C%20cheaper%2C%20messier%3A%20lessons%20from%20our%20switch%20to%20self-hosted%20GitHub%20Actions%3C%2Fh4%3E%3Ch5%20class%3D%22byline%22%20data-astro-cid-bm6iqxxc%3D%22%22%3ESimone%20Smith%3C%2Fh5%3E%3Ch5%20data-astro-cid-bm6iqxxc%3D%22%22%3E22%20Dec%202025%3C%2Fh5%3E%3C%2Fa%3E%3C%2Fli%3E%3Cli%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Ca%20href%3D%22%2Fblog%2Fday-in-the-life-simon-adcock.html%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cfigure%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cimg%20alt%3D%22A%20picture%20of%20Simon%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3C%2Ffigure%3E%3Ch4%20data-astro-cid-bm6iqxxc%3D%22%22%3EDay%20in%20the%20Life%3A%20Simon%20Adcock%3C%2Fh4%3E%3Ch5%20class%3D%22byline%22%20data-astro-cid-bm6iqxxc%3D%22%22%3ERasha%20Ardati%3C%2Fh5%3E%3Ch5%20data-astro-cid-bm6iqxxc%3D%22%22%3E22%20Oct%202025%3C%2Fh5%3E%3C%2Fa%3E%3C%2Fli%3E%3Cli%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Ca%20href%3D%22%2Fblog%2Fthe-end-of-password-pain-building-frictionless-authentication-at-the-guardian%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cfigure%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cimg%20alt%3D%22A%20photograph%20of%20a%20person%20holding%20a%20phone%20with%20the%20Guardian%20app%20open%2C%20showing%20the%20sign-in%20screen.%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3C%2Ffigure%3E%3Ch4%20data-astro-cid-bm6iqxxc%3D%22%22%3EThe%20end%20of%20password%20pain%3A%20building%20frictionless%20authentication%20at%20the%20Guardian%3C%2Fh4%3E%3Ch5%20class%3D%22byline%22%20data-astro-cid-bm6iqxxc%3D%22%22%3EMahesh%20Makani%3C%2Fh5%3E%3Ch5%20data-astro-cid-bm6iqxxc%3D%22%22%3E24%20Jul%202025%3C%2Fh5%3E%3C%2Fa%3E%3C%2Fli%3E%3Cli%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Ca%20href%3D%22%2Fblog%2Finfo-2024-sep-23-cooking-up-recipe-data-for-the-feast-app.html%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cfigure%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3Cimg%20alt%3D%22Illustration%20of%20recipe%20ingredients%20overlaying%20a%20data%20blueprint%22%20loading%3D%22lazy%22%20decoding%3D%22async%22%20data-astro-cid-bm6iqxxc%3D%22%22%3E%3C%2Ffigure%3E%3Ch4%20data-astro-cid-bm6iqxxc%3D%22%22%3ECooking%20up%20recipe%20data%20for%20the%20Feast%20app%3C%2Fh4%3E%3Ch5%20class%3D%22byline%22%20data-astro-cid-bm6iqxxc%3D%22%22%3EFrederick%20O''Brien%3C%2Fh5%3E%3Ch5%20data-astro-cid-bm6iqxxc%3D%22%22%3E23%20Sept%202024%3C%2Fh5%3E%3C%2Fa%3E%3C%2Fli%3E%3C%2Ful%3E%3Ca%20href%3D%22%2Fblog%22%20data-astro-cid-bm6iqxxc%3D%22%22%3ERead%20more%20on%20our%20Engineering%20blog%3C%2Fa%3E%3Ca%20href%3D%22%2Fblog%2Frss.xml%22%20data-astro-cid-bm6iqxxc%3D%22%22%3ERSS%20Feed%3C%2Fa%3E%3C%2Fsection%3E%3C%2Fmain%3E%3Cfooter%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-jo6i4kqk%3D%22%22%3E%3Cdiv%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-jo6i4kqk%3D%22%22%3E2026%20%E2%80%94%20Made%20with%20%E2%99%A5%20by%20Guardian%20developers%3C%2Fdiv%3E%3Ca%20href%3D%22https%3A%2F%2Fgithub.com%2Fguardian%2Fguardian-engineering-site%2Fblob%2Fmain%2Fsrc%2Fpages%2Findex.astro%22%20style%3D%22--border%3A%201px%20solid%20%23555%3B%22%20data-astro-cid-jo6i4kqk%3D%22%22%3EEdit%20this%20page%3C%2Fa%3E%3C%2Ffooter%3E%3C%2Fdiv%3E%3Castro-island%20uid%3D%221BJaSm%22%20component-url%3D%22%2F_astro%2FBubbles.C2Pg8Rrp.js%22%20component-export%3D%22default%22%20renderer-url%3D%22%2F_astro%2Fclient.svelte.CCiQVtAQ.js%22%20props%3D%22%7B%7D%22%20client%3D%22load%22%20opts%3D%22%7B%26quot%3Bname%26quot%3B%3A%26quot%3BBubbles%26quot%3B%2C%26quot%3Bvalue%26quot%3B%3Atrue%7D%22%20await-children%3D%22%22%3E%3C!--%5B--%3E%3Caside%20class%3D%22svelte-1ljwu8b%20ready%22%3E%3C!--%5B--%3E%3Cdiv%20class%3D%22layer%20svelte-1ljwu8b%22%20style%3D%22--speed%3A%200.96%3B%20--scroll%3A%200px%3B%20--wrap%3A%203600px%3B%20--index%3A%20-1%3B%22%3E%3C!--%5B--%3E%3C!--%5B--%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A2vw%3B--top%3A5%25%3B--rotation%3A15deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A91vw%3B--top%3A15%25%3B--rotation%3A120deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A6vw%3B--top%3A30%25%3B--rotation%3A270deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A96vw%3B--top%3A45%25%3B--rotation%3A60deg%22%3E%3C%2Fdiv%3E%3C!--%5D--%3E%3C!--%5B--%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A2vw%3B--top%3A55.00000000000001%25%3B--rotation%3A15deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A91vw%3B--top%3A65%25%3B--rotation%3A120deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A6vw%3B--top%3A80%25%3B--rotation%3A270deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A96vw%3B--top%3A95%25%3B--rotation%3A60deg%22%3E%3C%2Fdiv%3E%3C!--%5D--%3E%3C!--%5D--%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22layer%20svelte-1ljwu8b%22%20style%3D%22--speed%3A%201.2%3B%20--scroll%3A%200px%3B%20--wrap%3A%203600px%3B%20--index%3A%201%3B%22%3E%3C!--%5B--%3E%3C!--%5B--%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A9vw%3B--top%3A17.5%25%3B--rotation%3A300deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A92vw%3B--top%3A42.5%25%3B--rotation%3A200deg%22%3E%3C%2Fdiv%3E%3C!--%5D--%3E%3C!--%5B--%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A9vw%3B--top%3A67.5%25%3B--rotation%3A300deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A92vw%3B--top%3A92.5%25%3B--rotation%3A200deg%22%3E%3C%2Fdiv%3E%3C!--%5D--%3E%3C!--%5D--%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22layer%20svelte-1ljwu8b%22%20style%3D%22--speed%3A%202.4%3B%20--scroll%3A%200px%3B%20--wrap%3A%203600px%3B%20--index%3A%201%3B%22%3E%3C!--%5B--%3E%3C!--%5B--%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A99vw%3B--top%3A5%25%3B--rotation%3A350deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A3vw%3B--top%3A30%25%3B--rotation%3A70deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A92vw%3B--top%3A45%25%3B--rotation%3A140deg%22%3E%3C%2Fdiv%3E%3C!--%5D--%3E%3C!--%5B--%3E%3Cdiv%20class%3D%22bubble%20blue%20svelte-1ljwu8b%22%20style%3D%22--left%3A99vw%3B--top%3A55.00000000000001%25%3B--rotation%3A350deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A3vw%3B--top%3A80%25%3B--rotation%3A70deg%22%3E%3C%2Fdiv%3E%3Cdiv%20class%3D%22bubble%20green%20svelte-1ljwu8b%22%20style%3D%22--left%3A92vw%3B--top%3A95%25%3B--rotation%3A140deg%22%3E%3C%2Fdiv%3E%3C!--%5D--%3E%3C!--%5D--%3E%3C%2Fdiv%3E%3C!--%5D--%3E%3C%2Faside%3E%3C!--%5D--%3E%3C%2Fastro-island%3E%3C%2Fbody%3E%0A%3C%2Fbody%3E%0A%3C%2Fhtml%3E"
+    },
+    "scanID": "ec40904e-aecd-45dd-b7e8-ca854fdb4a4f",
+    "toolID": "accessibility-checker-v4.0.10",
+    "label": "theguardian.engineering"
+}
