@@ -257,58 +257,90 @@
 
         <form id="jobForm">
           <div class="grid">
-            <!-- Your existing basic inputs -->
+
             <div class="field">
               <label for="job_name">Job Name</label>
-              <input id="job_name" name="job_name" type="text" placeholder="e.g., Q3 Checkout Flow Audit" required />
+              <input id="job_name" name="job_name" type="text" class="form-input"
+                placeholder="e.g., Q3 Checkout Flow Audit" required />
             </div>
 
             <div class="field">
               <label for="target_url">Target URL</label>
-              <input id="target_url" name="target_url" type="url" placeholder="https://example.com" required />
+              <input id="target_url" name="target_url" type="url" class="form-input" placeholder="https://example.com"
+                required />
             </div>
 
-            <!-- Your existing compliance dropdown -->
             <div class="field">
               <label for="compliance_target">Compliance Target</label>
-              <select id="compliance_target" name="compliance_target">
+              <select id="compliance_target" name="compliance_target" class="form-input">
                 <option value="WCAG2AA">WCAG 2.1 AA</option>
                 <option value="WCAG2AAA">WCAG 2.1 AAA</option>
               </select>
             </div>
-          </div>
 
-          <!-- The Auth Block you provided -->
-          <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
-            <details>
-              <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
-              <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Analysis Engines</label>
+              <div class="tools-grid">
+                <!-- Core Runners -->
+                <label class="tool-item"><input type="checkbox" name="tools" value="axe_core" checked> Axe-Core</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="pa11y" checked> Pa11y</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="html_sniffer"> HTML
+                  CodeSniffer</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="nu_html"> Nu HTML Checker</label>
 
-                <p style="font-size: 0.9em; color: #666; margin-top: 0;">Only fill this in if the site under test
-                  requires a login.</p>
+                <!-- Specialized Checkers -->
+                <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Alfa</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk"> A11yHawk</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="colorblind"> Colorblind
+                  Checker</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="contrast"> Contrast Checker</label>
 
-                <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
-                  <label for="login_entry_url">Login page URL</label>
-                  <input id="login_entry_url" name="login_entry_url" type="text"
-                    placeholder="https://example.com/login" />
-                  <div class="hint" style="font-size: 0.8em; color: #666;">Direct login URL or page containing the
-                    login trigger.</div>
-                </div>
-
-                <div class="field" style="margin-bottom: 10px;">
-                  <label for="username">Username</label>
-                  <input id="username" name="username" type="text" placeholder="user@example.com" />
-                </div>
-
-                <div class="field">
-                  <label for="password">Password</label>
-                  <input id="password" name="password" type="password" placeholder="••••••••" />
-                </div>
+                <!-- Behavioral / Mapping -->
+                <label class="tool-item"><input type="checkbox" name="tools" value="oobee"> Oobee</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="tab_map"> Tab Map</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="virtual_screenreader"> Virtual
+                  Screenreader</label>
               </div>
-            </details>
-          </div>
-          <button id="submit_job" class="primary-button">Start Audit</button>
-          <div id="formStatus"></div>
+            </div>
+
+            <!-- The Auth Block -->
+            <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
+              <details>
+                <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
+                <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
+
+                  <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the
+                    site under test
+                    requires a login.</p>
+
+                  <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
+                    <label for="login_entry_url">Login page URL</label>
+                    <input id="login_entry_url" name="login_entry_url" type="text" class="form-input"
+                      placeholder="https://example.com/login" />
+                    <div class="hint" style="font-size: 0.8em; color: #666;">Direct login URL or page containing the
+                      login trigger.</div>
+                  </div>
+
+                  <div class="field" style="margin-bottom: 10px;">
+                    <label for="username">Username</label>
+                    <input id="username" name="username" type="text" class="form-input"
+                      placeholder="user@example.com" />
+                  </div>
+
+                  <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" class="form-input" placeholder="••••••••" />
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <button id="submit_job" class="form-button">Start Audit</button>
+            <div id="formStatus"></div>
         </form>
       </div>
 
@@ -384,34 +416,31 @@
       const form = e.target;
       const fd = new FormData(form);
       const statusEl = document.getElementById('formStatus');
-      const submitBtn = document.getElementById('submitBtn');
+      const submitBtn = document.getElementById('submit_job');
 
-      // Extract and clean the URLs
-      const targetUrls = (fd.get("target_urls") || "")
-        .split(/\r?\n/)
-        .map(v => v.trim())
-        .filter(Boolean);
+      const targetUrl = fd.get("target_url")?.trim();
 
       // Validation Rules
-      if (targetUrls.length === 0) {
-        statusEl.innerText = "Error: Please enter at least one URL.";
-        statusEl.style.color = "#991b1b";
-        return;
-      }
-      if (targetUrls.length > 50) {
-        statusEl.innerText = `Error: Too many URLs (${targetUrls.length}/50). Please reduce the list.`;
+      if (!targetUrl) {
+        statusEl.innerText = "Error: Please enter a target URL.";
         statusEl.style.color = "#991b1b";
         return;
       }
 
       const tools = Array.from(document.querySelectorAll('input[name="tools"]:checked')).map(el => el.value);
+      if (tools.length === 0) {
+        statusEl.innerText = "Error: Please select at least one analysis engine.";
+        statusEl.style.color = "#991b1b";
+        return;
+      }
 
       const payload = {
         job_name: fd.get("job_name").trim(),
-        target_url: fd.get("target_url").trim(),
+        target_url: targetUrl,
         compliance_target: fd.get("compliance_target"),
+        tools: tools,
 
-        // --- STEP 2: The New Auth Fields ---
+        // Optional Auth Fields
         login_entry_url: fd.get("login_entry_url")?.trim() || null,
         username: fd.get("username")?.trim() || null,
         password: fd.get("password")?.trim() || null
@@ -443,7 +472,7 @@
         statusEl.style.color = "#991b1b";
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = "Start Analysis Run";
+        submitBtn.innerText = "Start Audit";
       }
     });
 
