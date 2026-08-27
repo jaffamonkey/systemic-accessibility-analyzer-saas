@@ -40,6 +40,6 @@ services:
           property: connectionString
 
 # 4. The Message Broker (Redis)
-redis:
-  - name: celery-broker
+  - type: redis
+    name: celery-broker
     plan: starter
