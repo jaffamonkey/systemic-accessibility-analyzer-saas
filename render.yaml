@@ -43,3 +43,4 @@ services:
   - type: redis
     name: celery-broker
     plan: starter
+    ipAllowList: []
