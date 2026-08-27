@@ -9,3 +9,5 @@ pytest>=8.0.0
 requests>=2.34.2
 uvicorn>=0.29
 supabase==2.8.1
+celery>=5.3.6
+redis>=5.0.0
