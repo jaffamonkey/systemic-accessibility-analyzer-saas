@@ -385,10 +385,9 @@ def dashboard(request: Request):
     """Serves the generic live dashboard template."""
     return templates.TemplateResponse(
         request=request,
-        name="hub.html",  # 👈 Changed this from dashboard.html
-        context={"request": request},
+        name="hub.html",
+        context={"request": request}
     )
-
 
 # -------------------------
 # 🖼️ STATIC ASSET ENDPOINTS
@@ -495,5 +494,5 @@ def login_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="login.html",
-        context={"request": request},
+        context={"request": request}
     )
