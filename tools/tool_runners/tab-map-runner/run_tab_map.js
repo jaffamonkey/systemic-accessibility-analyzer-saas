@@ -421,7 +421,8 @@ async function main() {
 
       const screenshotBuffer = await page.screenshot({
         fullPage: true,
-        type: 'png',
+        type: 'jpeg',
+        quality: 80
       });
 
       const overlaySvg = buildOverlaySvg(
@@ -430,7 +431,7 @@ async function main() {
         tabData.focusable
       );
 
-      const finalPngBuffer = await sharp(screenshotBuffer)
+      const finalJpegBuffer = await sharp(screenshotBuffer)
         .composite([
           {
             input: Buffer.from(overlaySvg),
@@ -438,15 +439,15 @@ async function main() {
             left: 0,
           },
         ])
-        .png()
+        .jpeg({ quality: 80 }) // Force sharp to output a JPEG
         .toBuffer();
 
-      const previewPath = path.join(visualPreviewDir, `${base}.png`);
-      const pngPath = path.join(reportsDir, `${base}.png`);
+      const previewPath = path.join(visualPreviewDir, `${base}.jpg`);
+      const imgPath = path.join(reportsDir, `${base}.jpg`);
       const jsonPath = path.join(reportsDir, `${base}.json`);
 
       fs.writeFileSync(previewPath, screenshotBuffer);
-      fs.writeFileSync(pngPath, finalPngBuffer);
+      fs.writeFileSync(imgPath, finalJpegBuffer);
 
       const payload = {
         tool: 'tab-map',
@@ -459,18 +460,18 @@ async function main() {
         frame_count: tabData.frameCount ?? 0,
         same_origin_frame_count: tabData.sameOriginFrameCount ?? 0,
         cross_origin_frame_count: tabData.crossOriginFrameCount ?? 0,
-        image: path.basename(pngPath),
-        preview_image: path.basename(previewPath),
         preview_dir: 'visual-preview',
         json: path.basename(jsonPath),
         consent_actions: consentActions,
+        image: path.basename(imgPath),
+        preview_image: path.basename(previewPath),
       };
 
       fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf8');
       manifest.push(payload);
 
       console.log(`Saved visual preview: ${previewPath}`);
-      console.log(`Saved tab map: ${pngPath}`);
+      console.log(`Saved tab map: ${imgPath}`);
     } catch (error) {
       // FIX 1: Removed '-error' from the filename so the analyzer maps it correctly
       const errorPath = path.join(reportsDir, `${base}.json`);

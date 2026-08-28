@@ -77,23 +77,43 @@ async function main() {
 
       // 1. Protanopia (Red-blind)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'protanopia' });
-      const protaFile = `${slug}-protanopia.png`;
-      await page.screenshot({ path: path.join(reportsDir, protaFile), fullPage: true });
+      const protaFile = `${slug}-protanopia.jpg`; 
+      await page.screenshot({ 
+        path: path.join(reportsDir, protaFile), 
+        fullPage: true,
+        type: 'jpeg', 
+        quality: 90 
+      });
 
       // 2. Deuteranopia (Green-blind)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'deuteranopia' });
-      const deutaFile = `${slug}-deuteranopia.png`;
-      await page.screenshot({ path: path.join(reportsDir, deutaFile), fullPage: true });
+      const deutaFile = `${slug}-deuteranopia.jpg`; 
+      await page.screenshot({ 
+        path: path.join(reportsDir, deutaFile), 
+        fullPage: true,
+        type: 'jpeg', 
+        quality: 90 
+      });
 
       // 3. Tritanopia (Blue-blind)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'tritanopia' });
-      const tritaFile = `${slug}-tritanopia.png`;
-      await page.screenshot({ path: path.join(reportsDir, tritaFile), fullPage: true });
+      const tritaFile = `${slug}-tritanopia.jpg`; 
+      await page.screenshot({ 
+        path: path.join(reportsDir, tritaFile), 
+        fullPage: true,
+        type: 'jpeg', 
+        quality: 90 
+      });
 
       // 4. Achromatopsia (Grayscale / Monochromacy)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'achromatopsia' });
-      const achroFile = `${slug}-achromatopsia.png`;
-      await page.screenshot({ path: path.join(reportsDir, achroFile), fullPage: true });
+      const achroFile = `${slug}-achromatopsia.jpg`; 
+      await page.screenshot({ 
+        path: path.join(reportsDir, achroFile), 
+        fullPage: true,
+        type: 'jpeg', 
+        quality: 90 
+      });
 
       // Reset for the next URL in the loop
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'none' });
