@@ -97,8 +97,7 @@ def run_job_in_background(
         print("✅ Upload complete!")
         
         # Dashboard hosting URLs
-        ANALYSIS_BASE_URL = "http://127.0.0.1:8000"
-        dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
+        ANALYSIS_BASE_URL = os.getenv("ANALYSIS_BASE_URL", "https://systemic-accessibility-analyzer-saas-production.up.railway.app")        dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
         workbook_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/workbook"
 
         # Determine if any stage of the pipeline failed
