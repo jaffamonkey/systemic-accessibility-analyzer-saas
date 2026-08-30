@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 import concurrent.futures
 
-from service.prepare_public_job import prepare_public_job
+from tools.service.prepare_public_job import prepare_public_job
 
 DEFAULT_TOOLS = [
     "axe-core",
