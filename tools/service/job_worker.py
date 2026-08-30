@@ -65,14 +65,15 @@ def run_job_in_background(
         print(f"☁️ Uploading {job_id} to Supabase Storage...")
         
         # 1. Upload the main summary file
-        summary_path = auth_service_dir / "jobs" / job_id / "full_job_summary.json"
-        if summary_path.exists():
-            with open(summary_path, "rb") as f:
-                supabase.storage.from_("reports").upload(
-                    file=f,
-                    path=f"{job_id}/full_job_summary.json",
-                    file_options={"content-type": "application/json", "upsert": "true"}
-                )
+        if not summary_path.exists():
+            raise FileNotFoundError(f"Scanner finished, but missing summary file at {summary_path}")
+            
+        with open(summary_path, "rb") as f:
+            supabase.storage.from_("reports").upload(
+                file=f,
+                path=f"{job_id}/full_job_summary.json",
+                file_options={"content-type": "application/json", "upsert": "true"}
+            )
 
         # 2. Loop through and upload the entire 'analysis' folder
         analysis_dir = auth_service_dir / "jobs" / job_id / "analysis"

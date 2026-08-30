@@ -155,6 +155,7 @@ def _execute_single_tool(tool: str, module: str, job_id: str, auth_service_dir: 
             "report_count": 0,
             "reports_dir": str(tool_reports_dir),
         }
+
 def run_full_job(
     *,
     job_id: str,

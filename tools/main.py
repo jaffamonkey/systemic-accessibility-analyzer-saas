@@ -833,20 +833,15 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
             detail=f"Job ID '{job_id}' already exists or a database conflict occurred: {e}"
         )
   
-    # background_tasks.add_task(
-    #     run_job_in_background,
-    #     job_id=job_id,
-    #     auth_service_dir=AUTH_SERVICE_DIR,
-    #     analysis_repo_dir=ANALYSIS_REPO_DIR,
-    #     job_config_path=config_path,
-    #     tools=tools,
-    # )
+    # Convert your incoming request/payload into a standard dictionary
+    # (If 'payload' is a Pydantic model, use payload.model_dump() or payload.dict())
+    config_payload = payload.model_dump() 
 
     process_job_task.delay(
         job_id=job_id,
         auth_service_dir=str(AUTH_SERVICE_DIR),
         analysis_repo_dir=str(ANALYSIS_REPO_DIR),
-        job_config_path=str(config_path),
+        config_data=config_payload,  # <--- THE MAGIC FIX: Sending the actual data over Redis!
         tools=tools,
     )
 
