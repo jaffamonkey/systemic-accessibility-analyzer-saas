@@ -712,10 +712,10 @@ def home():
           setStatus("Submitting job...", "");
 
             try {
-            const res = await fetch("/jobs", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
+              const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
             });
 
             const text = await res.text();
@@ -1415,14 +1415,17 @@ def jobs_view():
           const wrap = document.getElementById("tableWrap");
           wrap.innerHTML = '<div class="empty">Loading jobs...</div>';
 
-          try {
-            const res = await fetch("/jobs-list", { cache: "no-store" });
-            const data = await res.json();
-            ALL_JOBS = data.jobs || [];
-            renderJobs();
-          } catch (err) {
-            wrap.innerHTML = '<div class="empty">Failed to load jobs.</div>';
-          }
+        try {
+          const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs-list", { 
+            cache: "no-store",
+            headers: { "Cache-Control": "no-cache" }
+          });
+          const data = await res.json();
+          ALL_JOBS = data.jobs || [];
+          renderJobs();
+        } catch (err) {
+          wrap.innerHTML = '<div class="empty">Failed to load jobs.</div>';
+        }
         }
 
         function renderJobs() {

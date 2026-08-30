@@ -97,7 +97,7 @@ def run_job_in_background(
         print("✅ Upload complete!")
         
         # Dashboard hosting URLs
-        ANALYSIS_BASE_URL = "https://systemic-accessibility-analyzer-saas-production.up.railway.app"
+        ANALYSIS_BASE_URL = "https://triumphant-hope-production-dffb.up.railway.app"
         dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
         workbook_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/workbook"
 
