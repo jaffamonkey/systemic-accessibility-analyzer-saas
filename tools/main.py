@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 from fastapi.responses import RedirectResponse
 
-from service.full_job_runner import DEFAULT_TOOLS, run_full_job
+from tools.service.full_job_runner import DEFAULT_TOOLS, run_full_job
 from service.job_db import (
     init_db,
     create_job as db_create_job,
