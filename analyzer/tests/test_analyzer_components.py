@@ -2,9 +2,9 @@ import pytest
 from unittest.mock import patch, mock_open
 
 # Adjust these imports to match your project's directory structure
-from analyzer.analyzer.analyzer.utils import clean_dynamic_selectors, simplify_pattern
-from analyzer.analyzer.analyzer.component_learning import is_noisy_pattern, auto_guess, update_learning, UNKNOWN_PATTERNS
-from analyzer.analyzer.analyzer.component_detector import (
+from analyzer.utils import clean_dynamic_selectors, simplify_pattern
+from analyzer.analyzer.component_learning import is_noisy_pattern, auto_guess, update_learning, UNKNOWN_PATTERNS
+from analyzer.analyzer.component_detector import (
     get_emerging_patterns,
     detect_design_system,
     parse_pattern,
@@ -100,7 +100,7 @@ def test_update_learning():
     for _ in range(19):
         update_learning("custom-submit-btn")
         
-    from analyzer.analyzer.analyzer.component_learning import LEARNING
+    from analyzer.analyzer.component_learning import LEARNING
     assert LEARNING["custom-submit-btn"]["count"] == 19
     assert LEARNING["custom-submit-btn"]["component"] is None
     

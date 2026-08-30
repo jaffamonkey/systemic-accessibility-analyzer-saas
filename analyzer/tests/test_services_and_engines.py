@@ -3,17 +3,17 @@ from unittest.mock import patch, MagicMock
 from pathlib import Path
 
 # Adjust imports to match your project structure
-from analyzer.analyzer.services.component_mapper import normalize_component
-from analyzer.analyzer.services.design_system import detect_design_system_issue as ds_detect
-from analyzer.analyzer.services.cluster_engine import build_clusters
-from analyzer.analyzer.services.deduplicate_engine import (
+from analyzer.services.component_mapper import normalize_component
+from analyzer.services.design_system import detect_design_system_issue as ds_detect
+from analyzer.services.cluster_engine import build_clusters
+from analyzer.services.deduplicate_engine import (
     is_proximity_match,
     normalize_page,
     _coerce_selector_value as dedup_coerce_selector,
     normalize_selector,
     deduplicate_rows,
 )
-from analyzer.analyzer.services.processing_engine import (
+from analyzer.services.processing_engine import (
     _slugify_rule_text,
     _canonicalize_htmlsniffer_rule,
     _canonicalize_rule_id,
@@ -25,7 +25,7 @@ from analyzer.analyzer.services.processing_engine import (
     _build_normalized_target_key,
     process_rows,
 )
-from analyzer.analyzer.services.report_loader import (
+from analyzer.services.report_loader import (
     normalize_rule,
     _enrich_known_wcag_rules,
     _extract_page_candidate_from_data,

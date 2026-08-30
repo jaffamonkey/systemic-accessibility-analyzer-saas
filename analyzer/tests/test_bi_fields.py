@@ -1,6 +1,6 @@
 import pytest
 
-from analyzer.analyzer.services.bi_fields import (
+from analyzer.services.bi_fields import (
     get_engine_family_meta,
     get_tool_engine,
     summarize_tool_engines,

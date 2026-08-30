@@ -18,7 +18,7 @@ from services.rule_aliases import (
 )
 from analyzer.analyzer.component_detector import detect_design_system
 from analyzer.analyzer.component_learning import update_learning
-from analyzer.analyzer.utils import simplify_pattern
+from analyzer.utils import simplify_pattern
 from analyzer.analyzer.fingerprint import build_fingerprint
 from services.metrics_engine import suggest_component, suggest_component_from_context
 from services.severity import normalize_severity

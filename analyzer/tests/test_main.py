@@ -5,7 +5,7 @@ from unittest.mock import patch, MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from analyzer.analyzer.app.main import app
+from analyzer.app.main import app
 
 client = TestClient(app)
 

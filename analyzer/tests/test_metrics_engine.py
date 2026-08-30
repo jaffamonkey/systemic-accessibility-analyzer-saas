@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 
-from analyzer.analyzer.services.metrics_engine import (
+from analyzer.services.metrics_engine import (
     is_dynamic_id,
     _is_strict_agreement_candidate,
     _is_balanced_agreement_candidate,

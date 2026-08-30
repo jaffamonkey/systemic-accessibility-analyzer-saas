@@ -14,7 +14,7 @@ import json
 import re
 
 from adapters import load_adapters
-from analyzer.analyzer.adapters.registry import get_adapter
+from analyzer.adapters.registry import get_adapter
 from services.wcag_mapper import ensure_wcag
 from services.wcag_refs import WCAG_SUCCESS_CRITERIA, slugify_title
 from analyzer.analyzer.component_detector import detect_component

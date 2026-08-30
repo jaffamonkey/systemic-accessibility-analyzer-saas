@@ -7,7 +7,7 @@ found on the same page.
 """
 
 import re
-from analyzer.analyzer.utils import clean_dynamic_selectors
+from analyzer.utils import clean_dynamic_selectors
 
 def normalize(value) -> str:
     return str(value or "").strip().lower()
