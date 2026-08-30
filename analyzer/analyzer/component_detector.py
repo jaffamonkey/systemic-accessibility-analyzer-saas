@@ -8,9 +8,9 @@ historical learned patterns, and finally keyword matching.
 """
 
 import re
-from analyzer.utils import clean_dynamic_selectors, simplify_pattern
-from analyzer.component_config import COMPONENT_PATTERNS
-from analyzer.component_learning import load_learning, LEARNING
+from analyzer.analyzer.utils import clean_dynamic_selectors, simplify_pattern
+from analyzer.analyzer.component_config import COMPONENT_PATTERNS
+from analyzer.analyzer.component_learning import load_learning, LEARNING
 
 DESIGN_SYSTEM_PATTERNS = {
     "landmarks": ["header", "nav", "main", "footer", "aside", "section", "article"],

@@ -1,5 +1,5 @@
 import re
-from analyzer.adapters.registry import register_adapter
+from analyzer.analyzer.adapters.registry import register_adapter
 
 
 def detect_pa11y(data):

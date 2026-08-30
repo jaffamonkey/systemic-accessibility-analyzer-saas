@@ -1,4 +1,4 @@
-from analyzer.adapters.registry import register_adapter
+from analyzer.analyzer.adapters.registry import register_adapter
 
 
 def detect_lighthouse(data):

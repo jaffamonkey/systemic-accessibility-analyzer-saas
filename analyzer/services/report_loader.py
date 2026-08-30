@@ -14,10 +14,10 @@ import json
 import re
 
 from adapters import load_adapters
-from analyzer.adapters.registry import get_adapter
+from analyzer.analyzer.adapters.registry import get_adapter
 from services.wcag_mapper import ensure_wcag
 from services.wcag_refs import WCAG_SUCCESS_CRITERIA, slugify_title
-from analyzer.component_detector import detect_component
+from analyzer.analyzer.component_detector import detect_component
 from services.bi_fields import (
     canonical_page_key,
     get_tool_family,

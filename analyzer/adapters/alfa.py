@@ -1,4 +1,4 @@
-from analyzer.adapters.registry import register_adapter
+from analyzer.analyzer.adapters.registry import register_adapter
 
 
 ALFA_RULE_MAP = {
