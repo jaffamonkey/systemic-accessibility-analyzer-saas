@@ -41,7 +41,6 @@ app = FastAPI(title="Accessibility Service Starter")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://127.0.0.1:8000",
         "http://localhost:8000",
         "https://triumphant-hope-production-dffb.up.railway.app",
     ],
