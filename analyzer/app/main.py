@@ -15,9 +15,8 @@ import sys
 import secrets
 from pathlib import Path
 from datetime import datetime, timezone
-
 from fastapi import FastAPI, HTTPException, Request, APIRouter, HTTPException, Depends
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 # 1. A bulletproof way to get the absolute path to the project root
 project_root = str(Path(__file__).resolve().parent.parent.parent)
@@ -579,8 +578,8 @@ def public_report(request: Request, public_id: str):
         context={"request": request, "report_data": fetched_data}
     )
 
-@app.get("/jobslist", response_class=HTMLResponse)
-async def jobs_view(request: Request):
+@app.get("/jobs-list")
+async def jobs_view():
     try:
         response = supabase.table("jobs").select(
             "id, public_slug, created_at, status"
@@ -606,18 +605,12 @@ async def jobs_view(request: Request):
                 
             job["completed_at"] = ""
             
+        # 2. Return pure JSON that perfectly matches data.jobs in your JS
+        return {"jobs": recent_jobs}
+            
     except Exception as e:
         print(f"Error fetching public jobs: {e}")
-        recent_jobs = []
-
-    return templates.TemplateResponse(
-        request=request,
-        name="jobs_list.html",
-        context={
-            "request": request, 
-            "jobs": recent_jobs
-        }
-    )
+        return {"jobs": []}
 
 @app.post("/api/jobs")
 async def start_new_job(request_data: dict):
