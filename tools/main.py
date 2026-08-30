@@ -791,6 +791,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
 
     config_path = job_dir / "incoming_job_config.json"
 
+    # 1. Your dictionary is already created perfectly here:
     config_payload = {
         "job_id": job_id,
         "job_name": request.job_name,
@@ -802,8 +803,17 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
             else None
         ),
         "tools": tools,
-        "target_wcag_level": request.target_wcag_level, # <-- ADD THIS LINE
+        "target_wcag_level": request.target_wcag_level,
     }
+
+    # 2. Hand the dictionary directly to the Celery task:
+    process_job_task.delay(
+        job_id=job_id,
+        auth_service_dir=str(AUTH_SERVICE_DIR),
+        analysis_repo_dir=str(ANALYSIS_REPO_DIR),
+        config_data=config_payload,
+        tools=tools,
+    )
     config_path.write_text(json.dumps(config_payload, indent=2), encoding="utf-8")
 
     record = {
@@ -835,7 +845,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
   
     # Convert your incoming request/payload into a standard dictionary
     # (If 'payload' is a Pydantic model, use payload.model_dump() or payload.dict())
-    config_payload = payload.model_dump() 
 
     process_job_task.delay(
         job_id=job_id,
