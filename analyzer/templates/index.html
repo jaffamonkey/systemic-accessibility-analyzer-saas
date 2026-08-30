@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>Systemic Accessibility Analyzer</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --text: #333;
+            --muted: #6b7280;
+            --border: #e6ebf2;
+            --primary: #1d4ed8;
+            --primary-dark: #1e3a8a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.2rem;
+            text-decoration: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            margin-left: 24px;
+        }
+
+        .nav-links a.btn-login {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .nav-links a.btn-login:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--muted);
+            margin-bottom: 40px;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        /* Features Grid */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto 80px;
+            padding: 0 20px;
+        }
+
+        .feature-card {
+            background: var(--panel);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="brand">Practical Accessibility Ltd</a>
+        <div class="nav-links">
+            <a href="/jobslist">Public Audit Directory</a>
+            <a href="/login" class="btn-login" id="navAuthBtn">Sign In →</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Automated Systemic Accessibility Auditing.</h1>
+        <p>Run comprehensive WCAG compliance scans, generate interactive component heatmaps, and tackle your
+            accessibility debt across multiple analysis engines simultaneously.</p>
+        <a href="/login" class="hero-btn" id="heroAuthBtn">Start Your First Audit</a>
+    </header>
+
+    <section class="features">
+        <div class="feature-card">
+            <h3>Multi-Engine Analysis</h3>
+            <p>Leverage Axe-Core, Pa11y, HTML CodeSniffer, and IBM Equal Access to build a consensus on your site's
+                accessibility barriers.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Visual Issue Mapping</h3>
+            <p>Generate interactive Tab Maps, Color Vision Deficiency (CVD) reports, and Virtual Screenreader
+                simulations.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Public & Private Dashboards</h3>
+            <p>Maintain internal workbooks for your development team while sharing high-level compliance metrics
+                publicly.</p>
+        </div>
+    </section>
+    <script>
+        const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function updateUIForLoggedInUsers() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+
+            if (session) {
+                // Change the Navbar Button
+                const navBtn = document.getElementById('navAuthBtn');
+                navBtn.innerText = "Go to Dashboard →";
+                navBtn.href = "/dashboard";
+
+                // Change the Hero Button
+                const heroBtn = document.getElementById('heroAuthBtn');
+                heroBtn.innerText = "Go to Dashboard";
+                heroBtn.href = "/dashboard";
+            }
+        }
+
+        updateUIForLoggedInUsers();
+    </script>
+</body>
+
+</html>

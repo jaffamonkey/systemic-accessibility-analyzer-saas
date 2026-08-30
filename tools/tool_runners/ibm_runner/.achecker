@@ -9,7 +9,4 @@ failLevels:
 reportLevels:
   - violation
 
-outputFormat:
-  - json
-
-outputFolder: accessibility-reports
+outputFormat: []

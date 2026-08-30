@@ -16,8 +16,15 @@
       --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
-    * { box-sizing: border-box; }
-    html, body { max-width: 100%; overflow-x: hidden; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -27,7 +34,10 @@
       color: var(--text);
     }
 
-    .doc-shell { max-width: 1400px; margin: 0 auto; }
+    .doc-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
 
     .doc-header,
     .doc-body {
@@ -36,24 +46,69 @@
       box-shadow: var(--shadow);
     }
 
-    .doc-header { padding: 18px; margin-bottom: 20px; }
-    .doc-body { padding: 28px; }
-    .doc-meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
-    .prose { max-width: 1000px; margin: 0 auto; }
+    .doc-header {
+      padding: 18px;
+      margin-bottom: 20px;
+    }
 
-    .prose h1, .prose h2, .prose h3, .prose h4 {
+    .doc-body {
+      padding: 28px;
+    }
+
+    .doc-meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .prose {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .prose h1,
+    .prose h2,
+    .prose h3,
+    .prose h4 {
       margin-top: 1.5em;
       margin-bottom: 0.55em;
       line-height: 1.2;
     }
 
-    .prose h1 { font-size: clamp(2rem, 4vw, 2.6rem); margin-top: 0; }
-    .prose h2 { font-size: 1.6rem; }
-    .prose h3 { font-size: 1.25rem; }
-    .prose h4 { font-size: 1.05rem; }
-    .prose p, .prose li { line-height: 1.65; color: var(--text); }
-    .prose ul, .prose ol { padding-left: 1.4rem; margin: 0.6rem 0 1rem; }
-    .prose hr { border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+    .prose h1 {
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      margin-top: 0;
+    }
+
+    .prose h2 {
+      font-size: 1.6rem;
+    }
+
+    .prose h3 {
+      font-size: 1.25rem;
+    }
+
+    .prose h4 {
+      font-size: 1.05rem;
+    }
+
+    .prose p,
+    .prose li {
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .prose ul,
+    .prose ol {
+      padding-left: 1.4rem;
+      margin: 0.6rem 0 1rem;
+    }
+
+    .prose hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
 
     .prose code {
       background: var(--panel-soft);
@@ -78,7 +133,8 @@
       font-size: 14px;
     }
 
-    .prose th, .prose td {
+    .prose th,
+    .prose td {
       text-align: left;
       padding: 10px 12px;
       border-top: 1px solid #edf1f6;
@@ -94,14 +150,22 @@
       background: var(--panel-soft);
     }
 
-    .note, .warn {
+    .note,
+    .warn {
       padding: 12px 14px;
       border-radius: 10px;
       margin: 1rem 0;
     }
 
-    .note { background: #eef8f2; border: 1px solid #dcefe2; }
-    .warn { background: #fff4ea; border: 1px solid #f0dcc5; }
+    .note {
+      background: #eef8f2;
+      border: 1px solid #dcefe2;
+    }
+
+    .warn {
+      background: #fff4ea;
+      border: 1px solid #f0dcc5;
+    }
 
     .status-grid {
       display: grid;
@@ -117,7 +181,9 @@
       padding: 16px;
     }
 
-    .status-card h3 { margin-top: 0; }
+    .status-card h3 {
+      margin-top: 0;
+    }
 
     .status-pill {
       display: inline-block;
@@ -130,11 +196,22 @@
       margin-bottom: 8px;
     }
 
-    @media (max-width: 860px) { .status-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) {
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
 
     @media (max-width: 640px) {
-      body { padding: 14px; }
-      .doc-header, .doc-body { padding: 18px; border-radius: 12px; }
+      body {
+        padding: 14px;
+      }
+
+      .doc-header,
+      .doc-body {
+        padding: 18px;
+        border-radius: 12px;
+      }
     }
 
     .top-links {
@@ -185,9 +262,10 @@
   <div class="doc-shell">
     <div class="doc-header">
       <h1>Accessibility Analyzer Roadmap</h1>
-      <div class="doc-meta">From multi-tool accessibility evidence to component intelligence, root causes, and meaningful repairs.</div>
+      <div class="doc-meta">From multi-tool accessibility evidence to component intelligence, root causes, and
+        meaningful repairs.</div>
       <div class="top-links" id="topLinks">
-        <a class="doc-link-button" href="/">← Back to jobs dashboard</a>
+        <a class="doc-link-button" href="/dashboard">← Back to Hub Home</a>
         <a class="doc-link-button" id="projectGuideLink" href="/readme_overview.html">Project Guide</a>
         <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
         <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
@@ -197,13 +275,21 @@
 
     <div class="doc-body prose">
       <h1>Roadmap</h1>
-      <p>The <strong>Systemic Accessibility Analyzer</strong> is evolving from a multi-tool reporting platform into an accessibility intelligence engine.</p>
-      <p>Rather than simply aggregating reports, the project is focused on turning accessibility evidence into actionable insight.</p>
+      <p>The <strong>Systemic Accessibility Analyzer</strong> is evolving from a multi-tool reporting platform into an
+        accessibility intelligence engine.</p>
+      <p>Rather than simply aggregating reports, the project is focused on turning accessibility evidence into
+        actionable insight.</p>
 
-      <blockquote><p><strong>Don't count findings. Find consensus.</strong></p></blockquote>
+      <blockquote>
+        <p><strong>Don't count findings. Find consensus.</strong></p>
+      </blockquote>
 
       <div class="note">
-        <strong>Current focus:</strong> Phase 1 has successfully established the robust multi-tool evidence layer, PostgreSQL job data orchestration, engine-family badges, the <strong>Fix Once, Benefit Many</strong> prioritization engine, user-defined WCAG target levels (A/AA/AAA), and the new Color Vision Deficiency (CVD) simulation tool. Phase 2 will expand deeply into automated component intelligence, deeper confidence weighting, and root-cause mapping.
+        <strong>Current focus:</strong> Phase 1 has successfully established the robust multi-tool evidence layer,
+        PostgreSQL job data orchestration, engine-family badges, the <strong>Fix Once, Benefit Many</strong>
+        prioritization engine, user-defined WCAG target levels (A/AA/AAA), and the new Color Vision Deficiency (CVD)
+        simulation tool. Phase 2 will expand deeply into automated component intelligence, deeper confidence weighting,
+        and root-cause mapping.
       </div>
 
       <hr>
@@ -212,26 +298,33 @@
         <div class="status-card">
           <span class="status-pill">Current</span>
           <h3>Phase 1 — Evidence Engine</h3>
-          <p>Collects, normalises, compares, and visualises accessibility evidence from multiple engines with interactive drilldowns and companion visual tools.</p>
+          <p>Collects, normalises, compares, and visualises accessibility evidence from multiple engines with
+            interactive drilldowns and companion visual tools.</p>
         </div>
         <div class="status-card">
           <span class="status-pill">Next</span>
           <h3>Phase 2 — Accessibility Intelligence</h3>
-          <p>Moves from individual findings towards advanced component grouping, confidence scoring, repeated patterns, and root-cause identification.</p>
+          <p>Moves from individual findings towards advanced component grouping, confidence scoring, repeated patterns,
+            and root-cause identification.</p>
         </div>
         <div class="status-card">
           <span class="status-pill">Future</span>
           <h3>Phase 3 — Guidance</h3>
-          <p>Explores suggested code repairs, long-term regression trends, design-system insights, and prioritised remediation tracking.</p>
+          <p>Explores suggested code repairs, long-term regression trends, design-system insights, and prioritised
+            remediation tracking.</p>
         </div>
       </div>
 
       <hr>
 
       <h2>Phase 1 — Accessibility Evidence Engine</h2>
-      <p>Phase 1 focuses on gathering accessibility evidence from multiple independent sources and presenting it in a unified, meaningful way.</p>
-      <p>Instead of manually comparing reports from numerous accessibility tools, the analyzer normalises findings, removes duplication where possible, and highlights where tools independently agree.</p>
-      <blockquote><p><strong>Phase 1 asks:</strong> What did the tools find, and where do they agree?</p></blockquote>
+      <p>Phase 1 focuses on gathering accessibility evidence from multiple independent sources and presenting it in a
+        unified, meaningful way.</p>
+      <p>Instead of manually comparing reports from numerous accessibility tools, the analyzer normalises findings,
+        removes duplication where possible, and highlights where tools independently agree.</p>
+      <blockquote>
+        <p><strong>Phase 1 asks:</strong> What did the tools find, and where do they agree?</p>
+      </blockquote>
 
       <h3>Current capabilities</h3>
       <ul>
@@ -256,64 +349,168 @@
 
       <h3>Supported evidence sources</h3>
       <table>
-        <thead><tr><th>Tool / view</th><th>Purpose</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Tool / view</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td><strong>axe-core</strong></td><td>Automated WCAG testing and widely used accessibility rule coverage.</td></tr>
-          <tr><td><strong>axe-scan</strong></td><td>Axe-derived reporting through an additional scan pathway.</td></tr>
-          <tr><td><strong>IBM Accessibility Checker</strong></td><td>Confirmed, potential, and advisory accessibility findings.</td></tr>
-          <tr><td><strong>HTML CodeSniffer / HTMLCS</strong></td><td>WCAG technique-style rule evidence and review-oriented findings.</td></tr>
-          <tr><td><strong>Lighthouse</strong></td><td>Browser-based accessibility audit metadata and failures.</td></tr>
-          <tr><td><strong>Oobee</strong></td><td>Crawl-style accessibility evidence and axe-family results.</td></tr>
-          <tr><td><strong>UUV</strong></td><td>Flow-based and heuristic accessibility evidence.</td></tr>
-          <tr><td><strong>Alfa</strong></td><td>ACT-style outcomes including failed and needs-review results.</td></tr>
-          <tr><td><strong>Nu HTML Checker</strong></td><td>Markup, validation, and standards-level evidence.</td></tr>
-          <tr><td><strong>Pa11y Axe / Pa11y HTMLCS</strong></td><td>Additional axe and HTMLCS evidence through Pa11y runners.</td></tr>
-          <tr><td><strong>Visual Explorer</strong></td><td>Clean page previews and keyboard tab-order maps from the same capture flow.</td></tr>
-          <tr><td><strong>Virtual Screen Reader</strong></td><td>Structured reading-order and semantic output.</td></tr>
-          <tr><td><strong>Contrast Checker</strong></td><td>Visual contrast evidence and colour-pair analysis.</td></tr>
-          <tr><td><strong>CVD Simulator</strong></td><td>Color Vision Deficiency (colorblindness) simulation to evaluate visual accessibility barriers and color reliance.</td></tr>
+          <tr>
+            <td><strong>axe-core</strong></td>
+            <td>Automated WCAG testing and widely used accessibility rule coverage.</td>
+          </tr>
+          <tr>
+            <td><strong>axe-scan</strong></td>
+            <td>Axe-derived reporting through an additional scan pathway.</td>
+          </tr>
+          <tr>
+            <td><strong>IBM Accessibility Checker</strong></td>
+            <td>Confirmed, potential, and advisory accessibility findings.</td>
+          </tr>
+          <tr>
+            <td><strong>HTML CodeSniffer / HTMLCS</strong></td>
+            <td>WCAG technique-style rule evidence and review-oriented findings.</td>
+          </tr>
+          <tr>
+            <td><strong>Lighthouse</strong></td>
+            <td>Browser-based accessibility audit metadata and failures.</td>
+          </tr>
+          <tr>
+            <td><strong>Oobee</strong></td>
+            <td>Crawl-style accessibility evidence and axe-family results.</td>
+          </tr>
+          <tr>
+            <td><strong>UUV</strong></td>
+            <td>Flow-based and heuristic accessibility evidence.</td>
+          </tr>
+          <tr>
+            <td><strong>Alfa</strong></td>
+            <td>ACT-style outcomes including failed and needs-review results.</td>
+          </tr>
+          <tr>
+            <td><strong>Nu HTML Checker</strong></td>
+            <td>Markup, validation, and standards-level evidence.</td>
+          </tr>
+          <tr>
+            <td><strong>Pa11y Axe / Pa11y HTMLCS</strong></td>
+            <td>Additional axe and HTMLCS evidence through Pa11y runners.</td>
+          </tr>
+          <tr>
+            <td><strong>Visual Explorer</strong></td>
+            <td>Clean page previews and keyboard tab-order maps from the same capture flow.</td>
+          </tr>
+          <tr>
+            <td><strong>Virtual Screen Reader</strong></td>
+            <td>Structured reading-order and semantic output.</td>
+          </tr>
+          <tr>
+            <td><strong>Contrast Checker</strong></td>
+            <td>Visual contrast evidence and colour-pair analysis.</td>
+          </tr>
+          <tr>
+            <td><strong>CVD Simulator</strong></td>
+            <td>Color Vision Deficiency (colorblindness) simulation to evaluate visual accessibility barriers and color
+              reliance.</td>
+          </tr>
         </tbody>
       </table>
 
       <h3>Benchmark suite</h3>
-      <p>The analyzer is continually tested against a growing benchmark suite representing different kinds of real-world accessibility evidence.</p>
+      <p>The analyzer is continually tested against a growing benchmark suite representing different kinds of real-world
+        accessibility evidence.</p>
       <table>
-        <thead><tr><th>Benchmark type</th><th>Why it matters</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Benchmark type</th>
+            <th>Why it matters</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td><strong>Government / reference-quality sites</strong></td><td>Useful baseline where stronger accessibility implementation is expected.</td></tr>
-          <tr><td><strong>Retail / ecommerce</strong></td><td>Tests product pages, navigation, imagery, forms, and transactional patterns.</td></tr>
-          <tr><td><strong>Modern SPA / Next.js</strong></td><td>Exercises component-heavy, JavaScript-rendered, creative and animation-rich websites.</td></tr>
-          <tr><td><strong>Legacy / malformed HTML</strong></td><td>Tests old markup patterns, validation failures, frames, and structural oddities.</td></tr>
-          <tr><td><strong>Deliberately poor UX</strong></td><td>Useful for hostile interaction design, keyboard problems, confusing forms, and regression testing.</td></tr>
-          <tr><td><strong>Authenticated flows</strong></td><td>Validates login, storage state, protected-page analysis, and real application journeys.</td></tr>
+          <tr>
+            <td><strong>Government / reference-quality sites</strong></td>
+            <td>Useful baseline where stronger accessibility implementation is expected.</td>
+          </tr>
+          <tr>
+            <td><strong>Retail / ecommerce</strong></td>
+            <td>Tests product pages, navigation, imagery, forms, and transactional patterns.</td>
+          </tr>
+          <tr>
+            <td><strong>Modern SPA / Next.js</strong></td>
+            <td>Exercises component-heavy, JavaScript-rendered, creative and animation-rich websites.</td>
+          </tr>
+          <tr>
+            <td><strong>Legacy / malformed HTML</strong></td>
+            <td>Tests old markup patterns, validation failures, frames, and structural oddities.</td>
+          </tr>
+          <tr>
+            <td><strong>Deliberately poor UX</strong></td>
+            <td>Useful for hostile interaction design, keyboard problems, confusing forms, and regression testing.</td>
+          </tr>
+          <tr>
+            <td><strong>Authenticated flows</strong></td>
+            <td>Validates login, storage state, protected-page analysis, and real application journeys.</td>
+          </tr>
         </tbody>
       </table>
 
       <hr>
 
       <h2>Phase 2 — Accessibility Intelligence</h2>
-      <p>Phase 2 shifts the focus away from individual findings and towards understanding accessibility at a higher level.</p>
+      <p>Phase 2 shifts the focus away from individual findings and towards understanding accessibility at a higher
+        level.</p>
       <p>Instead of answering:</p>
-      <blockquote><p><strong>How many issues were found?</strong></p></blockquote>
+      <blockquote>
+        <p><strong>How many issues were found?</strong></p>
+      </blockquote>
       <p>the analyzer will begin answering:</p>
-      <blockquote><p><strong>What needs fixing?</strong></p></blockquote>
+      <blockquote>
+        <p><strong>What needs fixing?</strong></p>
+      </blockquote>
 
       <h3>Component analysis</h3>
       <p>Findings will be associated with likely interface components rather than grouped only by page or WCAG rule.</p>
       <ul>
-        <li>Navigation</li><li>Forms</li><li>Buttons</li><li>Links</li><li>Images</li><li>Cards</li><li>Tables</li><li>Dialogs</li><li>Carousels</li><li>Headers and footers</li>
+        <li>Navigation</li>
+        <li>Forms</li>
+        <li>Buttons</li>
+        <li>Links</li>
+        <li>Images</li>
+        <li>Cards</li>
+        <li>Tables</li>
+        <li>Dialogs</li>
+        <li>Carousels</li>
+        <li>Headers and footers</li>
       </ul>
       <p>The goal is to identify repeated design-system issues rather than isolated page defects.</p>
 
       <h3>Root cause analysis</h3>
-      <p>Many accessibility reports contain hundreds of repeated findings. Phase 2 aims to identify the underlying repair.</p>
+      <p>Many accessibility reports contain hundreds of repeated findings. Phase 2 aims to identify the underlying
+        repair.</p>
       <table>
-        <thead><tr><th>Instead of</th><th>The analyzer identifies</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Instead of</th>
+            <th>The analyzer identifies</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>63 button findings</td><td>A shared Button component pattern.</td></tr>
-          <tr><td>41 contrast failures</td><td>A shared colour token or visual treatment.</td></tr>
-          <tr><td>82 missing label findings</td><td>A repeated Form component issue.</td></tr>
-          <tr><td>Many image-alt issues</td><td>A repeated Image or Gallery component problem.</td></tr>
+          <tr>
+            <td>63 button findings</td>
+            <td>A shared Button component pattern.</td>
+          </tr>
+          <tr>
+            <td>41 contrast failures</td>
+            <td>A shared colour token or visual treatment.</td>
+          </tr>
+          <tr>
+            <td>82 missing label findings</td>
+            <td>A repeated Form component issue.</td>
+          </tr>
+          <tr>
+            <td>Many image-alt issues</td>
+            <td>A repeated Image or Gallery component problem.</td>
+          </tr>
         </tbody>
       </table>
 
@@ -338,12 +535,14 @@
         <li>Component boundaries.</li>
         <li>Accessibility heatmaps.</li>
       </ul>
-      <p>These visual layers build naturally on the current Visual Explorer, Virtual Screen Reader, and Contrast Checker outputs.</p>
+      <p>These visual layers build naturally on the current Visual Explorer, Virtual Screen Reader, and Contrast Checker
+        outputs.</p>
 
       <hr>
 
       <h2>Phase 3 — Accessibility Guidance</h2>
-      <p>Phase 3 is intentionally more exploratory. The broad idea is to help teams move from understanding evidence to planning repairs.</p>
+      <p>Phase 3 is intentionally more exploratory. The broad idea is to help teams move from understanding evidence to
+        planning repairs.</p>
       <p>Potential ideas include:</p>
       <ul>
         <li>Suggested repair descriptions.</li>
@@ -354,12 +553,15 @@
         <li>Exportable prioritised repair plans.</li>
       </ul>
 
-      <div class="warn"><strong>Scope reminder:</strong> The analyzer is not intended to replace manual accessibility expertise. It organises automated and companion-tool evidence so that human review and remediation decisions can be better targeted.</div>
+      <div class="warn"><strong>Scope reminder:</strong> The analyzer is not intended to replace manual accessibility
+        expertise. It organises automated and companion-tool evidence so that human review and remediation decisions can
+        be better targeted.</div>
 
       <hr>
 
       <h2>Long-term vision</h2>
-      <p>Accessibility tools already identify problems. The Systemic Accessibility Analyzer is focused on understanding those problems.</p>
+      <p>Accessibility tools already identify problems. The Systemic Accessibility Analyzer is focused on understanding
+        those problems.</p>
       <p>Ultimately the goal is to help answer questions such as:</p>
       <ul>
         <li>Which issues have the strongest evidence?</li>
@@ -368,7 +570,10 @@
         <li>Which issues genuinely require manual review?</li>
         <li>Which components should be prioritised first?</li>
       </ul>
-      <blockquote><p><strong>From findings to evidence. From evidence to consensus. From consensus to meaningful repairs.</strong></p></blockquote>
+      <blockquote>
+        <p><strong>From findings to evidence. From evidence to consensus. From consensus to meaningful repairs.</strong>
+        </p>
+      </blockquote>
     </div>
   </div>
 

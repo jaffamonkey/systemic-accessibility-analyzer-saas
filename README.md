@@ -126,7 +126,6 @@ The platform automatically detects report formats, normalizes them into a canoni
 | Tool Framework | WCAG 2.0 (A/AA/AAA) | WCAG 2.1 (A/AA/AAA) | WCAG 2.2 (A/AA/AAA) | WCAG 3 Draft |
 | :--- | :--- | :--- | :--- | :--- |
 | **Playwright/Axe-core** | A / AA (Partial AAA) | A / AA (Partial AAA) | A / AA | - |
-| **Axe-scan** | A / AA (Partial AAA) | A / AA (Partial AAA) | A / AA | - |
 | **UUV** | A / AA | A / AA | A / AA | - |
 | **Lighthouse** | A / AA | A / AA | A / AA | - |
 | **IBM Accessibility Checker** | A / AA | A / AA | A / AA | - |

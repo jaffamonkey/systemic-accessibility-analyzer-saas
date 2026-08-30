@@ -11,10 +11,24 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+import secrets
 from pathlib import Path
+from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, APIRouter, HTTPException, Depends
 from fastapi.responses import FileResponse, HTMLResponse
+
+# 1. A bulletproof way to get the absolute path to the project root
+project_root = str(Path(__file__).resolve().parent.parent.parent)
+
+# 2. Force Python to check the root directory first
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+# 3. The fully corrected import (notice the .service. in the middle!)
+from tools.service.job_db import get_existing_user_job, purge_job_storage, delete_job_record, create_job
+
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -113,6 +127,33 @@ class JobRunAnalysisRequest(BaseModel):
     reports_dir: str | None = None
     output_dir: str | None = None
 
+
+def deep_purge_bucket_folder(bucket: str, path: str):
+    """Recursively drills into Supabase 'folders' and deletes every single file."""
+    try:
+        items = supabase.storage.from_(bucket).list(path)
+        if not items:
+            return
+            
+        files_to_delete = []
+        for item in items:
+            # Skip hidden Supabase placeholders
+            if item["name"] == ".emptyFolderPlaceholder": 
+                continue
+                
+            item_path = f"{path}/{item['name']}"
+            
+            # In Supabase, if metadata is missing, it's a sub-directory! Time to recurse.
+            if not item.get("metadata"): 
+                deep_purge_bucket_folder(bucket, item_path)
+            else:
+                files_to_delete.append(item_path)
+                
+        # Batch delete all the actual files found at this specific level
+        if files_to_delete:
+            supabase.storage.from_(bucket).remove(files_to_delete)
+    except Exception as e:
+        print(f"Warning: Failed to purge bucket path {path} - {e}")
 
 # -------------------------
 # 🗂️ PATH RESOLUTION HELPERS
@@ -250,6 +291,15 @@ def _build_api_payload(folder: str) -> tuple[dict, list, list, dict]:
     }
     return payload, rows, clusters, metrics
 
+@app.get("/", response_class=HTMLResponse)
+def landing_page(request: Request):
+    """Serves the marketing landing page."""
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"request": request}
+    )
+    
 @app.post("/analyze")
 def analyze(request: AnalyzeRequest):
     """Generates the raw JSON analysis payload in memory without saving to disk."""
@@ -315,6 +365,28 @@ def get_recent_jobs():
 # -------------------------
 # 📊 JOB DASHBOARD ENDPOINTS
 # -------------------------
+
+@app.get("/api/user-jobs/{user_id}")
+def get_user_jobs(user_id: str):
+    """Securely fetches jobs for a specific user using the admin service key."""
+    try:
+        response = supabase.table("jobs").select(
+            "id, public_slug, created_at, status, dashboard_url"
+        ).eq("user_id", user_id).order("created_at", desc=True).execute()
+        return {"jobs": response.data}
+    except Exception as e:
+        return {"jobs": [], "error": str(e)}
+
+@app.delete("/api/jobs/{job_id}")
+def delete_user_job(job_id: str):
+    """Securely deletes a job and its cloud files using the admin service key."""
+    try:
+        # These functions are already imported at the top of your file!
+        deep_purge_bucket_folder("reports", job_id)
+        delete_job_record(job_id)
+        return {"status": "success"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/jobs/{job_id}/analysis-status")
 def analysis_status(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
@@ -496,3 +568,104 @@ def login_page(request: Request):
         name="login.html",
         context={"request": request}
     )
+
+@app.get("/report/{public_id}", response_class=HTMLResponse)
+def public_report(request: Request, public_id: str):
+    # 1. Fetch job details from PostgreSQL using the public_id
+    # 2. Fetch the manifest JSON from the Supabase bucket
+    return templates.TemplateResponse(
+        request=request,
+        name="public_report.html",
+        context={"request": request, "report_data": fetched_data}
+    )
+
+@app.get("/jobslist", response_class=HTMLResponse)
+async def jobs_view(request: Request):
+    try:
+        response = supabase.table("jobs").select(
+            "id, public_slug, created_at, status"
+        ).order("created_at", desc=True).limit(50).execute()
+        
+        recent_jobs = response.data or []
+        
+        for job in recent_jobs:
+            job["name"] = job.get("id", "Unknown Job")
+            job["slug"] = job.get("public_slug", "")
+            job["status"] = job.get("status", "queued")
+            
+            # Bulletproof Date Parsing
+            raw_date = job.get("created_at")
+            if raw_date:
+                try:
+                    dt = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                    job["started_at"] = dt.strftime("%d %b %Y, %H:%M")
+                except Exception:
+                    job["started_at"] = raw_date 
+            else:
+                job["started_at"] = "Unknown"
+                
+            job["completed_at"] = ""
+            
+    except Exception as e:
+        print(f"Error fetching public jobs: {e}")
+        recent_jobs = []
+
+    return templates.TemplateResponse(
+        request=request,
+        name="jobs_list.html",
+        context={
+            "request": request, 
+            "jobs": recent_jobs
+        }
+    )
+
+@app.post("/api/jobs")
+async def start_new_job(request_data: dict):
+    user_id = request_data.get("user_id")
+    
+    if not user_id:
+        return {"error": "user_id is required to start a job"}
+    
+    # 1. Enforce FIFO Quota
+    existing_job = get_existing_user_job(user_id)
+    if existing_job:
+        old_job_id = existing_job["id"]
+        purge_job_storage("reports", old_job_id)
+        delete_job_record(old_job_id)
+        print(f"Purged storage and database for old job: {old_job_id}")
+
+    # 2. Generate required dynamic fields
+    current_time = datetime.now(timezone.utc)
+    iso_time = current_time.isoformat()
+    
+    # Generate the readable ID / Job Name (e.g., "target-20260829-153022")
+    # You might want to pull the target site name dynamically from request_data
+    target_site = request_data.get("target_site_name", "audit") 
+    timestamp_str = current_time.strftime("%Y%m%d-%H%M%S")
+    new_job_id = f"{target_site}-{timestamp_str}"
+    
+    # Generate a random 16-character alphanumeric slug for the public URL
+    new_slug = secrets.token_urlsafe(12).replace('-', '').replace('_', '')[:16]
+
+    # 3. Build the full payload for db.py
+    # Note: db.py expects "urls" and "tools", which it maps to urls_json and tools_json
+    create_job({
+        "id": new_job_id,
+        "user_id": user_id,
+        "public_slug": new_slug,
+        "created_at": iso_time,
+        "updated_at": iso_time,
+        "status": "queued",
+        "urls": request_data.get("urls", []),
+        "tools": request_data.get("tools", []),
+        "job_config_path": None,
+        "login_url": request_data.get("login_url"),
+        "dashboard_url": f"/dashboard/{new_job_id}",
+        "workbook_url": f"/workbook/{new_job_id}",
+        "summary_path": None,
+        "error_message": None
+    })
+    
+    # 4. Trigger Playwright runner here using new_job_id...
+    
+    return {"status": "Job started successfully", "job_id": new_job_id}

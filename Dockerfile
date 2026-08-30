@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y \
 
 # 3. Install Playwright system dependencies globally
 # (This ensures the OS has the graphics libraries, even as your tools use local browser binaries)
-RUN npx playwright install-deps chromium
+RUN npx -y playwright install-deps chromium
 
 WORKDIR /app
 
@@ -31,7 +31,7 @@ RUN for dir in tools/tool_runners/*/; do \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
             npm install && \
-            npx playwright install chromium && \
+            npx -y playwright install chromium && \
             cd /app; \
         fi; \
     done

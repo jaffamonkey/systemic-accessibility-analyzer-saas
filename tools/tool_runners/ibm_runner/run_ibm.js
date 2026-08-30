@@ -44,7 +44,7 @@ function extractFindings(report) {
   let list = [];
   if (Array.isArray(report?.results)) list = report.results;
   else if (Array.isArray(report?.issues)) list = report.issues;
-  
+
   // Explicitly isolate hard violations only
   return list.filter(item => {
     const value = String(item.value || item.level || '').toLowerCase();
@@ -156,7 +156,7 @@ ${bodyHtml}
     }
 
     const findings = extractFindings(report);
-    
+
     // Explicitly clamp report payload properties to your violations array
     if (report.results) {
       report.results = findings;
@@ -203,26 +203,33 @@ ${bodyHtml}
       error: error?.message || String(error),
     };
   } finally {
-    await page.close();
-    await context.close();
+    try {
+      if (typeof aChecker.close === 'function') {
+        await aChecker.close();
+      }
+    } catch (err) {
+      console.warn(`IBM checker close() warning: ${err.message}`);
+    }
 
-    if (global.gc) {
-      try {
-        global.gc();
-      } catch (_) {}
+    await browser.close();
+
+    // The Bulletproof Fix: Silently delete IBM's stubborn default folder
+    const rogueFolder = path.join(process.cwd(), 'results');
+    if (fs.existsSync(rogueFolder)) {
+      fs.rmSync(rogueFolder, { recursive: true, force: true });
     }
   }
 }
 
 (async () => {
   // FIXED: Restored array index selection to pick the path string passed via CLI
-  const jobDir = process.argv[2]; 
+  const jobDir = process.argv[2];
   if (!jobDir) {
     throw new Error('Usage: node run_ibm.js <job_dir>');
   }
 
   const { urls, storageStatePath, reportsDir } = ensureJob(jobDir, 'ibm');
-  
+
   // Programmatic global override configuration for aChecker instantiation
   if (aChecker.AConfig) {
     aChecker.AConfig({

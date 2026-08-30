@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Audits - Directory</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-soft: #f7f9fc;
+      --text: #333;
+      --muted: #6b7280;
+      --border: #e6ebf2;
+      --primary: #1d4ed8;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      background: var(--bg); 
+      color: var(--text); 
+      padding: 24px; 
+      margin: 0;
+    }
+    .doc-shell { 
+      max-width: 1000px; 
+      margin: 0 auto; 
+      background: var(--panel); 
+      border-radius: 14px; 
+      box-shadow: var(--shadow); 
+      padding: 28px; 
+    }
+    h2 { margin-top: 0; color: var(--primary); }
+    .top-links { margin-bottom: 24px; }
+    .doc-link-button { 
+      text-decoration: none; 
+      background: var(--panel-soft); 
+      color: var(--text); 
+      padding: 8px 16px; 
+      border-radius: 6px; 
+      border: 1px solid var(--border); 
+      font-size: 0.9rem; 
+      font-weight: 600; 
+    }
+    .doc-link-button:hover { background: #e8f0ff; color: var(--primary); border-color: #bfd3fb; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 16px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+    
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .badge-green { background: #eef8f2; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-gray { background: #f3f4f6; color: #374151; }
+    .text-sm { font-size: 0.85rem; }
+    .text-gray-500 { color: var(--muted); }
+    
+    .action-link { text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+    .action-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="doc-shell">
+    <div class="top-links">
+        <a class="doc-link-button" href="/">← Home</a>
+    </div>
+
+    <h2>Public Audit Directory</h2>
+    <p class="text-sm text-gray-500">A complete historical log of system analysis jobs.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Job Details</th>
+          <th>Status</th>
+          <th>Timestamps</th>
+          <!-- <th>Public Link</th> -->
+        </tr>
+      </thead>
+      
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td>
+            <strong>{{ job.name }}</strong><br>
+            <span class="text-sm text-gray-500">{{ job.slug }}</span>
+          </td>
+          <td>
+            {% if job.status == 'completed' %}
+              <span class="badge badge-green">completed</span>
+            {% elif job.status == 'failed' %}
+              <span class="badge badge-red">failed</span>
+            {% else %}
+              <span class="badge badge-gray">{{ job.status }}</span>
+            {% endif %}
+          </td>
+          <td class="text-sm text-gray-500">
+            Started: {{ job.started_at }}<br>
+            Finished: {{ job.completed_at }}
+          </td>
+          <!-- <td>
+            <a class="action-link" href="/report/{{ job.slug }}">View Public Result</a>
+          </td> -->
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

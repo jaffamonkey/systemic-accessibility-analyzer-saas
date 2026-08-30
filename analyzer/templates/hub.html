@@ -232,19 +232,69 @@
       color: #1d4ed8;
       border-color: #bfd3fb;
     }
+
+    .top-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+
+    .doc-link-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1;
+      border: 1px solid #dbe7f5;
+      background: #f6f0ff;
+      color: #4b5563;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: 0.18s ease;
+    }
+
+    .doc-link-button:hover {
+      background: #efe4ff;
+      border-color: #cbb7f6;
+      color: #1f2937;
+      transform: translateY(-1px);
+    }
+
+    .doc-link-button.is-current {
+      background: #e8f0ff;
+      border-color: #bfd3fb;
+      color: #1d4ed8;
+    }
+
+    .doc-link-button.is-disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
   </style>
 </head>
 
 <body>
-
   <div class="doc-shell">
+    <div class="top-links" id="topLinks">
+      <a class="doc-link-button" href="/">Home</a>
+      <a class="doc-link-button" href="/jobslist">Public Audit Directory</a>
+      <a class="doc-link-button" id="projectGuideLink" href="/readme_overview.html">Project Guide</a>
+      <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
+      <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
+      <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
+    </div>
     <div class="doc-header prose">
-      <button id="logoutBtn" class="logout-btn" style="display: none;">Sign Out</button>
+      <button id="logoutBtn" class="logout-btn" style="display: none;">Sign out</button>
       <div
         style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 8px;">
         Practical Accessibility Ltd</div>
       <h2>Systemic Analyzer Hub</h2>
-      <p>A public directory of recent systemic accessibility audits. Select an audit below to view the interactive
+      <p>A public audit directory of recent systemic accessibility audits. Select an audit below to view the interactive
         dashboard, WCAG compliance metrics, and component heatmaps.</p>
     </div>
 
@@ -265,97 +315,100 @@
             </div>
 
             <div class="field">
-              <label for="target_url">Target URL</label>
-              <input id="target_url" name="target_url" type="url" class="form-input" placeholder="https://example.com"
-                required />
+              <label for="target_wcag_level">Target WCAG Level</label>
+              <select id="target_wcag_level" name="target_wcag_level">
+                <option value="A">Level A (Minimum Compliance)</option>
+                <option value="AA" selected>Level AA (Global Legal Baseline)</option>
+                <option value="AAA">Level AAA (Strict / Enhanced)</option>
+              </select>
+              <div class="hint">Automatically filters out strict errors above your target level.</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="target_urls">URLs to test</label>
+            <textarea id="target_urls" name="target_urls" placeholder="https://example.com/
+              https://example.com/about
+              https://example.com/contact"></textarea>
+            <div class="hint">Enter one URL per line (Maximum 5 URLs with free subscription).</div>
+          </div>
+      </div>
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Analysis Engines</label>
+        <div class="tools-grid">
+          <!-- Core Runners -->
+          <label class="tool-item"><input type="checkbox" name="tools" value="axe-core" checked> Axe-Core</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-axe" checked> Pa11y (Axe)</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-htmlcs"> Pa11y (HTMLCS)</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer"> HTML CodeSniffer</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
+
+          <!-- Specialized Checkers -->
+          <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Alfa</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk"> A11yHawk</label>
+
+          <!-- Behavioral / Mapping -->
+          <label class="tool-item"><input type="checkbox" name="tools" value="oobee"> Oobee</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
+          <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
+        </div>
+      </div>
+
+      <!-- The Auth Block -->
+      <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
+        <details>
+          <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
+          <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
+
+            <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the
+              site under test
+              requires a login.</p>
+
+            <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
+              <label for="login_entry_url">Login page URL</label>
+              <input id="login_entry_url" name="login_entry_url" type="text" class="form-input"
+                placeholder="https://example.com/login" />
+              <div class="hint" style="font-size: 0.8em; color: #666;">Direct login URL or page containing the
+                login trigger.</div>
+            </div>
+
+            <div class="field" style="margin-bottom: 10px;">
+              <label for="username">Username</label>
+              <input id="username" name="username" type="text" class="form-input" placeholder="user@example.com" />
             </div>
 
             <div class="field">
-              <label for="compliance_target">Compliance Target</label>
-              <select id="compliance_target" name="compliance_target" class="form-input">
-                <option value="WCAG2AA">WCAG 2.1 AA</option>
-                <option value="WCAG2AAA">WCAG 2.1 AAA</option>
-              </select>
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" class="form-input" placeholder="••••••••" />
             </div>
-
-            <div class="field" style="grid-column: 1 / -1;">
-              <label>Analysis Engines</label>
-              <div class="tools-grid">
-                <!-- Core Runners -->
-                <label class="tool-item"><input type="checkbox" name="tools" value="axe_core" checked> Axe-Core</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="pa11y_axe" checked> Pa11y (Axe)</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="pa11y_htmlcs"> Pa11y (HTMLCS)</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="html_sniffer"> HTML CodeSniffer</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
-                <!-- <label class="tool-item"><input type="checkbox" name="tools" value="nu_html"> Nu HTML Checker</label> -->
-                
-                <!-- Specialized Checkers -->
-                <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Alfa</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk"> A11yHawk</label>
-                
-                <!-- Behavioral / Mapping -->
-                <label class="tool-item"><input type="checkbox" name="tools" value="oobee"> Oobee</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
-              </div>
-            </div>
-
-            <!-- The Auth Block -->
-            <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
-              <details>
-                <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
-                <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-
-                  <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the
-                    site under test
-                    requires a login.</p>
-
-                  <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
-                    <label for="login_entry_url">Login page URL</label>
-                    <input id="login_entry_url" name="login_entry_url" type="text" class="form-input"
-                      placeholder="https://example.com/login" />
-                    <div class="hint" style="font-size: 0.8em; color: #666;">Direct login URL or page containing the
-                      login trigger.</div>
-                  </div>
-
-                  <div class="field" style="margin-bottom: 10px;">
-                    <label for="username">Username</label>
-                    <input id="username" name="username" type="text" class="form-input"
-                      placeholder="user@example.com" />
-                  </div>
-
-                  <div class="field">
-                    <label for="password">Password</label>
-                    <input id="password" name="password" type="password" class="form-input" placeholder="••••••••" />
-                  </div>
-                </div>
-              </details>
-            </div>
-
-            <button id="submit_job" class="form-button">Start Audit</button>
-            <div id="formStatus"></div>
-        </form>
+          </div>
+        </details>
       </div>
 
-      <!-- Public Jobs Table -->
-      <h3>Recent Public Audits</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Job Name</th>
-            <th>Status</th>
-            <th>Report</th>
-          </tr>
-        </thead>
-        <tbody id="jobsTableBody">
-          <tr>
-            <td colspan="4" style="text-align: center; color: #6b7280;">Loading recent audits...</td>
-          </tr>
-        </tbody>
-      </table>
+      <button id="submit_job" class="form-button">Start Audit</button>
+      <div id="formStatus"></div>
+      </form>
     </div>
+
+    <!-- Public Jobs Table -->
+    <h3>Your Recent Audits</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Job Name</th>
+          <th>Status</th>
+          <th>Report</th>
+        </tr>
+      </thead>
+      <tbody id="jobsTableBody">
+        <tr>
+          <td colspan="4" style="text-align: center; color: #6b7280;">Loading recent audits...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
   </div>
 
   <script>
@@ -363,19 +416,28 @@
     const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // 2. Fetch and render the public jobs
+
     async function loadRecentJobs() {
       try {
-        const response = await fetch('/api/recent-jobs');
-        const data = await response.json();
+        const { data: { session } } = await supabaseClient.auth.getSession();
         const tbody = document.getElementById('jobsTableBody');
 
-        if (!data.jobs || data.jobs.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No audits found.</td></tr>';
+        if (!session) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #6b7280;">Please log in to view your audits.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = data.jobs.map(job => {
+        // Ask our Python backend for the data, bypassing Supabase browser blocks!
+        const response = await fetch(`/api/user-jobs/${session.user.id}`);
+        const data = await response.json();
+        const jobs = data.jobs || [];
+
+        if (jobs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #6b7280;">No audits found. Launch a new analysis above!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = jobs.map(job => {
           const date = new Date(job.created_at).toLocaleDateString('en-GB', {
             day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
           });
@@ -385,16 +447,23 @@
           if (job.status === 'running') statusClass = 'status-running';
           if (job.status === 'failed') statusClass = 'status-failed';
 
-          const reportLink = job.status === 'completed'
-            ? `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`
-            : `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
+          let reportLink;
+          if (job.status === 'completed') {
+            reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`;
+          } else if (job.status === 'failed') {
+            reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn" style="border-color: #fca5a5; background: #fef2f2; color: #991b1b;">View Dashboard (Partial)</a>`;
+          } else {
+            reportLink = `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
+          }
+
+          const deleteBtn = `<button onclick="deleteJob('${job.id}')" style="background:transparent; border:none; color:#991b1b; cursor:pointer; font-size:0.85rem; margin-left:12px; font-weight: 600;">Delete</button>`;
 
           return `
             <tr>
               <td>${date}</td>
-              <td>${job.job_name}</td>
+              <td>${job.id}</td> 
               <td><span class="status-pill ${statusClass}">${job.status}</span></td>
-              <td>${reportLink}</td>
+              <td>${reportLink} ${deleteBtn}</td>
             </tr>
           `;
         }).join('');
@@ -402,6 +471,34 @@
         console.error('Failed to load jobs:', error);
       }
     }
+
+    // 2b. The Delete Function
+    window.deleteJob = async function (jobId) {
+      if (!confirm("Are you sure you want to delete this audit?")) return;
+
+      try {
+        // Route the request to our secure Python backend
+        const res = await fetch(`/api/jobs/${jobId}`, {
+          method: 'DELETE'
+        });
+
+        if (!res.ok) {
+          throw new Error("Backend rejected the delete request");
+        }
+
+        // Refresh the table instantly
+        loadRecentJobs();
+      } catch (error) {
+        console.error('Error deleting job:', error);
+        alert("Failed to delete the job. Please try again.");
+      }
+    };
+
+    // Wipes the slate clean the moment the button is clicked, 
+    // before HTML5 validation even kicks in!
+    document.getElementById('submit_job').addEventListener('click', () => {
+      document.getElementById('formStatus').innerText = '';
+    });
 
     // 3. Handle Form Submission directly to FastAPI
     document.getElementById('jobForm').addEventListener('submit', async (e) => {
@@ -412,11 +509,20 @@
       const statusEl = document.getElementById('formStatus');
       const submitBtn = document.getElementById('submit_job');
 
-      const targetUrl = fd.get("target_url")?.trim();
+      // 1. Transform the textarea into a proper array
+      const targetUrlsStr = fd.get("target_urls")?.trim() || "";
+      const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
 
       // Validation Rules
-      if (!targetUrl) {
-        statusEl.innerText = "Error: Please enter a target URL.";
+      if (urlArray.length === 0) {
+        statusEl.innerText = "Error: Please enter at least one target URL.";
+        statusEl.style.color = "#991b1b";
+        return;
+      }
+
+      // Matches the Pydantic max_length=10 rule
+      if (urlArray.length > 10) {
+        statusEl.innerText = "Error: Maximum of 10 URLs allowed.";
         statusEl.style.color = "#991b1b";
         return;
       }
@@ -428,16 +534,31 @@
         return;
       }
 
-      const payload = {
-        job_name: fd.get("job_name").trim(),
-        target_url: targetUrl,
-        compliance_target: fd.get("compliance_target"),
-        tools: tools,
+      // 2. Handle the nested authentication logic
+      const loginEntryUrl = fd.get("login_entry_url")?.trim() || null;
+      const username = fd.get("username")?.trim() || null;
+      const password = fd.get("password")?.trim() || null;
 
-        // Optional Auth Fields
-        login_entry_url: fd.get("login_entry_url")?.trim() || null,
-        username: fd.get("username")?.trim() || null,
-        password: fd.get("password")?.trim() || null
+      let credentials = null;
+      if (username && password) {
+        credentials = {
+          username: username,
+          password: password
+        };
+      }
+
+      // 3. Build the perfect Pydantic-matching payload
+      // WE MUST GRAB THE SESSION FIRST
+      const { data: { session } } = await supabaseClient.auth.getSession();
+
+      const payload = {
+        user_id: session ? session.user.id : null, // <-- THIS IS THE MISSING LINK
+        job_name: fd.get("job_name").trim(),
+        target_urls: urlArray,
+        target_wcag_level: fd.get("target_wcag_level"),
+        tools: tools,
+        login_entry_url: loginEntryUrl,
+        credentials: credentials
       };
 
       // Lock the UI
@@ -452,7 +573,11 @@
           body: JSON.stringify(payload)
         });
 
-        if (!res.ok) throw new Error("Submission failed. Check backend logs.");
+        if (!res.ok) {
+          const errorData = await res.json();
+          console.error("FastAPI Error Details:", errorData);
+          throw new Error(`Backend rejected the data: ${JSON.stringify(errorData.detail || errorData)}`);
+        }
 
         statusEl.innerText = "Success! Job added to queue.";
         statusEl.style.color = "#166534";
@@ -482,7 +607,7 @@
     // 5. Handle Logout
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await supabaseClient.auth.signOut();
-      window.location.reload();
+      window.location.href = '/';
     });
 
     // Boot up!

@@ -77,3 +77,31 @@ def get_job_by_slug(slug: str) -> dict[str, Any] | None:
     """Retrieves a specific job by its public-facing slug."""
     response = supabase.table("jobs").select("*").eq("public_slug", slug).execute()
     return response.data[0] if response.data else None
+
+def get_existing_user_job(user_id: str) -> dict[str, Any] | None:
+    """Checks if the user already has a job in the system."""
+    response = supabase.table("jobs").select("*").eq("user_id", user_id).execute()
+    return response.data[0] if response.data else None
+
+def purge_job_storage(bucket_name: str, folder_path: str) -> None:
+    """Lists and deletes all files within a job's storage folder."""
+    try:
+        # 1. Ask Supabase for a list of all files inside this job's folder
+        files = supabase.storage.from_(bucket_name).list(folder_path)
+        
+        if not files:
+            return
+
+        # 2. Extract the file names and build their exact deletion paths
+        paths_to_delete = [f"{folder_path}/{file['name']}" for file in files]
+        
+        # 3. Nuke them all in one API call
+        if paths_to_delete:
+            supabase.storage.from_(bucket_name).remove(paths_to_delete)
+            
+    except Exception as e:
+        print(f"Failed to purge storage for {folder_path}: {e}")
+
+def delete_job_record(job_id: str) -> None:
+    """Removes the orphaned job row from PostgreSQL."""
+    supabase.table("jobs").delete().eq("id", job_id).execute()

@@ -22,6 +22,7 @@ from service.job_db import (
     get_job as db_get_job,
     get_job_by_slug,
     list_jobs as db_list_jobs,
+    get_existing_user_job,
 )
 from service.job_worker import run_job_in_background
 from service.celery_worker import process_job_task
@@ -148,6 +149,7 @@ class CredentialsRequest(BaseModel):
 
 
 class SubmitJobRequest(BaseModel):
+    user_id: str | None = None
     job_name: str
     target_urls: list[str] = Field(default_factory=list, max_length=10) # Enforces max limit
     tools: list[str] = Field(default_factory=lambda: DEFAULT_TOOLS)
@@ -755,7 +757,16 @@ def home():
 async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTasks):
     tools = list(dict.fromkeys(request.tools))
     
-    # 1. --- RUN THE PRE-FLIGHT CHECK FIRST ---
+    # 1. --- ENFORCE THE "ONE JOB" QUOTA ---
+    if request.user_id:
+        existing_job = get_existing_user_job(request.user_id)
+        if existing_job:
+            raise HTTPException(
+                status_code=403, 
+                detail="Quota reached. Please delete your existing audit from the Hub before starting a new one."
+            )
+
+    # 2. --- RUN THE PRE-FLIGHT CHECK FIRST ---
     valid_urls, failed_logs = await sanitize_urls(request.target_urls)
     
     if not valid_urls:
@@ -764,7 +775,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
             detail="All provided URLs failed the pre-flight check (parked, 404, or unreachable)."
         )
         
-    # 2. Override the incoming request array with our clean, resolved list
+    # 3. Override the incoming request array with our clean, resolved list
     request.target_urls = valid_urls
     
     job_id = make_job_id(request.job_name)
@@ -774,7 +785,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
     job_dir = AUTH_SERVICE_DIR / "jobs" / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
 
-    # 3. --- LOG FAILURES DIRECTLY TO THE JOB FOLDER ---
+    # 4. --- LOG FAILURES DIRECTLY TO THE JOB FOLDER ---
     if failed_logs:
         (job_dir / "urls_failed_preflight.txt").write_text("\n".join(failed_logs), encoding="utf-8")
 
@@ -797,6 +808,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
 
     record = {
         "id": job_id,
+        "user_id": request.user_id,
         "public_slug": public_slug,
         "created_at": now,
         "updated_at": now,
