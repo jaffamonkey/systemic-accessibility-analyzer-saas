@@ -33,7 +33,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
-from analyzer.app.adapters import load_adapters
+from analyzer.adapters import load_adapters
 from analyzer.component_detector import get_emerging_patterns
 from analyzer.component_learning import LEARNING, load_learning, save_learning
 from exports.xlsx_exporter import export_xlsx
