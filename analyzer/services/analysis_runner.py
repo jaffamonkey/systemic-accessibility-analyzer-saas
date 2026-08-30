@@ -13,7 +13,7 @@ from pathlib import Path
 import json
 import shutil
 
-from adapters import load_adapters
+from analyzer.adapters import load_adapters
 from analyzer.services.report_loader import load_reports, inspect_report_inventory
 from analyzer.services.processing_engine import process_rows
 from analyzer.services.cluster_engine import build_clusters
