@@ -8,7 +8,7 @@ historical learned patterns, and finally keyword matching.
 """
 
 import re
-from analyzer.utils import clean_dynamic_selectors, simplify_pattern
+from analyzer.analyzer.utils import clean_dynamic_selectors, simplify_pattern
 from analyzer.analyzer.component_config import COMPONENT_PATTERNS
 from analyzer.analyzer.component_learning import load_learning, LEARNING
 

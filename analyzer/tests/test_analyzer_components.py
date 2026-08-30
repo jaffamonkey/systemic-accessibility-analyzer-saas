@@ -2,7 +2,7 @@ import pytest
 from unittest.mock import patch, mock_open
 
 # Adjust these imports to match your project's directory structure
-from analyzer.utils import clean_dynamic_selectors, simplify_pattern
+from analyzer.analyzer.utils import clean_dynamic_selectors, simplify_pattern
 from analyzer.analyzer.component_learning import is_noisy_pattern, auto_guess, update_learning, UNKNOWN_PATTERNS
 from analyzer.analyzer.component_detector import (
     get_emerging_patterns,
