@@ -36,7 +36,7 @@ from pydantic import BaseModel
 from analyzer.adapters import load_adapters
 from analyzer.analyzer.component_detector import get_emerging_patterns
 from analyzer.analyzer.component_learning import LEARNING, load_learning, save_learning
-from exports.xlsx_exporter import export_xlsx
+from analyzer.exports.xlsx_exporter import export_xlsx
 from services.analysis_runner import build_analysis_outputs
 from services.bi_fields import humanize_page_key
 from services.cluster_engine import build_clusters
