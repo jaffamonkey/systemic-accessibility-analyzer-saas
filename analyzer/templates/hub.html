@@ -567,7 +567,8 @@
       statusEl.innerText = "";
 
       try {
-        const res = await fetch("http://127.0.0.1:8001/jobs", {
+        // Make sure to use your actual backend URL here!
+        const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
