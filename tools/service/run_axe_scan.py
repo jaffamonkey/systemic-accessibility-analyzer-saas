@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from service.tool_run_axe_scan import run_axe_scan
+from tools.service.tool_run_axe_scan import run_axe_scan
 
 
 def main() -> None:

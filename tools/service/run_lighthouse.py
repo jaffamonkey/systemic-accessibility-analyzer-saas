@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_lighthouse import run_lighthouse
+from tools.service.tool_run_lighthouse import run_lighthouse
 
 
 def main() -> None:

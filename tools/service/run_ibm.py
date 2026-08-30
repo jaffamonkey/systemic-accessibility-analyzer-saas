@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_ibm import run_ibm
+from tools.service.tool_run_ibm import run_ibm
 
 
 def main() -> None:

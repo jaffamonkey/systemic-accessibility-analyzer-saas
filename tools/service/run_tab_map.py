@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_tab_map import run_tab_map
+from tools.service.tool_run_tab_map import run_tab_map
 
 
 def main() -> None:

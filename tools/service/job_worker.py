@@ -12,8 +12,8 @@ import json
 from datetime import datetime, UTC
 from pathlib import Path
 import mimetypes
-from service.full_job_runner import DEFAULT_TOOLS, run_full_job
-from service.job_db import update_job
+from tools.service.full_job_runner import DEFAULT_TOOLS, run_full_job
+from tools.service.job_db import update_job
 import os
 from dotenv import load_dotenv
 from supabase import create_client, Client

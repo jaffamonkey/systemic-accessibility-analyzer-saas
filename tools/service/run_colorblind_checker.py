@@ -1,7 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 import sys
-from service.tool_run_colorblind_checker import run_colorblind_checker
+from tools.service.tool_run_colorblind_checker import run_colorblind_checker
 
 def main() -> None:
     if len(sys.argv) != 2:

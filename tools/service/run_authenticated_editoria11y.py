@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_editoria11y import run_editoria11y
+from tools.service.tool_run_editoria11y import run_editoria11y
 
 
 def main() -> None:

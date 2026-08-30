@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from service.tool_run_html_sniffer import run_html_sniffer
+from tools.service.tool_run_html_sniffer import run_html_sniffer
 
 
 def main() -> None:

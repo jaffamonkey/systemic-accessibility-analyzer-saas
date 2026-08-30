@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from service.full_job_runner import DEFAULT_TOOLS, run_full_job
+from tools.service.full_job_runner import DEFAULT_TOOLS, run_full_job
 
 
 def main() -> int:

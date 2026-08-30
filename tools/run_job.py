@@ -13,7 +13,7 @@ from pathlib import Path
 import sys
 import json
 
-from service.job_runner_stub import prepare_job
+from tools.service.job_runner_stub import prepare_job
 
 def main():
     # 1. Enforce strict CLI arguments

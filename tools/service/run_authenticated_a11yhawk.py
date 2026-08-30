@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_a11yhawk import run_a11yhawk
+from tools.service.tool_run_a11yhawk import run_a11yhawk
 
 
 def main() -> None:

@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_oobee import run_oobee
+from tools.service.tool_run_oobee import run_oobee
 
 
 def main() -> None:

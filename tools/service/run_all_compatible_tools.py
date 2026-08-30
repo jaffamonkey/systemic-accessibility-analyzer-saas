@@ -3,13 +3,13 @@ from pathlib import Path
 import sys
 import json
 
-from service.tool_run_axe_core import run_axe_core
-from service.tool_run_html_sniffer import run_html_sniffer
-from service.tool_run_lighthouse import run_lighthouse
-from service.tool_run_ibm import run_ibm
-from service.tool_run_uuv import run_uuv
-from service.tool_run_oobee import run_oobee
-from service.tool_run_speca11y import run_speca11y
+from tools.service.tool_run_axe_core import run_axe_core
+from tools.service.tool_run_html_sniffer import run_html_sniffer
+from tools.service.tool_run_lighthouse import run_lighthouse
+from tools.service.tool_run_ibm import run_ibm
+from tools.service.tool_run_uuv import run_uuv
+from tools.service.tool_run_oobee import run_oobee
+from tools.service.tool_run_speca11y import run_speca11y
 
 TOOLS = [
     ("axe-core", run_axe_core),

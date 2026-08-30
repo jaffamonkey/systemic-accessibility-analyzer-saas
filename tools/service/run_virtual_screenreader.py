@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from service.tool_run_virtual_screenreader import run_virtual_screenreader
+from tools.service.tool_run_virtual_screenreader import run_virtual_screenreader
 
 
 def main() -> None:

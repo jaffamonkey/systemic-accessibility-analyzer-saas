@@ -5,7 +5,7 @@ Parses report outputs from the SpecA11y execution engine into the standard
 Systemic Accessibility Analyzer schema.
 """
 
-from adapters.registry import register_adapter
+from analyzer.adapters.registry import register_adapter
 import re
 
 WCAG_LEVEL_MAP = {

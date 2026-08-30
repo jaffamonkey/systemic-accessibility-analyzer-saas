@@ -96,7 +96,7 @@ JOBS_BASE_DIR = Path(
 # Load all tool-specific JSON parsers
 load_adapters()
 
-from adapters.registry import ADAPTERS
+from analyzer.adapters.registry import ADAPTERS
 print("REGISTERED ADAPTER COUNT:", len(ADAPTERS))
 print("REGISTERED ADAPTERS:", [a.__name__ for _, a in ADAPTERS])
 print("REGISTERED DETECTORS:", [d.__name__ for d, _ in ADAPTERS])

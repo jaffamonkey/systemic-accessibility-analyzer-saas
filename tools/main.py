@@ -24,8 +24,8 @@ from tools.service.job_db import (
     list_jobs as db_list_jobs,
     get_existing_user_job,
 )
-from service.job_worker import run_job_in_background
-from service.celery_worker import process_job_task
+from tools.service.job_worker import run_job_in_background
+from tools.service.celery_worker import process_job_task
     
 
 AUTH_SERVICE_DIR = Path(__file__).resolve().parent

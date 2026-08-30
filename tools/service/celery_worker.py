@@ -1,7 +1,7 @@
 import os
 from celery import Celery
 from pathlib import Path
-from service.job_worker import run_job_in_background
+from tools.service.job_worker import run_job_in_background
 
 # Configure Redis as both the message broker and the result backend
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")

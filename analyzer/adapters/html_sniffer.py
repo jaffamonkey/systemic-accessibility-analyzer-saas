@@ -1,4 +1,4 @@
-from adapters.registry import register_adapter
+from analyzer.adapters.registry import register_adapter
 import html
 import re
 

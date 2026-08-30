@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_speca11y import run_speca11y
+from tools.service.tool_run_speca11y import run_speca11y
 
 
 def main() -> None:

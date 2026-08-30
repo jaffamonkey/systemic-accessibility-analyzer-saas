@@ -1,7 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 import sys
-from service.tool_run_pa11y_htmlcs import run_pa11y_htmlcs
+from tools.service.tool_run_pa11y_htmlcs import run_pa11y_htmlcs
 
 def main() -> None:
     if len(sys.argv) != 2:

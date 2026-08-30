@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from service.tool_run_contrast_checker import run_contrast_checker
+from tools.service.tool_run_contrast_checker import run_contrast_checker
 
 
 def main() -> None:

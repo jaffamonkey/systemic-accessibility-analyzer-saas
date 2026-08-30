@@ -12,7 +12,7 @@ import json
 
 from authentication.models import JobConfig, Credentials, SelectorHints
 from authentication.shared_login import run_shared_login
-from service.job_layout import create_job_dirs
+from tools.service.job_layout import create_job_dirs
 
 def load_job_config(path: Path) -> JobConfig:
     """Parses a raw JSON config file into a strongly-typed JobConfig object."""
