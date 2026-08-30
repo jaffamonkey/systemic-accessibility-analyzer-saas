@@ -16,15 +16,15 @@ from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.chart.label import DataLabelList
 from openpyxl.formatting.rule import ColorScaleRule
 
-from services.bi_fields import (
+from analyzer.services.bi_fields import (
     clean_page_name, 
     humanize_slug, 
     humanize_page_key, 
     severity_sort_value, 
     issue_scope_sort_value
 )
-from services.severity import normalize_severity
-from services.wcag_refs import enrich_wcag_rule, WCAG_SUCCESS_CRITERIA
+from analyzer.services.severity import normalize_severity
+from analyzer.services.wcag_refs import enrich_wcag_rule, WCAG_SUCCESS_CRITERIA
 
 # -------------------------
 # 🧹 DATA SANITIZATION

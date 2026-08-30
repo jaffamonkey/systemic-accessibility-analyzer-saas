@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 from analyzer.analyzer.component_config import COMPONENT_GROUPS
-from services.rule_aliases import (
+from analyzer.services.rule_aliases import (
     RULE_ALIAS_MAP,
     PROBLEM_TYPE_MAP,
     CANONICAL_RULES,
@@ -20,10 +20,10 @@ from analyzer.analyzer.component_detector import detect_design_system
 from analyzer.analyzer.component_learning import update_learning
 from analyzer.analyzer.utils import simplify_pattern
 from analyzer.analyzer.fingerprint import build_fingerprint
-from services.metrics_engine import suggest_component, suggest_component_from_context
-from services.severity import normalize_severity
-from services.deduplicate_engine import deduplicate_rows
-from services.bi_fields import (
+from analyzer.services.metrics_engine import suggest_component, suggest_component_from_context
+from analyzer.services.severity import normalize_severity
+from analyzer.services.deduplicate_engine import deduplicate_rows
+from analyzer.services.bi_fields import (
     clean_page_name,
     derive_page_group,
     canonical_page_key,

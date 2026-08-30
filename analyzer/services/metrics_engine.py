@@ -2,8 +2,8 @@ import re
 
 from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTERNS
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
-from services.wcag_refs import WCAG_SUCCESS_CRITERIA
-from services.bi_fields import get_tool_family, get_tool_engine
+from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA
+from analyzer.services.bi_fields import get_tool_family, get_tool_engine
 from analyzer.analyzer.component_learning import UNKNOWN_PATTERNS, LEARNING
 
 

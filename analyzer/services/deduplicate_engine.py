@@ -15,11 +15,11 @@ reports `.menu-item`), this engine uses a two-tier approach:
 import re
 from analyzer.analyzer.fingerprint import build_fingerprint
 from analyzer.analyzer.component_detector import detect_component
-from services.wcag_refs import WCAG_SUCCESS_CRITERIA
-from services.design_system import detect_design_system_issue
-from services.rule_formatter import format_rule_label
-from services.component_mapper import normalize_component
-from services.bi_fields import (
+from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA
+from analyzer.services.design_system import detect_design_system_issue
+from analyzer.services.rule_formatter import format_rule_label
+from analyzer.services.component_mapper import normalize_component
+from analyzer.services.bi_fields import (
     humanize_slug,
     humanize_page_key,
     infer_owner_team,

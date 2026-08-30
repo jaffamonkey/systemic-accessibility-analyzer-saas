@@ -1,7 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 import argparse
-from services.analysis_runner import build_analysis_outputs
+from analyzer.services.analysis_runner import build_analysis_outputs
 
 def _infer_job_id(reports_dir: Path) -> str:
     """Extracts job_id from the reports directory path."""

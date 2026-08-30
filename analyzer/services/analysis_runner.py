@@ -14,12 +14,12 @@ import json
 import shutil
 
 from adapters import load_adapters
-from services.report_loader import load_reports, inspect_report_inventory
-from services.processing_engine import process_rows
-from services.cluster_engine import build_clusters
-from services.metrics_engine import calculate_metrics, get_suggested_components
+from analyzer.services.report_loader import load_reports, inspect_report_inventory
+from analyzer.services.processing_engine import process_rows
+from analyzer.services.cluster_engine import build_clusters
+from analyzer.services.metrics_engine import calculate_metrics, get_suggested_components
 from analyzer.analyzer.component_detector import get_emerging_patterns
-from services.bi_fields import humanize_page_key
+from analyzer.services.bi_fields import humanize_page_key
 from analyzer.analyzer.component_learning import LEARNING, save_learning
 
 # Gracefully handle the Excel exporter in case openpyxl isn't installed

@@ -37,12 +37,12 @@ from analyzer.adapters import load_adapters
 from analyzer.analyzer.component_detector import get_emerging_patterns
 from analyzer.analyzer.component_learning import LEARNING, load_learning, save_learning
 from analyzer.exports.xlsx_exporter import export_xlsx
-from services.analysis_runner import build_analysis_outputs
-from services.bi_fields import humanize_page_key
-from services.cluster_engine import build_clusters
-from services.metrics_engine import calculate_metrics, get_suggested_components
-from services.processing_engine import process_rows
-from services.report_loader import load_reports, inspect_report_inventory
+from analyzer.services.analysis_runner import build_analysis_outputs
+from analyzer.services.bi_fields import humanize_page_key
+from analyzer.services.cluster_engine import build_clusters
+from analyzer.services.metrics_engine import calculate_metrics, get_suggested_components
+from analyzer.services.processing_engine import process_rows
+from analyzer.services.report_loader import load_reports, inspect_report_inventory
 from dotenv import load_dotenv
 from supabase import create_client, Client
 from fastapi.responses import RedirectResponse

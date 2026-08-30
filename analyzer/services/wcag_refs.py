@@ -8,7 +8,7 @@ official WCAG metadata.
 """
 
 import re
-from services.wcag_techniques import WCAG_TECHNIQUES
+from analyzer.services.wcag_techniques import WCAG_TECHNIQUES
 
 # The master taxonomy of WCAG Success Criteria
 WCAG_SUCCESS_CRITERIA = {

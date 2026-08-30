@@ -8,7 +8,7 @@ infer the correct WCAG ID when it is missing from the raw report.
 """
 
 import re
-from services.wcag_refs import RULE_WCAG_MAP, resolve_rule_wcag
+from analyzer.services.wcag_refs import RULE_WCAG_MAP, resolve_rule_wcag
 
 def extract_wcag_from_text(text: str | None) -> str | None:
     """Uses regex to scrape standard WCAG IDs (e.g., '1.4.3') directly from text."""
