@@ -317,7 +317,7 @@ def run_full_job(
         print("\n📈 Building Systemic Dashboard and Analytics...")
         analysis_cmd = [
             sys.executable,
-            "analyzer/run_job_analysis.py", # <--- ADD 'analyzer/' right here!
+            "-m", "analyzer.run_job_analysis",
             "--reports-dir",
             str(reports_dir),
             "--output-dir",
