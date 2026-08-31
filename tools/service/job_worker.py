@@ -75,7 +75,7 @@ def run_job_in_background(
                 file_options={"content-type": "application/json", "upsert": "true"}
             )
 
-        # 2. Loop through and upload the entire 'analysis' folder
+        # 2. Loop through and upload the entire 'analysis' folder (Dashboard & Static files)
         analysis_dir = auth_service_dir / "jobs" / job_id / "analysis"
         if analysis_dir.exists():
             for filepath in analysis_dir.rglob("*"):
@@ -84,6 +84,26 @@ def run_job_in_background(
                     cloud_path = f"{job_id}/{relative_path}"
                     
                     # 🚀 Automatically guess the correct content type (e.g., image/png, text/html)
+                    content_type, _ = mimetypes.guess_type(filepath)
+                    if not content_type:
+                        content_type = "application/octet-stream"
+                    
+                    with open(filepath, "rb") as f:
+                        supabase.storage.from_("reports").upload(
+                            file=f,
+                            path=cloud_path,
+                            file_options={"content-type": content_type, "upsert": "true"}
+                        )
+
+        # 3. Loop through and upload the entire 'reports' folder (Raw JSON Tool Data)
+        reports_dir = auth_service_dir / "jobs" / job_id / "reports"
+        if reports_dir.exists():
+            for filepath in reports_dir.rglob("*"):
+                if filepath.is_file():
+                    relative_path = filepath.relative_to(reports_dir)
+                    # Notice we add /reports/ into the cloud_path here!
+                    cloud_path = f"{job_id}/reports/{relative_path}"
+                    
                     content_type, _ = mimetypes.guess_type(filepath)
                     if not content_type:
                         content_type = "application/octet-stream"

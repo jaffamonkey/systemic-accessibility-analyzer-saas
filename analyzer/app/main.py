@@ -84,6 +84,7 @@ STATIC_DIR = BASE_DIR / "static"
 
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
+
 # Fallback directory if the environment variable is not set
 DEFAULT_LOCAL_JOBS_DIR = Path(
     "/Users/user/code/systemic-accessibility-analyzer/tools/jobs"
@@ -443,10 +444,10 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
 def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "contrast_report.html"
-    return _file_response(preview_path, f"No virtual screenreader page found for job {job_id}")
+    return _file_response(preview_path, f"No Color contrast page found for job {job_id}")
 
 @app.get("/jobs/{job_id}/colorblind_report.html")
-def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
+def colorblind_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "colorblind_report.html"
     return _file_response(preview_path, f"No colorblind report found for job {job_id}")
@@ -568,14 +569,14 @@ def login_page(request: Request):
         context={"request": request}
     )
 
-@app.get("/report/{public_id}", response_class=HTMLResponse)
-def public_report(request: Request, public_id: str):
-    # 1. Fetch job details from PostgreSQL using the public_id
-    # 2. Fetch the manifest JSON from the Supabase bucket
-    return templates.TemplateResponse(
-        request=request,
-        name="public_report.html",
-        context={"request": request, "report_data": fetched_data}
+# @app.get("/report/{public_id}", response_class=HTMLResponse)
+# def public_report(request: Request, public_id: str):
+#     # 1. Fetch job details from PostgreSQL using the public_id
+#     # 2. Fetch the manifest JSON from the Supabase bucket
+#     return templates.TemplateResponse(
+#         request=request,
+#         name="public_report.html",
+#         context={"request": request, "report_data": fetched_data}
     )
 
 # --- HELPER FUNCTION ---
@@ -679,3 +680,24 @@ async def start_new_job(request_data: dict):
     # 4. Trigger Playwright runner here using new_job_id...
     
     return {"status": "Job started successfully", "job_id": new_job_id}
+
+
+@app.get("/{job_id}/{file_path:path}")
+async def proxy_report_assets(job_id: str, file_path: str):
+    """
+    Proxies static assets (CSS, JS, images, etc.) from Supabase 
+    while keeping the URLs white-labeled under our domain.
+    """
+    try:
+        cloud_path = f"{job_id}/{file_path}"
+        file_data = supabase.storage.from_("reports").download(cloud_path)
+        
+        content_type, _ = mimetypes.guess_type(file_path)
+        if not content_type:
+            content_type = "application/octet-stream"
+            
+        return Response(content=file_data, media_type=content_type)
+        
+    except Exception as e:
+        print(f"Proxy Error for {cloud_path}: {e}")
+        return Response(content="Asset not found", status_code=404)
