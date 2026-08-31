@@ -29,12 +29,9 @@ from tools.service.celery_worker import process_job_task
     
 
 AUTH_SERVICE_DIR = Path(__file__).resolve().parent
-ANALYSIS_REPO_DIR = Path(
-    os.getenv(
-        "ANALYSIS_REPO_DIR",
-        "/Users/user/code/systemic-accessibility-analyzer/analyzer",
-    )
-).resolve()
+
+CURRENT_DIR = Path(__file__).resolve().parent
+ANALYSIS_REPO_DIR = CURRENT_DIR.parent / "analysis"
 
 app = FastAPI(title="Accessibility Service Starter")
 

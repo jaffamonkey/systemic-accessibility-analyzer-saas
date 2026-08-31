@@ -119,6 +119,10 @@ def run_job_in_background(
             error_message=None if not has_error else json.dumps(summary),
         )
     except Exception as exc:
+        print(f"❌ PIPELINE FATAL CRASH: {repr(exc)}") # <--- ADD THIS
+        import traceback
+        traceback.print_exc() # <--- ADD THIS TO SEE THE FULL TRACE
+        
         update_job(
             job_id,
             status="failed",
