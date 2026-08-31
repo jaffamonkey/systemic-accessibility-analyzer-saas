@@ -365,7 +365,8 @@ async def jobs_data_json():
 async def start_new_job(request_data: dict):
     user_id = request_data.get("user_id")
     if not user_id:
-        return {"error": "user_id is required to start a job"}
+        # This will trigger a 400 Bad Request, which your frontend will correctly catch!
+        raise HTTPException(status_code=400, detail="You must be logged in to run an audit.")
     
     existing_job = get_existing_user_job(user_id)
     if existing_job:
