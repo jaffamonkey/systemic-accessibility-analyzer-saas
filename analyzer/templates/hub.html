@@ -495,12 +495,6 @@
       }
     };
 
-    // Wipes the slate clean the moment the button is clicked, 
-    // before HTML5 validation even kicks in!
-    document.getElementById('submit_job').addEventListener('click', () => {
-      document.getElementById('formStatus').innerText = '';
-    });
-
     // 3. Handle Form Submission directly to FastAPI
     document.getElementById('jobForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -510,66 +504,70 @@
       const statusEl = document.getElementById('formStatus');
       const submitBtn = document.getElementById('submit_job');
 
-      // 1. Transform the textarea into a proper array
-      const targetUrlsStr = fd.get("target_urls")?.trim() || "";
-      const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
-
-      // Validation Rules
-      if (urlArray.length === 0) {
-        statusEl.innerText = "Error: Please enter at least one target URL.";
-        statusEl.style.color = "#991b1b";
-        return;
-      }
-
-      // Matches the Pydantic max_length=10 rule
-      if (urlArray.length > 10) {
-        statusEl.innerText = "Error: Maximum of 10 URLs allowed.";
-        statusEl.style.color = "#991b1b";
-        return;
-      }
-
-      const tools = Array.from(document.querySelectorAll('input[name="tools"]:checked')).map(el => el.value);
-      if (tools.length === 0) {
-        statusEl.innerText = "Error: Please select at least one analysis engine.";
-        statusEl.style.color = "#991b1b";
-        return;
-      }
-
-      // 2. Handle the nested authentication logic
-      const loginEntryUrl = fd.get("login_entry_url")?.trim() || null;
-      const username = fd.get("username")?.trim() || null;
-      const password = fd.get("password")?.trim() || null;
-
-      let credentials = null;
-      if (username && password) {
-        credentials = {
-          username: username,
-          password: password
-        };
-      }
-
-      // 3. Build the perfect Pydantic-matching payload
-      // WE MUST GRAB THE SESSION FIRST
-      const { data: { session } } = await supabaseClient.auth.getSession();
-
-      const payload = {
-        user_id: session ? session.user.id : null, // <-- THIS IS THE MISSING LINK
-        job_name: fd.get("job_name").trim(),
-        target_urls: urlArray,
-        target_wcag_level: fd.get("target_wcag_level"),
-        tools: tools,
-        login_entry_url: loginEntryUrl,
-        credentials: credentials
-      };
-
-      // Lock the UI
+      // 1. Lock the UI IMMEDIATELY to prevent duplicate submissions
       submitBtn.disabled = true;
       submitBtn.innerText = "Submitting to worker...";
       statusEl.innerText = "";
 
+      // 2. Local Validation: URLs
+      const targetUrlsStr = fd.get("target_urls")?.trim() || "";
+      const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
+
+      if (urlArray.length === 0) {
+        statusEl.innerText = "Error: Please enter at least one target URL.";
+        statusEl.style.color = "#991b1b";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Audit";
+        return;
+      }
+
+      if (urlArray.length > 10) {
+        statusEl.innerText = "Error: Maximum of 10 URLs allowed.";
+        statusEl.style.color = "#991b1b";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Audit";
+        return;
+      }
+
+      // 3. Local Validation: Tools
+      const tools = Array.from(document.querySelectorAll('input[name="tools"]:checked')).map(el => el.value);
+      if (tools.length === 0) {
+        statusEl.innerText = "Error: Please select at least one analysis engine.";
+        statusEl.style.color = "#991b1b";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Audit";
+        return;
+      }
+
       try {
-        // Make sure to use your actual backend URL here!
-        const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs", {
+        // 4. Retrieve Supabase Session safely while the button is already locked
+        const { data: { session } } = await supabaseClient.auth.getSession();
+
+        const loginEntryUrl = fd.get("login_entry_url")?.trim() || null;
+        const username = fd.get("username")?.trim() || null;
+        const password = fd.get("password")?.trim() || null;
+
+        let credentials = null;
+        if (username && password) {
+          credentials = {
+            username: username,
+            password: password
+          };
+        }
+
+        const payload = {
+          user_id: session ? session.user.id : null, 
+          job_name: fd.get("job_name").trim(),
+          target_urls: urlArray,
+          target_wcag_level: fd.get("target_wcag_level"),
+          tools: tools,
+          login_entry_url: loginEntryUrl,
+          credentials: credentials
+        };
+
+        // 5. Send payload to your backend 
+        // (Uses relative /jobs assuming the frontend is served from the same FastAPI backend)
+        const res = await fetch("/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
