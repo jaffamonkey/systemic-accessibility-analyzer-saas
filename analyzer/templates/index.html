@@ -93,27 +93,77 @@
             border-radius: 8px;
         }
 
-        /* Features Grid */
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
-            max-width: 1000px;
+        /* Panel Layout */
+        /* New Panel Layout (Light Theme) */
+        .panels-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            max-width: 1200px;
             margin: 0 auto 80px;
             padding: 0 20px;
         }
 
-        .feature-card {
-            background: var(--panel);
-            padding: 30px;
-            border-radius: 12px;
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .panel {
+                flex-direction: row;
+                align-items: stretch;
+                gap: 30px;
+            }
+            /* Reverses the layout for the second panel */
+            .panel:nth-child(even) {
+                flex-direction: row-reverse;
+            }
+        }
+
+        .panel-box, .panel-image-container {
+            flex: 1;
+            /* Using your existing CSS variables for a seamless match */
+            background-color: var(--panel); 
             border: 1px solid var(--border);
+            border-radius: 12px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
         }
 
-        .feature-card h3 {
-            color: var(--primary);
-            margin-top: 0;
+        .panel-box {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .panel-image-container {
+            padding: 2px; /* Small padding inside the container border */
+            display: flex;
+        }
+
+        .panel-image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px; /* Slightly smaller than the container to fit nicely */
+            object-fit: cover;
+        }
+
+        .panel-title {
+            color: var(--primary); /* Uses your existing blue */
+            font-size: 1.75rem;
+            margin: 0 0 20px 0;
+            line-height: 1.3;
+        }
+
+        .panel-text {
+            color: var(--text); /* Uses your existing dark grey text */
+            font-size: 1rem;
+            margin: 0 0 20px 0;
+            line-height: 1.6;
         }
     </style>
 </head>
@@ -135,23 +185,45 @@
         <a href="/login" class="hero-btn" id="heroAuthBtn">Start Your First Audit</a>
     </header>
 
-    <section class="features">
-        <div class="feature-card">
-            <h3>Multi-Engine Analysis</h3>
-            <p>Leverage Axe-Core, Pa11y, HTML CodeSniffer, and IBM Equal Access to build a consensus on your site's
-                accessibility barriers.</p>
+
+    <section class="panels-container">
+        
+        <!-- Panel 1 -->
+        <div class="panel">
+            <div class="panel-box">
+                <h3 class="panel-title">Multi-Engine Analysis</h3>
+                <p class="panel-text">Leverage Axe-Core, Pa11y, HTML CodeSniffer, and IBM Equal Access to build a consensus on your site's accessibility barriers.</p>
+            </div>
+            <div class="panel-image-container">
+                <img src="form.png" alt="Multi-Engine Analysis Illustration">
+            </div>
         </div>
-        <div class="feature-card">
-            <h3>Visual Issue Mapping</h3>
-            <p>Generate interactive Tab Maps, Color Vision Deficiency (CVD) reports, and Virtual Screenreader
-                simulations.</p>
+
+        <!-- Panel 2 -->
+        <div class="panel">
+            <div class="panel-box">
+                <h3 class="panel-title">Visual Issue Mapping</h3>
+                <p class="panel-text">Generate interactive Tab Maps, Color Vision Deficiency (CVD) reports, and Virtual Screenreader simulations.</p>
+            </div>
+            <div class="panel-image-container">
+                <img src="colorblind.png" alt="Visual Issue Mapping Illustration">
+            </div>
         </div>
-        <div class="feature-card">
-            <h3>Public & Private Dashboards</h3>
-            <p>Maintain internal workbooks for your development team.</p>
-            <p>There is a public list with job runs, but your job assets are only visible to you.</p>
+
+        <!-- Panel 3 -->
+        <div class="panel">
+            <div class="panel-box">
+                <h3 class="panel-title">Public & Private Dashboards</h3>
+                <p class="panel-text">Maintain internal workbooks for your development team.</p>
+                <p class="panel-text">There is a public list with job runs, but your job assets are only visible to you.</p>
+            </div>
+            <div class="panel-image-container">
+                <img src="dashboard.png" alt="Public & Private Dashboards Illustration">
+            </div>
         </div>
+
     </section>
+
     <script>
         const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
