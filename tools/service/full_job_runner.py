@@ -105,14 +105,14 @@ def _execute_single_tool(tool: str, module: str, job_id: str, auth_service_dir: 
     print(f"🔄 Launching {tool}...")
     
     try:
-        # 🔥 The 3600 second (30 minute) timeout prevents infinite hangs on longer runs
+        # 🔥 Lowered timeout to 5 minutes (300 seconds) to prevent frozen cloud workers
         result = _run_command(
             [sys.executable, "-m", module, f"jobs/{job_id}"],
             cwd=auth_service_dir,
-            timeout=3600
+            timeout=300
         )
     except subprocess.TimeoutExpired:
-        print(f"⏱️ ❌ {tool} timed out after 10 minutes and was forcefully terminated!")
+        print(f"⏱️ ❌ {tool} timed out after 5 minutes and was forcefully terminated!")
         return {
             "status": "error",
             "returncode": -1,
