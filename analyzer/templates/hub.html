@@ -567,7 +567,7 @@
 
         // 5. Send payload to your backend 
         // (Uses relative /jobs assuming the frontend is served from the same FastAPI backend)
-        const res = await fetch("/jobs/", {
+        const res = await fetch("/api/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
