@@ -361,7 +361,7 @@ async def jobs_view_html(request: Request):
 async def jobs_data_json():
     return {"jobs": get_recent_jobs_data()}
 
-@app.post("/api/jobs")
+@app.post("/jobs")
 async def start_new_job(request_data: dict):
     user_id = request_data.get("user_id")
     if not user_id:
