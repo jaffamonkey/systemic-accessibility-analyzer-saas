@@ -75,6 +75,21 @@ def run_job_in_background(
                 file_options={"content-type": "application/json", "upsert": "true"}
             )
 
+        # 1.5 Upload the Excel workbook
+        excel_path = auth_service_dir / "jobs" / job_id / "accessibility_analysis.xlsx"
+        if excel_path.exists():
+            print(f"☁️ Uploading {job_id} Excel Workbook to Supabase...")
+            with open(excel_path, "rb") as f:
+                supabase.storage.from_("reports").upload(
+                    file=f,
+                    path=f"{job_id}/accessibility_analysis.xlsx",
+                    file_options={
+                        # Explicitly set the Excel MIME type so browsers download it correctly
+                        "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
+                        "upsert": "true"
+                    }
+                )
+
         # 2. Loop through and upload the entire 'analysis' folder (Dashboard & Static files)
         analysis_dir = auth_service_dir / "jobs" / job_id / "analysis"
         if analysis_dir.exists():
