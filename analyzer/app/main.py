@@ -388,13 +388,13 @@ def delete_user_job(job_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/jobs/{job_id}/analysis-status")
+@app.get("/{job_id}/analysis-status")
 def analysis_status(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     status_path = resolved_analysis_dir / "analysis_status.json"
     return _json_file(status_path, f"No analysis_status.json found for job {job_id}")
 
-@app.get("/jobs/{job_id}/workbook")
+@app.get("/{job_id}/workbook")
 def workbook_for_job(job_id: str):
     # 1. Define where the file lives in the cloud bucket
     cloud_workbook_path = f"{job_id}/accessibility_analysis.xlsx"
@@ -424,36 +424,36 @@ def dashboard(request: Request):
 # 🖼️ STATIC ASSET ENDPOINTS
 # -------------------------
 
-@app.get("/jobs/{job_id}/data/{data_path:path}")
+@app.get("/{job_id}/data/{data_path:path}")
 def job_dashboard_data(job_id: str, data_path: str):
     # Fetch the underlying analysis.json data from the cloud
     return _cloud_response(job_id, f"data/{data_path}")
 
-@app.get("/jobs/{job_id}/reports/visual-preview/{asset_path:path}")
+@app.get("/{job_id}/reports/visual-preview/{asset_path:path}")
 def job_visual_preview_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     base = _resolve_base_dir(jobs_base_dir)
     asset_file = base / job_id / "reports" / "visual-preview" / asset_path
     return _file_response(asset_file, f"Visual preview asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/virtual-screenreader/{asset_path:path}")
+@app.get("/{job_id}/virtual-screenreader/{asset_path:path}")
 def job_virtual_screenreader_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "virtual-screenreader" / asset_path
     return _file_response(asset_file, f"Virtual screenreader asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/tab-map/{asset_path:path}")
+@app.get("/{job_id}/tab-map/{asset_path:path}")
 def job_tab_map_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "tab-map" / asset_path
     return _file_response(asset_file, f"Tab map asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/contrast/{asset_path:path}")
+@app.get("/{job_id}/contrast/{asset_path:path}")
 def job_contrast_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "contrast" / asset_path
     return _file_response(asset_file, f"Contrast asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/colorblind-checker/{asset_path:path}")
+@app.get("/{job_id}/colorblind-checker/{asset_path:path}")
 def job_colorblind_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "colorblind-checker" / asset_path
@@ -565,7 +565,7 @@ def get_recent_jobs_data():
         return []
 
 # --- 1. THE VISUAL WEBPAGE (For the Browser) ---
-@app.get("/jobslist", response_class=HTMLResponse)
+@app.get("/jobs-list", response_class=HTMLResponse)
 async def jobs_view_html(request: Request):
     recent_jobs = get_recent_jobs_data()
     return templates.TemplateResponse(
