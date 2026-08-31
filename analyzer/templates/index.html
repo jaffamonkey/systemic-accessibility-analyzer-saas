@@ -116,16 +116,18 @@
                 align-items: stretch;
                 gap: 30px;
             }
+
             /* Reverses the layout for the second panel */
             .panel:nth-child(even) {
                 flex-direction: row-reverse;
             }
         }
 
-        .panel-box, .panel-image-container {
+        .panel-box,
+        .panel-image-container {
             flex: 1;
             /* Using your existing CSS variables for a seamless match */
-            background-color: var(--panel); 
+            background-color: var(--panel);
             border: 1px solid var(--border);
             border-radius: 12px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -137,30 +139,34 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            text-align: center;
+            text-align: left;
         }
 
         .panel-image-container {
-            padding: 2px; /* Small padding inside the container border */
+            padding: 2px;
+            /* Small padding inside the container border */
             display: flex;
         }
 
         .panel-image-container img {
             width: 100%;
             height: auto;
-            border-radius: 10px; /* Slightly smaller than the container to fit nicely */
+            border-radius: 10px;
+            /* Slightly smaller than the container to fit nicely */
             object-fit: cover;
         }
 
         .panel-title {
-            color: var(--primary); /* Uses your existing blue */
+            color: var(--primary);
+            /* Uses your existing blue */
             font-size: 1.75rem;
             margin: 0 0 20px 0;
             line-height: 1.3;
         }
 
         .panel-text {
-            color: var(--text); /* Uses your existing dark grey text */
+            color: var(--text);
+            /* Uses your existing dark grey text */
             font-size: 1rem;
             margin: 0 0 20px 0;
             line-height: 1.6;
@@ -179,7 +185,7 @@
     </nav>
 
     <header class="hero">
-        <h1>Automated Systemic Accessibility Auditing.</h1>
+        <h1>Systemic Accessibility Analyzer.</h1>
         <p>Run comprehensive WCAG compliance scans, generate interactive component heatmaps, and tackle your
             accessibility debt across multiple analysis engines simultaneously.</p>
         <a href="/login" class="hero-btn" id="heroAuthBtn">Start Your First Audit</a>
@@ -187,12 +193,15 @@
 
 
     <section class="panels-container">
-        
+
         <!-- Panel 1 -->
         <div class="panel">
             <div class="panel-box">
                 <h3 class="panel-title">Multi-Engine Analysis</h3>
-                <p class="panel-text">Leverage Axe-Core, Pa11y, HTML CodeSniffer, and IBM Equal Access to build a consensus on your site's accessibility barriers.</p>
+                <p class="panel-text">Process reports from multiple accessibility tools—including axe-core, IBM
+                    Accessibility Checker, Pa11y, and HTMLCS—into a single, unified analysis model.</p>
+                <p class="panel-text">Smart deduplication blends overlapping results and filters noise, helping you
+                    build a clear consensus on your site's barriers while preserving vital manual-review flags.</p>
             </div>
             <div class="panel-image-container">
                 <img src="form.png" alt="Multi-Engine Analysis Illustration">
@@ -203,7 +212,11 @@
         <div class="panel">
             <div class="panel-box">
                 <h3 class="panel-title">Visual Issue Mapping</h3>
-                <p class="panel-text">Generate interactive Tab Maps, Color Vision Deficiency (CVD) reports, and Virtual Screenreader simulations.</p>
+                <p class="panel-text">Go beyond the raw data with visual "extras" that bring accessibility barriers to
+                    life.</p>
+                <p class="panel-text">By default, every single job run automatically generates interactive tab-mappers
+                    to track keyboard journeys, color contrast and colorblind viewers to evaluate visual accessibility,
+                    and virtual screenreader simulations to experience the interface exactly as your users do.</p>
             </div>
             <div class="panel-image-container">
                 <img src="colorblind.png" alt="Visual Issue Mapping Illustration">
@@ -213,9 +226,12 @@
         <!-- Panel 3 -->
         <div class="panel">
             <div class="panel-box">
-                <h3 class="panel-title">Public & Private Dashboards</h3>
-                <p class="panel-text">Maintain internal workbooks for your development team.</p>
-                <p class="panel-text">There is a public list with job runs, but your job assets are only visible to you.</p>
+                <h3 class="panel-title">Private Dashboards</h3>
+                <p class="panel-text">Generate dual outputs tailored for both triage and technical handoffs. Maintain
+                    private internal workbooks and interactive dashboards for your development team, providing enriched,
+                    BI-ready data and actionable developer shortlists.</p>
+
+                <p class="panel-text">While there is a public list of job runs, there are no links to account dashboards. It is informational-only.</p>
             </div>
             <div class="panel-image-container">
                 <img src="dashboard.png" alt="Public & Private Dashboards Illustration">
