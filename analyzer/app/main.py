@@ -388,18 +388,13 @@ def delete_user_job(job_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/{job_id}/analysis-status")
+@app.get("/jobs/{job_id}/analysis-status")
 def analysis_status(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     status_path = resolved_analysis_dir / "analysis_status.json"
     return _json_file(status_path, f"No analysis_status.json found for job {job_id}")
 
-@app.get("/{job_id}/dashboard")
-def dashboard_for_job(job_id: str):
-    # Fetch the main dashboard HTML directly from the cloud
-    return _cloud_response(job_id, "dashboard.html")
-
-@app.get("/{job_id}/workbook")
+@app.get("/jobs/{job_id}/workbook")
 def workbook_for_job(job_id: str):
     # 1. Define where the file lives in the cloud bucket
     cloud_workbook_path = f"{job_id}/accessibility_analysis.xlsx"
@@ -416,42 +411,6 @@ def workbook_for_job(job_id: str):
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Workbook not found in cloud for job {job_id}")
 
-@app.get("/{job_id}/analysis-data")
-def analysis_data_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    data_path = resolved_analysis_dir / "data" / "analysis.json"
-    return _json_file(data_path, f"No analysis data found for job {job_id}")
-
-@app.get("/{job_id}/site_preview.html")
-def site_preview_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "site_preview.html"
-    return _file_response(preview_path, f"No site preview found for job {job_id}")
-
-@app.get("/{job_id}/virtual_screenreader.html")
-def virtual_screenreader_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "virtual_screenreader.html"
-    return _file_response(preview_path, f"No virtual screenreader page found for job {job_id}")
-
-@app.get("/{job_id}/tab_map.html")
-def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "tab_map.html"
-    return _file_response(preview_path, f"No tab map page found for job {job_id}")
-
-@app.get("/{job_id}/contrast_report.html")
-def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "contrast_report.html"
-    return _file_response(preview_path, f"No Color contrast page found for job {job_id}")
-
-@app.get("/{job_id}/colorblind_report.html")
-def colorblind_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "colorblind_report.html"
-    return _file_response(preview_path, f"No colorblind report found for job {job_id}")
-
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
     """Serves the generic live dashboard template."""
@@ -465,42 +424,36 @@ def dashboard(request: Request):
 # 🖼️ STATIC ASSET ENDPOINTS
 # -------------------------
 
-@app.get("/{job_id}/static/{asset_path:path}")
-def job_dashboard_static(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    asset_file = resolved_analysis_dir / "static" / asset_path
-    return _file_response(asset_file, f"Static asset not found for job {job_id}: {asset_path}")
-
-@app.get("/{job_id}/data/{data_path:path}")
+@app.get("/jobs/{job_id}/data/{data_path:path}")
 def job_dashboard_data(job_id: str, data_path: str):
     # Fetch the underlying analysis.json data from the cloud
     return _cloud_response(job_id, f"data/{data_path}")
 
-@app.get("/{job_id}/reports/visual-preview/{asset_path:path}")
+@app.get("/jobs/{job_id}/reports/visual-preview/{asset_path:path}")
 def job_visual_preview_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     base = _resolve_base_dir(jobs_base_dir)
     asset_file = base / job_id / "reports" / "visual-preview" / asset_path
     return _file_response(asset_file, f"Visual preview asset not found for job {job_id}: {asset_path}")
 
-@app.get("/{job_id}/virtual-screenreader/{asset_path:path}")
+@app.get("/jobs/{job_id}/virtual-screenreader/{asset_path:path}")
 def job_virtual_screenreader_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "virtual-screenreader" / asset_path
     return _file_response(asset_file, f"Virtual screenreader asset not found for job {job_id}: {asset_path}")
 
-@app.get("/{job_id}/tab-map/{asset_path:path}")
+@app.get("/jobs/{job_id}/tab-map/{asset_path:path}")
 def job_tab_map_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "tab-map" / asset_path
     return _file_response(asset_file, f"Tab map asset not found for job {job_id}: {asset_path}")
 
-@app.get("/{job_id}/contrast/{asset_path:path}")
+@app.get("/jobs/{job_id}/contrast/{asset_path:path}")
 def job_contrast_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "contrast" / asset_path
     return _file_response(asset_file, f"Contrast asset not found for job {job_id}: {asset_path}")
 
-@app.get("/{job_id}/colorblind-checker/{asset_path:path}")
+@app.get("/jobs/{job_id}/colorblind-checker/{asset_path:path}")
 def job_colorblind_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "colorblind-checker" / asset_path
