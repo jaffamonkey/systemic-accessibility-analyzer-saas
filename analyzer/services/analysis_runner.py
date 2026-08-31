@@ -24,7 +24,7 @@ from analyzer.analyzer.component_learning import LEARNING, save_learning
 
 # Gracefully handle the Excel exporter in case openpyxl isn't installed
 try:
-    from exports.xlsx_exporter import export_xlsx
+    from analyzer.exports.xlsx_exporter import export_xlsx
 except Exception as e:
     print(f"⚠️ EXCEL IMPORT FAILED: {repr(e)}")
     export_xlsx = None
