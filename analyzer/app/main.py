@@ -321,13 +321,21 @@ def login_page(request: Request):
 # -------------------------
 
 def get_recent_jobs_data():
+    """Fetches and formats jobs from Supabase so we don't repeat code."""
     try:
-        response = supabase.table("jobs").select("id, public_slug, created_at, status").order("created_at", desc=True).limit(50).execute()
+        # Added .eq("status", "completed") to filter out failures and test junk
+        # And lowered the limit to 20 for a cleaner UI
+        response = supabase.table("jobs").select(
+            "id, public_slug, created_at, status"
+        ).eq("status", "completed").order("created_at", desc=True).limit(20).execute()
+        
         recent_jobs = response.data or []
+        
         for job in recent_jobs:
             job["name"] = job.get("id", "Unknown Job")
             job["slug"] = job.get("public_slug", "")
             job["status"] = job.get("status", "queued")
+            
             raw_date = job.get("created_at")
             if raw_date:
                 try:
@@ -337,7 +345,9 @@ def get_recent_jobs_data():
                     job["started_at"] = raw_date 
             else:
                 job["started_at"] = "Unknown"
+                
             job["completed_at"] = ""
+            
         return recent_jobs
     except Exception as e:
         print(f"Error fetching public jobs: {e}")
