@@ -388,18 +388,18 @@ def delete_user_job(job_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/jobs/{job_id}/analysis-status")
+@app.get("/{job_id}/analysis-status")
 def analysis_status(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     status_path = resolved_analysis_dir / "analysis_status.json"
     return _json_file(status_path, f"No analysis_status.json found for job {job_id}")
 
-@app.get("/jobs/{job_id}/dashboard")
+@app.get("/{job_id}/dashboard")
 def dashboard_for_job(job_id: str):
     # Fetch the main dashboard HTML directly from the cloud
     return _cloud_response(job_id, "dashboard.html")
 
-@app.get("/jobs/{job_id}/workbook")
+@app.get("/{job_id}/workbook")
 def workbook_for_job(job_id: str):
     # 1. Define where the file lives in the cloud bucket
     cloud_workbook_path = f"{job_id}/accessibility_analysis.xlsx"
@@ -416,37 +416,37 @@ def workbook_for_job(job_id: str):
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Workbook not found in cloud for job {job_id}")
 
-@app.get("/jobs/{job_id}/analysis-data")
+@app.get("/{job_id}/analysis-data")
 def analysis_data_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     data_path = resolved_analysis_dir / "data" / "analysis.json"
     return _json_file(data_path, f"No analysis data found for job {job_id}")
 
-@app.get("/jobs/{job_id}/site_preview.html")
+@app.get("/{job_id}/site_preview.html")
 def site_preview_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "site_preview.html"
     return _file_response(preview_path, f"No site preview found for job {job_id}")
 
-@app.get("/jobs/{job_id}/virtual_screenreader.html")
+@app.get("/{job_id}/virtual_screenreader.html")
 def virtual_screenreader_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "virtual_screenreader.html"
     return _file_response(preview_path, f"No virtual screenreader page found for job {job_id}")
 
-@app.get("/jobs/{job_id}/tab_map.html")
+@app.get("/{job_id}/tab_map.html")
 def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "tab_map.html"
     return _file_response(preview_path, f"No tab map page found for job {job_id}")
 
-@app.get("/jobs/{job_id}/contrast_report.html")
+@app.get("/{job_id}/contrast_report.html")
 def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "contrast_report.html"
     return _file_response(preview_path, f"No Color contrast page found for job {job_id}")
 
-@app.get("/jobs/{job_id}/colorblind_report.html")
+@app.get("/{job_id}/colorblind_report.html")
 def colorblind_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "colorblind_report.html"
@@ -465,42 +465,42 @@ def dashboard(request: Request):
 # 🖼️ STATIC ASSET ENDPOINTS
 # -------------------------
 
-@app.get("/jobs/{job_id}/static/{asset_path:path}")
+@app.get("/{job_id}/static/{asset_path:path}")
 def job_dashboard_static(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "static" / asset_path
     return _file_response(asset_file, f"Static asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/data/{data_path:path}")
+@app.get("/{job_id}/data/{data_path:path}")
 def job_dashboard_data(job_id: str, data_path: str):
     # Fetch the underlying analysis.json data from the cloud
     return _cloud_response(job_id, f"data/{data_path}")
 
-@app.get("/jobs/{job_id}/reports/visual-preview/{asset_path:path}")
+@app.get("/{job_id}/reports/visual-preview/{asset_path:path}")
 def job_visual_preview_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     base = _resolve_base_dir(jobs_base_dir)
     asset_file = base / job_id / "reports" / "visual-preview" / asset_path
     return _file_response(asset_file, f"Visual preview asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/virtual-screenreader/{asset_path:path}")
+@app.get("/{job_id}/virtual-screenreader/{asset_path:path}")
 def job_virtual_screenreader_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "virtual-screenreader" / asset_path
     return _file_response(asset_file, f"Virtual screenreader asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/tab-map/{asset_path:path}")
+@app.get("/{job_id}/tab-map/{asset_path:path}")
 def job_tab_map_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "tab-map" / asset_path
     return _file_response(asset_file, f"Tab map asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/contrast/{asset_path:path}")
+@app.get("/{job_id}/contrast/{asset_path:path}")
 def job_contrast_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "contrast" / asset_path
     return _file_response(asset_file, f"Contrast asset not found for job {job_id}: {asset_path}")
 
-@app.get("/jobs/{job_id}/colorblind-checker/{asset_path:path}")
+@app.get("/{job_id}/colorblind-checker/{asset_path:path}")
 def job_colorblind_assets(job_id: str, asset_path: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     asset_file = resolved_analysis_dir / "colorblind-checker" / asset_path
@@ -681,23 +681,27 @@ async def start_new_job(request_data: dict):
     
     return {"status": "Job started successfully", "job_id": new_job_id}
 
-
 @app.get("/{job_id}/{file_path:path}")
-async def proxy_report_assets(job_id: str, file_path: str):
-    """
-    Proxies static assets (CSS, JS, images, etc.) from Supabase 
-    while keeping the URLs white-labeled under our domain.
-    """
-    try:
-        cloud_path = f"{job_id}/{file_path}"
-        file_data = supabase.storage.from_("reports").download(cloud_path)
+def proxy_root_assets(job_id: str, file_path: str):
+    """Catches requests like /job_id/static/styles.css and proxies them from Supabase"""
+    return _cloud_response(job_id, file_path)
+
+# @app.get("/{job_id}/{file_path:path}")
+# async def proxy_report_assets(job_id: str, file_path: str):
+#     """
+#     Proxies static assets (CSS, JS, images, etc.) from Supabase 
+#     while keeping the URLs white-labeled under our domain.
+#     """
+#     try:
+#         cloud_path = f"{job_id}/{file_path}"
+#         file_data = supabase.storage.from_("reports").download(cloud_path)
         
-        content_type, _ = mimetypes.guess_type(file_path)
-        if not content_type:
-            content_type = "application/octet-stream"
+#         content_type, _ = mimetypes.guess_type(file_path)
+#         if not content_type:
+#             content_type = "application/octet-stream"
             
-        return Response(content=file_data, media_type=content_type)
+#         return Response(content=file_data, media_type=content_type)
         
-    except Exception as e:
-        print(f"Proxy Error for {cloud_path}: {e}")
-        return Response(content="Asset not found", status_code=404)
+#     except Exception as e:
+#         print(f"Proxy Error for {cloud_path}: {e}")
+#         return Response(content="Asset not found", status_code=404)
