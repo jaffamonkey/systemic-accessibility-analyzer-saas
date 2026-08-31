@@ -578,8 +578,9 @@ def public_report(request: Request, public_id: str):
         context={"request": request, "report_data": fetched_data}
     )
 
-@app.get("/jobs-list")
-async def jobs_view():
+# --- HELPER FUNCTION ---
+def get_recent_jobs_data():
+    """Fetches and formats jobs from Supabase so we don't repeat code."""
     try:
         response = supabase.table("jobs").select(
             "id, public_slug, created_at, status"
@@ -592,7 +593,6 @@ async def jobs_view():
             job["slug"] = job.get("public_slug", "")
             job["status"] = job.get("status", "queued")
             
-            # Bulletproof Date Parsing
             raw_date = job.get("created_at")
             if raw_date:
                 try:
@@ -605,12 +605,29 @@ async def jobs_view():
                 
             job["completed_at"] = ""
             
-        # 2. Return pure JSON that perfectly matches data.jobs in your JS
-        return {"jobs": recent_jobs}
-            
+        return recent_jobs
     except Exception as e:
         print(f"Error fetching public jobs: {e}")
-        return {"jobs": []}
+        return []
+
+# --- 1. THE VISUAL WEBPAGE (For the Browser) ---
+@app.get("/jobslist", response_class=HTMLResponse)
+async def jobs_view_html(request: Request):
+    recent_jobs = get_recent_jobs_data()
+    return templates.TemplateResponse(
+        request=request,
+        name="jobs_list.html",
+        context={
+            "request": request, 
+            "jobs": recent_jobs
+        }
+    )
+
+# --- 2. THE JSON DATA API (For your JavaScript fetch command) ---
+@app.get("/jobs-list")
+async def jobs_data_json():
+    recent_jobs = get_recent_jobs_data()
+    return {"jobs": recent_jobs}
 
 @app.post("/api/jobs")
 async def start_new_job(request_data: dict):
