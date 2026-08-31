@@ -423,3 +423,15 @@ def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
 def proxy_root_assets(job_id: str, file_path: str):
     """Catches assets requested directly at the root."""
     return _cloud_response(job_id, file_path)
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    """Intercepts the browser's automatic favicon request."""
+    # If you put the favicon in your static folder, serve it:
+    favicon_path = STATIC_DIR / "favicon.ico"
+    if favicon_path.exists():
+        return FileResponse(favicon_path)
+    
+    # If the file isn't there, send a "204 No Content" status.
+    # This safely tells the browser "I don't have one, stop asking" without throwing errors.
+    return Response(status_code=204)
