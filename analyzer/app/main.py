@@ -425,7 +425,19 @@ def colorblind_report_for_job(job_id: str, jobs_base_dir: str | None = None, ana
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "colorblind_report.html"
     return _file_response(preview_path, f"No colorblind report found for job {job_id}")
-    
+
+@app.get("/{job_id}/virtual_screenreader.html")
+def virtual_screenreader_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
+    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
+    preview_path = resolved_analysis_dir / "virtual_screenreader.html"
+    return _file_response(preview_path, f"No virtual screenreader page found for job {job_id}")
+
+@app.get("/{job_id}/tab_map.html")
+def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
+    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
+    preview_path = resolved_analysis_dir / "tab_map.html"
+    return _file_response(preview_path, f"No tab map found for job {job_id}")
+
 @app.get("/jobs/{job_id}/{file_path:path}")
 def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
     """Catches assets requested with the /jobs/ prefix."""
