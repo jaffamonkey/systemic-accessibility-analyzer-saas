@@ -29,7 +29,7 @@ from tools.service.celery_worker import process_job_task
     
 
 AUTH_SERVICE_DIR = Path(__file__).resolve().parent
-ANALYSIS_REPO_DIR = "/app/analyzer"
+ANALYSIS_REPO_DIR = "/app"
 
 app = FastAPI(title="Accessibility Service Starter")
 
@@ -588,16 +588,16 @@ def home():
               <p>Technical paths and analysis directories are managed automatically by the service.</p>
 
               <div class="tools">
-                <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk" checked /> a11yhawk</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="axe-core" checked /> axe-core</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer" checked /> html-sniffer</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="oobee" checked /> oobee</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse" checked /> lighthouse</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="ibm" checked /> ibm</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="uuv" checked /> uuv</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="alfa" checked /> alfa</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="speca11y" checked /> speca11y</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="pa11y" checked /> pa11y</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk" />a11yhawk</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="axe-core" />axe-core</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer" />html-sniffer</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="oobee" />oobee</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse" />lighthouse</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="ibm" />ibm</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="uuv" />uuv</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="alfa" />alfa</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="speca11y" />speca11y</label>
+                <label class="tool-item"><input type="checkbox" name="tools" value="pa11y" />pa11y</label>
                 <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker" /> nu html checker</label>
                 <label class="tool-item"><input type="checkbox" name="tools" value="axe-scan" /> axe-scan</label>
               </div>
