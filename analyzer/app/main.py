@@ -577,7 +577,7 @@ def login_page(request: Request):
 #         request=request,
 #         name="public_report.html",
 #         context={"request": request, "report_data": fetched_data}
-    )
+#     )
 
 # --- HELPER FUNCTION ---
 def get_recent_jobs_data():
