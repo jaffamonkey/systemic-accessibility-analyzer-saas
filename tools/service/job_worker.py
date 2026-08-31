@@ -76,7 +76,7 @@ def run_job_in_background(
             )
 
         # 1.5 Upload the Excel workbook
-        excel_path = auth_service_dir / "jobs" / job_id / "accessibility_analysis.xlsx"
+        excel_path = auth_service_dir / "jobs" / job_id / "analysis" / "accessibility_analysis.xlsx"
         if excel_path.exists():
             print(f"☁️ Uploading {job_id} Excel Workbook to Supabase...")
             with open(excel_path, "rb") as f:
