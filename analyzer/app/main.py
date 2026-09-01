@@ -364,6 +364,7 @@ async def jobs_data_json():
 # Add this near your other imports at the top of main.py!
 # from your_celery_worker_file import run_accessibility_scan 
 
+
 @app.post("/api/jobs")
 async def start_new_job(request_data: dict):
     user_id = request_data.get("user_id")
@@ -378,7 +379,7 @@ async def start_new_job(request_data: dict):
     
     current_time = datetime.now(timezone.utc)
     
-    # Correctly mapping the keys from hub.html
+    # Safely mapping the exact keys sent by hub.html
     target_site = request_data.get("job_name", "audit") 
     urls = request_data.get("target_urls", [])
     tools = request_data.get("tools", [])
@@ -401,7 +402,15 @@ async def start_new_job(request_data: dict):
         "workbook_url": f"/workbook/{new_job_id}",
     })
     
-    # Letting Supabase handle the worker trigger natively!
+    # BREAK THE CIRCULAR DEPENDENCY: Import inside the function scope
+    try:
+        from tools.service.celery_worker import run_accessibility_scan
+        run_accessibility_scan.delay(new_job_id)
+    except ImportError:
+        # Fallback: Trigger the worker purely by string name
+        from tools.service.celery_worker import celery_app
+        celery_app.send_task("run_accessibility_scan", args=[new_job_id])
+    
     return {"status": "Job started successfully", "job_id": new_job_id}
     
 # -------------------------------------------------------------
