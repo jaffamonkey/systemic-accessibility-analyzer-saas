@@ -556,12 +556,13 @@
         }
 
         const payload = {
-          user_id: session ? session.user.id : null, 
-          job_name: fd.get("job_name").trim(),
-          target_urls: urlArray,
+          user_id: session ? session.user.id : null,
+          target_site_name: fd.get("job_name").trim(),
+          urls: urlArray,
+          login_url: loginEntryUrl,
+
           target_wcag_level: fd.get("target_wcag_level"),
           tools: tools,
-          login_entry_url: loginEntryUrl,
           credentials: credentials
         };
 

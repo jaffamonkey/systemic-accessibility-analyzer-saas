@@ -378,13 +378,7 @@ async def start_new_job(request_data: dict):
         delete_job_record(old_job_id)
     
     current_time = datetime.now(timezone.utc)
-    
-    # Safely mapping the exact keys sent by hub.html
-    target_site = request_data.get("job_name", "audit") 
-    urls = request_data.get("target_urls", [])
-    tools = request_data.get("tools", [])
-    login_url = request_data.get("login_entry_url")
-    
+    target_site = request_data.get("target_site_name", "audit") 
     new_job_id = f"{target_site}-{current_time.strftime('%Y%m%d-%H%M%S')}"
     new_slug = secrets.token_urlsafe(12).replace('-', '').replace('_', '')[:16]
 
@@ -395,21 +389,12 @@ async def start_new_job(request_data: dict):
         "created_at": current_time.isoformat(),
         "updated_at": current_time.isoformat(),
         "status": "queued",
-        "urls": urls,
-        "tools": tools,
-        "login_url": login_url,
+        "urls": request_data.get("urls", []),
+        "tools": request_data.get("tools", []),
+        "login_url": request_data.get("login_url"),
         "dashboard_url": f"/dashboard/{new_job_id}",
         "workbook_url": f"/workbook/{new_job_id}",
     })
-    
-    # BREAK THE CIRCULAR DEPENDENCY: Import inside the function scope
-    try:
-        from tools.service.celery_worker import run_accessibility_scan
-        run_accessibility_scan.delay(new_job_id)
-    except ImportError:
-        # Fallback: Trigger the worker purely by string name
-        from tools.service.celery_worker import celery_app
-        celery_app.send_task("run_accessibility_scan", args=[new_job_id])
     
     return {"status": "Job started successfully", "job_id": new_job_id}
     
