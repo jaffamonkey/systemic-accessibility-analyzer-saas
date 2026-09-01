@@ -316,6 +316,11 @@ def dashboard_charts_and_metrics_guide():
 def roadmap_guide():
     return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
 
+@app.get("/component_learning_inspector.html")
+def component_learning():
+    return FileResponse(TEMPLATES_DIR / "component_learning_inspector.html")
+
+
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
