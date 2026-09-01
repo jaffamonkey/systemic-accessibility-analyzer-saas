@@ -24,8 +24,9 @@ from analyzer.analyzer.component_learning import LEARNING, save_learning
 
 # Gracefully handle the Excel exporter in case openpyxl isn't installed
 try:
-    from exports.xlsx_exporter import export_xlsx
-except ImportError:
+    from analyzer.exports.xlsx_exporter import export_xlsx
+except Exception as e:
+    print(f"⚠️ EXCEL IMPORT FAILED: {repr(e)}")
     export_xlsx = None
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -235,6 +236,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path) -> dict:
     workbook_path = output_dir / "accessibility_analysis.xlsx"
     if 'export_xlsx' in globals() and export_xlsx: 
         export_xlsx(rows, clusters, metrics, workbook_path)
+        
 
     # --- 6. Deploy Static Dashboard & Assets ---
     dashboard_template_dir = ROOT / "templates"
