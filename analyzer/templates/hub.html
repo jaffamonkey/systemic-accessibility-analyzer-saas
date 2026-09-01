@@ -502,8 +502,17 @@
     });
 
     // 3. Handle Form Submission directly to FastAPI
+
+    let isSubmitting = false; // 🔴 THE IRONCLAD LOCK
+
     document.getElementById('jobForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      // If already running, silently kill the extra click before it does anything
+      if (isSubmitting) return;
+
+      // Lock the gate!
+      isSubmitting = true;
 
       const form = e.target;
       const fd = new FormData(form);
@@ -524,6 +533,7 @@
         statusEl.style.color = "#991b1b";
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
+        isSubmitting = false; // 🔓 UNLOCK
         return;
       }
 
@@ -533,6 +543,7 @@
         statusEl.style.color = "#991b1b";
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
+        isSubmitting = false; // 🔓 UNLOCK
         return;
       }
 
@@ -542,6 +553,7 @@
         statusEl.style.color = "#991b1b";
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
+        isSubmitting = false; // 🔓 UNLOCK
         return;
       }
 
@@ -559,11 +571,10 @@
       }
 
       // 3. Build the perfect Pydantic-matching payload
-      // WE MUST GRAB THE SESSION FIRST
       const { data: { session } } = await supabaseClient.auth.getSession();
 
       const payload = {
-        user_id: session ? session.user.id : null, // <-- THIS IS THE MISSING LINK
+        user_id: session ? session.user.id : null,
         job_name: fd.get("job_name").trim(),
         target_urls: urlArray,
         target_wcag_level: fd.get("target_wcag_level"),
@@ -572,13 +583,11 @@
         credentials: credentials
       };
 
-      // Lock the UI
-      submitBtn.disabled = true;
+      // Lock the UI text
       submitBtn.innerText = "Submitting to worker...";
       statusEl.innerText = "";
 
       try {
-        // Make sure to use your actual backend URL here!
         const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -598,18 +607,20 @@
         // Instantly refresh the table to show the new job!
         loadRecentJobs();
 
-        // 🟢 ADD THESE TWO LINES TO WAKE THE BUTTON BACK UP:
+        // 🟢 WAKE THE BUTTON BACK UP
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
+        isSubmitting = false; // 🔓 UNLOCK
 
       } catch (err) {
         statusEl.innerText = String(err);
         statusEl.style.color = "#991b1b";
-        
+
         // ONLY RE-ENABLE ON ERROR
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
-      } 
+        isSubmitting = false; // 🔓 UNLOCK
+      }
     });
 
     // 4. Check Authentication Status
