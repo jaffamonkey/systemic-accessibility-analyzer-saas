@@ -321,6 +321,10 @@ def roadmap_guide():
 def component_learning():
     return FileResponse(TEMPLATES_DIR / "component_learning_inspector.html")
 
+@app.get("/component_learning_editor.html")
+def component_learning_editor():
+    return FileResponse(TEMPLATES_DIR / "component_learning_editor.html")
+
 @app.get("/component_learning.json")
 def component_learning():
     return FileResponse(DATA_DIR / "component_learning.json")

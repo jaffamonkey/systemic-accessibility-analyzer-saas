@@ -245,7 +245,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path) -> dict:
     
     _copy_tree(dashboard_template_dir, output_dir)
     _copy_tree(static_templates_dir, output_dir / "static")
-    _copy_tree(data_dir, output_dir)
+    # _copy_tree(data_dir, output_dir)
 
     # Sweep for any remaining .html guide/documentation files in the templates root
     for html_file in dashboard_template_dir.glob("*.html"):
