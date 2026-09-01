@@ -344,6 +344,20 @@ WCAG_RULE_MAP = {
     "video-caption": "1.2.2",
     "video_caption": "1.2.2",
     "caption_track_exists": "1.2.2",
+
+    # --- Alfa Scanner Rules ---
+    "sia-r4": "3.1.1",
+    "sia-r47": "1.4.4",
+    "sia-r75": "Best Practice",
+    "sia-r77": "1.3.1",
+    "sia-r79": "4.1.2",
+
+    # --- IBM Equal Access Rules ---
+    "fail_no_text_alternative": "1.1.1",
+
+    # --- A11yHawk Descriptive Rules ---
+    "`<object>` elements do not have alternate text": "1.1.1",
+    "`[user-scalable=\"no\"]` is used in the `<meta name=\"viewport\">` element or the `[maximum-scale]` attribute is less than 5.": "1.4.4",
 }
 
 def format_rule_label(rule_id: str) -> str:
