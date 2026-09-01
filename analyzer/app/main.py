@@ -24,6 +24,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from supabase import create_client, Client
+from tools.service.celery_worker import run_accessibility_scan
 
 # 1. A bulletproof way to get the absolute path to the project root
 project_root = str(Path(__file__).resolve().parent.parent.parent)
@@ -361,11 +362,13 @@ async def jobs_view_html(request: Request):
 async def jobs_data_json():
     return {"jobs": get_recent_jobs_data()}
 
-@app.post("/jobs")
+# Add this near your other imports at the top of main.py!
+# from your_celery_worker_file import run_accessibility_scan 
+
+@app.post("/api/jobs")
 async def start_new_job(request_data: dict):
     user_id = request_data.get("user_id")
     if not user_id:
-        # This will trigger a 400 Bad Request, which your frontend will correctly catch!
         raise HTTPException(status_code=400, detail="You must be logged in to run an audit.")
     
     existing_job = get_existing_user_job(user_id)
@@ -375,7 +378,13 @@ async def start_new_job(request_data: dict):
         delete_job_record(old_job_id)
     
     current_time = datetime.now(timezone.utc)
-    target_site = request_data.get("target_site_name", "audit") 
+    
+    # 1. Map the exact keys sent by hub.html
+    target_site = request_data.get("job_name", "audit") 
+    urls = request_data.get("target_urls", [])
+    tools = request_data.get("tools", [])
+    login_url = request_data.get("login_entry_url")
+    
     new_job_id = f"{target_site}-{current_time.strftime('%Y%m%d-%H%M%S')}"
     new_slug = secrets.token_urlsafe(12).replace('-', '').replace('_', '')[:16]
 
@@ -386,12 +395,15 @@ async def start_new_job(request_data: dict):
         "created_at": current_time.isoformat(),
         "updated_at": current_time.isoformat(),
         "status": "queued",
-        "urls": request_data.get("urls", []),
-        "tools": request_data.get("tools", []),
-        "login_url": request_data.get("login_url"),
+        "urls": urls,
+        "tools": tools,
+        "login_url": login_url,
         "dashboard_url": f"/dashboard/{new_job_id}",
         "workbook_url": f"/workbook/{new_job_id}",
     })
+    
+    # 2. Wake up the Celery worker!
+    run_accessibility_scan.delay(new_job_id)
     
     return {"status": "Job started successfully", "job_id": new_job_id}
 
