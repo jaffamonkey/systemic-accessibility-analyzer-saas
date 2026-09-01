@@ -510,6 +510,10 @@
       const statusEl = document.getElementById('formStatus');
       const submitBtn = document.getElementById('submit_job');
 
+      // 🛑 DISABLE THE BUTTON IMMEDIATELY
+      submitBtn.disabled = true;
+      submitBtn.innerText = "Submitting...";
+
       // 1. Transform the textarea into a proper array
       const targetUrlsStr = fd.get("target_urls")?.trim() || "";
       const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
@@ -518,6 +522,8 @@
       if (urlArray.length === 0) {
         statusEl.innerText = "Error: Please enter at least one target URL.";
         statusEl.style.color = "#991b1b";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Audit";
         return;
       }
 
@@ -525,6 +531,8 @@
       if (urlArray.length > 10) {
         statusEl.innerText = "Error: Maximum of 10 URLs allowed.";
         statusEl.style.color = "#991b1b";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Audit";
         return;
       }
 
@@ -532,6 +540,8 @@
       if (tools.length === 0) {
         statusEl.innerText = "Error: Please select at least one analysis engine.";
         statusEl.style.color = "#991b1b";
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Audit";
         return;
       }
 
@@ -591,10 +601,11 @@
       } catch (err) {
         statusEl.innerText = String(err);
         statusEl.style.color = "#991b1b";
-      } finally {
+        
+        // ONLY RE-ENABLE ON ERROR
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
-      }
+      } 
     });
 
     // 4. Check Authentication Status
