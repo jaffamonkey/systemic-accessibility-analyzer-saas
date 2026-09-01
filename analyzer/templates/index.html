@@ -22,7 +22,8 @@
     <meta property="og:site_name" content="Systemic Accessibility Analyzer">
     <meta property="og:locale" content="en_GB">
     <meta property="og:image" content="hhttps://triumphant-hope-production-dffb.up.railway.app/static/dashboard.png">
-    <meta property="og:image:secure_url" content="hhttps://triumphant-hope-production-dffb.up.railway.app/static/dashboard.png">
+    <meta property="og:image:secure_url"
+        content="hhttps://triumphant-hope-production-dffb.up.railway.app/static/dashboard.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:alt" content="Systemic Accessibility Analyzer Dashboard Preview">
     <meta property="og:image:width" content="1200"> <!-- Added for instant rendering -->
@@ -201,13 +202,21 @@
             margin: 0 0 20px 0;
             line-height: 1.6;
         }
+
+        .footer-text {
+            color: var(--text);
+            /* Uses your existing dark grey text */
+            font-size: 1rem;
+            margin: 0 0 20px 0;
+            line-height: 1.6;
+        }
     </style>
 </head>
 
 <body>
 
     <nav class="navbar">
-        <a href="/" class="brand">Practical Accessibility Ltd</a>
+        <a href="/" class="brand"><img src="static/apple-touch-icon.png" width="75" alt="Logo"></a>
         <div class="nav-links">
             <a href="/jobslist">Public Audit Directory</a>
             <a href="/login" class="btn-login" id="navAuthBtn">Sign In →</a>
@@ -268,8 +277,9 @@
                 <img src="static/dashboard.png" alt="Public & Private Dashboards Illustration">
             </div>
         </div>
-
+        <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a></p>
     </section>
+
 
     <script>
         const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
