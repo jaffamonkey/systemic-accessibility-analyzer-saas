@@ -61,6 +61,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 BASE_DIR = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = BASE_DIR / "templates"
 STATIC_DIR = BASE_DIR / "static"
+DATA_DIR = BASE_DIR / "data"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 
 # Fallback directory if the environment variable is not set
@@ -320,6 +321,9 @@ def roadmap_guide():
 def component_learning():
     return FileResponse(TEMPLATES_DIR / "component_learning_inspector.html")
 
+@app.get("/component_learning.json")
+def component_learning():
+    return FileResponse(DATA_DIR / "component_learning.json")
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
