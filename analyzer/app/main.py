@@ -312,6 +312,10 @@ def readme_overview():
 def dashboard_charts_and_metrics_guide():
     return FileResponse(TEMPLATES_DIR / "dashboard_guide.html")
 
+@app.get("/roadmap_guide.html")
+def roadmap_guide():
+    return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
+
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
