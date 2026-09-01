@@ -556,18 +556,17 @@
         }
 
         const payload = {
-          user_id: session ? session.user.id : null,
-          target_site_name: fd.get("job_name").trim(),
-          urls: urlArray,
-          login_url: loginEntryUrl,
-
+          user_id: session ? session.user.id : null, 
+          job_name: fd.get("job_name").trim(),
+          target_urls: urlArray,
           target_wcag_level: fd.get("target_wcag_level"),
           tools: tools,
+          login_entry_url: loginEntryUrl,
           credentials: credentials
         };
 
         // 5. Send payload to your backend 
-        // Use a relative path to bypass CORS and hit the correct endpoint
+        // (Uses relative /jobs assuming the frontend is served from the same FastAPI backend)
         const res = await fetch("/api/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

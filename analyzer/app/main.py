@@ -361,15 +361,11 @@ async def jobs_view_html(request: Request):
 async def jobs_data_json():
     return {"jobs": get_recent_jobs_data()}
 
-# Add this near your other imports at the top of main.py!
-# from your_celery_worker_file import run_accessibility_scan 
-
-
 @app.post("/api/jobs")
 async def start_new_job(request_data: dict):
     user_id = request_data.get("user_id")
     if not user_id:
-        raise HTTPException(status_code=400, detail="You must be logged in to run an audit.")
+        return {"error": "user_id is required to start a job"}
     
     existing_job = get_existing_user_job(user_id)
     if existing_job:
@@ -397,7 +393,7 @@ async def start_new_job(request_data: dict):
     })
     
     return {"status": "Job started successfully", "job_id": new_job_id}
-    
+
 # -------------------------------------------------------------
 # 🌐 CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
