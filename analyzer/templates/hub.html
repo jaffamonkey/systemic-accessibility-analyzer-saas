@@ -569,7 +569,7 @@
 
       try {
         // Make sure to use your actual backend URL here!
-        const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs", {
+        const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/api/jobs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
