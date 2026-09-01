@@ -598,6 +598,10 @@
         // Instantly refresh the table to show the new job!
         loadRecentJobs();
 
+        // 🟢 ADD THESE TWO LINES TO WAKE THE BUTTON BACK UP:
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Start Audit";
+
       } catch (err) {
         statusEl.innerText = String(err);
         statusEl.style.color = "#991b1b";
