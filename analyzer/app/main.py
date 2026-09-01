@@ -24,7 +24,6 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from supabase import create_client, Client
-from tools.service.celery_worker import run_accessibility_scan
 
 # 1. A bulletproof way to get the absolute path to the project root
 project_root = str(Path(__file__).resolve().parent.parent.parent)
@@ -379,7 +378,7 @@ async def start_new_job(request_data: dict):
     
     current_time = datetime.now(timezone.utc)
     
-    # 1. Map the exact keys sent by hub.html
+    # Correctly mapping the keys from hub.html
     target_site = request_data.get("job_name", "audit") 
     urls = request_data.get("target_urls", [])
     tools = request_data.get("tools", [])
@@ -402,11 +401,9 @@ async def start_new_job(request_data: dict):
         "workbook_url": f"/workbook/{new_job_id}",
     })
     
-    # 2. Wake up the Celery worker!
-    run_accessibility_scan.delay(new_job_id)
-    
+    # Letting Supabase handle the worker trigger natively!
     return {"status": "Job started successfully", "job_id": new_job_id}
-
+    
 # -------------------------------------------------------------
 # 🌐 CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
