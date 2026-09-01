@@ -26,7 +26,7 @@ function getJobBasePath() {
 const JOB_BASE_PATH = getJobBasePath();
 const STATIC_ANALYSIS_PATH = JOB_BASE_PATH ? `${JOB_BASE_PATH}/data/analysis.json` : "data/analysis.json";
 // const STATIC_XLSX_PATH = "accessibility_analysis.xlsx";
-const STATIC_XLSX_PATH = JOB_BASE_PATH ? `${JOB_BASE_PATH}` : "accessibility_analysis.xlsx";
+const STATIC_XLSX_PATH = JOB_BASE_PATH ? `${JOB_BASE_PATH}/accessibility_analysis.xlsx` : "accessibility_analysis.xlsx";
 let STATIC_MODE = !!JOB_BASE_PATH;
 
 // -------------------------
