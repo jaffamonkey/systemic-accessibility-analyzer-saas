@@ -77,7 +77,13 @@ function runCommand(command, args, cwd) {
     cwd,
     encoding: "utf8",
     shell: false,
+    timeout: 90000, // 🔴 Force kill the binary if it hangs for 90 seconds
+    killSignal: 'SIGKILL' 
   });
+
+  if (result.error && result.error.code === 'ETIMEDOUT') {
+    result.error.message = "Scanner timed out waiting for page to load after 90 seconds.";
+  }
 
   return {
     status: result.status,
