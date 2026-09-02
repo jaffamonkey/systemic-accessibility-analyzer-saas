@@ -119,10 +119,6 @@ def detect_component(dom: str, selector: str = None, user_learning_dict: dict = 
     if user_learning_dict and pattern in user_learning_dict and user_learning_dict[pattern].get("component"):
         return user_learning_dict[pattern]["component"]
 
-    # 3. MACHINE LEARNING OVERRIDE
-    if pattern in LEARNING and LEARNING[pattern].get("component"):
-        return LEARNING[pattern]["component"]
-
     # 4. KEYWORD MATCH (Catches customized class names like '.primary-cta')
     for comp, keywords in COMPONENT_PATTERNS.items():
         if any(k in pattern for k in keywords):
