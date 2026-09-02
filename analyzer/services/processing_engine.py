@@ -499,10 +499,10 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
             if patched_wcag:
                 r["wcag"] = patched_wcag
 
-# --- 5. COMPONENT & DESIGN SYSTEM DETECTION ---
+        # --- 5. COMPONENT & DESIGN SYSTEM DETECTION ---
         # Note: You'll need to make sure suggest_component in metrics_engine.py
         # also accepts user_learning_dict if it calls detect_component under the hood!
-        component = suggest_component(pattern) 
+        component = suggest_component(pattern, user_learning_dict) 
         if not component:
             component = suggest_component_from_context(
                 rule_id=r.get("ruleId"),

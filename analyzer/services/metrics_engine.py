@@ -4,7 +4,6 @@ from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTE
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
 from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
-from analyzer.analyzer.component_learning import LEARNING
 
 
 def is_dynamic_id(p):
@@ -185,13 +184,15 @@ def collapse_to_agreement_clusters(rows):
     return out
 
 
-def suggest_component(pattern):
+def suggest_component(pattern: str, user_learning_dict: dict = None):
     if not pattern:
         return None
 
-    learned = LEARNING.get(pattern)
-    if learned and learned.get("component"):
-        return learned["component"]
+    # Safely use the passed-in dictionary instead of the global one!
+    if user_learning_dict:
+        learned = user_learning_dict.get(pattern)
+        if learned and learned.get("component"):
+            return learned["component"]
 
     p = str(pattern).lower().strip()
 
@@ -634,7 +635,7 @@ def get_suggested_components(user_learning_dict: dict = None):
         if data.get("component"):
             continue
 
-        suggestion = suggest_component(pattern) or "other"
+        suggestion = suggest_component(pattern, user_learning_dict) or "other"
         
         # COMPONENT_GROUPS should already be imported at the top of your metrics_engine.py
         group = COMPONENT_GROUPS.get(suggestion, suggestion)
