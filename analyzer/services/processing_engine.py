@@ -41,7 +41,7 @@ from analyzer.services.bi_fields import (
 )
 
 # -------------------------
-# 🩹 FALLBACK WCAG MAP
+# 🚨 FALLBACK WCAG MAP
 # -------------------------
 # Maps tools (IBM, UUV, Axe, Alfa, Lighthouse, A11yHawk) that occasionally drop 
 # or obscure their WCAG tags back to the correct success criteria.
@@ -83,12 +83,12 @@ FALLBACK_WCAG_MAP = {
     "aria-hidden-focus": "4.1.2",                # Name, Role, Value (Hidden element must not be focusable)
 
     # -------------------------
-    # 🧪 UUV
+    # 🛸 UUV
     # -------------------------
     "hidden-content": "1.3.1",                   # Info and Relationships
 
     # -------------------------
-    # 🧩 Siteimprove Alfa
+    # 🐕‍🦺 Siteimprove Alfa
     # -------------------------
     "sia-r70": "4.1.1",                          # Parsing (No obsolete or deprecated elements)
     "sia-r18": "4.1.2",                          # Name, Role, Value (ARIA states/props allowed)
@@ -522,6 +522,7 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
                         "count": 0,
                         "component": None,
                         "confidence": 0.0,
+                        "is_new": True
                     }
                 user_learning_dict[pattern]["count"] += 1
 
@@ -596,5 +597,37 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
 
         cleaned_rows.append(r)
 
-    # --- 7. FINAL DEDUPLICATION ---
+    # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
+    new_patterns = [
+        {
+            "pattern": p, 
+            "component": None,
+            "user_id": "86214ed6-7e4c-4e5d-96a8-d0ccfc350872"
+        }
+        for p, data in user_learning_dict.items() if data.get("is_new")
+    ]
+    
+    if new_patterns:
+        import os
+        import httpx
+        
+        supabase_url = os.environ.get("SUPABASE_URL")
+        supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
+        
+        if supabase_url and supabase_key:
+            try:
+                httpx.post(
+                    f"{supabase_url}/rest/v1/component_knowledge",
+                    headers={
+                        "apikey": supabase_key,
+                        "Authorization": f"Bearer {supabase_key}",
+                        "Content-Type": "application/json",
+                        "Prefer": "resolution=ignore-duplicates"
+                    },
+                    json=new_patterns
+                )
+            except Exception:
+                pass # Fail silently so the main dashboard still generates
+
+    # --- 8. FINAL DEDUPLICATION ---
     return deduplicate_rows(cleaned_rows)
