@@ -541,6 +541,10 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         )
 
         r["component"] = component
+
+        # ADD THIS LINE to define the variable safely
+        group = component if component else "General" 
+
         r["component_group"] = group
         r["design_system"] = design_system or "custom"
         r["pattern"] = pattern
