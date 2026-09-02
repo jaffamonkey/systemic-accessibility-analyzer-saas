@@ -116,27 +116,56 @@ async def check_url(url: str, client: httpx.AsyncClient, semaphore: asyncio.Sema
         except Exception as e:
             return url, f"Error: {str(e)}"
 
-async def sanitize_urls(urls: list[str]) -> tuple[list[str], list[str]]:
-    valid_urls = []
-    failed_logs = []
+# The exact keywords from your original Node.js script
+PARKED_KEYWORDS = [
+    'domain for sale',
+    'buy this domain',
+    'this domain is registered',
+    'domain name is reserved',
+    'domeinnaam gereserveerd', 
+    'is for sale',
+    'parked free',
+    'welcome to nginx',
+    'default server page'
+]
+
+async def check_url(url: str, client: httpx.AsyncClient, semaphore: asyncio.Semaphore) -> tuple[str, str | None]:
+    """
+    Worker function to check a single URL concurrently.
+    Returns a tuple of (final_url, error_message). If successful, error_message is None.
+    """
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    }
     
-    # Limit concurrency to 15 to prevent exhausting network sockets
-    semaphore = asyncio.Semaphore(15)
-    
-    # verify=False ensures we still evaluate sites with self-signed test certs
-    async with httpx.AsyncClient(verify=False) as client:
-        tasks = [check_url(url, client, semaphore) for url in urls]
-        results = await asyncio.gather(*tasks)
-        
-        for final_url, error in results:
-            if error:
-                failed_logs.append(f"{final_url} - {error}")
-            else:
-                valid_urls.append(final_url)
+    async with semaphore:
+        try:
+            # httpx uses follow_redirects=True instead of allow_redirects
+            response = await client.get(
+                url, 
+                headers=headers, 
+                follow_redirects=True, 
+                timeout=10.0
+            )
+            
+            # Catch 400/500 level errors
+            response.raise_for_status()
+            
+            text = response.text.lower()
+            is_parked = any(keyword in text for keyword in PARKED_KEYWORDS)
+            
+            if is_parked:
+                return url, "Parked, For Sale, or Default Server Page"
                 
-    # Deduplicate while preserving order
-    unique_valid = list(dict.fromkeys(valid_urls))
-    return unique_valid, failed_logs
+            # Success! Return the final resolved URL (cast to string in httpx)
+            return str(response.url), None
+            
+        except httpx.HTTPStatusError as e:
+            return url, f"HTTP {e.response.status_code}"
+        except httpx.RequestError as e:
+            return url, f"Unreachable: {str(e)}"
+        except Exception as e:
+            return url, f"Error: {str(e)}"
 
 class CredentialsRequest(BaseModel):
     username: str
