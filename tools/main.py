@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 from fastapi.responses import RedirectResponse
+from tools.utils import sanitize_urls
 
 from tools.service.full_job_runner import DEFAULT_TOOLS, run_full_job
 from tools.service.job_db import (
