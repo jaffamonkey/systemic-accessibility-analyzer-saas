@@ -4,7 +4,7 @@ from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTE
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
 from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
-from analyzer.analyzer.component_learning import UNKNOWN_PATTERNS, LEARNING
+from analyzer.analyzer.component_learning import LEARNING
 
 
 def is_dynamic_id(p):
@@ -615,26 +615,33 @@ def suggest_component_from_context(rule_id=None, message=None, dom_path=None, pa
     return None
 
 
-def get_suggested_components():
+def get_suggested_components(user_learning_dict: dict = None):
+    # Safe fallback if no dictionary is passed
+    if not user_learning_dict:
+        return []
+
+    # Sort the user's dictionary by the count of times seen
     sorted_unknowns = sorted(
-        UNKNOWN_PATTERNS.items(),
-        key=lambda x: x[1],
+        user_learning_dict.items(),
+        key=lambda x: x[1].get("count", 0),
         reverse=True
     )
 
     results = []
 
-    for pattern, count in sorted_unknowns:
-        learned = LEARNING.get(pattern)
-        if learned and learned.get("component"):
+    for pattern, data in sorted_unknowns:
+        # If the user or the heuristic engine has already assigned a component, skip it
+        if data.get("component"):
             continue
 
         suggestion = suggest_component(pattern) or "other"
+        
+        # COMPONENT_GROUPS should already be imported at the top of your metrics_engine.py
         group = COMPONENT_GROUPS.get(suggestion, suggestion)
 
         results.append({
             "pattern": pattern,
-            "count": count,
+            "count": data.get("count", 0),
             "suggestion": suggestion,
             "group": group
         })

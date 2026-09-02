@@ -207,8 +207,8 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
         "pages": metrics.get("pages_count", 0),
         "pages_list": metrics.get("pages", []),
         "clusters": clusters,
-        "suggested_components": get_suggested_components(),
-        "emerging_patterns": get_emerging_patterns(),
+        "suggested_components": get_suggested_components(user_learning_dict),
+        "emerging_patterns": get_emerging_patterns(user_learning_dict),
         "page_inventory_check": inspect_report_inventory(str(reports_dir)),
         "rows": [ 
             { 
