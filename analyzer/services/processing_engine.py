@@ -16,8 +16,9 @@ from analyzer.services.rule_aliases import (
     PROBLEM_TYPE_MAP,
     CANONICAL_RULES,
 )
+
 from analyzer.analyzer.component_detector import detect_design_system
-from analyzer.analyzer.component_learning import update_learning
+from analyzer.analyzer.component_learning import update_learning, auto_guess, is_noisy_pattern
 from analyzer.analyzer.utils import simplify_pattern
 from analyzer.analyzer.fingerprint import build_fingerprint
 from analyzer.services.metrics_engine import suggest_component, suggest_component_from_context
@@ -388,11 +389,14 @@ def _build_normalized_target_key(row: dict, raw_selector: str, pattern: str) -> 
     return pattern or "unknown-target"
 
 
-def process_rows(rows: list) -> list:
+def process_rows(rows: list, user_learning_dict: dict = None) -> list:
     """
     Main processing loop. Iterates through raw violation rows to clean, 
     normalize, and enrich the dataset before generating BI dashboards.
     """
+    if user_learning_dict is None:
+        user_learning_dict = {}
+        
     cleaned_rows = []
     
     for r in rows:
@@ -494,9 +498,11 @@ def process_rows(rows: list) -> list:
             patched_wcag = FALLBACK_WCAG_MAP.get(raw_rule_id) or FALLBACK_WCAG_MAP.get(canonical_rule_id)
             if patched_wcag:
                 r["wcag"] = patched_wcag
-                
-        # --- 5. COMPONENT & DESIGN SYSTEM DETECTION ---
-        component = suggest_component(pattern)
+
+# --- 5. COMPONENT & DESIGN SYSTEM DETECTION ---
+        # Note: You'll need to make sure suggest_component in metrics_engine.py
+        # also accepts user_learning_dict if it calls detect_component under the hood!
+        component = suggest_component(pattern) 
         if not component:
             component = suggest_component_from_context(
                 rule_id=r.get("ruleId"),
@@ -509,10 +515,21 @@ def process_rows(rows: list) -> list:
 
         # Log unrecognized patterns to the learning engine
         if not component:
-            update_learning(pattern)
-            component = "other"
+            # We call the logic inline now to avoid the global file trap
+            if pattern and pattern != "frame" and not is_noisy_pattern(pattern):
+                if pattern not in user_learning_dict:
+                    user_learning_dict[pattern] = {
+                        "count": 0,
+                        "component": None,
+                        "confidence": 0.0,
+                    }
+                user_learning_dict[pattern]["count"] += 1
 
-        group = COMPONENT_GROUPS.get(component, component)
+                if user_learning_dict[pattern]["count"] >= 20 and not user_learning_dict[pattern]["component"]:
+                    user_learning_dict[pattern]["component"] = auto_guess(pattern)
+                    user_learning_dict[pattern]["confidence"] = 0.7
+
+            component = "other"
 
         # --- 6. BI FIELD ENRICHMENT ---
         page_key = canonical_page_key(

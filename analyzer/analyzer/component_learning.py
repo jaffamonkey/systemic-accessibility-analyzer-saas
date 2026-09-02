@@ -15,11 +15,27 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 LEARNING_FILE = BASE_DIR / "data" / "component_learning.json"
 
-def load_learning() -> dict:
-    if LEARNING_FILE.exists():
-        with open(LEARNING_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+def load_learning(user_id: str, supabase_client) -> dict:
+    """
+    Fetches the user's personalized component knowledge from the database 
+    and formats it for the heuristic engine.
+    """
+    learning_dict = {}
+    if not user_id:
+        return learning_dict
+
+    try:
+        response = supabase_client.table("component_knowledge").select("*").eq("user_id", user_id).execute()
+        for row in (response.data or []):
+            learning_dict[row["pattern"]] = {
+                "count": row["count"],
+                "component": row["component"],
+                "confidence": row["confidence"]
+            }
+    except Exception as e:
+        print(f"❌ Failed to load component learning for user {user_id}: {e}")
+        
+    return learning_dict
 
 def save_learning(user_id: str, user_learning_dict: dict, supabase_client) -> None:
     if not user_learning_dict:

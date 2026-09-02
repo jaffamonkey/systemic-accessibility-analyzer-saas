@@ -28,19 +28,24 @@ from analyzer.services.bi_fields import (
 )
 
 
-def build_clusters(rows: list) -> list:
+def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
     """
     Takes a list of normalized violation rows and groups them by Rule, 
     Component, and Fingerprint. Calculates the systemic impact (how many 
     pages are affected) and applies a business-value priority score.
     """
     clusters = {}
+    if user_learning_dict is None:
+        user_learning_dict = {}
 
     for r in rows:
         # --- 1. EXTRACT CORE IDENTIFIERS ---
         dom = r.get("dom", "")
         selector = r.get("selector") or r.get("pattern") or ""
-        component = normalize_component(r.get("component") or detect_component(dom, selector))
+        
+        # Pass the dictionary into detect_component!
+        raw_component = r.get("component") or detect_component(dom, selector, user_learning_dict)
+        component = normalize_component(raw_component)
         
         # Use the pre-calculated fingerprint, or generate a strict one if missing.
         # The inclusion of ruleId ensures we don't accidentally merge a contrast 

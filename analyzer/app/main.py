@@ -211,7 +211,8 @@ def export_xlsx_report(request: AnalyzeRequest):
 def build_analysis(request: BuildAnalysisRequest):
     """Triggers the full pipeline, saving all artifacts (JSON, HTML, XLSX) to the output dir."""
     try:
-        return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir))
+        # Pass user_id=None so the local test doesn't crash expecting a third argument
+        return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir), user_id=None)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -229,7 +230,18 @@ def run_analysis_for_job(job_id: str, request: JobRunAnalysisRequest):
         if not reports_dir.exists():
             raise HTTPException(status_code=404, detail=f"Reports directory not found for job {job_id}")
 
-        result = build_analysis_outputs(reports_dir, output_dir)
+        # --- NEW: Fetch the user_id associated with this specific job ---
+        user_id = None
+        try:
+            job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+            if job_record.data:
+                user_id = job_record.data[0].get("user_id")
+        except Exception as e:
+            print(f"Warning: Could not fetch user_id for job {job_id}: {e}")
+
+        # --- UPDATED: Pass the user_id into the pipeline ---
+        result = build_analysis_outputs(reports_dir, output_dir, user_id=user_id)
+        
         result["job_id"] = job_id
         return result
     except ValueError as exc:

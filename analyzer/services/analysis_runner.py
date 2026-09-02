@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 import json
 import shutil
+import os
 
 from analyzer.adapters import load_adapters
 from analyzer.services.report_loader import load_reports, inspect_report_inventory
@@ -20,7 +21,12 @@ from analyzer.services.cluster_engine import build_clusters
 from analyzer.services.metrics_engine import calculate_metrics, get_suggested_components
 from analyzer.analyzer.component_detector import get_emerging_patterns
 from analyzer.services.bi_fields import humanize_page_key
-from analyzer.analyzer.component_learning import LEARNING, save_learning
+from analyzer.analyzer.component_learning import load_learning, save_learning
+
+from supabase import create_client, Client
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY")
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 # Gracefully handle the Excel exporter in case openpyxl isn't installed
 try:
@@ -79,7 +85,8 @@ def friendly_pattern(pattern: str) -> str:
 # 🚀 MAIN PIPELINE ORCHESTRATOR
 # -------------------------
 
-def build_analysis_outputs(reports_dir: Path, output_dir: Path) -> dict:
+# 1. Update the signature to accept the user_id
+def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = None) -> dict:
     """
     The main execution flow for analyzing a job. 
     1. Loads raw reports
@@ -109,9 +116,17 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path) -> dict:
 
     # --- 1. Pipeline Engine: Load & Process Data ---
     load_adapters()
+
+    # Load the specific user's learning dictionary from Supabase
+    user_learning_dict = {}
+    if user_id:
+        try:
+            user_learning_dict = load_learning(user_id, supabase)
+        except Exception as e:
+            print(f"Failed to load user learning data: {e}")
     
-    # Load all raw data from every scanner
-    raw_rows = process_rows(load_reports(str(reports_dir)))
+    # Pass the dictionary into the processing engine!
+    raw_rows = process_rows(load_reports(str(reports_dir)), user_learning_dict)
     
    # --- NEW: UNIVERSAL WCAG FILTER (FORENSIC VERSION) ---
     KNOWN_AAA_RULES = {
@@ -182,7 +197,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path) -> dict:
     # --- 2. Build Clusters & Calculate Metrics ---
     # Because we filtered the 'rows' array above, the clusters and metrics 
     # will now completely ignore the excluded WCAG levels!
-    clusters = build_clusters(rows)
+    clusters = build_clusters(rows, user_learning_dict)
     metrics = calculate_metrics(rows, clusters)
 
     # --- 3. Construct Final Data Payload ---
@@ -260,7 +275,8 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path) -> dict:
 
     # --- 7. Save Component Learning ---
     # Batches all new, unrecognized DOM patterns detected during the run to disk
-    save_learning(LEARNING)
+    if user_id:
+        save_learning(user_id, user_learning_dict, supabase)
 
     # --- 8. Final Status Return ---
     # Writes a status manifest so the auth_service knows the analysis finished successfully

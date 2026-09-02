@@ -10,7 +10,6 @@ historical learned patterns, and finally keyword matching.
 import re
 from analyzer.analyzer.utils import clean_dynamic_selectors, simplify_pattern
 from analyzer.analyzer.component_config import COMPONENT_PATTERNS
-from analyzer.analyzer.component_learning import load_learning, LEARNING
 
 DESIGN_SYSTEM_PATTERNS = {
     "landmarks": ["header", "nav", "main", "footer", "aside", "section", "article"],
@@ -21,9 +20,9 @@ DESIGN_SYSTEM_PATTERNS = {
 }
 
 
-def get_emerging_patterns() -> list:
+def get_emerging_patterns(user_learning_dict: dict = None) -> list:
     """Surfaces high-frequency, unclassified DOM patterns for the dashboard."""
-    learning = load_learning()
+    learning = user_learning_dict or {}
     results = []
 
     for pattern, data in learning.items():
@@ -78,11 +77,12 @@ def _get_base_tag(element_selector: str) -> str:
     return match.group(1) if match else ""
 
 
-def detect_component(dom: str, selector: str = None) -> str:
+def detect_component(dom: str, selector: str = None, user_learning_dict: dict = None) -> str:
     """
     The primary waterfall pipeline for identifying a UI component.
     Evaluates in order: Exclusions -> Explicit Target -> Hierarchy -> Machine Learning -> Keywords.
     """
+
     dom = clean_dynamic_selectors(dom)
     selector = clean_dynamic_selectors(selector)
 
@@ -114,6 +114,10 @@ def detect_component(dom: str, selector: str = None) -> str:
     if "ul" in parts or "ol" in parts: return "list"
     if "table" in parts: return "table"
     if "form" in parts: return "form"
+
+    # 3. MACHINE LEARNING OVERRIDE (Updated to use the passed-in dictionary)
+    if user_learning_dict and pattern in user_learning_dict and user_learning_dict[pattern].get("component"):
+        return user_learning_dict[pattern]["component"]
 
     # 3. MACHINE LEARNING OVERRIDE
     if pattern in LEARNING and LEARNING[pattern].get("component"):
