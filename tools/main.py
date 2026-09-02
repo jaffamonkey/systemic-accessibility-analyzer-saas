@@ -14,7 +14,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 from fastapi.responses import RedirectResponse
-from tools.utils import sanitize_urls
 
 from tools.service.full_job_runner import DEFAULT_TOOLS, run_full_job
 from tools.service.job_db import (
@@ -47,7 +46,7 @@ app.add_middleware(
 
 init_db()
 
-# --- PRE-FLIGHT CHECKER CONFIGURATION ---
+# --- PRE-FLIGHT CHECKER & URL SANITIZER ---
 PREFLIGHT_KEYWORDS = {
     "parked": [
         'domain for sale', 'buy this domain', 'this domain is registered',
@@ -67,6 +66,7 @@ PREFLIGHT_KEYWORDS = {
 }
 
 async def check_url(url: str, client: httpx.AsyncClient, semaphore: asyncio.Semaphore) -> tuple[str, str | None]:
+    """Checks a single URL for redirects, WAFs, and parked domains."""
     if not url.startswith(("http://", "https://")):
         url = f"https://{url}"
 
@@ -92,15 +92,14 @@ async def check_url(url: str, client: httpx.AsyncClient, semaphore: asyncio.Sema
             
             for kw in PREFLIGHT_KEYWORDS["parked"]:
                 if kw in text: return url, "Parked, Default Page, or Suspended"
-                
             for kw in PREFLIGHT_KEYWORDS["waf_challenge"]:
                 if kw in text: return url, "Cloudflare/WAF Challenge Page"
-                
             for kw in PREFLIGHT_KEYWORDS["soft_404"]:
                 if kw in text: return url, "Soft 404 (Page Not Found)"
 
             final_url = str(response.url)
             
+            # Resolve JavaScript/Meta redirects
             meta_match = re.search(r'<meta[^>]+http-equiv=["\']?refresh["\']?[^>]+content=["\']?\d+;\s*url=([^"\'>]+)["\']?', text, re.IGNORECASE)
             if meta_match:
                 refresh_url = meta_match.group(1).replace("&amp;", "&")
@@ -117,56 +116,38 @@ async def check_url(url: str, client: httpx.AsyncClient, semaphore: asyncio.Sema
         except Exception as e:
             return url, f"Error: {str(e)}"
 
-# The exact keywords from your original Node.js script
-PARKED_KEYWORDS = [
-    'domain for sale',
-    'buy this domain',
-    'this domain is registered',
-    'domain name is reserved',
-    'domeinnaam gereserveerd', 
-    'is for sale',
-    'parked free',
-    'welcome to nginx',
-    'default server page'
-]
-
-async def check_url(url: str, client: httpx.AsyncClient, semaphore: asyncio.Semaphore) -> tuple[str, str | None]:
+async def sanitize_urls(urls: list[str]) -> tuple[list[str], list[str]]:
     """
-    Worker function to check a single URL concurrently.
-    Returns a tuple of (final_url, error_message). If successful, error_message is None.
+    Validates a list of URLs concurrently, resolving redirects and filtering out
+    parked domains, 404s, and WAF challenges.
     """
-    headers = {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-    }
+    valid_urls = []
+    failed_logs = []
     
-    async with semaphore:
-        try:
-            # httpx uses follow_redirects=True instead of allow_redirects
-            response = await client.get(
-                url, 
-                headers=headers, 
-                follow_redirects=True, 
-                timeout=10.0
-            )
+    # Deduplicate while preserving order
+    clean_urls = []
+    for u in urls:
+        u = u.strip()
+        if u and u not in clean_urls:
+            clean_urls.append(u)
             
-            # Catch 400/500 level errors
-            response.raise_for_status()
-            
-            text = response.text.lower()
-            is_parked = any(keyword in text for keyword in PARKED_KEYWORDS)
-            
-            if is_parked:
-                return url, "Parked, For Sale, or Default Server Page"
-                
-            # Success! Return the final resolved URL (cast to string in httpx)
-            return str(response.url), None
-            
-        except httpx.HTTPStatusError as e:
-            return url, f"HTTP {e.response.status_code}"
-        except httpx.RequestError as e:
-            return url, f"Unreachable: {str(e)}"
-        except Exception as e:
-            return url, f"Error: {str(e)}"
+    semaphore = asyncio.Semaphore(5)
+    
+    async with httpx.AsyncClient(verify=False) as client:
+        tasks = [check_url(url, client, semaphore) for url in clean_urls]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        
+        for original_url, result in zip(clean_urls, results):
+            if isinstance(result, Exception):
+                failed_logs.append(f"{original_url} - Exception: {str(result)}")
+            else:
+                final_url, error = result
+                if error:
+                    failed_logs.append(f"{original_url} - Failed: {error}")
+                else:
+                    valid_urls.append(final_url)
+                    
+    return valid_urls, failed_logs
 
 class CredentialsRequest(BaseModel):
     username: str
@@ -737,7 +718,7 @@ def home():
           setStatus("Submitting job...", "");
 
             try {
-              const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs", {
+              const res = await fetch("/jobs", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(payload)
@@ -867,17 +848,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
             status_code=409,
             detail=f"Job ID '{job_id}' already exists or a database conflict occurred: {e}"
         )
-  
-    # Convert your incoming request/payload into a standard dictionary
-    # (If 'payload' is a Pydantic model, use payload.model_dump() or payload.dict())
-
-    process_job_task.delay(
-        job_id=job_id,
-        auth_service_dir=str(AUTH_SERVICE_DIR),
-        analysis_repo_dir=str(ANALYSIS_REPO_DIR),
-        config_data=config_payload,  # <--- THE MAGIC FIX: Sending the actual data over Redis!
-        tools=tools,
-    )
 
     return JobStatusResponse(
         id=job_id,
@@ -1445,7 +1415,7 @@ def jobs_view():
           wrap.innerHTML = '<div class="empty">Loading jobs...</div>';
 
         try {
-          const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs-list", { 
+          const res = await fetch("/jobs-list", { 
             cache: "no-store",
             headers: { "Cache-Control": "no-cache" }
           });
