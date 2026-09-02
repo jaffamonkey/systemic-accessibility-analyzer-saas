@@ -625,9 +625,26 @@
     // 4. Check Authentication Status
     async function checkAuth() {
       const { data: { session } } = await supabaseClient.auth.getSession();
+
       if (session) {
+        // Show the admin panel and logout button
         document.getElementById('adminPanel').style.display = 'block';
         document.getElementById('logoutBtn').style.display = 'block';
+
+        // Dynamically inject the Component Learning links for the logged-in user
+        const topLinks = document.getElementById('topLinks');
+
+        const inspectorLink = document.createElement('a');
+        inspectorLink.className = 'doc-link-button';
+        inspectorLink.href = `/component_learning_inspector.html?user_id=${session.user.id}`;
+        inspectorLink.innerText = 'Learning Inspector';
+        topLinks.appendChild(inspectorLink);
+
+        const editorLink = document.createElement('a');
+        editorLink.className = 'doc-link-button';
+        editorLink.href = `/component_learning_editor.html?user_id=${session.user.id}`;
+        editorLink.innerText = 'Learning Editor';
+        topLinks.appendChild(editorLink);
       }
     }
 

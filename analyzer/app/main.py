@@ -37,7 +37,6 @@ from tools.service.job_db import get_existing_user_job, purge_job_storage, delet
 from analyzer.adapters import load_adapters
 from analyzer.adapters.registry import ADAPTERS
 from analyzer.analyzer.component_detector import get_emerging_patterns
-from analyzer.analyzer.component_learning import LEARNING, load_learning, save_learning
 from analyzer.exports.xlsx_exporter import export_xlsx
 from analyzer.services.analysis_runner import build_analysis_outputs
 from analyzer.services.bi_fields import humanize_page_key
@@ -80,13 +79,15 @@ app = FastAPI()
 # Mount global static assets (CSS, JS) for the dashboard
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+
+class LearnComponentRequest(BaseModel):
+    user_id: str
+    pattern: str
+    component: str
+
 # -------------------------
 # 📦 PYDANTIC MODELS
 # -------------------------
-
-class LearnComponentRequest(BaseModel):
-    pattern: str
-    component: str
 
 class AnalyzeRequest(BaseModel):
     folder: str
@@ -275,27 +276,10 @@ def dashboard_marketing(request: Request):
 # 🤖 COMPONENT LEARNING API
 # -------------------------
 
-@app.post("/learn-component")
-def learn_component(request: LearnComponentRequest):
-    pattern = request.pattern
-    component = request.component
-    if pattern not in LEARNING:
-        LEARNING[pattern] = {"count": 0, "component": component}
-    else:
-        LEARNING[pattern]["component"] = component
-    save_learning(LEARNING)
-    LEARNING.clear()
-    LEARNING.update(load_learning())
-    return {"status": "ok"}
-
 @app.get("/suggested-components")
 def suggested_components():
     return get_suggested_components()
 
-@app.get("/learned-components")
-def get_learned_components():
-    components = {data.get("component") for data in LEARNING.values() if data.get("component") and data.get("component") != "other"}
-    return sorted(components)
 
 # -------------------------
 # 📘 DOCUMENTATION & LOGIN
@@ -317,6 +301,56 @@ def dashboard_charts_and_metrics_guide():
 def roadmap_guide():
     return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
 
+
+# -------------------------
+# 🤖 COMPONENT LEARNING API (SUPABASE BACKED)
+# -------------------------
+
+@app.get("/api/component-learning")
+def get_component_learning(user_id: str):
+    """
+    READ-ONLY VIEW: Fetches the user's learned components from Supabase 
+    and reshapes them into the legacy dictionary format for the HTML dashboard.
+    """
+    try:
+        response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
+        
+        legacy_format = {}
+        for row in (response.data or []):
+            legacy_format[row["pattern"]] = {
+                "count": row["count"],
+                "component": row["component"],
+                "confidence": row["confidence"]
+            }
+            
+        return legacy_format
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+
+@app.post("/api/learn-component")
+def update_component_learning(request: LearnComponentRequest):
+    """
+    EDITOR VIEW: Allows the frontend UI to manually classify a DOM pattern.
+    Upserts the specific pattern into the user's database row.
+    """
+    try:
+        data = {
+            "user_id": request.user_id,
+            "pattern": request.pattern,
+            "component": request.component,
+            "count": 20,           # Set high enough so the heuristic engine respects it
+            "confidence": 1.0      # 1.0 indicates a manual human override
+        }
+        
+        supabase.table("component_knowledge").upsert(
+            data, 
+            on_conflict="user_id,pattern"
+        ).execute()
+        
+        return {"status": "ok", "message": f"Saved {request.pattern} as {request.component}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
 @app.get("/component_learning_inspector.html")
 def component_learning():
     return FileResponse(TEMPLATES_DIR / "component_learning_inspector.html")
@@ -325,9 +359,10 @@ def component_learning():
 def component_learning_editor():
     return FileResponse(TEMPLATES_DIR / "component_learning_editor.html")
 
-@app.get("/component_learning.json")
-def component_learning():
-    return FileResponse(DATA_DIR / "component_learning.json")
+@app.get("/suggested-components")
+def suggested_components():
+    # Keep this if your frontend still needs the static list of allowed components
+    return get_suggested_components()
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):

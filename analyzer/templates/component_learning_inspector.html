@@ -454,7 +454,9 @@
       <p class="eyebrow">Inspector</p>
       <h1>Component Learning Inspector</h1>
       <p class="intro">
-        This page to to inspect learned component mappings, noisy selector patterns, null assignments, and low-confidence entries. These are results from ALL audit job runs, but if you are on a paid plan, you will have your own component learning system.
+        This page to to inspect learned component mappings, noisy selector patterns, null assignments, and
+        low-confidence entries. These are results from ALL audit job runs, but if you are on a paid plan, you will have
+        your own component learning system.
       </p>
       <div class="hero-actions">
         <button class="button primary" id="reloadBtn" type="button">Reload data</button>
@@ -626,9 +628,30 @@
     const nextPageBtn = document.getElementById('nextPageBtn');
     const sourceInfo = document.getElementById('sourceInfo');
 
-    function getDataUrl() {
+
+    function getUserId() {
       const params = new URLSearchParams(window.location.search);
-      return params.get('data') || DEFAULT_DATA_URL;
+      return params.get('user_id');
+    }
+
+    async function loadData() {
+      const userId = getUserId();
+
+      if (!userId) {
+        throw new Error("Missing user_id in URL parameter. Cannot fetch cloud data.");
+      }
+
+      const dataUrl = `/api/component-learning?user_id=${userId}`;
+      sourceInfo.textContent = `Source: Cloud Database`;
+
+      const response = await fetch(dataUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Failed to load data: HTTP ${response.status}`);
+
+      const data = await response.json();
+      allEntries = toEntries(data);
+      populateComponentFilter();
+      renderSummary();
+      applyFilters();
     }
 
     function escapeHtml(value) {
@@ -679,18 +702,6 @@
         confidence: Number(value?.confidence ?? 0),
         count: Number(value?.count ?? 0),
       }));
-    }
-
-    async function loadData() {
-      const dataUrl = getDataUrl();
-      sourceInfo.textContent = `Source: ${dataUrl}`;
-      const response = await fetch(dataUrl, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`Failed to load data: HTTP ${response.status}`);
-      const data = await response.json();
-      allEntries = toEntries(data);
-      populateComponentFilter();
-      renderSummary();
-      applyFilters();
     }
 
     function populateComponentFilter() {
@@ -865,56 +876,34 @@
     }
 
     function wireEvents() {
-      [searchInput, componentFilter, qualityFilter, minCountInput, sortSelect, pageSizeSelect].forEach(el => {
-        el.addEventListener('input', applyFilters);
-        el.addEventListener('change', applyFilters);
-      });
-
-      prevPageBtn.addEventListener('click', () => {
-        currentPage = Math.max(1, currentPage - 1);
-        renderTable();
-      });
-
-      nextPageBtn.addEventListener('click', () => {
-        const totalPages = Math.max(1, Math.ceil(filteredEntries.length / Number(pageSizeSelect.value)));
-        currentPage = Math.min(totalPages, currentPage + 1);
-        renderTable();
-      });
-
-      document.querySelectorAll('.chip').forEach(chip => {
-        chip.addEventListener('click', () => toggleChip(chip.dataset.chip));
-      });
+      [searchInput, componentFilter, qualityFilter, minCountInput, sortSelect, pageSizeSelect].forEach(el => { el.addEventListener('input', applyFilters); el.addEventListener('change', applyFilters); });
+      prevPageBtn.addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderTable(); });
+      nextPageBtn.addEventListener('click', () => { const totalPages = Math.max(1, Math.ceil(filteredEntries.length / Number(pageSizeSelect.value))); currentPage = Math.min(totalPages, currentPage + 1); renderTable(); });
+      document.querySelectorAll('.chip').forEach(chip => { chip.addEventListener('click', () => toggleChip(chip.dataset.chip)); });
 
       document.getElementById('reloadBtn').addEventListener('click', async () => {
         activeKey = null;
         await initialise();
       });
-
       document.getElementById('downloadBtn').addEventListener('click', downloadJson);
 
+      // Safely attach an alert to the editor buttons in the detail panel
       ['assignBtn', 'clearBtn', 'deleteBtn'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => {
-          alert('Version 1 is review-first. Safe editing can be wired next.');
-        });
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.addEventListener('click', () => {
+            alert('This is the read-only Inspector. Please open the Learning Editor to make manual changes.');
+          });
+        }
       });
     }
 
     async function initialise() {
       try {
-        await loadData();
-        renderDetail();
+        await loadData(); // <-- Changed from loadFromUrl()
       } catch (error) {
-        document.querySelector('.layout').innerHTML = `
-          <section class="panel" style="grid-column:1 / -1;">
-            <div class="panel-head">Load error</div>
-            <div class="panel-body">
-              <div class="status-note warn">
-                Could not load component learning data. ${escapeHtml(error.message)}
-              </div>
-              <p class="small">Place a JSON file at <code>${escapeHtml(getDataUrl())}</code> or pass a custom source with <code>?data=your-file.json</code>.</p>
-            </div>
-          </section>
-        `;
+        document.querySelector('.layout').innerHTML = `<section class="panel" style="grid-column:1 / -1;"><div class="panel-head">Load error</div><div class="panel-body"><div class="status-note warn">Could not load component learning data. ${escapeHtml(error.message)}</div></div></section>`;
+        setStatus('Failed to connect to cloud database.', 'error');
       }
     }
 

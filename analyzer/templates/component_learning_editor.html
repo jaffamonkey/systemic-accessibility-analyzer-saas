@@ -503,7 +503,6 @@
         entries. Safe editing is enabled here with backup-first save behaviour and a local file write where the browser
         supports it.</p>
       <div class="hero-actions">
-        <button class="button primary" id="openFileBtn" type="button">Open local JSON</button>
         <button class="button" id="reloadBtn" type="button">Reload data</button>
         <button class="button" id="downloadBtn" type="button">Download JSON backup</button>
         <button class="button primary" id="saveBtn" type="button" disabled>Save changes</button>
@@ -650,8 +649,6 @@
     function deepClone(obj) { return JSON.parse(JSON.stringify(obj || {})); }
     function toEntries(obj) { return Object.entries(obj || {}).map(([key, value]) => ({ key, component: value?.component ?? null, confidence: Number(value?.confidence ?? 0), count: Number(value?.count ?? 0) })); }
     function syncEntriesFromCurrentData() { allEntries = toEntries(currentData); populateComponentFilter(); renderSummary(); applyFilters(); renderDetail(); }
-    async function loadFromUrl(dataUrl) { const response = await fetch(dataUrl, { cache: 'no-store' }); if (!response.ok) throw new Error(`Failed to load data: HTTP ${response.status}`); const data = await response.json(); originalData = deepClone(data); currentData = deepClone(data); allEntries = toEntries(currentData); fileHandle = null; sourceInfo.textContent = `Source: ${dataUrl}`; populateComponentFilter(); renderSummary(); applyFilters(); renderDetail(); isDirty = false; updateSaveButton(); setStatus('Loaded JSON from URL. Editing is enabled, but saving will prompt you to choose a local file.', 'info'); }
-    async function openLocalFile() { if (!window.showOpenFilePicker) { setStatus('This browser does not support local file editing. Use Download JSON backup instead.', 'warn'); return; } const [handle] = await window.showOpenFilePicker({ multiple: false, types: [{ description: 'JSON files', accept: { 'application/json': ['.json'] } }] }); const file = await handle.getFile(); const text = await file.text(); const data = JSON.parse(text); fileHandle = handle; originalData = deepClone(data); currentData = deepClone(data); allEntries = toEntries(currentData); sourceInfo.textContent = `Source: local file · ${file.name}`; populateComponentFilter(); renderSummary(); applyFilters(); renderDetail(); isDirty = false; updateSaveButton(); setStatus('Local JSON opened. Save will write back to this file after creating a backup download.', 'info'); }
     function populateComponentFilter() { const current = componentFilter.value; const components = [...new Set(allEntries.map(item => item.component).filter(Boolean))].sort(); componentFilter.innerHTML = '<option value="">All components</option>' + components.map(component => `<option value="${escapeHtml(component)}">${escapeHtml(component)}</option>`).join(''); if (components.includes(current)) componentFilter.value = current; }
     function renderSummary() { const nullEntries = allEntries.filter(item => !item.component).length, lowConfidence = allEntries.filter(item => (item.confidence ?? 0) < 0.4).length, noisyEntries = allEntries.filter(item => isNoisyPattern(item.key)).length, distinctComponents = new Set(allEntries.map(item => item.component).filter(Boolean)).size; document.getElementById('totalEntries').textContent = allEntries.length; document.getElementById('distinctComponents').textContent = distinctComponents; document.getElementById('nullEntries').textContent = nullEntries; document.getElementById('lowConfidence').textContent = lowConfidence; document.getElementById('noisyEntries').textContent = noisyEntries; }
     function matchesQuality(entry, quality) { if (!quality) return true; if (quality === 'unassigned') return !entry.component; if (quality === 'low') return (entry.confidence ?? 0) < 0.4; if (quality === 'noisy') return isNoisyPattern(entry.key); if (quality === 'strong') return (entry.confidence ?? 0) >= 0.8 && (entry.count ?? 0) >= 3; return true; }
@@ -669,15 +666,68 @@
     function deleteEntry(key) { delete currentData[key]; if (activeKey === key) activeKey = null; syncEntriesFromCurrentData(); markDirty(); }
     function openAssignModal() { const entry = allEntries.find(item => item.key === activeKey); if (!entry) return; document.getElementById('assignInput').value = entry.component || ''; document.getElementById('assignModal').classList.add('open'); document.getElementById('assignInput').focus(); }
     function closeAssignModal() { document.getElementById('assignModal').classList.remove('open'); }
-    async function saveChanges() { if (!isDirty) return; await ensureBackupDownload(); const text = currentJsonText(); if (fileHandle && window.showSaveFilePicker) { const writable = await fileHandle.createWritable(); await writable.write(text); await writable.close(); originalData = deepClone(currentData); clearDirty(); return; } if (window.showSaveFilePicker) { const handle = await window.showSaveFilePicker({ suggestedName: 'component_learning.json', types: [{ description: 'JSON files', accept: { 'application/json': ['.json'] } }] }); const writable = await handle.createWritable(); await writable.write(text); await writable.close(); fileHandle = handle; originalData = deepClone(currentData); sourceInfo.textContent = `Source: local file · ${handle.name || 'component_learning.json'}`; clearDirty(); return; } downloadBlob('component_learning_saved.json', text); originalData = deepClone(currentData); clearDirty(); setStatus('Browser save API unavailable. Saved as downloaded JSON after backup download.', 'warn'); }
+    function getUserId() {
+      return new URLSearchParams(window.location.search).get('user_id');
+    }
+
+    async function loadFromUrl() {
+      const userId = getUserId();
+      if (!userId) throw new Error("Missing user_id in URL parameter.");
+
+      const dataUrl = `/api/component-learning?user_id=${userId}`;
+      const response = await fetch(dataUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Failed to load data: HTTP ${response.status}`);
+
+      const data = await response.json();
+      originalData = deepClone(data);
+      currentData = deepClone(data);
+      allEntries = toEntries(currentData);
+
+      sourceInfo.textContent = `Source: Cloud Database`;
+      populateComponentFilter();
+      renderSummary();
+      applyFilters();
+      renderDetail();
+      isDirty = false;
+      updateSaveButton();
+      setStatus('Connected to cloud knowledge base. Editing enabled.', 'info');
+    }
+
+    // You can delete the entire openLocalFile() function!
+
+    async function saveChanges() {
+      if (!isDirty) return;
+      const userId = getUserId();
+
+      setStatus('Saving changes to cloud...', 'info');
+
+      // Loop through currentData and find what changed compared to originalData
+      for (const [key, value] of Object.entries(currentData)) {
+        if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
+
+          // Send the individual change to the FastAPI editor route we built
+          await fetch('/api/learn-component', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_id: userId,
+              pattern: key,
+              component: value.component || "other"
+            })
+          });
+        }
+      }
+
+      originalData = deepClone(currentData);
+      clearDirty();
+    }
     function wireEvents() {
       [searchInput, componentFilter, qualityFilter, minCountInput, sortSelect, pageSizeSelect].forEach(el => { el.addEventListener('input', applyFilters); el.addEventListener('change', applyFilters); });
       prevPageBtn.addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderTable(); });
       nextPageBtn.addEventListener('click', () => { const totalPages = Math.max(1, Math.ceil(filteredEntries.length / Number(pageSizeSelect.value))); currentPage = Math.min(totalPages, currentPage + 1); renderTable(); });
       document.querySelectorAll('.chip').forEach(chip => { chip.addEventListener('click', () => toggleChip(chip.dataset.chip)); });
-      document.getElementById('reloadBtn').addEventListener('click', async () => { if (fileHandle) { await openLocalFile(); return; } await initialise(); });
+      document.getElementById('reloadBtn').addEventListener('click', initialise);
       document.getElementById('downloadBtn').addEventListener('click', downloadJson);
-      document.getElementById('openFileBtn').addEventListener('click', openLocalFile);
       document.getElementById('saveBtn').addEventListener('click', saveChanges);
       document.getElementById('assignBtn').addEventListener('click', openAssignModal);
       document.getElementById('clearBtn').addEventListener('click', () => { if (!activeKey) return; updateEntry(activeKey, entry => { entry.component = null; entry.confidence = Math.min(entry.confidence ?? 0, 0.25); }); });
@@ -687,8 +737,17 @@
       document.getElementById('assignModal').addEventListener('click', (event) => { if (event.target.id === 'assignModal') closeAssignModal(); });
       window.addEventListener('beforeunload', (event) => { if (!isDirty) return; event.preventDefault(); event.returnValue = ''; });
     }
-    async function initialise() { try { await loadFromUrl(getDataUrl()); } catch (error) { document.querySelector('.layout').innerHTML = `<section class="panel" style="grid-column:1 / -1;"><div class="panel-head">Load error</div><div class="panel-body"><div class="status-note warn">Could not load component learning data. ${escapeHtml(error.message)}</div><p class="small">Open a local JSON file with the button above, or place a JSON file at <code>${escapeHtml(getDataUrl())}</code>.</p></div></section>`; setStatus('No JSON loaded yet. Open a local file to inspect and edit learning data.', 'warn'); } }
-    wireEvents(); initialise();
+
+    async function initialise() {
+      try {
+        await loadFromUrl();
+      } catch (error) {
+        document.querySelector('.layout').innerHTML = `<section class="panel" style="grid-column:1 / -1;"><div class="panel-head">Load error</div><div class="panel-body"><div class="status-note warn">Could not load component learning data. ${escapeHtml(error.message)}</div></div></section>`;
+        setStatus('Failed to connect to cloud database.', 'error');
+      }
+    }
+    wireEvents();
+    initialise();
   </script>
 </body>
 

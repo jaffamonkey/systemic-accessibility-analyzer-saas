@@ -14,8 +14,6 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LEARNING_FILE = BASE_DIR / "data" / "component_learning.json"
-UNKNOWN_PATTERNS = defaultdict(int)
-
 
 def load_learning() -> dict:
     if LEARNING_FILE.exists():
@@ -23,12 +21,28 @@ def load_learning() -> dict:
             return json.load(f)
     return {}
 
-
-def save_learning(data: dict) -> None:
-    LEARNING_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(LEARNING_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, sort_keys=True)
-
+def save_learning(user_id: str, user_learning_dict: dict, supabase_client) -> None:
+    if not user_learning_dict:
+        return
+        
+    user_learning_array = []
+    
+    for pattern, data in user_learning_dict.items():
+        user_learning_array.append({
+            "user_id": user_id,
+            "pattern": pattern,
+            "component": data.get("component"),
+            "count": data.get("count", 0),
+            "confidence": data.get("confidence", 0.0)
+        })
+        
+    try:
+        supabase_client.table("component_knowledge").upsert(
+            user_learning_array, 
+            on_conflict="user_id,pattern"
+        ).execute()
+    except Exception as e:
+        print(f"❌ Failed to save component learning: {e}")
 
 def is_noisy_pattern(pattern: str) -> bool:
     """
@@ -76,30 +90,22 @@ def is_noisy_pattern(pattern: str) -> bool:
     return False
 
 
-LEARNING = load_learning()
-
-
-def update_learning(pattern: str) -> None:
-    if not pattern or pattern == "frame":
+def update_learning(pattern: str, user_learning_dict: dict) -> None:
+    if not pattern or pattern == "frame" or is_noisy_pattern(pattern):
         return
 
-    if is_noisy_pattern(pattern):
-        return
-
-    UNKNOWN_PATTERNS[pattern] += 1
-
-    if pattern not in LEARNING:
-        LEARNING[pattern] = {
+    if pattern not in user_learning_dict:
+        user_learning_dict[pattern] = {
             "count": 0,
             "component": None,
             "confidence": 0.0,
         }
 
-    LEARNING[pattern]["count"] += 1
+    user_learning_dict[pattern]["count"] += 1
 
-    if LEARNING[pattern]["count"] >= 20 and not LEARNING[pattern]["component"]:
-        LEARNING[pattern]["component"] = auto_guess(pattern)
-        LEARNING[pattern]["confidence"] = 0.7
+    if user_learning_dict[pattern]["count"] >= 20 and not user_learning_dict[pattern]["component"]:
+        user_learning_dict[pattern]["component"] = auto_guess(pattern)
+        user_learning_dict[pattern]["confidence"] = 0.7
 
 
 def auto_guess(pattern: str) -> str:
