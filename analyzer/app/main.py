@@ -523,3 +523,23 @@ async def favicon():
     # If the file isn't there, send a "204 No Content" status.
     # This safely tells the browser "I don't have one, stop asking" without throwing errors.
     return Response(status_code=204)
+
+from fastapi import Request
+from fastapi.responses import RedirectResponse
+
+@app.middleware("http")
+async def redirect_old_railway_domain(request: Request, call_next):
+    # Check if the user is accessing the app via the old Railway URL
+    if request.url.hostname == "triumphant-hope-production-dffb.up.railway.app":
+        
+        # Keep the exact same path and query parameters, just swap the domain
+        new_url = request.url.replace(
+            scheme="https",
+            netloc="accessibilityreview.co.uk"
+        )
+        
+        # 301 Moved Permanently tells browsers and search engines to update their links
+        return RedirectResponse(url=str(new_url), status_code=301)
+    
+    # If they are on the correct domain (or localhost), process the request normally
+    return await call_next(request)

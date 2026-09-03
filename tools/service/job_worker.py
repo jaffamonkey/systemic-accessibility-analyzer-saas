@@ -72,7 +72,7 @@ def run_job_in_background(
             supabase.storage.from_("reports").upload(
                 file=f,
                 path=f"{job_id}/full_job_summary.json",
-                file_options={"content-type": "application/json", "upsert": "true"}
+                file_options={"content-type": "application/json", "upsert": "true", "cacheControl": "31536000"}
             )
 
         # 1.5 Upload the Excel workbook
@@ -86,7 +86,8 @@ def run_job_in_background(
                     file_options={
                         # Explicitly set the Excel MIME type so browsers download it correctly
                         "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
-                        "upsert": "true"
+                        "upsert": "true",
+                        "cacheControl": "31536000"
                     }
                 )
 
@@ -107,7 +108,7 @@ def run_job_in_background(
                         supabase.storage.from_("reports").upload(
                             file=f,
                             path=cloud_path,
-                            file_options={"content-type": content_type, "upsert": "true"}
+                            file_options={"content-type": content_type, "upsert": "true", "cacheControl": "31536000"}
                         )
 
         # 3. Loop through and upload the entire 'reports' folder (Raw JSON Tool Data)
@@ -127,13 +128,13 @@ def run_job_in_background(
                         supabase.storage.from_("reports").upload(
                             file=f,
                             path=cloud_path,
-                            file_options={"content-type": content_type, "upsert": "true"}
+                            file_options={"content-type": content_type, "upsert": "true", "cacheControl": "31536000"}
                         )
 
         print("✅ Upload complete!")
         
         # Dashboard hosting URLs
-        ANALYSIS_BASE_URL = "https://triumphant-hope-production-dffb.up.railway.app"
+        ANALYSIS_BASE_URL = "https://accessibilityreview.co.uk"
         dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
         workbook_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/workbook"
 
