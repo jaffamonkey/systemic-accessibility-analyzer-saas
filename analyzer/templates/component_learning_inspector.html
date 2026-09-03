@@ -139,6 +139,42 @@
       border-color: var(--accent-dark);
     }
 
+
+    .doc-link-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1;
+      border: 1px solid #dbe7f5;
+      background: #f6f0ff;
+      color: #4b5563;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: 0.18s ease;
+    }
+
+    .doc-link-button:hover {
+      background: #efe4ff;
+      border-color: #cbb7f6;
+      color: #1f2937;
+      transform: translateY(-1px);
+    }
+
+    .doc-link-button.is-current {
+      background: #e8f0ff;
+      border-color: #bfd3fb;
+      color: #1d4ed8;
+    }
+
+    .doc-link-button.is-disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
     .summary {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -459,9 +495,9 @@
         your own component learning system.
       </p>
       <div class="hero-actions">
-        <button onclick="location.href='/dashboard'" type="button">← Back to Hub Home</button>
-        <button class="button primary" id="reloadBtn" type="button">Reload data</button>
-        <button class="button" id="downloadBtn" type="button">Download JSON backup</button>
+        <button class="doc-link-button" onclick="location.href='/dashboard'" type="button">← Back to Hub Home</button>
+        <button class="doc-link-button" id="reloadBtn" type="button">Reload data</button>
+        <button class="doc-link-button" id="downloadBtn" type="button">Download JSON backup</button>
       </div>
     </section>
 
