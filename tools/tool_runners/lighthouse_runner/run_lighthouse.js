@@ -1,9 +1,16 @@
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-extra';
+import stealth from 'puppeteer-extra-plugin-stealth';
 import lighthouse from 'lighthouse';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import net from 'node:net';
+import { createRequire } from 'module';
+
+chromium.use(stealth());
+
+const require = createRequire(import.meta.url);
+const { preparePage } = require('../common/job_utils.cjs');
 
 function safeSlug(input) {
   return String(input || '')
@@ -95,12 +102,7 @@ async function runOneUrl(url, reportsDir, storageState) {
       await context.addCookies(storageState.cookies);
     }
 
-    await page.goto(url, {
-      waitUntil: 'domcontentloaded',
-      timeout: 60000,
-    });
-
-    await page.waitForTimeout(1500);
+    await preparePage(page, url);
 
     const result = await withTimeout(
       lighthouse(
@@ -126,9 +128,7 @@ async function runOneUrl(url, reportsDir, storageState) {
     fs.writeFileSync(reportPath, result.report, 'utf8');
     console.log(`Saved Lighthouse report: ${reportPath}`);
     return null;
-    // INSIDE runOneUrl: Update the catch block to use standard naming
   } catch (error) {
-    // FIX 1: Remove '-error' so the analyzer maps it correctly
     const errorPath = path.join(reportsDir, `${base}.json`);
     fs.writeFileSync(
       errorPath,
@@ -179,11 +179,7 @@ async function main() {
     console.log('Lighthouse running without storage state for public job');
   }
 
-  // INSIDE main(): Replace the sequential for-loop with chunked concurrency
   const failures = [];
-
-  // FIX 2: Process URLs concurrently. 
-  // WARNING: Lighthouse is CPU-heavy. Keep this to 3 or 4 max!
   const CONCURRENCY = 1;
 
   for (let i = 0; i < urls.length; i += CONCURRENCY) {

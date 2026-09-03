@@ -1,9 +1,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-extra');
+const stealth = require('puppeteer-extra-plugin-stealth');
 const { JSDOM } = require('jsdom');
 const { virtual } = require('@guidepup/virtual-screen-reader');
-const { dismissCookieBanner } = require('../common/job_utils.cjs');
+
+// Replaced dismissCookieBanner with preparePage for WAF capabilities
+const { preparePage } = require('../common/job_utils.cjs');
+
+chromium.use(stealth());
+
 function readUrls(filePath) {
   return fs
     .readFileSync(filePath, 'utf8')
@@ -48,7 +54,6 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
   global.navigator = dom.window.navigator;
   global.CSS = dom.window.CSS || {
     escape: (value) => {
-      // Escapes special characters so invalid IDs don't trigger fatal SyntaxErrors
       return String(value).replace(/[!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~]/g, '\\$&');
     }
   };
@@ -56,14 +61,10 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
   global.MutationObserver = dom.window.MutationObserver;
 
   try {
-    console.log("virtual.detect:", await virtual.detect());
-    console.log("body child count:", document.body ? document.body.children.length : 0);
-
     await virtual.start({ container: document.body });
 
     let guard = 0;
     let lastPhrase = await virtual.lastSpokenPhrase();
-    console.log("initial lastSpokenPhrase:", lastPhrase);
 
     while (lastPhrase !== "end of document" && guard < 2000) {
       await virtual.next();
@@ -73,16 +74,6 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
 
     const spoken = await virtual.spokenPhraseLog();
     const items = await virtual.itemTextLog();
-
-    console.log("virtual guard count:", guard);
-    console.log("spokenPhraseLog length:", Array.isArray(spoken) ? spoken.length : -1);
-    console.log("itemTextLog length:", Array.isArray(items) ? items.length : -1);
-    if (Array.isArray(spoken) && spoken.length) {
-      console.log("spoken sample:", spoken.slice(0, 10));
-    }
-    if (Array.isArray(items) && items.length) {
-      console.log("item sample:", items.slice(0, 10));
-    }
 
     const lines = (Array.isArray(spoken) && spoken.length ? spoken : items || [])
       .map((x) => String(x || "").trim())
@@ -162,18 +153,10 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
       try {
         console.log(`Virtual screenreader loading: ${url}`);
 
-        await page.goto(url, {
-          waitUntil: 'domcontentloaded',
-          timeout: 120000,
-        });
+        // Replaced raw goto and dismissCookieBanner with preparePage
+        await preparePage(page, url);
 
-        // 1. Give the external cookie scripts a moment to download and inject the banner on a cold cache
-        await page.waitForTimeout(2500);
-
-        // 2. Search for and click the accept button
-        await dismissCookieBanner(page);
-
-        // 3. Give the banner's fade-out animation time to actually remove the HTML nodes before capturing
+        // Give the banner's fade-out animation time to actually remove the HTML nodes before capturing
         await page.waitForTimeout(1500);
 
         const title = await page.title();
@@ -226,7 +209,6 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
         console.error(`Virtual screenreader failed for ${url}: ${error.message || String(error)}`);
       }
 
-      // FIX: The manifest is now incrementally saved after every URL
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
     }
 

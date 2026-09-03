@@ -1,8 +1,11 @@
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-extra');
+const stealth = require('puppeteer-extra-plugin-stealth');
 const aChecker = require('accessibility-checker');
 const fs = require('fs');
 const path = require('path');
 const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+
+chromium.use(stealth());
 
 function lightenHtml(html, opts = {}) {
   const {
@@ -45,7 +48,6 @@ function extractFindings(report) {
   if (Array.isArray(report?.results)) list = report.results;
   else if (Array.isArray(report?.issues)) list = report.issues;
 
-  // Explicitly isolate hard violations only
   return list.filter(item => {
     const value = String(item.value || item.level || '').toLowerCase();
     return value === 'violation';
@@ -54,7 +56,6 @@ function extractFindings(report) {
 
 function shouldBlockRequest(url) {
   const u = String(url || '').toLowerCase();
-
   return (
     u.includes('doubleclick.net') ||
     u.includes('googleads.g.doubleclick.net') ||
@@ -99,15 +100,9 @@ async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   try {
     console.log(`IBM loading page: ${url}`);
 
-    await page.goto(url, {
-      waitUntil: 'domcontentloaded',
-      timeout: 120000,
-    });
-
-    await page.waitForTimeout(1500);
+    await preparePage(page, url);
 
     const base = safeSlug(url);
-
     console.log(`IBM extracting body HTML: ${url}`);
 
     const pageLang = await page.evaluate(() => document.documentElement.lang || '');
@@ -150,14 +145,12 @@ ${bodyHtml}
 
     console.log(`IBM finished checker: ${url}`);
 
-    // If report didn't process correctly, fail safe with an error block instead of crashing writeFileSync
     if (!report) {
       throw new Error('IBM Checker returned an empty or invalid report object.');
     }
 
     const findings = extractFindings(report);
 
-    // Explicitly clamp report payload properties to your violations array
     if (report.results) {
       report.results = findings;
     } else if (report.issues) {
@@ -213,7 +206,6 @@ ${bodyHtml}
 
     await browser.close();
 
-    // The Bulletproof Fix: Silently delete IBM's stubborn default folder
     const rogueFolder = path.join(process.cwd(), 'results');
     if (fs.existsSync(rogueFolder)) {
       fs.rmSync(rogueFolder, { recursive: true, force: true });
@@ -222,7 +214,6 @@ ${bodyHtml}
 }
 
 (async () => {
-  // FIXED: Restored array index selection to pick the path string passed via CLI
   const jobDir = process.argv[2];
   if (!jobDir) {
     throw new Error('Usage: node run_ibm.js <job_dir>');
@@ -230,7 +221,6 @@ ${bodyHtml}
 
   const { urls, storageStatePath, reportsDir } = ensureJob(jobDir, 'ibm');
 
-  // Programmatic global override configuration for aChecker instantiation
   if (aChecker.AConfig) {
     aChecker.AConfig({
       policies: ['WCAG_2_2'],

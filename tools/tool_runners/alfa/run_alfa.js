@@ -1,9 +1,12 @@
 import fs from "fs";
 import path from "path";
-import { chromium } from "playwright";
+import { chromium } from "playwright-extra";
+import stealth from "puppeteer-extra-plugin-stealth";
 import { Audit } from "@siteimprove/alfa-test-utils";
 import { Playwright } from "@siteimprove/alfa-playwright";
 import { createRequire } from "module";
+
+chromium.use(stealth());
 
 const require = createRequire(import.meta.url);
 const { safeSlug, ensureJob, preparePage } = require("../common/job_utils.cjs");
@@ -23,39 +26,23 @@ function buildContextOptions(storageStatePath) {
 
 function toPlain(value, depth = 0) {
   if (depth > 8) return String(value);
-
   if (value == null) return value;
-
-  if (Array.isArray(value)) {
-    return value.map((item) => toPlain(item, depth + 1));
-  }
-
-  if (typeof value !== "object") {
-    return value;
-  }
-
+  if (Array.isArray(value)) return value.map((item) => toPlain(item, depth + 1));
+  if (typeof value !== "object") return value;
   if (typeof value.toJSON === "function") {
-    try {
-      return toPlain(value.toJSON(), depth + 1);
-    } catch {}
+    try { return toPlain(value.toJSON(), depth + 1); } catch {}
   }
-
   if (typeof value.toString === "function" && value.constructor?.name !== "Object") {
     try {
       const text = value.toString();
-      if (text && text !== "[object Object]") {
-        return text;
-      }
+      if (text && text !== "[object Object]") return text;
     } catch {}
   }
 
   const out = {};
   for (const key of Object.keys(value)) {
-    try {
-      out[key] = toPlain(value[key], depth + 1);
-    } catch {
-      out[key] = "[unserializable]";
-    }
+    try { out[key] = toPlain(value[key], depth + 1); } 
+    catch { out[key] = "[unserializable]"; }
   }
   return out;
 }

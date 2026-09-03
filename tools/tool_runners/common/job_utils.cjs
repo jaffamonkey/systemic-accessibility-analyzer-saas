@@ -105,11 +105,14 @@ async function preflightCheck(urls, reportsDir) {
       }
 
       // 4. Check for WAF/Cloudflare Challenges
+      // COMMENTED OUT SO PLAYWRIGHT CAN FIGHT THE SHIELD
+      /*
       if (preflightKeywords.wafChallenge.some(kw => text.includes(kw))) {
         console.log(`⚠️ Bot Blocked (WAF): ${url}`);
         failedUrls.push({ url, reason: 'Cloudflare/WAF Challenge Page' });
         continue;
       }
+      */
 
       // 5. Check for Soft 404s
       if (preflightKeywords.soft404.some(kw => text.includes(kw))) {
@@ -213,7 +216,26 @@ async function dismissCookieBanner(page) {
     } catch { }
   }
 
-  async function defeatWafShield(page) {
+  const texts = ["Accept", "Accept All", "Accept all", "Allow all", "I agree", "Agree", "OK", "Got it", "Continue", "Sounds good!"];
+
+  for (const text of texts) {
+    try {
+      const button = page.getByRole("button", {
+        name: new RegExp(`^${text}$`, "i")
+      }).first();
+
+      if (await button.isVisible({ timeout: 500 })) {
+        await button.click({ timeout: 2000 });
+        await page.waitForTimeout(500);
+        return true;
+      }
+    } catch { }
+  }
+
+  return false;
+}
+
+async function defeatWafShield(page) {
   console.log("🛡️ Checking for WAF 'Press & Hold' shields...");
   
   try {
@@ -255,25 +277,6 @@ async function dismissCookieBanner(page) {
     // If it times out or doesn't exist, we just move on silently
   }
   
-  return false;
-}
-
-  const texts = ["Accept", "Accept All", "Accept all", "Allow all", "I agree", "Agree", "OK", "Got it", "Continue", "Sounds good!"];
-
-  for (const text of texts) {
-    try {
-      const button = page.getByRole("button", {
-        name: new RegExp(`^${text}$`, "i")
-      }).first();
-
-      if (await button.isVisible({ timeout: 500 })) {
-        await button.click({ timeout: 2000 });
-        await page.waitForTimeout(500);
-        return true;
-      }
-    } catch { }
-  }
-
   return false;
 }
 

@@ -8,6 +8,8 @@
   },
   "dependencies": {
     "playwright": "^1.54.0",
-    "accessibility-checker": "4.0.10"
+    "accessibility-checker": "4.0.10",
+    "playwright-extra": "^4.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
   }
 }

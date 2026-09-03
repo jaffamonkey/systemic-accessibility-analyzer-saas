@@ -1,8 +1,11 @@
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-extra');
+const stealth = require('puppeteer-extra-plugin-stealth');
 const { scanPage } = require('@govtechsg/oobee');
 const fs = require('fs');
 const path = require('path');
 const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+
+chromium.use(stealth());
 
 function buildContextOptions(storageStatePath) {
   const options = {};

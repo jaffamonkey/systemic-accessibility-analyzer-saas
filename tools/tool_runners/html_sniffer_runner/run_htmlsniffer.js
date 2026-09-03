@@ -1,7 +1,10 @@
-const { chromium } = require('playwright');
+const { chromium } = require('playwright-extra');
+const stealth = require('puppeteer-extra-plugin-stealth');
 const fs = require('fs');
 const path = require('path');
 const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+
+chromium.use(stealth());
 
 function normalizeWhitespace(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();

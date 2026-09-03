@@ -1,7 +1,11 @@
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright");
+const { chromium } = require("playwright-extra");
+const stealth = require("puppeteer-extra-plugin-stealth");
 const AxeBuilder = require("@axe-core/playwright").default;
+const { preparePage } = require("../common/job_utils.cjs");
+
+chromium.use(stealth());
 
 function safeSlug(input) {
   return String(input || "")
@@ -43,8 +47,7 @@ async function main() {
     for (const url of urls) {
       const page = await context.newPage();
       try {
-        await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
-        await page.waitForTimeout(1500);
+        await preparePage(page, url);
 
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "wcag2aaa", "wcag21aaa"])

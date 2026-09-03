@@ -1,9 +1,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { chromium } = require("playwright");
+const { chromium } = require("playwright-extra");
+const stealth = require("puppeteer-extra-plugin-stealth");
 
-// Import ONLY the preparePage helper from your common utils file
 const { preparePage } = require("../common/job_utils.cjs");
+
+chromium.use(stealth());
 
 function safeSlug(input) {
   return String(input || "")
@@ -51,10 +53,8 @@ async function main() {
     console.log(`Generating full colorblind showcase for: ${url}`);
     
     try {
-      // 1. Initial page load and cookie dismissal
       await preparePage(page, url);
       
-      // 2. 📜 Force lazy-loaded elements to render by simulating human scrolling
       await page.evaluate(async () => {
         const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
         let currentScroll = 0;
@@ -63,59 +63,33 @@ async function main() {
         while (currentScroll < lastHeight) {
           window.scrollBy(0, 800);
           currentScroll += 800;
-          await delay(150); // Pause briefly to let JS frameworks react
-          lastHeight = document.body.scrollHeight; // Update in case new content injected
+          await delay(150); 
+          lastHeight = document.body.scrollHeight; 
         }
-        window.scrollTo(0, 0); // Zip back up to the top
+        window.scrollTo(0, 0); 
       });
 
-      // 3. Give the newly triggered network requests a moment to actually download the images
       await page.waitForTimeout(2000); 
 
       await page.emulateMedia({ colorScheme: 'no-preference' });
       const session = await context.newCDPSession(page);
 
-      // 1. Protanopia (Red-blind)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'protanopia' });
       const protaFile = `${slug}-protanopia.jpg`; 
-      await page.screenshot({ 
-        path: path.join(reportsDir, protaFile), 
-        fullPage: true,
-        type: 'jpeg', 
-        quality: 90 
-      });
+      await page.screenshot({ path: path.join(reportsDir, protaFile), fullPage: true, type: 'jpeg', quality: 90 });
 
-      // 2. Deuteranopia (Green-blind)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'deuteranopia' });
       const deutaFile = `${slug}-deuteranopia.jpg`; 
-      await page.screenshot({ 
-        path: path.join(reportsDir, deutaFile), 
-        fullPage: true,
-        type: 'jpeg', 
-        quality: 90 
-      });
+      await page.screenshot({ path: path.join(reportsDir, deutaFile), fullPage: true, type: 'jpeg', quality: 90 });
 
-      // 3. Tritanopia (Blue-blind)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'tritanopia' });
       const tritaFile = `${slug}-tritanopia.jpg`; 
-      await page.screenshot({ 
-        path: path.join(reportsDir, tritaFile), 
-        fullPage: true,
-        type: 'jpeg', 
-        quality: 90 
-      });
+      await page.screenshot({ path: path.join(reportsDir, tritaFile), fullPage: true, type: 'jpeg', quality: 90 });
 
-      // 4. Achromatopsia (Grayscale / Monochromacy)
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'achromatopsia' });
       const achroFile = `${slug}-achromatopsia.jpg`; 
-      await page.screenshot({ 
-        path: path.join(reportsDir, achroFile), 
-        fullPage: true,
-        type: 'jpeg', 
-        quality: 90 
-      });
+      await page.screenshot({ path: path.join(reportsDir, achroFile), fullPage: true, type: 'jpeg', quality: 90 });
 
-      // Reset for the next URL in the loop
       await session.send('Emulation.setEmulatedVisionDeficiency', { type: 'none' });
 
       manifest.push({
@@ -132,15 +106,8 @@ async function main() {
       console.log(`  Saved all 4 variations for: ${slug}`);
     } catch (error) {
       console.error(`  Failed: ${error.message}`);
-      manifest.push({
-        page: slug,
-        url: url,
-        title: slug,
-        ok: false,
-        error: error.message
-      });
+      manifest.push({ page: slug, url: url, title: slug, ok: false, error: error.message });
     }
-    // Incrementally save the manifest
     writeJson(manifestPath, manifest);
   }
 
