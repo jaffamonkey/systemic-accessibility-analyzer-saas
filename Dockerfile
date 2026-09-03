@@ -24,7 +24,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 5. Copy the rest of your application code into the container
 COPY . .
 
-# Cache bust: Late night stealth fix!
 # 6. The Magic Loop: Walk through your tool runners and install their isolated Node environments
 # (This looks for a package.json in every subfolder of tool_runners and installs it)
 RUN for dir in tools/tool_runners/*/; do \
