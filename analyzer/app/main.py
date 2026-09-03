@@ -528,18 +528,22 @@ from fastapi import Request
 from fastapi.responses import RedirectResponse
 
 @app.middleware("http")
-async def redirect_old_railway_domain(request: Request, call_next):
-    # Check if the user is accessing the app via the old Railway URL
-    if request.url.hostname == "triumphant-hope-production-dffb.up.railway.app":
-        
-        # Keep the exact same path and query parameters, just swap the domain
-        new_url = request.url.replace(
-            scheme="https",
-            netloc="accessibilityreview.co.uk"
-        )
-        
-        # 301 Moved Permanently tells browsers and search engines to update their links
-        return RedirectResponse(url=str(new_url), status_code=301)
+async def enforce_canonical_domain(request: Request, call_next):
+    # List all the domains you want to bounce traffic away from
+    aliases = [
+        "www.accessibilityreview.co.uk",
+        "triumphant-hope-production-dffb.up.railway.app"
+    ]
     
-    # If they are on the correct domain (or localhost), process the request normally
+    # Check if the incoming request hit one of the alias domains
+    if request.url.hostname in aliases:
+        
+        # Build the exact same URL, but force the clean root domain
+        target_url = request.url.replace(hostname="accessibilityreview.co.uk")
+        
+        # Return an immediate 301 Permanent Redirect
+        return RedirectResponse(url=str(target_url), status_code=301)
+    
+    # If it is already the root domain (or localhost during dev), pass it through normally
     return await call_next(request)
+
