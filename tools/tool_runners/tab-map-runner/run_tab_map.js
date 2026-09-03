@@ -7,7 +7,6 @@ const { preparePage } = require('../common/job_utils.cjs');
 
 chromium.use(stealth());
 const require = createRequire(import.meta.url);
-const { preparePage } = require('../common/job_utils.cjs');
 
 function safeSlug(input) {
   return String(input || '')

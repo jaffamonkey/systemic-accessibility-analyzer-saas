@@ -65,7 +65,13 @@ async function main() {
   const cookies = Array.isArray(storageState?.cookies) ? storageState.cookies : [];
 
   console.log('Launching stealth Puppeteer for Pa11y (HTMLCS)...');
-  const browser = await puppeteer.launch({ headless: true });
+  
+  // Added standard Docker stability arguments
+  const browser = await puppeteer.launch({ 
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox'] 
+  });
+  
   const manifest = [];
 
   try {
@@ -78,20 +84,35 @@ async function main() {
         const base = safeSlug(url);
         const jsonPath = path.join(reportsDir, `${base}.json`);
         const cookieHeader = buildCookieHeaderForUrl(cookies, url);
-
-        const options = {
-          ...templateDefaults,
-          browser,
-          runners: ['htmlcs'], // Force the HTMLCS engine
-          timeout: templateDefaults.timeout || 120000,
-          headers: {
-            ...(templateDefaults.headers || {}),
-            ...(cookieHeader ? { Cookie: cookieHeader } : {})
-          }
-        };
+        
+        let page;
 
         try {
           console.log(`Pa11y scanning (HTMLCS): ${url}`);
+          
+          // 1. WAF PRE-FLIGHT: Create the page and apply your custom cookies
+          page = await browser.newPage();
+          
+          const extraHeaders = { ...(templateDefaults.headers || {}) };
+          if (cookieHeader) extraHeaders.Cookie = cookieHeader;
+          if (Object.keys(extraHeaders).length > 0) {
+            await page.setExtraHTTPHeaders(extraHeaders);
+          }
+
+          // 2. Navigate and wait for the Cloudflare shield to clear
+          await page.goto(url, { waitUntil: 'networkidle2', timeout: 30000 }).catch(() => {});
+          await new Promise(r => setTimeout(r, 2000));
+
+          // 3. Hand the warmed-up page directly over to Pa11y
+          const options = {
+            ...templateDefaults,
+            browser,
+            page, // <-- Crucial: Tells Pa11y not to open a new, blocked tab
+            runners: ['htmlcs'],
+            timeout: templateDefaults.timeout || 120000,
+            headers: extraHeaders
+          };
+
           const results = await pa11y(url, options);
 
           const payload = {
@@ -104,6 +125,7 @@ async function main() {
           fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf8');
           console.log(`  Saved: ${base}.json`);
           manifest.push({ page: base, url, ok: true, report: `${base}.json` });
+          
         } catch (error) {
           console.error(`  Failed: ${url} - ${error.message}`);
           const errorPayload = {
@@ -115,6 +137,9 @@ async function main() {
           };
           fs.writeFileSync(jsonPath, JSON.stringify(errorPayload, null, 2), 'utf8');
           manifest.push({ page: base, url, ok: false, error: error.message, report: `${base}.json` });
+        } finally {
+          // Prevent memory leaks during chunking
+          if (page) await page.close().catch(() => {});
         }
       }));
 
