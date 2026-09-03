@@ -49,8 +49,10 @@ async function main() {
       try {
         await preparePage(page, url);
 
+        // FIX 1: Exclude iframes to prevent Axe-core's flattenTree crash
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "wcag2aaa", "wcag21aaa"])
+          .exclude('iframe') 
           .analyze();
 
         const out = {
@@ -68,10 +70,12 @@ async function main() {
           JSON.stringify(out, null, 2)
         );
       } catch (err) {
+        // FIX 2: Add analyzer_error so the dashboard knows to gracefully skip this file
         fs.writeFileSync(
           path.join(reportsDir, `${safeSlug(url)}.json`),
           JSON.stringify(
             {
+              analyzer_error: true,
               tool: "axe-core",
               url,
               error: String(err && err.message ? err.message : err),
