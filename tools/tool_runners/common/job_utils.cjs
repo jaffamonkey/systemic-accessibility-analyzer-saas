@@ -213,6 +213,51 @@ async function dismissCookieBanner(page) {
     } catch { }
   }
 
+  async function defeatWafShield(page) {
+  console.log("🛡️ Checking for WAF 'Press & Hold' shields...");
+  
+  try {
+    // Cloudflare Turnstile usually wraps this in a specific iframe or shadow boundary, 
+    // but a generic text locator is the best first attempt.
+    const shieldButton = page.locator(':has-text("Press & Hold")').last();
+    
+    if (await shieldButton.isVisible({ timeout: 5000 })) {
+      console.log("⚔️ Boss fight initiated: Press & Hold detected!");
+      
+      // We must get the exact coordinates to physically move the virtual mouse
+      const box = await shieldButton.boundingBox();
+      if (box) {
+        // Calculate the absolute center of the button
+        const x = box.x + (box.width / 2);
+        const y = box.y + (box.height / 2);
+
+        // 1. Move the mouse to the center (using steps to simulate human dragging)
+        await page.mouse.move(x, y, { steps: 15 });
+        
+        // 2. Press the mouse down
+        await page.mouse.down();
+        console.log("Holding the line...");
+        
+        // 3. Hold for 10.5 seconds + a random human jitter of up to 1 second
+        const holdTime = 10500 + Math.floor(Math.random() * 1000);
+        await page.waitForTimeout(holdTime);
+        
+        // 4. Release!
+        await page.mouse.up();
+        console.log("Released! Waiting for WAF clearance...");
+        
+        // 5. Wait for the page to navigate or the shield to disappear
+        await page.waitForTimeout(5000);
+        return true;
+      }
+    }
+  } catch (err) {
+    // If it times out or doesn't exist, we just move on silently
+  }
+  
+  return false;
+}
+
   const texts = ["Accept", "Accept All", "Accept all", "Allow all", "I agree", "Agree", "OK", "Got it", "Continue", "Sounds good!"];
 
   for (const text of texts) {
@@ -241,6 +286,17 @@ async function preparePage(page, url) {
     waitUntil: "domcontentloaded",
     timeout: 120000
   });
+
+  // --- NEW: Fight the WAF first ---
+  try {
+    const shieldDefeated = await defeatWafShield(page);
+    if (shieldDefeated) {
+      // If we fought a shield, we need to wait for the actual site to load afterwards
+      await page.waitForLoadState("domcontentloaded", { timeout: 15000 });
+    }
+  } catch (err) {
+    console.warn(`WAF shield logic failed: ${err.message || err}`);
+  }
 
   try {
     await dismissCookieBanner(page);
