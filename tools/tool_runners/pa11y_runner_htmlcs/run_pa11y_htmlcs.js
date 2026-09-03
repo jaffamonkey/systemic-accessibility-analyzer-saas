@@ -1,34 +1,24 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const puppeteer = require('puppeteer-extra');
+const stealth = require('puppeteer-extra-plugin-stealth');
+const pa11y = require('pa11y');
+
+const { safeSlug, ensureJob } = require('../common/job_utils.cjs');
+
+// Activate WAF Stealth Capabilities
+puppeteer.use(stealth());
 
 function readJsonIfExists(filePath) {
-  if (!fs.existsSync(filePath)) {
-    return null;
-  }
+  if (!fs.existsSync(filePath)) return null;
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
-function readUrls(filePath) {
-  return fs
-    .readFileSync(filePath, 'utf8')
-    .split(/\r?\n/)
-    .map((x) => x.trim())
-    .filter(Boolean);
-}
-
 function domainMatches(cookieDomain, hostname) {
-  if (!cookieDomain || !hostname) {
-    return false;
-  }
-
+  if (!cookieDomain || !hostname) return false;
   const normalizedCookieDomain = String(cookieDomain).replace(/^\./, '').toLowerCase();
   const normalizedHost = String(hostname).toLowerCase();
-
-  return (
-    normalizedHost === normalizedCookieDomain ||
-    normalizedHost.endsWith(`.${normalizedCookieDomain}`)
-  );
+  return normalizedHost === normalizedCookieDomain || normalizedHost.endsWith(`.${normalizedCookieDomain}`);
 }
 
 function pathMatches(cookiePath, pathname) {
@@ -38,177 +28,106 @@ function pathMatches(cookiePath, pathname) {
 }
 
 function isCookieExpired(cookie) {
-  if (!cookie || cookie.expires === undefined || cookie.expires === null) {
-    return false;
-  }
-
+  if (!cookie || cookie.expires === undefined || cookie.expires === null) return false;
   const expires = Number(cookie.expires);
-  if (!Number.isFinite(expires) || expires <= 0) {
-    return false;
-  }
-
+  if (!Number.isFinite(expires) || expires <= 0) return false;
   return expires < Math.floor(Date.now() / 1000);
 }
 
 function buildCookieHeaderForUrl(cookies, targetUrl) {
   let parsed;
-  try {
-    parsed = new URL(targetUrl);
-  } catch {
-    return '';
-  }
+  try { parsed = new URL(targetUrl); } catch { return ''; }
 
   const matchingCookies = (cookies || []).filter((cookie) => {
-    if (!cookie || !cookie.name) {
-      return false;
-    }
-
-    if (isCookieExpired(cookie)) {
-      return false;
-    }
-
-    if (!domainMatches(cookie.domain, parsed.hostname)) {
-      return false;
-    }
-
-    if (!pathMatches(cookie.path, parsed.pathname)) {
-      return false;
-    }
-
-    if (cookie.secure && parsed.protocol !== 'https:') {
-      return false;
-    }
-
+    if (!cookie || !cookie.name || isCookieExpired(cookie)) return false;
+    if (!domainMatches(cookie.domain, parsed.hostname)) return false;
+    if (!pathMatches(cookie.path, parsed.pathname)) return false;
+    if (cookie.secure && parsed.protocol !== 'https:') return false;
     return true;
   });
 
-  return matchingCookies
-    .map((cookie) => `${cookie.name}=${cookie.value}`)
-    .join('; ');
+  return matchingCookies.map((cookie) => `${cookie.name}=${cookie.value}`).join('; ');
 }
 
-function mergeUrls(jobUrls, templateUrls, perUrlOverrides = {}) {
-  const templateObjects = (templateUrls || []).filter(
-    (entry) => entry && typeof entry === 'object' && entry.url
-  );
+async function main() {
+  const jobDir = process.argv[2];
+  if (!jobDir) throw new Error('Usage: node run_pa11y_htmlcs.js <job_dir>');
 
-  const merged = [];
-
-  for (const url of jobUrls) {
-    const matchingObject = templateObjects.find((entry) => entry.url === url);
-    const override = perUrlOverrides[url] || {};
-
-    if (matchingObject) {
-      merged.push({
-        ...matchingObject,
-        ...override,
-        headers: {
-          ...(matchingObject.headers || {}),
-          ...(override.headers || {})
-        }
-      });
-    } else if (Object.keys(override).length > 0) {
-      merged.push({
-        url,
-        ...override,
-        headers: {
-          ...(override.headers || {})
-        }
-      });
-    } else {
-      merged.push(url);
-    }
+  const { urls, storageStatePath, reportsDir } = ensureJob(jobDir, 'pa11y-htmlcs');
+  const templateConfigPath = path.join(__dirname, 'pa11yconfig-template.json');
+  
+  let templateDefaults = {};
+  if (fs.existsSync(templateConfigPath)) {
+    templateDefaults = JSON.parse(fs.readFileSync(templateConfigPath, 'utf8')).defaults || {};
   }
 
-  return merged;
-}
+  const storageState = readJsonIfExists(storageStatePath);
+  const cookies = Array.isArray(storageState?.cookies) ? storageState.cookies : [];
 
-function rewriteReporterDirs(reporters, reportsDir) {
-  return (reporters || []).map((reporter) => {
-    if (Array.isArray(reporter) && reporter[0] === './custom-reporter.js') {
-      return [
-        './custom-reporter.js',
-        {
-          ...(reporter[1] || {}),
-          dir: reportsDir
+  console.log('Launching stealth Puppeteer for Pa11y (HTMLCS)...');
+  const browser = await puppeteer.launch({ headless: true });
+  const manifest = [];
+
+  try {
+    const CONCURRENCY = 2; // Pa11y is heavy, chunk it to save memory
+    for (let i = 0; i < urls.length; i += CONCURRENCY) {
+      const chunk = urls.slice(i, i + CONCURRENCY);
+      console.log(`Processing batch ${Math.floor(i / CONCURRENCY) + 1} (${chunk.length} URLs)...`);
+
+      await Promise.all(chunk.map(async (url) => {
+        const base = safeSlug(url);
+        const jsonPath = path.join(reportsDir, `${base}.json`);
+        const cookieHeader = buildCookieHeaderForUrl(cookies, url);
+
+        const options = {
+          ...templateDefaults,
+          browser,
+          runners: ['htmlcs'], // Force the HTMLCS engine
+          timeout: templateDefaults.timeout || 120000,
+          headers: {
+            ...(templateDefaults.headers || {}),
+            ...(cookieHeader ? { Cookie: cookieHeader } : {})
+          }
+        };
+
+        try {
+          console.log(`Pa11y scanning (HTMLCS): ${url}`);
+          const results = await pa11y(url, options);
+
+          const payload = {
+            tool: 'pa11y-htmlcs',
+            url,
+            scanned_at: new Date().toISOString(),
+            ...results
+          };
+
+          fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf8');
+          console.log(`  Saved: ${base}.json`);
+          manifest.push({ page: base, url, ok: true, report: `${base}.json` });
+        } catch (error) {
+          console.error(`  Failed: ${url} - ${error.message}`);
+          const errorPayload = {
+            analyzer_error: true,
+            tool: 'pa11y-htmlcs',
+            url,
+            error: error.message,
+            scanned_at: new Date().toISOString()
+          };
+          fs.writeFileSync(jsonPath, JSON.stringify(errorPayload, null, 2), 'utf8');
+          manifest.push({ page: base, url, ok: false, error: error.message, report: `${base}.json` });
         }
-      ];
+      }));
+
+      // Incrementally save the manifest
+      fs.writeFileSync(path.join(reportsDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
     }
-
-    if (reporter === 'pa11y-ci-reporter-html') {
-      return [
-        'pa11y-ci-reporter-html',
-        {
-          destination: path.join(reportsDir, 'pa11y-report.html')
-        }
-      ];
-    }
-
-    return reporter;
-  });
-}
-
-const jobDir = process.argv[2];
-if (!jobDir) {
-  throw new Error('Usage: node run_pa11y_htmlcs.js <job_dir>');
-}
-
-const resolvedJobDir = path.resolve(jobDir);
-const urlsFile = path.join(resolvedJobDir, 'input', 'urls.txt');
-const reportsDir = path.join(resolvedJobDir, 'reports', 'pa11y-htmlcs');
-const templateConfigPath = path.join(__dirname, 'pa11yconfig-template.json');
-const generatedConfigPath = path.join(resolvedJobDir, 'input', 'pa11y.config.generated.json');
-const storageStatePath = path.join(resolvedJobDir, 'auth', 'storage_state.json');
-
-if (!fs.existsSync(urlsFile)) {
-  throw new Error(`urls.txt not found: ${urlsFile}`);
-}
-if (!fs.existsSync(templateConfigPath)) {
-  throw new Error(`Template config not found: ${templateConfigPath}`);
-}
-
-fs.mkdirSync(reportsDir, { recursive: true });
-
-const jobUrls = readUrls(urlsFile);
-const templateConfig = JSON.parse(fs.readFileSync(templateConfigPath, 'utf8'));
-const storageState = readJsonIfExists(storageStatePath);
-const cookies = Array.isArray(storageState?.cookies) ? storageState.cookies : [];
-
-const perUrlOverrides = {};
-for (const url of jobUrls) {
-  const cookieHeader = buildCookieHeaderForUrl(cookies, url);
-  if (cookieHeader) {
-    perUrlOverrides[url] = {
-      headers: {
-        Cookie: cookieHeader
-      }
-    };
+  } finally {
+    await browser.close();
   }
+  console.log(`Pa11y HTMLCS scan complete. Manifest saved to ${path.join(reportsDir, 'manifest.json')}`);
 }
 
-const generatedConfig = {
-  ...templateConfig,
-  defaults: {
-    ...(templateConfig.defaults || {}),
-    reporters: rewriteReporterDirs(templateConfig.defaults?.reporters, reportsDir)
-  },
-  urls: mergeUrls(jobUrls, templateConfig.urls || [], perUrlOverrides)
-};
-
-fs.writeFileSync(generatedConfigPath, JSON.stringify(generatedConfig, null, 2), 'utf8');
-
-const result = spawnSync(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
-  ['pa11y-ci', '--config', generatedConfigPath],
-  {
-    cwd: __dirname,
-    stdio: 'inherit'
-  }
-);
-
-if (result.error) {
-  console.error(result.error);
+main().catch(err => {
+  console.error(err);
   process.exit(1);
-}
-
-process.exit(result.status ?? 0);
+});

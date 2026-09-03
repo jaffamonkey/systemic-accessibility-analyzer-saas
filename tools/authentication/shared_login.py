@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright, Page, Locator
-from playwright_stealth import stealth_sync
+from playwright_stealth import Stealth
 
 from authentication.heuristics import detect_login_form, detect_login_trigger
 from authentication.models import AuthResult, JobConfig
@@ -808,7 +808,8 @@ def run_shared_login(config: JobConfig, job_dir: Path) -> AuthResult:
 
     hint = _hint_for_domain(config.login_entry_url)
 
-    with sync_playwright() as p:
+    # Use the Stealth() context manager to automatically patch every browser context
+    with Stealth().use_sync(sync_playwright()) as p:
         browser = p.chromium.launch(headless=config.headless)
         context = browser.new_context(
             timezone_id="Europe/London",
@@ -816,7 +817,6 @@ def run_shared_login(config: JobConfig, job_dir: Path) -> AuthResult:
             viewport={"width": 1280, "height": 720} 
         )
         page = context.new_page()
-        stealth_sync(page) # ACTIVATE STEALTH
         page.set_default_timeout(config.timeout_ms)
 
         try:
