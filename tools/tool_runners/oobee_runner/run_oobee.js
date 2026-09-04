@@ -4,6 +4,10 @@ const fs = require('fs');
 const path = require('path');
 const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
 
+// Force Oobee's internal engine to run headless
+process.env.OOBEE_HEADLESS = 'yes';
+process.env.HEADLESS = 'true';
+
 function buildContextOptions(storageStatePath) {
   const options = {};
   if (storageStatePath && fs.existsSync(storageStatePath)) {
@@ -25,6 +29,7 @@ function buildContextOptions(storageStatePath) {
 
   const browser = await chromium.launch({ headless: true });
 
+
   for (const url of urls) {
     const context = await browser.newContext(buildContextOptions(storageStatePath));
     const page = await context.newPage();
@@ -36,6 +41,7 @@ function buildContextOptions(storageStatePath) {
       console.log('Scanning with Oobee...');
 
       const scanResults = await scanPage(page, {
+        headless: true, // Injecting headless here as a fallback
         axeConfig: {
           runOnly: {
             type: 'tag',
