@@ -32,7 +32,8 @@ RUN for dir in tools/tool_runners/*/; do \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
             rm -rf node_modules && \
-            npm install --include=optional --os=linux --cpu=x64 && \
+            npm install && \
+            npm install --os=linux --cpu=x64 sharp && \
             npx -y playwright install chromium chromium-headless-shell && \
             cd /app; \
         fi; \
