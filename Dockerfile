@@ -20,24 +20,21 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copy the FULL application source code FIRST
+# 5. Copy ONLY the main Node config first (Restoring your working cache order)
+COPY tools/package.json tools/package-lock.json* ./tools/
+
+# 6. Install main dependencies and FORCE browsers to download
+# (I removed your PUPPETEER_SKIP_DOWNLOAD line here so Chrome actually installs)
+RUN cd tools && \
+    npm install --legacy-peer-deps && \
+    npx -y playwright install chromium && \
+    npx puppeteer browsers install chrome
+
+# 7. Copy the rest of the application code
 COPY . .
 
-# 6. SCORCHED EARTH (edgesOut Fix): Delete any local Mac/Windows modules that copied over
-RUN rm -rf tools/node_modules \
-    tools/package-lock.json \
-    tools/tool_runners/html_sniffer_runner/node_modules \
-    tools/tool_runners/html_sniffer_runner/package-lock.json
-
-# 7. NESTED FIRST (edgesOut Fix): Install the nested folder before the parent
+# 8. Fix the HTML Sniffer missing script WITHOUT triggering the npm bug
+# We explicitly install exactly what it needs, ignoring package.json completely
 RUN cd tools/tool_runners/html_sniffer_runner && \
-    npm cache clean --force && \
-    npm install --no-package-lock
-
-# 8. Install the parent folder SECOND
-RUN cd tools && npm install --legacy-peer-deps
-
-# 9. Force Playwright and Puppeteer to download their respective browsers
-RUN cd tools && \
-    npx playwright install chromium && \
-    npx puppeteer browsers install chrome
+    rm -rf node_modules package-lock.json && \
+    npm install html_codesniffer puppeteer --no-save
