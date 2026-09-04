@@ -30,8 +30,8 @@ RUN for dir in tools/tool_runners/*/; do \
         if [ -f "$dir/package.json" ]; then \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
-            npm install && \
-            npx -y playwright install chromium && \
+            npm install --no-audit --no-fund && \
+            if grep -q "playwright" package.json; then npx playwright install chromium; fi && \
             cd /app; \
         fi; \
     done
