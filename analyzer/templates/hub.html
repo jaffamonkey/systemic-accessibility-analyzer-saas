@@ -585,13 +585,20 @@
       submitBtn.innerText = "Submitting to worker...";
       statusEl.innerText = "";
 
+      // Automatically detect the environment
+      const isStaging = window.location.hostname.includes('staging');
+      const isLocal = window.location.hostname.includes('localhost');
+
+      let API_BASE = "https://systemic-accessibility-analyzer-saas-production.up.railway.app";
+      if (isStaging) API_BASE = "https://systemic-accessibility-analyzer-saas-staging.up.railway.app";
+      if (isLocal) API_BASE = "http://localhost:8000"; // Or whatever your local API port is
+
       try {
-        const res = await fetch("https://systemic-accessibility-analyzer-saas-production.up.railway.app/jobs", {
+        const res = await fetch(`${API_BASE}/jobs`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-
         if (!res.ok) {
           const errorData = await res.json();
           console.error("FastAPI Error Details:", errorData);

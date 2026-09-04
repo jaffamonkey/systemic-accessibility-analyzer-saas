@@ -38,7 +38,6 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:8000",
         "https://triumphant-hope-production-dffb.up.railway.app",
-        "https://triumphant-hope-staging.up.railway.app",
         "https://accessibilityreview.co.uk",
         "https://www.accessibilityreview.co.uk",
     ],
