@@ -31,7 +31,8 @@ RUN for dir in tools/tool_runners/*/; do \
         if [ -f "$dir/package.json" ]; then \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
-            npm install && \
+            rm -rf node_modules && \
+            npm install --include=optional --os=linux --cpu=x64 && \
             npx -y playwright install chromium chromium-headless-shell && \
             cd /app; \
         fi; \
