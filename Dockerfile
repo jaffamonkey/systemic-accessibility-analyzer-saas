@@ -16,23 +16,28 @@ RUN npx -y playwright install-deps chromium
 
 WORKDIR /app
 
-# 4. Copy and install Python dependencies (Cached unless requirements.txt changes)
+# 4. Copy and install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 5. Copy the FULL application source code FIRST
-# This ensures that any nested package.json files and local file dependencies are present.
 COPY . .
 
-# 6. Install NPM dependencies for the main tools folder
-RUN cd tools && npm install --legacy-peer-deps
+# 6. SCORCHED EARTH (edgesOut Fix): Delete any local Mac/Windows modules that copied over
+RUN rm -rf tools/node_modules \
+    tools/package-lock.json \
+    tools/tool_runners/html_sniffer_runner/node_modules \
+    tools/tool_runners/html_sniffer_runner/package-lock.json
 
-# 7. Install nested dependencies for HTML Sniffer (Safeguard against npm edgesOut bug)
+# 7. NESTED FIRST (edgesOut Fix): Install the nested folder before the parent
 RUN cd tools/tool_runners/html_sniffer_runner && \
-    rm -rf node_modules package-lock.json && \
+    npm cache clean --force && \
     npm install --no-package-lock
 
-# 8. Force Playwright and Puppeteer to download their respective browsers
+# 8. Install the parent folder SECOND
+RUN cd tools && npm install --legacy-peer-deps
+
+# 9. Force Playwright and Puppeteer to download their respective browsers
 RUN cd tools && \
     npx playwright install chromium && \
     npx puppeteer browsers install chrome
