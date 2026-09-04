@@ -1,9 +1,9 @@
-const { chromium } = require('playwright-extra');
-const stealth = require('puppeteer-extra-plugin-stealth');
-const fs = require('node:fs');
-const path = require('node:path');
-const sharp = require('sharp');
-const { preparePage } = require('../common/job_utils.cjs');
+import { chromium } from 'playwright-extra';
+import stealth from 'puppeteer-extra-plugin-stealth';
+import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { preparePage } from '../common/job_utils.cjs';
 
 chromium.use(stealth());
 const require = createRequire(import.meta.url);

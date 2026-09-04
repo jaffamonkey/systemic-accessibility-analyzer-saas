@@ -4,9 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "run": "node run_tab_map.js",
-    "postinstall": "npx playwright install chromium"
-  },
+    "run": "node run_tab_map.js"
+    },
   "dependencies": {
     "html2canvas": "^1.4.1",
     "playwright": "^1.54.0",
