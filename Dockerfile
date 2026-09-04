@@ -31,10 +31,8 @@ RUN for dir in tools/tool_runners/*/; do \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
             npm install && \
-            npx -y playwright install chromium && \
+            npx -y playwright install chromium chromium-headless-shell && \
             cd /app; \
         fi; \
     done
-
-RUN cd /app/tools/tool_runners/a11yhawk_runner && npx playwright install chromium-headless-shell
     
