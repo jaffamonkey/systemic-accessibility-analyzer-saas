@@ -16,7 +16,6 @@
     "@uuv/playwright": "^3.66.0",
     "a11yhawk": "^0.2.0",
     "accessibility-checker": "4.0.10",
-    "axe-scan": "latest",
     "contrastcheck": "^1.2.0",
     "html2canvas": "^1.4.1",
     "html_codesniffer": "latest",

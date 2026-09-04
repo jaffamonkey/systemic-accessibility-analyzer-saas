@@ -1,11 +1,12 @@
 # 1. Start with a lightweight Python base image
 FROM python:3.11-slim-bookworm
 
-# 2. Install basic Linux utilities and Node.js (v22)
+# 2. Install basic Linux utilities, GIT, and Node.js (v22)
 RUN apt-get update && apt-get install -y \
     curl \
     wget \
     gnupg \
+    git \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y nodejs \
     && apt-get clean \
@@ -23,7 +24,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 5. Copy ONLY package.json (Skip the lockfile to force a clean Linux dependency tree)
 COPY tools/package.json ./tools/
 
-# 6. Install EVERYTHING in one single command so npm doesn't crash reading its own tree
+# 6. Install EVERYTHING in one single command
 RUN cd tools && \
     npm install --legacy-peer-deps html_codesniffer puppeteer && \
     npx -y playwright install chromium && \
