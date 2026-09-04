@@ -238,10 +238,11 @@ ${bodyHtml}
       ruleArchive: 'latest',
       failLevels: ['violation'],
       reportLevels: ['violation'],
-      // Add this to force IBM's internal Puppeteer to drop the sandbox
-      chromeOptions: {
-        args: ['--no-sandbox', '--disable-setuid-sandbox']
-      }
+      puppeteerArgs: [
+          '--no-sandbox', 
+          '--disable-setuid-sandbox', 
+          '--disable-dev-shm-usage'
+      ]
     });
   }
 
