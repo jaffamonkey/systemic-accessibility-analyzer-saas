@@ -274,7 +274,8 @@ def run_full_job(
     # We default to half of the CPU cores to prevent local machines from freezing, but ensure 
     # at least 4 concurrent workers if the machine has fewer cores.
     import multiprocessing
-    max_workers = max(4, multiprocessing.cpu_count() // 2)
+    # max_workers = max(4, multiprocessing.cpu_count() // 2)
+    max_workers = 2
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
         # Create a dictionary of futures to keep track of which tool is running
