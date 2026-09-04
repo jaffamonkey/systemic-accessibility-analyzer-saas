@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y \
     curl \
     wget \
     gnupg \
-    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
@@ -24,7 +24,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 5. Copy the rest of your application code into the container
 COPY . .
 
-# 6. The Magic Loop: Walk through your tool runners and install their isolated Node envs
+# 6. The Magic Loop: Walk through your tool runners and install their isolated Node environments
 # (This looks for a package.json in every subfolder of tool_runners and installs it)
 RUN for dir in tools/tool_runners/*/; do \
         if [ -f "$dir/package.json" ]; then \
