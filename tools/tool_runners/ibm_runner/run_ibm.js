@@ -251,26 +251,6 @@ ${bodyHtml}
     args: ['--no-sandbox', '--disable-setuid-sandbox']
   });
 
-  // Programmatic global override configuration for aChecker instantiation
-  if (aChecker.AConfig) {
-    aChecker.AConfig({
-      policies: ['WCAG_2_2'],
-      ruleArchive: 'latest',
-      failLevels: ['violation'],
-      reportLevels: ['violation'],
-      // Add this to force IBM's internal Puppeteer to drop the sandbox
-      chromeOptions: {
-        args: ['--no-sandbox', '--disable-setuid-sandbox']
-      }
-    });
-  }
-
-  // Add the args array here to force your Playwright browser to drop the sandbox[cite: 6]
-  const browser = await chromium.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
-  });
-
   try {
     for (const url of urls) {
       await runIbmForUrl(browser, url, storageStatePath, reportsDir);
