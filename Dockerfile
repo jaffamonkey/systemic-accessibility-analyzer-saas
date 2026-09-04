@@ -32,9 +32,8 @@ RUN for dir in tools/tool_runners/*/; do \
             cd "$dir" && \
             npm install && \
             if [ -f "node_modules/.bin/playwright" ]; then \
-                ./node_modules/.bin/playwright install chromium; \
+                ./node_modules/.bin/playwright install chromium chromium-headless-shell; \
             fi && \
             cd /app; \
         fi; \
     done
-    
