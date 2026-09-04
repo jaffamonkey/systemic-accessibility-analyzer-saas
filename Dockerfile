@@ -20,14 +20,12 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copy the Node config FIRST (Restoring your working cache order)
-COPY tools/package.json tools/package-lock.json* ./tools/
+# 5. Copy ONLY package.json (Skip the lockfile to force a clean Linux dependency tree)
+COPY tools/package.json ./tools/
 
-# 6. Install main dependencies + HTML Sniffer centrally
-# (I added html_codesniffer here so it installs safely in the main node_modules)
+# 6. Install EVERYTHING in one single command so npm doesn't crash reading its own tree
 RUN cd tools && \
-    npm install --legacy-peer-deps && \
-    npm install html_codesniffer && \
+    npm install --legacy-peer-deps html_codesniffer puppeteer && \
     npx -y playwright install chromium && \
     npx puppeteer browsers install chrome
 
@@ -35,6 +33,5 @@ RUN cd tools && \
 COPY . .
 
 # 8. THE FAILSAFE: Symlink the module instead of running a nested npm install
-# This tricks run_htmlsniffer.js into finding the file without crashing the build
 RUN mkdir -p tools/tool_runners/html_sniffer_runner/node_modules && \
     ln -s /app/tools/node_modules/html_codesniffer /app/tools/tool_runners/html_sniffer_runner/node_modules/html_codesniffer
