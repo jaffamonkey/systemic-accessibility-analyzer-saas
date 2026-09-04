@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node run_a11yhawk.js"
+    "start": "node run_a11yhawk.js",
+    "postinstall": "npx playwright install chromium-headless-shell"
   },
   "dependencies": {
     "a11yhawk": "^0.2.0",

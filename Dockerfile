@@ -36,6 +36,3 @@ RUN for dir in tools/tool_runners/*/; do \
             cd /app; \
         fi; \
     done
-
-# Step 9: The brute-force a11yhawk fix
-RUN cd /app/tools/tool_runners/*a11yhawk* && npx playwright install chromium-headless-shell
