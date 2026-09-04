@@ -1,7 +1,7 @@
 # 1. Start with a lightweight Python base image
 FROM python:3.11-slim-bookworm
 
-# 2. Install basic Linux utilities and Node.js (v20)
+# 2. Install basic Linux utilities and Node.js (v22)
 RUN apt-get update && apt-get install -y \
     curl \
     wget \
@@ -12,26 +12,24 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # 3. Install Playwright system dependencies globally
-# (This ensures the OS has the graphics libraries, even as your tools use local browser binaries)
 RUN npx -y playwright install-deps chromium
 
 WORKDIR /app
 
-# 4. Copy the Python requirements and install them
+# 4. Copy and install Python dependencies (Cached unless requirements.txt changes)
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copy the rest of your application code into the container
-COPY . .
+# 5. Copy Node config (Cached unless tools/package.json changes)
+COPY tools/package.json tools/package-lock.json* ./tools/
 
-# 6. The Magic Loop: Walk through your tool runners and install their isolated Node environments
-# (This looks for a package.json in every subfolder of tool_runners and installs it)
-RUN for dir in tools/tool_runners/*/; do \
-        if [ -f "$dir/package.json" ]; then \
-            echo "Installing NPM dependencies for $dir..." && \
-            cd "$dir" && \
-            npm install && \
-            npx -y playwright install chromium && \
-            cd /app; \
-        fi; \
-    done
+# 6. Bypass Puppeteer's duplicate browser download
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+
+# 7. Install NPM dependencies and the Chromium binary ONCE for the whole suite
+RUN cd tools && \
+    npm install --legacy-peer-deps && \
+    npx -y playwright install chromium
+
+# 8. Copy the full application source code last
+COPY . .

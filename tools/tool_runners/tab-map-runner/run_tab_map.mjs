@@ -371,7 +371,7 @@ async function collectTabMapData(page) {
 async function main() {
   const jobDir = process.argv[2];
   if (!jobDir) {
-    throw new Error('Usage: node run_tab_map.js <job_dir>');
+    throw new Error('Usage: node run_tab_map.mjs <job_dir>');
   }
 
   const { urls, storageStatePath, reportsDir, visualPreviewDir } = ensureJob(jobDir, 'tab-map');

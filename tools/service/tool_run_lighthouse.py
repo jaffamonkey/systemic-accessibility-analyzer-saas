@@ -9,7 +9,7 @@ def run_lighthouse(job_dir: Path, *, require_storage_state: bool = True) -> None
     run_node_tool(
         job_dir,
         "lighthouse_runner",
-        "run_lighthouse.js",
+        "run_lighthouse.mjs",
         log_name="lighthouse.log",
         require_storage_state=require_storage_state,
     )

@@ -9,12 +9,12 @@ def run_tab_map(job_dir: Path, require_storage_state: bool = False) -> None:
     job_dir = job_dir.resolve()
 
     runner_dir = Path(__file__).resolve().parents[1] / "tool_runners" / "tab-map-runner"
-    script_path = runner_dir / "run_tab_map.js"
+    script_path = runner_dir / "run_tab_map.mjs"
 
     if not runner_dir.exists():
         raise FileNotFoundError(f"tab-map runner folder not found: {runner_dir}")
     if not script_path.exists():
-        raise FileNotFoundError(f"run_tab_map.js not found: {script_path}")
+        raise FileNotFoundError(f"run_tab_map.jms not found: {script_path}")
 
     logs_dir = job_dir / "logs"
     logs_dir.mkdir(parents=True, exist_ok=True)
