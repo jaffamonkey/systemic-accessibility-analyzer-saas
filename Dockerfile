@@ -31,10 +31,7 @@ RUN for dir in tools/tool_runners/*/; do \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
             npm install && \
-            if grep -qi "playwright" package.json; then \
-                echo "Playwright detected, installing local browsers..." && \
-                npx playwright install chromium chromium-headless-shell; \
-            fi && \
+            npx --no-install playwright install || true && \
             cd /app; \
         fi; \
     done
