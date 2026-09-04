@@ -40,6 +40,7 @@ app.add_middleware(
         "https://triumphant-hope-production-dffb.up.railway.app",
         "https://accessibilityreview.co.uk",
         "https://www.accessibilityreview.co.uk",
+        "https://triumphant-hope-staging.up.railway.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
