@@ -163,7 +163,7 @@ async function runOneUrl(url, reportsDir, storageState) {
 async function main() {
   const jobDir = process.argv[2];
   if (!jobDir) {
-    throw new Error('Usage: node run_lighthouse.js <job_dir>');
+    throw new Error('Usage: node run_lighthouse.mjs <job_dir>');
   }
 
   const { urls, storageStatePath, reportsDir } = ensureJob(jobDir, 'lighthouse');
