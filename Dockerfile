@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y \
     curl \
     wget \
     gnupg \
-    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
@@ -30,8 +30,8 @@ RUN for dir in tools/tool_runners/*/; do \
         if [ -f "$dir/package.json" ]; then \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
-            npm install --no-audit --no-fund && \
-            if grep -q "playwright" package.json; then npx playwright install chromium; fi && \
+            npm install && \
+            npx -y playwright install chromium && \
             cd /app; \
         fi; \
     done
