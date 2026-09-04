@@ -141,7 +141,6 @@ WCAG_RULE_MAP = {
     "focusable-no-keyboard": "2.1.1",
     "focusable_no_keyboard": "2.1.1",
     "scrollable-region-focusable": "2.1.1",
-    "scrollable_region_focusable": "2.1.1",
 
     # -------------------
     # WCAG 2.1.2 No Keyboard Trap
@@ -153,7 +152,6 @@ WCAG_RULE_MAP = {
     # WCAG 2.1.3 Keyboard (No Exception)
     # -------------------
     "scrollable-region-focusable": "2.1.3",
-    "scrollable_region_focusable": "2.1.3",
 
     # -------------------
     # WCAG 2.2.1 Timing Adjustable
