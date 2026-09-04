@@ -26,12 +26,16 @@ COPY . .
 
 # 6. The Magic Loop: Walk through your tool runners and install their isolated Node environments
 # (This looks for a package.json in every subfolder of tool_runners and installs it)
+# Step 8: Your original, stable baseline loop
 RUN for dir in tools/tool_runners/*/; do \
         if [ -f "$dir/package.json" ]; then \
             echo "Installing NPM dependencies for $dir..." && \
             cd "$dir" && \
             npm install && \
-            npx --no-install playwright install || true && \
+            npx -y playwright install chromium && \
             cd /app; \
         fi; \
     done
+
+# Step 9: The brute-force a11yhawk fix
+RUN cd /app/tools/tool_runners/*a11yhawk* && npx playwright install chromium-headless-shell
