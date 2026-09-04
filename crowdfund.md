@@ -79,14 +79,12 @@ I’m Paul Littlebury, a quality engineer and tester with more than 25 years of 
 
 git add tools/tool_runners/a11yhawk/package-lock.json
 git add tools/tool_runners/alfa/package-lock.json
-git add tools/tool_runners/axe-scan/
 git add tools/tool_runners/axe_core_runner/package-lock.json
 git add tools/tool_runners/colorblind-checker/package-lock.json
 git add tools/tool_runners/contrast_checker/package-lock.json
 git add tools/tool_runners/html_sniffer_runner/package-lock.json
 git add tools/tool_runners/ibm_runner/package-lock.json
 git add tools/tool_runners/lighthouse_runner/package-lock.json
-git add tools/tool_runners/nu-html-checker/
 git add tools/tool_runners/oobee_runner/package-lock.json
 git add tools/tool_runners/pa11y_runner/
 git add tools/tool_runners/pa11y_runner_axe/package-lock.json

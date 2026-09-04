@@ -34,7 +34,6 @@ let STATIC_MODE = !!JOB_BASE_PATH;
 
 const TOOL_LEVELS = {
     "alfa": "AAA",
-    "axe-scan": "AAA",
     "html-sniffer": "AAA",
     "ibm": "AA",
     "lighthouse": "AA",
@@ -49,7 +48,6 @@ const TOOL_LEVELS = {
 
 const ENGINE_META = {
     "axe-core": { label: "Axe", badge: "🪓", className: "engine-axe" },
-    "axe-scan": { label: "Axe", badge: "🪓", className: "engine-axe" },
     "pa11y-axe": { label: "Axe", badge: "🪓", className: "engine-axe" },
     "html-sniffer": { label: "HTMLCS", badge: "🔍", className: "engine-htmlcs" },
     "htmlcs": { label: "HTMLCS", badge: "🔍", className: "engine-htmlcs" },
@@ -63,10 +61,8 @@ const ENGINE_META = {
     "uuv": { label: "UUV", badge: "🧪", className: "engine-uuv" },
     "oobee": { label: "Oobee", badge: "🧩", className: "engine-oobee" },
     "speca11y": { label: "Validator", badge: "⚖️", className: "engine-speca11y" },
-    // "nu html checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
     "alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "siteimprove alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
-    "nu-html-checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
     "contrast-checker": { label: "Visual", badge: "👁️", className: "engine-visual" },
     "tab-map": { label: "Keyboard", badge: "⌨️", className: "engine-keyboard" },
     "virtual-screenreader": { label: "AT", badge: "🗣️", className: "engine-at" },
@@ -386,7 +382,6 @@ function renderWcagSupportPanel() {
 
     const rows = [
         ["Axe-core", "A/AA/some AAA", "A/AA/some AAA", "A/AA", "—", "axe-core"],
-        ["Axe-scan", "A/AA/some AAA", "A/AA/some AAA", "A/AA", "—", "axe-scan"],
         ["UUV", "A/AA", "A/AA", "A/AA", "—", "uuv"],
         ["Lighthouse", "A/AA", "A/AA", "A/AA", "—", "lighthouse"],
         ["a11yhawk", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "—", "a11yhawk"], // 👈 Fixed comma & key
@@ -396,7 +391,6 @@ function renderWcagSupportPanel() {
         ["Pa11y HTMLCS", "A/AA/AAA", "A/AA/AAA", "A/AA", "—", "pa11y-htmlcs"],
         ["HTML CodeSniffer", "A/AA/AAA", "A/AA/AAA", "No", "—", "html-sniffer"],
         ["Siteimprove Alfa", "A/AA/AAA*", "A/AA/AAA*", "No", "—", "alfa"],
-        // ["Nu HTML Checker", "Markup / ARIA", "Markup / ARIA", "No", "—", "nu-html-checker"],
         ["SpecA11y", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "🧪 Draft outcomes", "speca11y"]
     ];
 

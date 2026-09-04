@@ -596,8 +596,7 @@ def home():
 
             <div class="section">
               <h2>Accessibility tools to run</h2>
-              <p>Note: On HTTP-only or legacy websites, some tools such as axe-scan and Pa11y-based checks may be less reliable. The job will continue, and any tool-specific failures will be shown in the results.</p>
-              <p>If the website test need authentication then axe-scan will not run (only supports basic authentication).</p>
+              <p>Note: On HTTP-only or legacy websites, some tools such as Pa11y-based checks may be less reliable. The job will continue, and any tool-specific failures will be shown in the results.</p>
               <p>Technical paths and analysis directories are managed automatically by the service.</p>
 
               <div class="tools">
@@ -611,8 +610,6 @@ def home():
                 <label class="tool-item"><input type="checkbox" name="tools" value="alfa" />alfa</label>
                 <label class="tool-item"><input type="checkbox" name="tools" value="speca11y" />speca11y</label>
                 <label class="tool-item"><input type="checkbox" name="tools" value="pa11y" />pa11y</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker" /> nu html checker</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="axe-scan" /> axe-scan</label>
               </div>
             </div>
 
