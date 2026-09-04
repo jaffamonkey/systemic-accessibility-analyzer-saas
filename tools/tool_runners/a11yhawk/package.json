@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "a11yhawk": "^0.2.0",
-    "playwright": "^1.54.0"
+    "playwright": "1.57.0"
   }
 }
