@@ -1,9 +1,19 @@
 const { chromium } = require('playwright');
-const aChecker = require('accessibility-checker');
 const fs = require('fs');
 const path = require('path');
 const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
 
+// FORCE IBM CONFIG: Drop the config file into the exact directory Celery is executing from
+const ibmConfigPath = path.join(process.cwd(), 'achecker.js');
+fs.writeFileSync(ibmConfigPath, `module.exports = {
+    policies: ['WCAG_2_2'],
+    ruleArchive: 'latest',
+    failLevels: ['violation'],
+    reportLevels: ['violation'],
+    puppeteerArgs: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+};`, 'utf8');
+
+const aChecker = require('accessibility-checker'); // Require this AFTER writing the config
 function lightenHtml(html, opts = {}) {
   const {
     stripScripts = true,
@@ -229,22 +239,6 @@ ${bodyHtml}
   }
 
   const { urls, storageStatePath, reportsDir } = ensureJob(jobDir, 'ibm');
-
-
-  // Programmatic global override configuration for aChecker instantiation
-  if (aChecker.AConfig) {
-    aChecker.AConfig({
-      policies: ['WCAG_2_2'],
-      ruleArchive: 'latest',
-      failLevels: ['violation'],
-      reportLevels: ['violation'],
-      puppeteerArgs: [
-          '--no-sandbox', 
-          '--disable-setuid-sandbox', 
-          '--disable-dev-shm-usage'
-      ]
-    });
-  }
 
   // Add the args array here to force your Playwright browser to drop the sandbox[cite: 6]
   const browser = await chromium.launch({

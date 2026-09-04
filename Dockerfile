@@ -35,9 +35,4 @@ RUN for dir in tools/tool_runners/*/; do \
             cd /app; \
         fi; \
     done
-
-# Create a non-root user, take ownership of the app folder, and switch to it
-RUN useradd -m -s /bin/bash a11yuser && \
-    chown -R a11yuser:a11yuser /app
-
-USER a11yuser
+    
