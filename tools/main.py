@@ -29,7 +29,7 @@ from tools.service.celery_worker import process_job_task
     
 
 AUTH_SERVICE_DIR = Path(__file__).resolve().parent
-ANALYSIS_REPO_DIR = "/"
+ANALYSIS_REPO_DIR = "/app"
 
 app = FastAPI(title="Accessibility Service Starter")
 
