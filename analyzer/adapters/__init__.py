@@ -1,5 +1,6 @@
 import pkgutil
 import importlib
+from . import nu_html_checker
 
 def load_adapters():
 

@@ -73,6 +73,7 @@ OWNER_TEAM_RULES = {
 TOOL_FAMILY_MAP = {
     "axe-core": "axe-like",
     "axe": "axe-like",
+    "axe-scan": "axe-like",
     "lighthouse": "axe-like",
     "pa11y-axe": "axe-like",
     "a11yhawk": "axe-like",
@@ -86,6 +87,7 @@ TOOL_FAMILY_MAP = {
     "alfa": "htmlcs-like",
     "aslint": "custom-like",
     "editoria11y": "custom-like",
+    "nu-html-checker": "htmlcs-like",
     "qualweb": "custom-like",
     "speca11y": "speca11y-like"
 }
@@ -93,6 +95,7 @@ TOOL_FAMILY_MAP = {
 TOOL_ENGINE_MAP = {
     "axe-core": "axe",
     "axe": "axe",
+    "axe-scan": "axe",
     "lighthouse": "axe",
     "a11yhawk": "axe",
     "htmlcs": "htmlcs",
@@ -106,11 +109,13 @@ TOOL_ENGINE_MAP = {
     "alfa": "alfa",
     "aslint": "aslint",
     "speca11y": "speca11y",
+    "nu-html-checker": "nuval",
     "qualweb": "qualweb",
 }
 
 ENGINE_FAMILY_MAP = {
     "axe-core": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
+    "axe-scan": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "pa11y-axe": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "html-sniffer": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
     "pa11y-htmlcs": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
@@ -121,6 +126,7 @@ ENGINE_FAMILY_MAP = {
     "uuv": {"label": "UUV", "badge": "🧪", "class": "engine-uuv"},
     "oobee": {"label": "Oobee", "badge": "🧩", "class": "engine-oobee"},
     "alfa": {"label": "Alfa", "badge": "🧩", "class": "engine-alfa"},
+    "nu-html-checker": {"label": "Validator", "badge": "⚖️", "class": "engine-validator"},
     "speca11y": { "label": "SpecA11y", "badge": "🧪", "class": "engine-speca11y" },
     "contrast-checker": {"label": "Visual", "badge": "👁️", "class": "engine-visual"},
     "tab-map": {"label": "Keyboard", "badge": "⌨️", "class": "engine-keyboard"},

@@ -64,7 +64,7 @@ def _is_balanced_agreement_candidate(r):
         return True
 
     if result_type == "potentialviolation":
-        return source in {"ibm"}
+        return source in {"ibm", "axe-scan"}
 
     if result_type == "incomplete":
         return source == "axe-core"
@@ -73,7 +73,7 @@ def _is_balanced_agreement_candidate(r):
         return source in {"html-sniffer", "pa11y-htmlcs", "speca11y"}
 
     if needs_review:
-        return source in {"ibm", "axe-core", "html-sniffer", "pa11y-htmlcs", "speca11y"}
+        return source in {"ibm", "axe-scan", "axe-core", "html-sniffer", "pa11y-htmlcs", "speca11y"}
 
     return False
 
@@ -1188,6 +1188,10 @@ def calculate_metrics(rows, clusters):
             "tool_engine_count": r.get("tool_engine_count"),
         })
 
+    axe_scan_rows = [r for r in rows if (r.get("source") or "").strip().lower() == "axe-scan"]
+    print("AXE-SCAN TOTAL ROWS:", len(axe_scan_rows))
+    print("AXE-SCAN RESULT TYPES:", sorted({str(r.get("result_type") or "").strip().lower() for r in axe_scan_rows}))
+    print("AXE-SCAN NEEDS REVIEW COUNT:", sum(1 for r in axe_scan_rows if r.get("needs_review")))
     print("HTML-SNIFFER RAW ROWS:", sum(1 for r in rows if (r.get("source") or "").strip().lower() == "html-sniffer"))
     print("HTML-SNIFFER STRICT ROWS:", sum(1 for r in agreement_rows if (r.get("source") or "").strip().lower() == "html-sniffer"))
 
@@ -1243,7 +1247,7 @@ def calculate_metrics(rows, clusters):
             # Caught by completely different tool families (e.g. axe + htmlcs)
             confidence_counts["high"] += 1
         elif source_count >= 2:
-            # Caught by multiple tools sharing an engine (e.g. axe-core + pa11y-axe)
+            # Caught by multiple tools sharing an engine (e.g. axe-core + axe-scan)
             confidence_counts["medium"] += 1
         else:
             # Only caught by one tool

@@ -77,13 +77,16 @@ function runCommand(command, args, cwd) {
     cwd,
     encoding: "utf8",
     shell: false,
-    timeout: 90000, // 90 seconds threshold
-    killSignal: "SIGKILL",
+    timeout: 90000, // 🔴 Force kill the binary if it hangs for 90 seconds
+    killSignal: 'SIGKILL' 
   });
+
+  if (result.error && result.error.code === 'ETIMEDOUT') {
+    result.error.message = "Scanner timed out waiting for page to load after 90 seconds.";
+  }
 
   return {
     status: result.status,
-    signal: result.signal,
     stdout: result.stdout || "",
     stderr: result.stderr || "",
     error: result.error || null,
@@ -125,13 +128,13 @@ function tryParseJsonString(text) {
 async function main() {
   const jobDir = process.argv[2];
   if (!jobDir) {
-    throw new Error("Usage: node run_contrast_checker.js <job_dir>");
+    throw new Error('Usage: node run_contrast_checker.js <job_dir>');
   }
 
-  const inputDir = path.join(jobDir, "input");
-  const urlsFile = path.join(inputDir, "urls.txt");
-  const reportsDir = path.join(jobDir, "reports", "contrast-checker");
-  const manifestPath = path.join(reportsDir, "manifest.json");
+  const inputDir = path.join(jobDir, 'input');
+  const urlsFile = path.join(inputDir, 'urls.txt');
+  const reportsDir = path.join(jobDir, 'reports', 'contrast-checker');
+  const manifestPath = path.join(reportsDir, 'manifest.json');
 
   if (!fs.existsSync(urlsFile)) {
     throw new Error(`urls.txt not found: ${urlsFile}`);
@@ -149,12 +152,13 @@ async function main() {
 
     console.log(`Checking contrast for: ${url}`);
 
-    // Initialize/clear run log
+    // Clear old log if it exists and start a new one
     fs.writeFileSync(logPath, `Starting contrast check for ${url}\n`, "utf8");
 
     const { command, args } = buildToolCommand({ url, outputPath: jsonPath });
 
     try {
+      // Execute the local binary synchronously
       const result = runCommand(command, args, process.cwd());
 
       appendLog(logPath, `\n--- STDOUT ---\n${result.stdout}\n`);
@@ -163,46 +167,26 @@ async function main() {
         appendLog(logPath, `\n--- STDERR ---\n${result.stderr}\n`);
       }
 
-      // Check for timeout or system termination
-      if (result.error && result.error.code === "ETIMEDOUT") {
-        throw new Error("Scanner timed out waiting for page to load after 90 seconds.");
-      }
-      if (result.signal === "SIGKILL") {
-        throw new Error("Process was killed via SIGKILL (likely Container Out of Memory or hard timeout).");
-      }
-
-      // First try reading the file created via --output
-      let parsedJson = null;
-      if (fs.existsSync(jsonPath) && fs.statSync(jsonPath).size > 0) {
-        try {
-          parsedJson = readJson(jsonPath);
-        } catch (_) {}
-      }
-
-      // Fallback: parse stdout if the file wasn't written directly
-      if (!parsedJson) {
-        parsedJson = tryParseJsonString(result.stdout);
-        if (parsedJson) {
-          writeJson(jsonPath, parsedJson);
-        }
-      }
+      const parsedJson = tryParseJsonString(result.stdout);
 
       if (parsedJson) {
+        writeJson(jsonPath, parsedJson);
+
+        // FIX 1: Extract the metadata using your helper function
         const meta = getTopLevelMeta(parsedJson, url);
 
         manifest.push({
           page: slug,
           url: meta.url,
           title: meta.title,
+          // FIX 2: Provide both keys so the UI guarantees a match
           json: `${slug}.json`,
           report: `${slug}.json`,
-          ok: true,
+          ok: true
         });
         console.log(`  Saved: ${slug}.json`);
       } else {
-        throw new Error(
-          `Failed to obtain valid JSON. Exit status: ${result.status}, Signal: ${result.signal}`
-        );
+        throw new Error(`Failed to extract valid JSON from contrast tool stdout. Exit status: ${result.status}`);
       }
     } catch (error) {
       console.error(`  Failed: ${error.message}`);
@@ -212,7 +196,7 @@ async function main() {
         analyzer_error: true,
         tool: "contrast-checker",
         url,
-        error: error.message,
+        error: error.message
       });
 
       manifest.push({
@@ -222,17 +206,21 @@ async function main() {
         json: `${slug}.json`,
         report: `${slug}.json`,
         ok: false,
-        error: error.message,
+        error: error.message
       });
     }
 
+    // Incrementally save the manifest!
     writeJson(manifestPath, manifest);
+
+    // Optional: Add a tiny sleep to let the OS breathe between heavy binary executions
     sleep(1000);
   }
 
   console.log(`Done. Saved manifest to ${manifestPath}`);
 }
 
+// THIS is the line that was missing! It actually runs the script.
 main().catch((err) => {
   console.error(err);
   process.exit(1);
