@@ -20,16 +20,20 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copy Node config (Cached unless tools/package.json changes)
-COPY tools/package.json tools/package-lock.json* ./tools/
-
-# 6. Bypass Puppeteer's duplicate browser download
-ENV PUPPETEER_SKIP_DOWNLOAD=true
-
-# 7. Install NPM dependencies and the Chromium binary ONCE for the whole suite
-RUN cd tools && \
-    npm install --legacy-peer-deps && \
-    npx -y playwright install chromium
-
-# 8. Copy the full application source code last
+# 5. Copy the FULL application source code FIRST
+# This ensures that any nested package.json files (like html_sniffer_runner) 
+# and local file dependencies are present before we run npm install.
 COPY . .
+
+# 6. Install NPM dependencies for the main tools folder
+RUN cd tools && npm install --legacy-peer-deps
+
+# 7. Install nested dependencies for HTML Sniffer (safeguard)
+RUN cd tools/tool_runners/html_sniffer_runner && npm install
+
+# 8. Force Playwright and Puppeteer to download their respective browsers
+RUN cd tools && \
+    npx playwright install chromium && \
+    npx puppeteer browsers install chrome
+
+# (Optional: If the contrast checker is in a different nested folder, you can add another cd/install line here)
