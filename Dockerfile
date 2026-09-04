@@ -20,21 +20,21 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copy ONLY the main Node config first (Restoring your working cache order)
+# 5. Copy the Node config FIRST (Restoring your working cache order)
 COPY tools/package.json tools/package-lock.json* ./tools/
 
-# 6. Install main dependencies and FORCE browsers to download
-# (I removed your PUPPETEER_SKIP_DOWNLOAD line here so Chrome actually installs)
+# 6. Install main dependencies + HTML Sniffer centrally
+# (I added html_codesniffer here so it installs safely in the main node_modules)
 RUN cd tools && \
     npm install --legacy-peer-deps && \
+    npm install html_codesniffer && \
     npx -y playwright install chromium && \
     npx puppeteer browsers install chrome
 
 # 7. Copy the rest of the application code
 COPY . .
 
-# 8. Fix the HTML Sniffer missing script WITHOUT triggering the npm bug
-# We explicitly install exactly what it needs, ignoring package.json completely
-RUN cd tools/tool_runners/html_sniffer_runner && \
-    rm -rf node_modules package-lock.json && \
-    npm install html_codesniffer puppeteer --no-save
+# 8. THE FAILSAFE: Symlink the module instead of running a nested npm install
+# This tricks run_htmlsniffer.js into finding the file without crashing the build
+RUN mkdir -p tools/tool_runners/html_sniffer_runner/node_modules && \
+    ln -s /app/tools/node_modules/html_codesniffer /app/tools/tool_runners/html_sniffer_runner/node_modules/html_codesniffer
