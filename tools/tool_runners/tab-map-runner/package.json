@@ -4,13 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "run": "node run_tab_map.js"
-    },
+    "run": "node run_tab_map.js",
+    "postinstall": "npx playwright install chromium"
+  },
   "dependencies": {
     "html2canvas": "^1.4.1",
-    "playwright": "^1.54.0",
-    "playwright-extra": "^4.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2"
+    "playwright": "^1.54.0"
   },
   "devDependencies": {
     "sharp": "^0.34.5"

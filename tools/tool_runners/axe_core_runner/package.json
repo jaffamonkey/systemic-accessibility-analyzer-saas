@@ -6,8 +6,6 @@
   "dependencies": {
     "@axe-core/playwright": "^4.10.2",
     "playwright": "^1.54.0",
-    "html2canvas": "latest",
-    "playwright-extra": "^4.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2"
+    "html2canvas": "latest"
   }
 }

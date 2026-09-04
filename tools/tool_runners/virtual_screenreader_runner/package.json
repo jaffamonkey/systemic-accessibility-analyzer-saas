@@ -4,13 +4,12 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "run": "node run_virtual_screenreader.js"
-    },
+    "run": "node run_virtual_screenreader.js",
+    "postinstall": "npx playwright install chromium"
+  },
   "dependencies": {
     "@guidepup/virtual-screen-reader": "latest",
     "jsdom": "latest",
-    "playwright": "^1.54.0",
-    "playwright-extra": "^4.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2"
+    "playwright": "^1.54.0"
   }
 }

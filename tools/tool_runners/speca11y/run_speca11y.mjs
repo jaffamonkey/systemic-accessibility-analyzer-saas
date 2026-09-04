@@ -1,14 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "playwright-extra";
-import stealth from "puppeteer-extra-plugin-stealth";
+import { chromium } from "playwright";
 import { check } from "@speca11y/core";
-import { createRequire } from "module";
-
-chromium.use(stealth());
-
-const require = createRequire(import.meta.url);
-const { preparePage } = require("../common/job_utils.cjs");
 
 const JOB_DIR = process.argv[2];
 
@@ -85,7 +78,10 @@ async function processUrl(url) {
   console.log(`Checking: ${url}`);
 
   try {
-    await preparePage(page, url);
+    await page.goto(url, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000
+    });
 
     await page.waitForTimeout(1000);
     await withTimeout(autoScroll(page), 10000, `autoScroll for ${url}`);
@@ -106,6 +102,7 @@ async function processUrl(url) {
   } catch (error) {
     console.error(`  Failed: ${url} - ${error.message}`);
     
+    // Write fallback error JSON so analyzer tracks the failed run explicitly
     await fs.writeFile(
       jsonPath,
       JSON.stringify({ analyzer_error: true, message: error.message, url }, null, 2)
@@ -116,6 +113,7 @@ async function processUrl(url) {
   }
 }
 
+// Process 4 URLs concurrently in chunks
 const CONCURRENCY = 4;
 for (let i = 0; i < urls.length; i += CONCURRENCY) {
   const chunk = urls.slice(i, i + CONCURRENCY);

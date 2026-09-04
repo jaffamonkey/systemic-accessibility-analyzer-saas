@@ -16,7 +16,6 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright, Page, Locator
-from playwright_stealth import Stealth
 
 from authentication.heuristics import detect_login_form, detect_login_trigger
 from authentication.models import AuthResult, JobConfig
@@ -32,30 +31,6 @@ from authentication.login_selectors import (
     SUBMIT_STAGE_SELECTORS
 )
 
-
-def _defeat_waf_shield(page: Page, log_lines: list[str]) -> bool:
-    """Simulates a human 'Press & Hold' action if a WAF shield is detected."""
-    try:
-        shield_button = page.locator('text="Press & Hold"').last
-        if shield_button.is_visible(timeout=5000):
-            log_lines.append("⚔️ WAF 'Press & Hold' shield detected! Engaging bypass...")
-            
-            box = shield_button.bounding_box()
-            if box:
-                x = box["x"] + (box["width"] / 2)
-                y = box["y"] + (box["height"] / 2)
-                
-                page.mouse.move(x, y, steps=15)
-                page.mouse.down()
-                page.wait_for_timeout(10500)
-                page.mouse.up()
-                
-                page.wait_for_timeout(5000)
-                log_lines.append("WAF Bypass attempt complete.")
-                return True
-    except Exception:
-        pass
-    return False
 
 def _login_ui_or_username_stage_is_visible(page: Page) -> bool:
     if _login_ui_is_visible(page):
@@ -463,6 +438,7 @@ def _wait_for_login_completion(
 
 
 def _find_login_triggers(page: Page) -> list[Locator]:
+    # FIX: Adding >> visible=true to let the browser engine do the filtering natively
     selectors = [
         "a[href*='login' i] >> visible=true", "a[href*='signin' i] >> visible=true", "a[href*='sign-in' i] >> visible=true",
         "button >> visible=true", "a >> visible=true", "[role='button'] >> visible=true",
@@ -481,6 +457,7 @@ def _find_login_triggers(page: Page) -> list[Locator]:
             for i in range(count):
                 item = locators.nth(i)
                 
+                # FIX: Instantaneous check without a timeout argument
                 try:
                     if not item.is_visible(): 
                         continue
@@ -530,6 +507,7 @@ def _cookie_contexts(page: Page):
 
 
 def _dismiss_cookie_banner(page: Page, *, log_lines: list[str]) -> None:
+    # FIX: Consolidate CSS selectors and text selectors for a single bulk query
     css_selectors = [
         "#onetrust-reject-all-handler", "#onetrust-accept-btn-handler",
         "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll",
@@ -554,6 +532,7 @@ def _dismiss_cookie_banner(page: Page, *, log_lines: list[str]) -> None:
         for context in _cookie_contexts(page):
             context_url = getattr(context, "url", "")
             
+            # Fire one massive query for all explicit CSS checks
             try:
                 button = context.locator(combined_selector).first
                 if button.is_visible(timeout=500):
@@ -564,6 +543,7 @@ def _dismiss_cookie_banner(page: Page, *, log_lines: list[str]) -> None:
             except Exception:
                 pass
 
+            # Fallback regex patterns
             role_patterns = [
                 r"accept\s+all", r"accept", r"confirm\s+choices", r"agree",
                 r"ok", r"got\s+it", r"continue", r"sounds\s+good",
@@ -625,6 +605,7 @@ def _dismiss_cookie_banner(page: Page, *, log_lines: list[str]) -> None:
 
 
 def _wait_for_login_ui(page: Page, *, timeout_ms: int = 8000, log_lines: list[str] | None = None) -> bool:
+    # FIX: Replaced the artificial loop counter with a real-time system clock monitor
     start_time = time.monotonic()
     deadline = start_time + (timeout_ms / 1000.0)
     poll_ms = 250
@@ -808,8 +789,7 @@ def run_shared_login(config: JobConfig, job_dir: Path) -> AuthResult:
 
     hint = _hint_for_domain(config.login_entry_url)
 
-    # Use the Stealth() context manager to automatically patch every browser context
-    with Stealth().use_sync(sync_playwright()) as p:
+    with sync_playwright() as p:
         browser = p.chromium.launch(headless=config.headless)
         context = browser.new_context(
             timezone_id="Europe/London",
@@ -822,12 +802,7 @@ def run_shared_login(config: JobConfig, job_dir: Path) -> AuthResult:
         try:
             log_lines.append(f"Opening login entry URL: {config.login_entry_url}")
             page.goto(config.login_entry_url, wait_until="domcontentloaded")
-            
-            # WAF DEFEAT CHECK
-            if _defeat_waf_shield(page, log_lines):
-                page.wait_for_load_state("domcontentloaded", timeout=15000)
-            else:
-                page.wait_for_timeout(500)
+            page.wait_for_timeout(500)
             
             _dismiss_cookie_banner(page, log_lines=log_lines)
 

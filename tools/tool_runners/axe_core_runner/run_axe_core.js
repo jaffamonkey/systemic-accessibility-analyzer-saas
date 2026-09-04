@@ -1,11 +1,7 @@
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright-extra");
-const stealth = require("puppeteer-extra-plugin-stealth");
+const { chromium } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { preparePage } = require("../common/job_utils.cjs");
-
-chromium.use(stealth());
 
 function safeSlug(input) {
   return String(input || "")
@@ -47,12 +43,11 @@ async function main() {
     for (const url of urls) {
       const page = await context.newPage();
       try {
-        await preparePage(page, url);
+        await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+        await page.waitForTimeout(1500);
 
-        // FIX 1: Exclude iframes to prevent Axe-core's flattenTree crash
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "wcag2aaa", "wcag21aaa"])
-          .exclude('iframe') 
           .analyze();
 
         const out = {
@@ -70,12 +65,10 @@ async function main() {
           JSON.stringify(out, null, 2)
         );
       } catch (err) {
-        // FIX 2: Add analyzer_error so the dashboard knows to gracefully skip this file
         fs.writeFileSync(
           path.join(reportsDir, `${safeSlug(url)}.json`),
           JSON.stringify(
             {
-              analyzer_error: true,
               tool: "axe-core",
               url,
               error: String(err && err.message ? err.message : err),

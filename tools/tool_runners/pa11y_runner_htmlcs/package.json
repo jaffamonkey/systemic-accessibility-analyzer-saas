@@ -4,12 +4,10 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "start": "node run_pa11y_htmlcs.js"
+    "start": "node run_pa11y.js"
   },
   "dependencies": {
-    "pa11y": "^9.1.1",
-    "puppeteer": "^22.0.0",
-    "puppeteer-extra": "^3.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2"
+    "pa11y-ci": "latest",
+    "pa11y-ci-reporter-html": "latest"
   }
 }
