@@ -981,27 +981,59 @@ def calculate_metrics(rows, clusters):
             (systemic_violations / len(rows)) * 100
         )
 
-    adi = 0
-    for c in clusters:
-        level = c.get("wcag_level")
-
-        wcag_weight = 1
-        if level == "AA":
-            wcag_weight = 2
-        elif level == "AAA":
-            wcag_weight = 3
-
-        systemic_weight = 3 if c.get("systemic") else 1
-
-        pages = c.get("pages", 1)
-        if pages >= 6:
-            page_weight = 3
-        elif pages >= 2:
-            page_weight = 2
+adi = 0
+for c in clusters:
+    level = c.get("wcag_level")
+    if not level:
+        wcag = c.get("wcag")
+        if wcag and wcag in WCAG_SUCCESS_CRITERIA:
+            level = WCAG_SUCCESS_CRITERIA[wcag].get("level")
         else:
-            page_weight = 1
+            # Fallback via rule mapping if rule_id is present
+            rule_id = c.get("canonical_rule_id") or c.get("rule_id") or c.get("ruleId")
+            mapped_wcag = RULE_WCAG_MAP.get(rule_id)
+            if mapped_wcag and mapped_wcag in WCAG_SUCCESS_CRITERIA:
+                level = WCAG_SUCCESS_CRITERIA[mapped_wcag].get("level")
 
-        adi += wcag_weight * systemic_weight * page_weight * c.get("count", 0)
+    wcag_weight = 1
+    if level == "AA":
+        wcag_weight = 2
+    elif level == "AAA":
+        wcag_weight = 3
+
+    systemic_weight = 3 if c.get("systemic") else 1
+
+    pages = c.get("pages", 1)
+    if pages >= 6:
+        page_weight = 3
+    elif pages >= 2:
+        page_weight = 2
+    else:
+        page_weight = 1
+
+    adi += wcag_weight * systemic_weight * page_weight * c.get("count", 0)
+    
+    # adi = 0
+    # for c in clusters:
+    #     level = c.get("wcag_level")
+
+    #     wcag_weight = 1
+    #     if level == "AA":
+    #         wcag_weight = 2
+    #     elif level == "AAA":
+    #         wcag_weight = 3
+
+    #     systemic_weight = 3 if c.get("systemic") else 1
+
+    #     pages = c.get("pages", 1)
+    #     if pages >= 6:
+    #         page_weight = 3
+    #     elif pages >= 2:
+    #         page_weight = 2
+    #     else:
+    #         page_weight = 1
+
+    #     adi += wcag_weight * systemic_weight * page_weight * c.get("count", 0)
 
     top_fixes = {}
     for c in clusters:
