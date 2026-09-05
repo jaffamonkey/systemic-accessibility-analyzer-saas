@@ -2,7 +2,7 @@ import re
 
 from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTERNS
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
-from services.wcag_refs import WCAG_SUCCESS_CRITERIA, RULE_WCAG_MAP
+from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, RULE_WCAG_MAP
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
 
 
@@ -781,7 +781,7 @@ def _build_next_best_fixes(clusters, rows=None):
     }
 
     return top_fixes, summary
-    
+
 def calculate_metrics(rows, clusters):
     """
     Calculates dashboard metrics and prioritizes accessibility issues.
