@@ -83,8 +83,12 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     (output_dir / "data").mkdir(parents=True, exist_ok=True)
 
     job_dir = reports_dir.parent
-    config_path = job_dir / "incoming_job_config.json"
-    
+
+    # In analysis_runner.py, ensure it checks the path handed down by the runner/worker
+    config_path = job_dir / "config.json"  # Match Celery's output filename
+    if not config_path.exists():
+        config_path = job_dir / "incoming_job_config.json" # Fallback for local CLI runs
+
     target_wcag_level = "AA"
     if config_path.exists():
         try:
@@ -92,6 +96,9 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
             target_wcag_level = config_data.get("target_wcag_level", "AA").upper()
         except Exception as e:
             print(f"Warning: Could not read target_wcag_level: {e}")
+
+    print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
+
 
 
     # --- 1. Pipeline Engine: Load & Process Data ---
