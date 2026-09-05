@@ -23,7 +23,7 @@ from analyzer.services.cluster_engine import build_clusters
 from analyzer.services.metrics_engine import calculate_metrics, get_suggested_components
 from analyzer.analyzer.component_detector import get_emerging_patterns
 from analyzer.services.bi_fields import humanize_page_key
-from analyzer.component_learning import load_learning, save_learning
+from analyzer.analyzer.component_learning import load_learning, save_learning
 
 # Initialize Supabase
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
