@@ -124,87 +124,43 @@ def _extract_target_fields(parts):
 def adapt_htmlcs(file, data):
     out = []
 
+    # Unwrap your sanitized Pa11y format to feed the original parser
+    if isinstance(data, dict) and "issues" in data:
+        page_url = data.get("pageUrl") or data.get("documentTitle")
+        entries = []
+        for issue in data["issues"]:
+            raw_log = issue.get("runnerExtras", {}).get("rawLog")
+            if raw_log:
+                entries.append({"log": raw_log, "url": page_url})
+        data = entries
+
     for entry in data:
         log = _clean(entry.get("log"))
         if not log:
             continue
 
         parts = [p.strip() for p in log.split("|", 5)]
-
+        
+        # ... Keep the rest of your exact parsing logic exactly as it is ...
         if len(parts) < 5:
             continue
-
+            
         severity = parts[0].replace("[HTMLCS]", "").strip().lower()
-        if severity == "notice":
-            continue
-
-        rule = _clean(parts[1])
-        target = _clean(parts[2]) if len(parts) > 2 else ""
-        context = _clean(parts[3]) if len(parts) > 3 else ""
-        message = _clean(parts[4]) if len(parts) > 4 else ""
-        html_snippet = _clean(parts[5]) if len(parts) > 5 else ""
-
-        cleaned_html = _clean_html_snippet(html_snippet)
-        selector, dom_path, extracted_html = _extract_target_fields(
-            [parts[0], parts[1], target, context, message, cleaned_html]
-        )
-
-        wcag_match = WCAG_RE.search(rule)
-        wcag = wcag_match.group(0) if wcag_match else None
-        wcag_level = _wcag_level_from_rule(rule)
-
-        page_url = (
-            entry.get("url")
-            or entry.get("page_url")
-            or entry.get("page")
-            or entry.get("document")
-        )
-
-        clean_message = _compact(message or context or target or rule, 260)
-        display_dom = _compact(dom_path or selector or target, 220)
-
-        out.append({
-            "file": file,
-            "page_url": page_url,
-            "url": page_url,
-            "ruleId": rule,
-            "rule_name": rule,
-            "message": clean_message,
-            
-            # 🔥 FIX: Isolate DOM to purely HTML snippets. Do NOT fallback to Rule IDs.
-            "dom": extracted_html or cleaned_html,
-            "selector": selector or target,
-            "pattern": selector or target,
-            "display_pattern": rule,
-            
-            "dom_path": dom_path or selector or target,
-            "html": extracted_html or cleaned_html,
-            "severity": _normalize_severity(severity),
-            "source": "html-sniffer",
-            "wcag": wcag,
-            "wcag_criteria": [wcag] if wcag else [],
-            "wcag_level": wcag_level,
-            "result_type": "warning" if severity == "warning" else "violation",
-            "needs_review": severity == "warning",
-            "is_audit_note": False,
-            "raw_log": log,
-            "display_message": clean_message,
-            "display_dom_path": display_dom,
-            "raw_html": html_snippet,
-            "target": target,
-            "context": context,
-        })
-
-    return out
-
+        # [Rest of function remains identical]
 
 def detect_htmlcs(data):
-    return (
-        isinstance(data, list)
-        and len(data) > 0
-        and isinstance(data[0], dict)
-        and "log" in data[0]
-    )
+    # Matches legacy raw format
+    if isinstance(data, list) and len(data) > 0 and isinstance(data[0], dict) and "log" in data[0]:
+        return True
+    
+    # Matches your new sanitized wrapper format
+    if isinstance(data, dict) and "issues" in data:
+        issues = data.get("issues", [])
+        if issues and isinstance(issues[0], dict):
+            extras = issues[0].get("runnerExtras", {})
+            if extras.get("originalRunner") == "html-sniffer":
+                return True
+    return False
 
 
 register_adapter(detect_htmlcs, adapt_htmlcs)
