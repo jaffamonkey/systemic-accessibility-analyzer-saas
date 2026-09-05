@@ -93,6 +93,9 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
         except Exception as e:
             print(f"Warning: Could not read target_wcag_level: {e}")
 
+    print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
+    print("DEBUG RAW AAA ROWS FOUND:", len([r for r in raw_rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
+
     # --- 1. Pipeline Engine: Load & Process Data ---
     load_adapters()
     
