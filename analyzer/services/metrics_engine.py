@@ -2,7 +2,7 @@ import re
 
 from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTERNS
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
-from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA
+from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, RULE_WCAG_MAP
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
 
 
@@ -1012,7 +1012,7 @@ for c in clusters:
         page_weight = 1
 
     adi += wcag_weight * systemic_weight * page_weight * c.get("count", 0)
-    
+
     # adi = 0
     # for c in clusters:
     #     level = c.get("wcag_level")
