@@ -13,7 +13,7 @@ def run_alfa(job_dir: Path, *, require_storage_state: bool = True) -> None:
     run_node_tool(
         job_dir,
         "alfa",
-        "run_alfa.mjs",  # or run_alfa.mjs depending on your filename
+        "run_alfa.js",  # or run_alfa.mjs depending on your filename
         log_name="alfa.log",
         require_storage_state=require_storage_state,
     )

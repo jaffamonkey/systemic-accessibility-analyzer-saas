@@ -24,10 +24,6 @@ for dir in */; do
 
     # Apply the specific installation rules based on the folder name
     case "$tool" in
-        axe-scan)
-            echo "⚙️  Action: Global install for axe-scan"
-            npm install -g axe-scan
-            ;;
         
         pa11y_runner_axe | pa11y_runner_htmlcs)
             echo "⚙️  Action: npm install only"

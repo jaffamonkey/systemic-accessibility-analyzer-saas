@@ -21,7 +21,7 @@ def normalize_severity(raw_severity: str | None) -> str | None:
 
     s = str(raw_severity).strip().lower()
 
-    # Axe / Axe-scan (Our baseline standard)
+    # Axe (Our baseline standard)
     if s in ["critical", "serious", "moderate", "minor"]:
         return s
 

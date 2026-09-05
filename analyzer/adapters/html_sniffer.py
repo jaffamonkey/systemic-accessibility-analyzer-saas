@@ -124,6 +124,16 @@ def _extract_target_fields(parts):
 def adapt_htmlcs(file, data):
     out = []
 
+    # SHIM: Unwrap your sanitized Pa11y format to feed the original parser
+    if isinstance(data, dict) and "issues" in data:
+        page_url = data.get("pageUrl") or data.get("documentTitle")
+        entries = []
+        for issue in data["issues"]:
+            raw_log = issue.get("runnerExtras", {}).get("rawLog")
+            if raw_log:
+                entries.append({"log": raw_log, "url": page_url})
+        data = entries
+
     for entry in data:
         log = _clean(entry.get("log"))
         if not log:
@@ -133,7 +143,7 @@ def adapt_htmlcs(file, data):
 
         if len(parts) < 5:
             continue
-
+            
         severity = parts[0].replace("[HTMLCS]", "").strip().lower()
         if severity == "notice":
             continue
@@ -199,6 +209,17 @@ def adapt_htmlcs(file, data):
 
 
 def detect_htmlcs(data):
+    # 1. Matches your new sanitized wrapper format STRICTLY for html-sniffer
+    if isinstance(data, dict) and "issues" in data:
+        issues = data.get("issues", [])
+        if issues and isinstance(issues[0], dict):
+            # Check the custom extras you added during sanitization
+            extras = issues[0].get("runnerExtras", {})
+            if extras.get("originalRunner") == "html-sniffer":
+                return True
+        return False
+        
+    # 2. Matches legacy raw format
     return (
         isinstance(data, list)
         and len(data) > 0

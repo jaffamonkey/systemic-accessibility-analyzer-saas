@@ -19,7 +19,6 @@ from tools.service.prepare_public_job import prepare_public_job
 
 DEFAULT_TOOLS = [
     "axe-core",
-    "axe-scan",
     "html-sniffer",
     "oobee",
     "lighthouse",
@@ -28,7 +27,6 @@ DEFAULT_TOOLS = [
     "alfa",
     "aslint",
     "editoria11y",
-    "nu-html-checker",
     "speca11y",
     "a11yhawk"
     "pa11y-axe",
@@ -49,13 +47,11 @@ AUTH_TOOL_MODULES = {
     "alfa": "service.run_authenticated_alfa",
     "aslint": "service.run_authenticated_aslint",
     "editoria11y": "service.run_authenticated_editoria11y",
-    "nu-html-checker": "service.run_authenticated_nu_html_checker",
     "speca11y": "service.run_authenticated_speca11y",
     "a11yhawk": "service.run_authenticated_a11yhawk",
     "qualweb": "service.run_authenticated_qualweb",
     "pa11y-htmlcs": "service.run_authenticated_pa11y_htmlcs",
     "pa11y-axe": "service.run_authenticated_pa11y_axe",
-    "axe-scan": "service.run_axe_scan",
     "virtual-screenreader": "service.run_virtual_screenreader",
     "tab-map": "service.run_tab_map",
     "contrast-checker": "service.run_contrast_checker",
@@ -72,11 +68,9 @@ PUBLIC_TOOL_MODULES = {
     "alfa": "service.run_alfa",
     "aslint": "service.run_aslint",
     "editoria11y": "service.run_editoria11y",
-    "nu-html-checker": "service.run_nu_html_checker",
     "qualweb": "service.run_qualweb",
     "pa11y-axe": "service.run_pa11y_axe",
     "pa11y-htmlcs": "service.run_pa11y_htmlcs",
-    "axe-scan": "service.run_axe_scan",
     "virtual-screenreader": "service.run_virtual_screenreader",
     "tab-map": "service.run_tab_map",
     "contrast-checker": "service.run_contrast_checker",
@@ -274,7 +268,8 @@ def run_full_job(
     # We default to half of the CPU cores to prevent local machines from freezing, but ensure 
     # at least 4 concurrent workers if the machine has fewer cores.
     import multiprocessing
-    max_workers = max(4, multiprocessing.cpu_count() // 2)
+    # max_workers = max(4, multiprocessing.cpu_count() // 2)
+    max_workers = 2
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
         # Create a dictionary of futures to keep track of which tool is running
