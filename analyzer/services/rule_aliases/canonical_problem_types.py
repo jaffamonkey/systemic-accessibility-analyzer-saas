@@ -28,6 +28,26 @@ PROBLEM_TYPE_MAP = {
     "reflow": "reflow",
     "text-spacing": "text-spacing",
 
+    # --- VISUAL ---
+    "color-contrast": {
+        "name": "Color Contrast",
+        "description": "Text must meet minimum contrast ratios against its background.",
+        "component_category": "Visual",
+        "related_wcag2": ["1.4.3", "1.4.6"]
+    },
+    "color-contrast-enhanced": {
+        "name": "Color Contrast (Enhanced)",
+        "description": "Text must meet strict 7:1 (or 4.5:1 for large text) contrast ratios.",
+        "component_category": "Visual",
+        "related_wcag2": ["1.4.6"]
+    },
+    "target-size-enhanced": {
+        "name": "Target Size (Enhanced)",
+        "description": "Touch targets must be at least 44 by 44 CSS pixels.",
+        "component_category": "Interactive",
+        "related_wcag2": ["2.5.5"]
+    },
+
     # --- Page Structure & Navigation ---
     "landmarks": "landmark",
     "heading-hierarchy": "heading",
