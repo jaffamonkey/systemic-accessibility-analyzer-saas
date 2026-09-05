@@ -108,6 +108,12 @@ WCAG_RULE_MAP = {
     "text_contrast": "1.4.3",
 
     # -------------------
+    # WCAG 1.4.6 Contrast (Enhanced)
+    # -------------------
+    "color-contrast-enhanced": "1.4.6",
+    "color_contrast_enhanced": "1.4.6",
+
+    # -------------------
     # WCAG 1.4.4 Resize Text
     # -------------------
     "text-resize": "1.4.4",

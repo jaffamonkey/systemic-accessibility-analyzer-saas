@@ -125,6 +125,8 @@ RULE_WCAG_MAP = {
     "button_name": "4.1.2",
     "color-contrast": "1.4.3",
     "color_contrast": "1.4.3",
+    "color-contrast-enhanced": "1.4.6",
+    "color_contrast_enhanced": "1.4.6",
     "duplicate-id-active": "4.1.1",
     "duplicate_id_active": "4.1.1",
     "frame-title": "4.1.2",

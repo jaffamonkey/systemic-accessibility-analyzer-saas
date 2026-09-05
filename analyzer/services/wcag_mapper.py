@@ -116,7 +116,11 @@ def ensure_wcag(row: dict) -> str | None:
     if "color-contrast" in combined: return "1.4.3"
     if "style_color_misuse" in combined or "color is not used as the only visual means" in combined: return "1.4.1"
     if "text_spacing_valid" in combined or "text spacing" in combined or "avoid-inline-spacing" in combined: return "1.4.12"
-    
+    if "color-contrast-enhanced" in combined: return "1.4.6" # <-- Add this first!
+    if "color-contrast" in combined: return "1.4.3"
+    if "style_color_misuse" in combined or "color is not used as the only visual means" in combined: return "1.4.1"
+    if "text_spacing_valid" in combined or "text spacing" in combined or "avoid-inline-spacing" in combined: return "1.4.12"
+
     # Media & Links
     if "image-alt" in combined or "image-alt-text-missing" in combined or "figure-missing-alt" in combined or ("alt text" in combined and ("image" in combined or "figure" in combined)): return "1.1.1"
     if "area_alt_exists" in combined or "area-alt" in combined or "area alt" in combined: return "1.1.1"
