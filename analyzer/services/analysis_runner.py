@@ -16,7 +16,7 @@ import os
 
 from supabase import create_client, Client
 
-from adapters import load_adapters
+from analyzer.adapters import load_adapters
 from services.report_loader import load_reports, inspect_report_inventory
 from services.processing_engine import process_rows
 from services.cluster_engine import build_clusters
