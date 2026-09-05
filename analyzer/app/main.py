@@ -180,13 +180,107 @@ def _build_api_payload(folder: str) -> tuple[dict, list, list, dict]:
         "design_heatmap": metrics["design_heatmap"],
         "source_counts": metrics["source_counts"],
         "wcag_levels": metrics["wcag_levels"],
+        "distinct_wcag_criteria": metrics.get("distinct_wcag_criteria", 0),
         "accessibility_opportunity_score": metrics["accessibility_opportunity_score"],
+        "confidence_counts": metrics.get("confidence_counts", {}),
+        "issuesperpage": metrics.get("issuesperpage", {}),
+        "consensus_counts": metrics.get("consensus_counts", {}),
+        "component_risk": metrics.get("component_risk", {}),
+        "top_fixes": metrics.get("top_fixes", []),
+        "next_best_fixes": metrics.get("next_best_fixes", []),
+        "next_best_fixes_summary": metrics.get("next_best_fixes_summary", {}),
         "clusters": clusters,
         "suggested_components": get_suggested_components(),
         "emerging_patterns": get_emerging_patterns(),
-        "rows": [r for r in rows],
+        "frame_issues": metrics.get("frame_issues", 0),
+        "frame_pages": metrics.get("frame_pages", 0),
+        "frame_pages_list": metrics.get("frame_pages_list", []),
+        "problem_types": metrics.get("problem_types", {}),
+        "page_inventory_check": inventory_check,
+        "shared_source_rate": metrics.get("shared_source_rate", 0),
+        "top5_page_concentration": metrics.get("top5_page_concentration", 0),
+        "top5_pages_list": metrics.get("top5_pages_list", []),
+        "tool_family_counts": metrics.get("tool_family_counts", {}),
+        "tool_engine_counts": metrics.get("tool_engine_counts", {}),
+        "tool_agreement_profile": metrics.get("tool_agreement_profile", {}),
+        "tool_family_agreement_profile": metrics.get("tool_family_agreement_profile", {}),
+        "tool_engine_agreement_profile": metrics.get("tool_engine_agreement_profile", {}),
+        "rows": [
+            {
+                "files": r.get("files", []),
+                "page": r.get("page"),
+                "page_display": r.get("page_display") or humanize_page_key(r.get("page")),
+                "page_group": r.get("page_group"),
+                "wcag": r.get("wcag"),
+                "wcag_title": r.get("wcag_title"),
+                "ruleId": r.get("ruleId"),
+                "rule_id": r.get("rule_id"),
+                "rule_label": r.get("rule_label"),
+                "wcag_level": r.get("wcag_level"),
+                "wcag_level_sort": r.get("wcag_level_sort"),
+                "component": r.get("component"),
+                "component_group": r.get("component_group"),
+                "component_display": r.get("component_display"),
+                "design_system": r.get("design_system"),
+                "design_system_issue": r.get("design_system_issue"),
+                "issue_scope": r.get("issue_scope"),
+                "issue_scope_sort": r.get("issue_scope_sort"),
+                "severity": r.get("severity"),
+                "severity_sort": r.get("severity_sort"),
+                "message": r.get("message"),
+                "source": r.get("source"),
+                "pattern": r.get("pattern"),
+                "display_pattern": r.get("display_pattern"),
+                "pattern_parts": r.get("pattern_parts", []),
+                "owner_team": r.get("owner_team"),
+                "issue_rank_score": r.get("issue_rank_score"),
+                "tool_count": r.get("tool_count"),
+                "tool_family_count": r.get("tool_family_count"),
+                "tool_families": r.get("tool_families", []),
+                "tool_engine": r.get("tool_engine"),
+                "tool_engine_count": r.get("tool_engine_count"),
+                "tool_engines": r.get("tool_engines", []),
+                "consensus": r.get("consensus"),
+                "confidence": r.get("confidence"),
+                "dom_path": r.get("dom_path"),
+                "fingerprint": r.get("fingerprint"),
+                "selector": r.get("selector"),
+                "dom": r.get("dom"),
+            }
+            for r in rows
+        ],
     }
     return payload, rows, clusters, metrics
+    
+# def _build_api_payload(folder: str) -> tuple[dict, list, list, dict]:
+#     """Runs the core ETL pipeline and generates the dashboard JSON payload."""
+#     inventory_check = inspect_report_inventory(folder)
+#     rows = process_rows(load_reports(folder))
+
+#     if not rows:
+#         raise HTTPException(status_code=400, detail="No violations found")
+
+#     clusters = build_clusters(rows)
+#     metrics = calculate_metrics(rows, clusters)
+
+#     payload = {
+#         "violations": len(rows),
+#         "pages_list": metrics["pages"],
+#         "pages": metrics["pages_count"],
+#         "shared_pattern_impact": metrics["shared_pattern_impact"],
+#         "design_system_impact": metrics["design_system_impact"],
+#         "accessibility_debt_index": metrics["accessibility_debt_index"],
+#         "component_heatmap": metrics["component_heatmap"],
+#         "design_heatmap": metrics["design_heatmap"],
+#         "source_counts": metrics["source_counts"],
+#         "wcag_levels": metrics["wcag_levels"],
+#         "accessibility_opportunity_score": metrics["accessibility_opportunity_score"],
+#         "clusters": clusters,
+#         "suggested_components": get_suggested_components(),
+#         "emerging_patterns": get_emerging_patterns(),
+#         "rows": [r for r in rows],
+#     }
+#     return payload, rows, clusters, metrics
 
 @app.get("/", response_class=HTMLResponse)
 def landing_page(request: Request):

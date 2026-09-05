@@ -8,7 +8,7 @@ official WCAG metadata.
 """
 
 import re
-from analyzer.services.wcag_techniques import WCAG_TECHNIQUES
+from services.wcag_techniques import WCAG_TECHNIQUES
 
 # The master taxonomy of WCAG Success Criteria
 WCAG_SUCCESS_CRITERIA = {
@@ -103,10 +103,6 @@ WCAG_SUCCESS_CRITERIA = {
 
 # Strict dictionary mapping common proprietary tool rules directly to a WCAG ID
 RULE_WCAG_MAP = {
-    "color-contrast-enhanced": "1.4.6",
-    "target-size-enhanced": "2.5.5",
-    "sia-r111": "2.5.5", 
-    "focus-appearance-enhanced": "2.4.13",
     "aria-command-name": "4.1.2",
     "aria_command_name": "4.1.2",
     "frame-title-unique": "2.4.1",
