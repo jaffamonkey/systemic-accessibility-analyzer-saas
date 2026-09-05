@@ -184,9 +184,6 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
             is_aa = "aa" in wcag_tag or "aa" in rule_id or "aa" in hidden_tags
             if is_aa and not is_aaa:
                 continue
-
-        if is_aaa:
-            r["wcag_level"] = "AAA"
             
         rows.append(r)
           
