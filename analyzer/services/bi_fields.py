@@ -118,6 +118,7 @@ ENGINE_FAMILY_MAP = {
     "axe-scan": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "pa11y-axe": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "html-sniffer": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
+    "htmlcs": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
     "pa11y-htmlcs": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
     "ibm": {"label": "IBM", "badge": "🏢", "class": "engine-ibm"},
     "ibm-equal-access": {"label": "IBM", "badge": "🏢", "class": "engine-ibm"},
