@@ -1303,6 +1303,8 @@ def calculate_metrics(rows, clusters):
     frame_pages = len(frame_pages_set)
     frame_pages_list = list(frame_pages_set)
 
+    print("DEBUG WCAG LEVELS:", wcag_levels)
+    print("DEBUG AAA RULES IN ROWS:", len([r for r in rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
     # print("DEBUG METRICS:", {
     #     "violations": violations,
     #     "shared_source_rate": shared_source_rate,
