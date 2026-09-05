@@ -93,8 +93,6 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
         except Exception as e:
             print(f"Warning: Could not read target_wcag_level: {e}")
 
-    print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
-    print("DEBUG RAW AAA ROWS FOUND:", len([r for r in raw_rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
 
     # --- 1. Pipeline Engine: Load & Process Data ---
     load_adapters()
@@ -110,6 +108,9 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     # Inject user learning dict into process_rows
     raw_rows = process_rows(load_reports(str(reports_dir)), user_learning_dict)
     
+    print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
+    print("DEBUG RAW AAA ROWS FOUND:", len([r for r in raw_rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
+
     KNOWN_AAA_RULES = {
         "color-contrast-enhanced",
         "meta-refresh-no-exceptions",
