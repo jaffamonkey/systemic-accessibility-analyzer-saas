@@ -85,14 +85,13 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     job_dir = reports_dir.parent
     config_path = job_dir / "incoming_job_config.json"
     
-    target_wcag_level = "AAA"
+    target_wcag_level = "AA"
     if config_path.exists():
         try:
             config_data = json.loads(config_path.read_text(encoding="utf-8"))
-            target_wcag_level = config_data.get("target_wcag_level", "AAA").upper()
+            target_wcag_level = config_data.get("target_wcag_level", "AA").upper()
         except Exception as e:
             print(f"Warning: Could not read target_wcag_level: {e}")
-
 
     # --- 1. Pipeline Engine: Load & Process Data ---
     load_adapters()

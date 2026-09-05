@@ -2,7 +2,7 @@ import re
 
 from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTERNS
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
-from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA
+from services.wcag_refs import WCAG_SUCCESS_CRITERIA, RULE_WCAG_MAP
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
 
 
@@ -714,11 +714,6 @@ def _build_next_best_fixes(clusters, rows=None):
                     elif f:
                         stats["pages"].add(f)
 
-        # if not stats["pages"] and rows:
-        #     if pattern in pattern_to_pages:
-        #         stats["pages"].update(pattern_to_pages[pattern])
-        #     if rule_id and rule_id in pattern_to_pages:
-        #         stats["pages"].update(pattern_to_pages[rule_id])
         # 💥 FIX: ALWAYS check the raw rows to catch any pages dropped by the deduplicator!
         if rows:
             if pattern in pattern_to_pages:
@@ -786,105 +781,7 @@ def _build_next_best_fixes(clusters, rows=None):
     }
 
     return top_fixes, summary
-    pattern_rollup = {}
-
-    for c in clusters:
-        pattern = c.get("pattern")
-        rule_id = c.get("canonical_rule_id") or c.get("ruleId")
-        component = c.get("component")
-
-        weak_values = {"", "unknown", "unknown-pattern", "other", None}
-
-        if pattern in weak_values:
-            if rule_id and str(rule_id).strip().lower() not in weak_values:
-                pattern = rule_id
-            elif component and str(component).strip().lower() not in weak_values:
-                pattern = component
-            else:
-                continue
-
-        stats = pattern_rollup.setdefault(pattern, {
-            "pattern": pattern,
-            "display_pattern": c.get("display_pattern") or pattern,
-            "component": c.get("component") or "other",
-            "component_display": c.get("component_display") or (c.get("component") or "other").replace("_", " ").title(),
-            "severity": c.get("severity") or "unknown",
-            "severity_display": str(c.get("severity") or "unknown").title(),
-            "severity_sort": c.get("severity_sort") or 99,
-            "findings_count": 0,
-            "pages": set(),
-            "is_systemic": False,
-            "issue_scope": c.get("issue_scope") or "Unknown",
-            "issue_scope_sort": c.get("issue_scope_sort") or 99,
-            "owner_team": c.get("owner_team") or "Frontend Platform",
-            "priority_score": 0,
-            "root_cause": c.get("root_cause") or "",
-        })
-
-        stats["findings_count"] += c.get("count", 0)
-        stats["pages"].update(c.get("files") or [])
-        stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic"))
-        stats["priority_score"] = max(stats["priority_score"], c.get("issue_rank_score", 0))
-        if (c.get("issue_scope_sort") or 99) < (stats.get("issue_scope_sort") or 99):
-            stats["issue_scope"] = c.get("issue_scope") or stats.get("issue_scope")
-            stats["issue_scope_sort"] = c.get("issue_scope_sort") or stats.get("issue_scope_sort")
-
-        current_sort = c.get("severity_sort") or 99
-        if current_sort < stats["severity_sort"]:
-            stats["severity_sort"] = current_sort
-            stats["severity"] = c.get("severity") or "unknown"
-            stats["severity_display"] = str(c.get("severity") or "unknown").title()
-
-        if c.get("root_cause") and not stats["root_cause"]:
-            stats["root_cause"] = c.get("root_cause")
-
-    ranked = []
-    for stats in pattern_rollup.values():
-        stats["affected_pages_count"] = len(stats["pages"])
-        stats["top_fix_candidate"] = (
-            stats["affected_pages_count"] >= 2
-            or stats["is_systemic"]
-            or stats["findings_count"] >= 3
-        )
-        ranked.append(stats)
-
-    ranked.sort(
-        key=lambda item: (
-            item["priority_score"],
-            item["affected_pages_count"],
-            item["findings_count"],
-            -item["severity_sort"],
-        ),
-        reverse=True,
-    )
-
-    for idx, item in enumerate(ranked, start=1):
-        item["top_fix_rank"] = idx
-        item["systemic_label"] = "Yes" if item["is_systemic"] else "No"
-        item["pages"] = sorted(item["pages"])
-
-    top_fixes = ranked[:10]
-    top5_pages = sorted({page for item in top_fixes[:5] for page in item["pages"]})
-
-    owner_counts = {}
-    for item in top_fixes:
-        owner = item.get("owner_team") or "Frontend Platform"
-        owner_counts[owner] = owner_counts.get(owner, 0) + item.get("findings_count", 0)
-
-    top_owner_team = None
-    if owner_counts:
-        top_owner_team = max(owner_counts.items(), key=lambda pair: pair[1])[0]
-
-    summary = {
-        "systemic_fixes": sum(1 for item in top_fixes if item.get("is_systemic")),
-        "pages_impacted_top5": len(top5_pages),
-        "top_owner_team": top_owner_team or "-",
-        "top5_pages": top5_pages,
-    }
-
-    return top_fixes, summary
-
-
+    
 def calculate_metrics(rows, clusters):
     """
     Calculates dashboard metrics and prioritizes accessibility issues.
@@ -984,6 +881,17 @@ def calculate_metrics(rows, clusters):
     adi = 0
     for c in clusters:
         level = c.get("wcag_level")
+        
+        # Fallback resolution if level is missing
+        if not level:
+            wcag = c.get("wcag")
+            if wcag and wcag in WCAG_SUCCESS_CRITERIA:
+                level = WCAG_SUCCESS_CRITERIA[wcag].get("level")
+            else:
+                rule_id = c.get("canonical_rule_id") or c.get("ruleId") or c.get("rule_id")
+                mapped_wcag = RULE_WCAG_MAP.get(rule_id)
+                if mapped_wcag and mapped_wcag in WCAG_SUCCESS_CRITERIA:
+                    level = WCAG_SUCCESS_CRITERIA[mapped_wcag].get("level")
 
         wcag_weight = 1
         if level == "AA":
@@ -1046,6 +954,13 @@ def calculate_metrics(rows, clusters):
                 ref = WCAG_SUCCESS_CRITERIA.get(wcag)
                 if ref:
                     level = ref.get("level")
+            
+            # Additional fallback via rule mapping
+            if not level:
+                rule_id = r.get("canonical_rule_id") or r.get("ruleId") or r.get("rule_id")
+                mapped_wcag = RULE_WCAG_MAP.get(rule_id)
+                if mapped_wcag and mapped_wcag in WCAG_SUCCESS_CRITERIA:
+                    level = WCAG_SUCCESS_CRITERIA[mapped_wcag].get("level")
 
         if not level:
             continue
