@@ -209,11 +209,17 @@ def adapt_htmlcs(file, data):
 
 
 def detect_htmlcs(data):
-    # Matches your new sanitized wrapper format
+    # 1. Matches your new sanitized wrapper format STRICTLY for html-sniffer
     if isinstance(data, dict) and "issues" in data:
-        return True
+        issues = data.get("issues", [])
+        if issues and isinstance(issues[0], dict):
+            # Check the custom extras you added during sanitization
+            extras = issues[0].get("runnerExtras", {})
+            if extras.get("originalRunner") == "html-sniffer":
+                return True
+        return False
         
-    # Matches legacy raw format
+    # 2. Matches legacy raw format
     return (
         isinstance(data, list)
         and len(data) > 0
