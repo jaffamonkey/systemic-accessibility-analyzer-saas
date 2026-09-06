@@ -920,32 +920,24 @@ function renderNextBestFixes(items, summary) {
 function showNextBestFixDrilldown(patternEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     const fixItem = window.GLOBAL_NEXT_BEST_FIXES.find(i => i.pattern === pattern);
-    // Inspect the actual object keys being sent from Python
-    console.log("DEBUG fixItem keys:", fixItem ? Object.keys(fixItem) : "Not found");
-    console.log("DEBUG fixItem full object:", fixItem);
-    // Check all possible array property names the backend might use for the rollup
-    const affectedPages = fixItem 
-        ? (fixItem.pages || fixItem.files || fixItem.page_displays || []) 
-        : [];
+    
+    if (!fixItem) return;
 
-    let displayRows = [];
+    const affectedPages = fixItem.pages || [];
 
-    if (affectedPages.length > 0) {
-        // Generate a rich card for EVERY affected page in the multi-page spread
-        displayRows = affectedPages.map(pageName => ({
-            page: pageName,
-            page_display: pageName,
-            component: fixItem.component_display || fixItem.component || "-",
-            severity: fixItem.severity_display || fixItem.severity || "-",
-            source: fixItem.source || (Array.isArray(fixItem.sources) ? fixItem.sources.join(", ") : "-"),
-            root_cause: fixItem.root_cause || "Cross-page remediation candidate"
-        }));
-    } else {
-        // Fallback to raw rows if no rollup pages array was found
-        displayRows = GLOBAL_ROWS.filter(r => r.pattern === pattern || r.display_pattern === pattern);
-    }
+    // Map every page in the backend rollup array into a full drilldown row
+    const displayRows = affectedPages.map(pageName => ({
+        page: pageName,
+        page_display: pageName,
+        component: fixItem.component_display || fixItem.component || "-",
+        severity: fixItem.severity_display || fixItem.severity || "-",
+        issue_scope: fixItem.issue_scope || "-",
+        owner_team: fixItem.owner_team || "-",
+        root_case: fixItem.root_cause || "",
+        message: fixItem.display_pattern || fixItem.pattern
+    }));
 
-    showDrilldown(`Pages Affected by: ${fixItem ? (fixItem.display_pattern || pattern) : pattern}`, displayRows);
+    showDrilldown(`Pages Affected by: ${fixItem.display_pattern || pattern}`, displayRows);
 }
 
 // -------------------------
