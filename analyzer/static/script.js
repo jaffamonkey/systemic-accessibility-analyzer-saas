@@ -917,25 +917,33 @@ function renderNextBestFixes(items, summary) {
 //     showDrilldown(`Fix Candidate: ${label}`, healedMatches);
 // }
 
-
 function showNextBestFixDrilldown(patternEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
-    
-    // Grab the exact aggregated item from the global list
     const fixItem = window.GLOBAL_NEXT_BEST_FIXES.find(i => i.pattern === pattern);
-    if (!fixItem) return;
-
-    // Use the backend's pre-calculated pages array directly
-    const affectedPages = fixItem.pages || fixItem.page_displays || [];
     
-    // Format them for your modal/drilldown view
-    const displayRows = affectedPages.map(pageName => ({
-        page_display: pageName,
-        severity: fixItem.severity,
-        component: fixItem.component
-    }));
+    // Check all possible array property names the backend might use for the rollup
+    const affectedPages = fixItem 
+        ? (fixItem.pages || fixItem.files || fixItem.page_displays || []) 
+        : [];
 
-    showDrilldown(`Pages Affected by: ${fixItem.display_pattern || pattern}`, displayRows);
+    let displayRows = [];
+
+    if (affectedPages.length > 0) {
+        // Generate a rich card for EVERY affected page in the multi-page spread
+        displayRows = affectedPages.map(pageName => ({
+            page: pageName,
+            page_display: pageName,
+            component: fixItem.component_display || fixItem.component || "-",
+            severity: fixItem.severity_display || fixItem.severity || "-",
+            source: fixItem.source || (Array.isArray(fixItem.sources) ? fixItem.sources.join(", ") : "-"),
+            root_cause: fixItem.root_cause || "Cross-page remediation candidate"
+        }));
+    } else {
+        // Fallback to raw rows if no rollup pages array was found
+        displayRows = GLOBAL_ROWS.filter(r => r.pattern === pattern || r.display_pattern === pattern);
+    }
+
+    showDrilldown(`Pages Affected by: ${fixItem ? (fixItem.display_pattern || pattern) : pattern}`, displayRows);
 }
 
 // -------------------------
