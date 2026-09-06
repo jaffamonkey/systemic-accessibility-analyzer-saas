@@ -923,18 +923,20 @@ function showNextBestFixDrilldown(patternEncoded) {
     
     if (!fixItem) return;
 
+    // Grab the verified multi-page array from the backend rollup
     const affectedPages = fixItem.pages || [];
 
-    // Map every page in the backend rollup array into a full drilldown row
+    // Map every affected page into a fully fleshed-out row object 
+    // covering every possible metadata key the modal might check.
     const displayRows = affectedPages.map(pageName => ({
         page: pageName,
         page_display: pageName,
         component: fixItem.component_display || fixItem.component || "-",
         severity: fixItem.severity_display || fixItem.severity || "-",
-        issue_scope: fixItem.issue_scope || "-",
-        owner_team: fixItem.owner_team || "-",
-        root_case: fixItem.root_cause || "",
-        message: fixItem.display_pattern || fixItem.pattern
+        source: fixItem.source || fixItem.issue_scope || "-",
+        message: fixItem.display_pattern || fixItem.pattern || "Cross-page remediation candidate",
+        selector: fixItem.display_pattern || fixItem.pattern || "-",
+        finding_text: fixItem.display_pattern || fixItem.pattern || "-"
     }));
 
     showDrilldown(`Pages Affected by: ${fixItem.display_pattern || pattern}`, displayRows);
