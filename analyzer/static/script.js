@@ -920,23 +920,21 @@ function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     const label = decodeURIComponent(labelEncoded || "") || pattern;
 
-    // 1. Resolve the cluster first to access aggregated multi-page metadata
-    let cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
+    // 1. Try finding the cluster by exact pattern, then fallback to fingerprint or partial match
+    let cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern || c.display_pattern === pattern);
+    let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern || r.display_pattern === pattern);
 
-    // 2. Find matching finding rows
-    let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern);
-
-    if (matches.length === 0 && cluster) {
-        matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
-    }
     if (!cluster && matches.length > 0) {
         cluster = GLOBAL_CLUSTERS.find(c => c.fingerprint === matches[0].fingerprint);
+    }
+    if (matches.length === 0 && cluster) {
+        matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
     }
     if (matches.length === 0 && cluster && cluster.instances) {
         matches = cluster.instances;
     }
 
-    // 3. Gather all affected pages across the cluster or matching findings
+    // 2. Aggregate all affected pages across the cluster or matching findings
     let affectedPages = [];
     if (cluster) {
         affectedPages = cluster.page_displays || cluster.files || [];
@@ -956,7 +954,6 @@ function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
 
     const pagesDisplayString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
-    // 4. Override page_display on every finding in the drilldown list
     const healedMatches = matches.map(item => ({
         ...item,
         sources: Array.isArray(item.sources) ? item.sources : [item.source || "Unknown"],
