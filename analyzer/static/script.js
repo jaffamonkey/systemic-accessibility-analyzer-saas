@@ -920,7 +920,9 @@ function renderNextBestFixes(items, summary) {
 function showNextBestFixDrilldown(patternEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     const fixItem = window.GLOBAL_NEXT_BEST_FIXES.find(i => i.pattern === pattern);
-    
+    // Inspect the actual object keys being sent from Python
+    console.log("DEBUG fixItem keys:", fixItem ? Object.keys(fixItem) : "Not found");
+    console.log("DEBUG fixItem full object:", fixItem);
     // Check all possible array property names the backend might use for the rollup
     const affectedPages = fixItem 
         ? (fixItem.pages || fixItem.files || fixItem.page_displays || []) 
