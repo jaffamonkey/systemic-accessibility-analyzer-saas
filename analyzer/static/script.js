@@ -886,31 +886,77 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
+// function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
+//     const pattern = decodeURIComponent(patternEncoded || "");
+//     const label = decodeURIComponent(labelEncoded || "") || pattern;
+
+//     let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern);
+
+//     if (matches.length === 0) {
+//         const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
+//         if (cluster) {
+//             matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
+//         }
+//     }
+
+//     if (matches.length === 0) {
+//         const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
+//         if (cluster && cluster.instances) {
+//             matches = cluster.instances;
+//         }
+//     }
+
+//     const healedMatches = matches.map(item => ({
+//         ...item,
+//         sources: Array.isArray(item.sources) ? item.sources : [item.source || "Unknown"],
+//         page_display: (item.page && item.page !== "Unknown") ? item.page :
+//             (Array.isArray(item.files) && item.files.length > 0 ? item.files[0] : "Unknown page")
+//     }));
+
+//     showDrilldown(`Fix Candidate: ${label}`, healedMatches);
+// }
+
 function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     const label = decodeURIComponent(labelEncoded || "") || pattern;
 
+    let cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
     let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern);
 
-    if (matches.length === 0) {
-        const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
-        if (cluster) {
-            matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
-        }
+    if (!cluster && matches.length > 0) {
+        cluster = GLOBAL_CLUSTERS.find(c => c.fingerprint === matches[0].fingerprint);
+    }
+    if (matches.length === 0 && cluster) {
+        matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
+    }
+    if (matches.length === 0 && cluster && cluster.instances) {
+        matches = cluster.instances;
     }
 
-    if (matches.length === 0) {
-        const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
-        if (cluster && cluster.instances) {
-            matches = cluster.instances;
-        }
+    // Aggregate all affected pages from the cluster or matching rows
+    let affectedPages = [];
+    if (cluster) {
+        affectedPages = cluster.page_displays || cluster.files || [];
     }
+    if (affectedPages.length === 0) {
+        const pageSet = new Set();
+        matches.forEach(item => {
+            if (Array.isArray(item.files)) {
+                item.files.forEach(f => pageSet.add(f));
+            }
+            if (item.page && item.page !== "Unknown") {
+                pageSet.add(item.page);
+            }
+        });
+        affectedPages = Array.from(pageSet);
+    }
+
+    const pagesDisplayString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
     const healedMatches = matches.map(item => ({
         ...item,
         sources: Array.isArray(item.sources) ? item.sources : [item.source || "Unknown"],
-        page_display: (item.page && item.page !== "Unknown") ? item.page :
-            (Array.isArray(item.files) && item.files.length > 0 ? item.files[0] : "Unknown page")
+        page_display: pagesDisplayString
     }));
 
     showDrilldown(`Fix Candidate: ${label}`, healedMatches);
