@@ -923,23 +923,41 @@ function showNextBestFixDrilldown(patternEncoded) {
     
     if (!fixItem) return;
 
-    // Grab the verified multi-page array from the backend rollup
+    // Grab the full multi-page array from the backend rollup
     const affectedPages = fixItem.pages || [];
+    const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
-    // Map every affected page into a fully fleshed-out row object 
-    // covering every possible metadata key the modal might check.
-    const displayRows = affectedPages.map(pageName => ({
-        page: pageName,
-        page_display: pageName,
-        component: fixItem.component_display || fixItem.component || "-",
-        severity: fixItem.severity_display || fixItem.severity || "-",
-        source: fixItem.source || fixItem.issue_scope || "-",
-        message: fixItem.display_pattern || fixItem.pattern || "Cross-page remediation candidate",
-        selector: fixItem.display_pattern || fixItem.pattern || "-",
-        finding_text: fixItem.display_pattern || fixItem.pattern || "-"
-    }));
+    // Find all raw rows that match this pattern to get the actual HTML, source, and fingerprint
+    const matchingRows = GLOBAL_ROWS.filter(r => r.pattern === pattern || r.display_pattern === pattern);
 
-    showDrilldown(`Pages Affected by: ${fixItem.display_pattern || pattern}`, displayRows);
+    let displayRows = [];
+
+    if (matchingRows.length > 0) {
+        // Map matching raw rows, but override the page display with the full multi-page list
+        displayRows = matchingRows.map(r => ({
+            ...r,
+            page_display: pagesString, // Shows all pages if systemic/multi-page
+            rule_id: fixItem.display_pattern || r.rule_id || pattern,
+            component: fixItem.component_display || r.component || "-",
+            pattern: fixItem.pattern || r.pattern,
+            source: r.source || "🧪",
+            fingerprint: r.fingerprint || "-",
+            message: r.message || r.finding_text || ""
+        }));
+    } else {
+        // Fallback card if no raw row match is found
+        displayRows = [{
+            page_display: pagesString,
+            rule_id: fixItem.display_pattern || pattern,
+            component: fixItem.component_display || fixItem.component || "-",
+            pattern: fixItem.pattern,
+            source: fixItem.source || "🧪",
+            fingerprint: "-",
+            message: fixItem.root_cause || "Cross-page remediation candidate"
+        }];
+    }
+
+    showDrilldown(`Fix Candidate: ${fixItem.display_pattern || pattern}`, displayRows);
 }
 
 // -------------------------
