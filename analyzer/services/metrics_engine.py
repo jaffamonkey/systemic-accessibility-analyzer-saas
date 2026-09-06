@@ -721,7 +721,8 @@ def _build_next_best_fixes(clusters, rows=None):
             if rule_id and rule_id in pattern_to_pages:
                 stats["pages"].update(pattern_to_pages[rule_id])
 
-        stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic"))
+        # stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic"))
+        stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic") or c.get("is_systemic"))
         stats["priority_score"] = max(stats["priority_score"], c.get("issue_rank_score", 0))
         if (c.get("issue_scope_sort") or 99) < (stats.get("issue_scope_sort") or 99):
             stats["issue_scope"] = c.get("issue_scope") or stats.get("issue_scope")
