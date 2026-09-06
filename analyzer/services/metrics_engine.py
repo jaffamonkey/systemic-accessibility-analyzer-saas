@@ -142,6 +142,9 @@ def _agreement_cluster_key(r):
         or "unknown-rule"
     ).strip().lower()
 
+    # component = str(r.get("component") or "other").strip().lower()
+    # wcag = str(r.get("wcag") or "").strip()
+
     return f"{page}|{rule_id}"
 
 
