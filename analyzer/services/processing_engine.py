@@ -575,10 +575,13 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
             r["normalized_target_key"] or raw_selector or pattern
         )
         r["owner_team"] = infer_owner_team(group, component)
-        design_system_issue = (design_system or "custom") != "custom"
-        r["design_system_issue"] = design_system_issue
         
-        # Dynamically flag systemic issues based on design system usage
+        # Evaluate systemic status based on design system metadata OR owner team assignment
+        design_system_val = design_system or ""
+        is_ds_owner = r["owner_team"] == "Design System"
+        design_system_issue = (design_system_val != "" and design_system_val.lower() != "custom") or is_ds_owner
+        
+        r["design_system_issue"] = design_system_issue
         is_systemic = design_system_issue
         r["is_systemic"] = is_systemic
 
