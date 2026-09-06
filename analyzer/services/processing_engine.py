@@ -583,7 +583,8 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
             systemic=False,
         )
         r["issue_scope_sort"] = issue_scope_sort_value(r["issue_scope"])
-        r["is_systemic"] = False
+        # r["is_systemic"] = False
+        r["is_systemic"] = bool(r.get("affected_pages_count", 1) >= 2 or r.get("systemic"))
         r["affected_pages_count"] = 1
         r["issue_rank_score"] = estimate_issue_rank_score(
             severity=severity,
