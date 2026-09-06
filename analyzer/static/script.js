@@ -823,12 +823,16 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     window.GLOBAL_NEXT_BEST_FIXES = items;
+    
+    // Let's see what keys the backend actually passed in this object
+    console.log("DEBUG summary payload:", summary);
+
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
-    document.getElementById("systemicFixes").innerText = summary.systemic_fixes ?? 0;
-    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? 0;
-    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || "-";
+    document.getElementById("systemicFixes").innerText = summary.systemic_fixes ?? summary.systemicCount ?? summary.total_systemic ?? 0;
+    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
+    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
 
     if (!items || !items.length) {
         container.innerHTML = "<p>No prioritized fixes yet.</p>";
