@@ -134,12 +134,13 @@ def detect_component(dom: str, selector: str = None, user_learning_dict: dict = 
 def detect_root_cause(rule: str, component: str, message: str) -> str:
     """Provides a human-readable explanation of why a systemic issue is occurring."""
     text = f"{rule} {component} {message}".lower()
+    comp = (component or "").lower()
 
     if "contrast" in text: return "Design system color palette or theme tokens"
-    if component == "Buttons": return "Shared button component implementation"
-    if component == "Forms": return "Form field component missing accessible label pattern"
-    if component == "Images": return "Image component missing alt attribute or CMS content issue"
-    if component == "Tables": return "Table component missing headers or scope attributes"
+    if comp in {"button", "buttons"}: return "Shared button component implementation"
+    if comp in {"form", "forms"}: return "Form field component missing accessible label pattern"
+    if comp in {"image", "images"}: return "Image component missing alt attribute or CMS content issue"
+    if comp in {"table", "tables"}: return "Table component missing headers or scope attributes"
     if "aria" in text: return "ARIA attributes incorrectly implemented in component"
     if "label" in text: return "Form labels not programmatically associated"
 
@@ -157,13 +158,13 @@ def detect_design_system_issue(cluster: dict) -> str | None:
 
     if wcag == "1.4.3" or "color-contrast" in rule or "contrast" in rule:
         return "Design system color palette or theme tokens"
-    if component == "buttons" or "button" in rule:
+    if component == "button" or "button" in rule:
         return "Design system button component"
-    if component == "forms" or "label" in rule:
+    if component == "form" or "label" in rule:
         return "Design system form field component"
     if component == "navigation":
         return "Design system navigation component"
-    if component == "tables":
+    if component == "table":
         return "Design system table component"
 
     return None
