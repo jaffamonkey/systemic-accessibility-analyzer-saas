@@ -576,27 +576,30 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         )
         r["owner_team"] = infer_owner_team(group, component)
         
-        # Evaluate systemic status based on design system metadata OR owner team assignment
+        # Determine breadth of impact across pages
+        page_count = int(r.get("pages") or r.get("affected_pages_count") or 1)
         design_system_val = design_system or ""
         is_ds_owner = r["owner_team"] == "Design System"
         design_system_issue = (design_system_val != "" and design_system_val.lower() != "custom") or is_ds_owner
         
         r["design_system_issue"] = design_system_issue
-        is_systemic = design_system_issue
+        
+        # Systemic if it affects multiple pages OR stems from a design system
+        is_systemic = (page_count > 1) or design_system_issue
         r["is_systemic"] = is_systemic
 
         r["issue_scope"] = infer_issue_scope(
             design_system=design_system,
             component=component,
-            pages=1,
+            pages=page_count,
             systemic=is_systemic,
         )
         r["issue_scope_sort"] = issue_scope_sort_value(r["issue_scope"])
-        r["affected_pages_count"] = 1
+        r["affected_pages_count"] = page_count
         
         r["issue_rank_score"] = estimate_issue_rank_score(
             severity=severity,
-            pages=1,
+            pages=page_count,
             instance_count=int(r.get("instance_count") or 1),
             systemic=is_systemic,
             tool_count=int(r.get("tool_count") or 1),
