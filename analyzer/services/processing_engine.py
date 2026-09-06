@@ -575,22 +575,27 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
             r["normalized_target_key"] or raw_selector or pattern
         )
         r["owner_team"] = infer_owner_team(group, component)
-        r["design_system_issue"] = (design_system or "custom") != "custom"
+        design_system_issue = (design_system or "custom") != "custom"
+        r["design_system_issue"] = design_system_issue
+        
+        # Dynamically flag systemic issues based on design system usage
+        is_systemic = design_system_issue
+        r["is_systemic"] = is_systemic
+
         r["issue_scope"] = infer_issue_scope(
             design_system=design_system,
             component=component,
             pages=1,
-            systemic=False,
+            systemic=is_systemic,
         )
         r["issue_scope_sort"] = issue_scope_sort_value(r["issue_scope"])
-        r["is_systemic"] = False
         r["affected_pages_count"] = 1
         
         r["issue_rank_score"] = estimate_issue_rank_score(
             severity=severity,
             pages=1,
             instance_count=int(r.get("instance_count") or 1),
-            systemic=False,
+            systemic=is_systemic,
             tool_count=int(r.get("tool_count") or 1),
             tool_family_count=int(r.get("tool_family_count") or 1),
             tool_engine_count=int(r.get("tool_engine_count") or 1),
