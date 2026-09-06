@@ -920,7 +920,7 @@ function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     const label = decodeURIComponent(labelEncoded || "") || pattern;
 
-    // 1. Try finding the cluster by exact pattern, then fallback to fingerprint or partial match
+    // Try finding the cluster by exact pattern, then fallback to display pattern or fingerprint
     let cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern || c.display_pattern === pattern);
     let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern || r.display_pattern === pattern);
 
@@ -930,28 +930,18 @@ function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
     if (matches.length === 0 && cluster) {
         matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
     }
-    if (matches.length === 0 && cluster && cluster.instances) {
-        matches = cluster.instances;
-    }
 
-    // 2. Aggregate all affected pages across the cluster or matching findings
-    let affectedPages = [];
-    if (cluster) {
-        affectedPages = cluster.page_displays || cluster.files || [];
+    // Pull all unique affected pages across the matched cluster/rows
+    const pageSet = new Set();
+    if (cluster && cluster.page_displays) {
+        cluster.page_displays.forEach(p => pageSet.add(p));
     }
-    if (affectedPages.length === 0) {
-        const pageSet = new Set();
-        matches.forEach(item => {
-            if (Array.isArray(item.files)) {
-                item.files.forEach(f => pageSet.add(f));
-            }
-            if (item.page && item.page !== "Unknown") {
-                pageSet.add(item.page);
-            }
-        });
-        affectedPages = Array.from(pageSet);
-    }
+    matches.forEach(item => {
+        if (Array.isArray(item.files)) item.files.forEach(f => pageSet.add(f));
+        if (item.page && item.page !== "Unknown") pageSet.add(item.page);
+    });
 
+    const affectedPages = Array.from(pageSet);
     const pagesDisplayString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
     const healedMatches = matches.map(item => ({
