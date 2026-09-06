@@ -741,7 +741,13 @@ def _build_next_best_fixes(clusters, rows=None):
             stats["root_cause"] = c.get("root_cause")
 
     ranked = []
+
+
     for stats in pattern_rollup.values():
+        # Convert set to list so it successfully serializes to JSON for the frontend
+        if isinstance(stats.get("pages"), set):
+            stats["pages"] = list(stats["pages"])
+            
         stats["affected_pages_count"] = len(stats["pages"])
         stats["top_fix_candidate"] = (
             stats["affected_pages_count"] >= 2
@@ -749,6 +755,15 @@ def _build_next_best_fixes(clusters, rows=None):
             or stats["findings_count"] >= 3
         )
         ranked.append(stats)
+    
+    # for stats in pattern_rollup.values():
+    #     stats["affected_pages_count"] = len(stats["pages"])
+    #     stats["top_fix_candidate"] = (
+    #         stats["affected_pages_count"] >= 2
+    #         or stats["is_systemic"]
+    #         or stats["findings_count"] >= 3
+    #     )
+    #     ranked.append(stats)
 
     ranked.sort(
         key=lambda item: (
