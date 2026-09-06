@@ -891,36 +891,6 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
-// function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
-//     const pattern = decodeURIComponent(patternEncoded || "");
-//     const label = decodeURIComponent(labelEncoded || "") || pattern;
-
-//     let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern);
-
-//     if (matches.length === 0) {
-//         const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
-//         if (cluster) {
-//             matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
-//         }
-//     }
-
-//     if (matches.length === 0) {
-//         const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
-//         if (cluster && cluster.instances) {
-//             matches = cluster.instances;
-//         }
-//     }
-
-//     const healedMatches = matches.map(item => ({
-//         ...item,
-//         sources: Array.isArray(item.sources) ? item.sources : [item.source || "Unknown"],
-//         page_display: (item.page && item.page !== "Unknown") ? item.page :
-//             (Array.isArray(item.files) && item.files.length > 0 ? item.files[0] : "Unknown page")
-//     }));
-
-//     showDrilldown(`Fix Candidate: ${label}`, healedMatches);
-// }
-
 function showNextBestFixDrilldown(patternEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     const fixItem = window.GLOBAL_NEXT_BEST_FIXES.find(i => i.pattern === pattern);
