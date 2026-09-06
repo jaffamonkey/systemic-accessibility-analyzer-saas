@@ -15,6 +15,8 @@ def detect_design_system_issue(cluster: dict) -> str | None:
     Returns a human-readable string identifying the offending design 
     system asset, or None if the issue appears to be page-specific content.
     """
+    print("DEBUG CLUSTER:", cluster)
+    
     rule = (cluster.get("ruleId") or "").lower()
     wcag = cluster.get("wcag")
     component = (cluster.get("component") or "").lower()
