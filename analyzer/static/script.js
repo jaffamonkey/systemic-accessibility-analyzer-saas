@@ -822,6 +822,7 @@ function renderDrilldownPage() {
 // -------------------------
 
 function renderNextBestFixes(items, summary) {
+    window.GLOBAL_NEXT_BEST_FIXES = items;
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
@@ -920,22 +921,21 @@ function renderNextBestFixes(items, summary) {
 function showNextBestFixDrilldown(patternEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     
-    // 1. Find the exact Next Best Fix object that already has the aggregated pages list
-    const fixItem = GLOBAL_NEXT_BEST_FIXES.find(item => item.pattern === pattern);
-    
+    // Grab the exact aggregated item from the global list
+    const fixItem = window.GLOBAL_NEXT_BEST_FIXES.find(i => i.pattern === pattern);
     if (!fixItem) return;
 
-    // 2. Use the backend's pre-calculated pages array directly
-    const affectedPages = fixItem.pages || [];
-    const pagesDisplayString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
-
-    // 3. Build the modal rows using that shared pages display string
-    const displayRows = affectedPages.map(page => ({
-        page_display: page,
-        // map any other row details you want to show per page in the drilldown
+    // Use the backend's pre-calculated pages array directly
+    const affectedPages = fixItem.pages || fixItem.page_displays || [];
+    
+    // Format them for your modal/drilldown view
+    const displayRows = affectedPages.map(pageName => ({
+        page_display: pageName,
+        severity: fixItem.severity,
+        component: fixItem.component
     }));
 
-    showDrilldown(`Fix Candidate: ${fixItem.display_pattern}`, displayRows);
+    showDrilldown(`Pages Affected by: ${fixItem.display_pattern || pattern}`, displayRows);
 }
 
 // -------------------------
