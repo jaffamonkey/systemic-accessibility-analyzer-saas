@@ -917,51 +917,25 @@ function renderNextBestFixes(items, summary) {
 // }
 
 
-function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
+function showNextBestFixDrilldown(patternEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
-    const label = decodeURIComponent(labelEncoded || "") || pattern;
+    
+    // 1. Find the exact Next Best Fix object that already has the aggregated pages list
+    const fixItem = GLOBAL_NEXT_BEST_FIXES.find(item => item.pattern === pattern);
+    
+    if (!fixItem) return;
 
-    // 1. Try finding the cluster by exact pattern, then fallback to fingerprint or partial match
-    let cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern || c.display_pattern === pattern);
-    let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern || r.display_pattern === pattern);
-
-    if (!cluster && matches.length > 0) {
-        cluster = GLOBAL_CLUSTERS.find(c => c.fingerprint === matches[0].fingerprint);
-    }
-    if (matches.length === 0 && cluster) {
-        matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
-    }
-    if (matches.length === 0 && cluster && cluster.instances) {
-        matches = cluster.instances;
-    }
-
-    // 2. Aggregate all affected pages across the cluster or matching findings
-    let affectedPages = [];
-    if (cluster) {
-        affectedPages = cluster.page_displays || cluster.files || [];
-    }
-    if (affectedPages.length === 0) {
-        const pageSet = new Set();
-        matches.forEach(item => {
-            if (Array.isArray(item.files)) {
-                item.files.forEach(f => pageSet.add(f));
-            }
-            if (item.page && item.page !== "Unknown") {
-                pageSet.add(item.page);
-            }
-        });
-        affectedPages = Array.from(pageSet);
-    }
-
+    // 2. Use the backend's pre-calculated pages array directly
+    const affectedPages = fixItem.pages || [];
     const pagesDisplayString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
-    const healedMatches = matches.map(item => ({
-        ...item,
-        sources: Array.isArray(item.sources) ? item.sources : [item.source || "Unknown"],
-        page_display: pagesDisplayString
+    // 3. Build the modal rows using that shared pages display string
+    const displayRows = affectedPages.map(page => ({
+        page_display: page,
+        // map any other row details you want to show per page in the drilldown
     }));
 
-    showDrilldown(`Fix Candidate: ${label}`, healedMatches);
+    showDrilldown(`Fix Candidate: ${fixItem.display_pattern}`, displayRows);
 }
 
 // -------------------------
