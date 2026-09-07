@@ -36,6 +36,24 @@ function shouldBlockRequest(url) {
   );
 }
 
+// Helper to enforce a timeout on individual URL scans
+function runWithTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`Virtual screenreader timed out after ${ms}ms`));
+    }, ms);
+    promise
+      .then((res) => {
+        clearTimeout(timer);
+        resolve(res);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 async function getVirtualScreenReaderLinesFromHtml(html) {
   const dom = new JSDOM(html, {
     url: "https://example.test/",
@@ -48,7 +66,6 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
   global.navigator = dom.window.navigator;
   global.CSS = dom.window.CSS || {
     escape: (value) => {
-      // Escapes special characters so invalid IDs don't trigger fatal SyntaxErrors
       return String(value).replace(/[!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~]/g, '\\$&');
     }
   };
@@ -56,33 +73,26 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
   global.MutationObserver = dom.window.MutationObserver;
 
   try {
-    console.log("virtual.detect:", await virtual.detect());
-    console.log("body child count:", document.body ? document.body.children.length : 0);
-
     await virtual.start({ container: document.body });
 
     let guard = 0;
     let lastPhrase = await virtual.lastSpokenPhrase();
-    console.log("initial lastSpokenPhrase:", lastPhrase);
+    let previousPhrase = null;
 
-    while (lastPhrase !== "end of document" && guard < 2000) {
+    // Guard limit reduced to 300 and added stuck-phrase detection
+    while (lastPhrase !== "end of document" && guard < 300) {
       await virtual.next();
       lastPhrase = await virtual.lastSpokenPhrase();
+      
+      if (lastPhrase === previousPhrase) {
+        break; // Break early if the reader stops advancing
+      }
+      previousPhrase = lastPhrase;
       guard += 1;
     }
 
     const spoken = await virtual.spokenPhraseLog();
     const items = await virtual.itemTextLog();
-
-    console.log("virtual guard count:", guard);
-    console.log("spokenPhraseLog length:", Array.isArray(spoken) ? spoken.length : -1);
-    console.log("itemTextLog length:", Array.isArray(items) ? items.length : -1);
-    if (Array.isArray(spoken) && spoken.length) {
-      console.log("spoken sample:", spoken.slice(0, 10));
-    }
-    if (Array.isArray(items) && items.length) {
-      console.log("item sample:", items.slice(0, 10));
-    }
 
     const lines = (Array.isArray(spoken) && spoken.length ? spoken : items || [])
       .map((x) => String(x || "").trim())
@@ -178,7 +188,7 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
 
         const title = await page.title();
         const html = await page.content();
-        const lines = await getVirtualScreenReaderLinesFromHtml(html);
+        const lines = await runWithTimeout(getVirtualScreenReaderLinesFromHtml(html), 45000);
 
         const payload = {
           tool: 'virtual-screenreader',
