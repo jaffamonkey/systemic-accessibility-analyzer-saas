@@ -14,6 +14,12 @@ ALFA_RULE_MAP = {
         "rule_name": "Links with identical accessible names have equivalent purpose",
         "component_hint": "link",
     },
+    "sia-r68": {
+        "wcag": "1.3.1",
+        "wcag_level": "A",
+        "rule_name": "Elements with a role have required children",
+        "component_hint": "aria"
+    },
     "sia-r65": {
         "wcag": "2.4.7",
         "wcag_level": "AA",

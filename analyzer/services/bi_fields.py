@@ -84,9 +84,6 @@ TOOL_FAMILY_MAP = {
     "oobee": "custom-like",
     "uuv": "custom-like",
     "alfa": "htmlcs-like",
-    "aslint": "custom-like",
-    "editoria11y": "custom-like",
-    "qualweb": "custom-like",
     "speca11y": "speca11y-like"
 }
 
@@ -104,10 +101,8 @@ TOOL_ENGINE_MAP = {
     "oobee": "custom",
     "uuv": "custom",
     "alfa": "alfa",
-    "aslint": "aslint",
     "speca11y": "speca11y",
-    "qualweb": "qualweb",
-}
+    }
 
 ENGINE_FAMILY_MAP = {
     "axe-core": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
