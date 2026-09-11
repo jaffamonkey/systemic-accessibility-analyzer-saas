@@ -17,7 +17,7 @@ import mimetypes
 from pathlib import Path
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, Request, Depends, Response
+from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -618,40 +618,25 @@ async def favicon():
     # This safely tells the browser "I don't have one, stop asking" without throwing errors.
     return Response(status_code=204)
 
-app = FastAPI()
+from fastapi import Request
+from fastapi.responses import RedirectResponse
 
 @app.middleware("http")
 async def enforce_canonical_domain(request: Request, call_next):
-    path = request.url.path.lower()
-
-    # 1. Strict root-level or exact-extension bot triggers to prevent false positives on subroutes
-    exact_file_triggers = {".env", ".git", ".svn", ".aws", "web.config", ".sql", ".bak", "config.json", "composer.json", "xmlrpc.php", "phpmyadmin", "pma", "adminer", "cpanel", "cgi-bin"}
-    
-    path_segments = [seg for seg in path.split("/") if seg]
-    
-    # Check if a targeted sensitive file/folder is hit at the root level
-    is_bot_probe = any(
-        path.endswith(trigger) or (path_segments and path_segments[0] == trigger.strip("/"))
-        for trigger in exact_file_triggers
-    )
-    
-    # Check for broad CMS/PHP probes safely
-    if not is_bot_probe:
-        cms_probes = ["wp-", "wordpress", "wlwmanifest", "drupal", "joomla", "magento", "accessibility-checker"]
-        # Only trigger if it matches the start of a segment rather than deep inside an app route
-        is_bot_probe = any(any(seg.startswith(probe) for probe in cms_probes) for seg in path_segments)
-
-    if is_bot_probe:
-        return Response(content="Not Found", status_code=400)
-
-    # 2. Your existing canonical domain redirect logic
+    # List all the domains you want to bounce traffic away from
     aliases = [
         "www.accessibilityreview.co.uk",
-        "triumphant-hope-production-dffb.up.railway.app",
+        "triumphant-hope-production-dffb.up.railway.app"
     ]
-
+    
+    # Check if the incoming request hit one of the alias domains
     if request.url.hostname in aliases:
+        
+        # Build the exact same URL, but force the clean root domain
         target_url = request.url.replace(hostname="accessibilityreview.co.uk")
+        
+        # Return an immediate 301 Permanent Redirect
         return RedirectResponse(url=str(target_url), status_code=301)
-
+    
+    # If it is already the root domain (or localhost during dev), pass it through normally
     return await call_next(request)
