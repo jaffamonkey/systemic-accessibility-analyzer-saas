@@ -622,41 +622,26 @@ app = FastAPI()
 
 @app.middleware("http")
 async def enforce_canonical_domain(request: Request, call_next):
-    # 1. Drop WordPress, PHP, database, and scanner bots instantly
     path = request.url.path.lower()
 
-    bot_triggers = [
-        # WordPress & CMS probes
-        "wp-",
-        "wordpress",
-        "xmlrpc",
-        "wlwmanifest",
-        "drupal",
-        "joomla",
-        "magento",
-        # PHP scripts & admin tools
-        ".php",
-        "phpmyadmin",
-        "pma",
-        "adminer",
-        "cpanel",
-        "cgi-bin",
-        # Secrets, environment, & repository leaks
-        ".env",
-        ".git",
-        ".svn",
-        ".aws",
-        "config.json",
-        "web.config",
-        # Exposed dependencies & database backups
-        "vendor/",
-        "composer.",
-        ".sql",
-        ".bak",
-    ]
+    # 1. Strict root-level or exact-extension bot triggers to prevent false positives on subroutes
+    exact_file_triggers = {".env", ".git", ".svn", ".aws", "web.config", ".sql", ".bak", "config.json", "composer.json", "xmlrpc.php", "phpmyadmin", "pma", "adminer", "cpanel", "cgi-bin"}
+    
+    path_segments = [seg for seg in path.split("/") if seg]
+    
+    # Check if a targeted sensitive file/folder is hit at the root level
+    is_bot_probe = any(
+        path.endswith(trigger) or (path_segments and path_segments[0] == trigger.strip("/"))
+        for trigger in exact_file_triggers
+    )
+    
+    # Check for broad CMS/PHP probes safely
+    if not is_bot_probe:
+        cms_probes = ["wp-", "wordpress", "wlwmanifest", "drupal", "joomla", "magento", "accessibility-checker"]
+        # Only trigger if it matches the start of a segment rather than deep inside an app route
+        is_bot_probe = any(any(seg.startswith(probe) for probe in cms_probes) for seg in path_segments)
 
-    if any(trigger in path for trigger in bot_triggers):
-        # Return a flat 400 Bad Request to stop the bot in its tracks
+    if is_bot_probe:
         return Response(content="Not Found", status_code=400)
 
     # 2. Your existing canonical domain redirect logic
