@@ -17,7 +17,7 @@ import mimetypes
 from pathlib import Path
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, Request, Depends
+from fastapi import FastAPI, HTTPException, Request, Depends, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -618,26 +618,55 @@ async def favicon():
     # This safely tells the browser "I don't have one, stop asking" without throwing errors.
     return Response(status_code=204)
 
-from fastapi import Request
-from fastapi.responses import RedirectResponse
+app = FastAPI()
 
 @app.middleware("http")
 async def enforce_canonical_domain(request: Request, call_next):
-    # List all the domains you want to bounce traffic away from
+    # 1. Drop WordPress, PHP, database, and scanner bots instantly
+    path = request.url.path.lower()
+
+    bot_triggers = [
+        # WordPress & CMS probes
+        "wp-",
+        "wordpress",
+        "xmlrpc",
+        "wlwmanifest",
+        "drupal",
+        "joomla",
+        "magento",
+        # PHP scripts & admin tools
+        ".php",
+        "phpmyadmin",
+        "pma",
+        "adminer",
+        "cpanel",
+        "cgi-bin",
+        # Secrets, environment, & repository leaks
+        ".env",
+        ".git",
+        ".svn",
+        ".aws",
+        "config.json",
+        "web.config",
+        # Exposed dependencies & database backups
+        "vendor/",
+        "composer.",
+        ".sql",
+        ".bak",
+    ]
+
+    if any(trigger in path for trigger in bot_triggers):
+        # Return a flat 400 Bad Request to stop the bot in its tracks
+        return Response(content="Not Found", status_code=400)
+
+    # 2. Your existing canonical domain redirect logic
     aliases = [
         "www.accessibilityreview.co.uk",
-        "triumphant-hope-production-dffb.up.railway.app"
+        "triumphant-hope-production-dffb.up.railway.app",
     ]
-    
-    # Check if the incoming request hit one of the alias domains
-    if request.url.hostname in aliases:
-        
-        # Build the exact same URL, but force the clean root domain
-        target_url = request.url.replace(hostname="accessibilityreview.co.uk")
-        
-        # Return an immediate 301 Permanent Redirect
-        return RedirectResponse(url=str(target_url), status_code=301)
-    
-    # If it is already the root domain (or localhost during dev), pass it through normally
-    return await call_next(request)
 
+    if request.url.hostname in aliases:
+        target_url = request.url.replace(hostname="accessibilityreview.co.uk")
+        return RedirectResponse(url=str(target_url), status_code=301)
+
+    return await call_next(request)
