@@ -9,7 +9,7 @@ def run_speca11y(job_dir: Path, *, require_storage_state: bool = True) -> None:
     run_node_tool(
         job_dir,
         "accessibility-insights",
-        "run_accessibility_insights",
+        "run_accessibility_insights.js",
         log_name="accessibility-insights.log",
         require_storage_state=require_storage_state,
     )
