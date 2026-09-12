@@ -5,7 +5,7 @@ from pathlib import Path
 from tools.service.tool_runner_common import run_node_tool
 
 
-def run_speca11y(job_dir: Path, *, require_storage_state: bool = True) -> None:
+def tool_run_accessibility_insights(job_dir: Path, *, require_storage_state: bool = True) -> None:
     run_node_tool(
         job_dir,
         "accessibility-insights",
