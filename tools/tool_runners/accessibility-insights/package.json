@@ -16,6 +16,7 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "accessibility-insights-scan": "^0.4.0"
+    "accessibility-insights-scan": "^0.4.0",
+    "reflect-metadata": "0.2.2"
   }
 }

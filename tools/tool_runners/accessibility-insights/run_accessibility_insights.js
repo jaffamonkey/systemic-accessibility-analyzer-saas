@@ -1,3 +1,5 @@
+require("reflect-metadata");
+
 const fs = require("fs");
 const path = require("path");
 const { AiScanner } = require("accessibility-insights-scan");
