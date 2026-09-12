@@ -1,7 +1,7 @@
 require("reflect-metadata");
 
 const fs = require("fs");
-const path = path = require("path");
+const path = require("path");
 const { execSync } = require("child_process");
 
 function safeSlug(input) {
@@ -40,9 +40,7 @@ function main() {
     const reportFile = path.join(reportsDir, `${slug}.json`);
 
     try {
-      // Invoke the CLI command directly using npx or local node_modules binary
       const cmd = `npx accessibility-insights-scan --url "${url}" --output "${reportsDir}" --silentMode true`;
-      
       execSync(cmd, { stdio: "inherit", env: process.env });
       console.log(`✅ Scan finished for ${url}!`);
     } catch (err) {
