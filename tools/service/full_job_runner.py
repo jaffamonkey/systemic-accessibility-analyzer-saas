@@ -26,7 +26,7 @@ DEFAULT_TOOLS = [
     "uuv",
     "alfa",
     "speca11y",
-    "a11yhawk"
+    "a11yhawk",
     "accessibility-insights",
     "pa11y-axe",
     "pa11y-htmlcs",

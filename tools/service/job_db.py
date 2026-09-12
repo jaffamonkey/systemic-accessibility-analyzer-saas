@@ -11,6 +11,8 @@ from typing import Any
 
 from dotenv import load_dotenv
 from supabase import create_client, Client
+import time
+from postgrest.exceptions import APIError
 
 # Load environment variables
 load_dotenv()
@@ -53,12 +55,23 @@ def create_job(record: dict[str, Any]) -> None:
     }
     supabase.table("jobs").insert(data).execute()
 
-
 def update_job(job_id: str, **fields: Any) -> None:
-    """Dynamically updates specific fields for an existing job."""
+    """Dynamically updates specific fields for an existing job with retry protection against 504 timeouts."""
     if not fields:
         return
-    supabase.table("jobs").update(fields).eq("id", job_id).execute()
+    
+    retries = 3
+    delay = 1.5
+    for attempt in range(retries):
+        try:
+            supabase.table("jobs").update(fields).eq("id", job_id).execute()
+            return
+        except (APIError, Exception) as e:
+            if attempt == retries - 1:
+                raise
+            print(f"⚠️ Supabase update timeout/error for job {job_id} (attempt {attempt + 1}/{retries}), retrying...: {e}")
+            time.sleep(delay)
+            delay *= 2  # Exponential backoff
 
 
 def list_jobs(limit: int = 100) -> list[dict]:
