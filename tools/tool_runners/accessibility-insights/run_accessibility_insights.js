@@ -1,7 +1,7 @@
 require("reflect-metadata");
 
 const fs = require("fs");
-const path = require("path");
+const path = path = require("path");
 const { AiScanner } = require("accessibility-insights-scan");
 
 function safeSlug(input) {
@@ -10,16 +10,6 @@ function safeSlug(input) {
     .replace(/[^a-zA-Z0-9._-]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-}
-
-function checkStorageState(storageStatePath) {
-  if (storageStatePath && fs.existsSync(storageStatePath)) {
-    console.log(`accessibility-insights using storage state: ${storageStatePath}`);
-    return true;
-  } else {
-    console.log("accessibility-insights running without storage state for public job");
-    return false;
-  }
 }
 
 async function main() {
@@ -37,15 +27,18 @@ async function main() {
     .map(x => x.trim())
     .filter(Boolean);
 
-  const storageStatePath = path.join(jobDir, "auth", "storage_state.json");
-  checkStorageState(storageStatePath);
-
   const reportsDir = path.join(jobDir, "reports", "accessibility-insights");
   fs.mkdirSync(reportsDir, { recursive: true });
 
   console.log(`Found ${urls.length} URLs to scan with Accessibility Insights.\n`);
 
-  const scanner = new AiScanner();
+  let scanner;
+  try {
+    scanner = new AiScanner();
+  } catch (initErr) {
+    console.error("💥 Failed to initialize AiScanner:", initErr);
+    throw initErr;
+  }
 
   for (let i = 0; i < urls.length; i++) {
     const url = urls[i];
@@ -60,7 +53,7 @@ async function main() {
       const result = await scanner.scan(scanOptions);
 
       if (result && result.scanFailed) {
-        console.error(`❌ Scan failed for ${url}: ${result.errorOutput}`);
+        console.error(`❌ Scan failed for ${url}:`, result.errorOutput || JSON.stringify(result));
         fs.writeFileSync(
           path.join(reportsDir, `${safeSlug(url)}.json`),
           JSON.stringify(
@@ -78,14 +71,14 @@ async function main() {
         console.log(`✅ Scan finished for ${url}!`);
       }
     } catch (err) {
-      console.error(`💥 Unexpected error scanning ${url}:`, err.message);
+      console.error(`💥 Unexpected error scanning ${url}:`, err.stack || err.message || err);
       fs.writeFileSync(
         path.join(reportsDir, `${safeSlug(url)}.json`),
         JSON.stringify(
           {
             tool: "accessibility-insights",
             url,
-            error: String(err && err.message ? err.message : err),
+            error: String(err && (err.stack || err.message) ? (err.stack || err.message) : err),
             scanned_at: new Date().toISOString()
           },
           null,
@@ -100,6 +93,6 @@ async function main() {
 }
 
 main().catch(err => {
-  console.error(err);
+  console.error("FATAL ERROR in run_accessibility_insights.js:", err.stack || err);
   process.exit(1);
 });
