@@ -12,7 +12,7 @@ def main() -> None:
         raise SystemExit(1)
 
     job_dir = Path(sys.argv[1])
-    run_oobee(job_dir, require_storage_state=False)
+    run_accessibility_insights(job_dir, require_storage_state=False)
     print("Accessibility Insights reports written under:", job_dir / "reports" / "accessibility-insights")
 
 
