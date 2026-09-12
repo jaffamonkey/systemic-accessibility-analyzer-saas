@@ -1,8 +1,8 @@
 require("reflect-metadata");
 
 const fs = require("fs");
-const path = require("path");
-const { AiScanner } = require("accessibility-insights-scan");
+const path = path = require("path");
+const { execSync } = require("child_process");
 
 function safeSlug(input) {
   return String(input || "")
@@ -12,7 +12,7 @@ function safeSlug(input) {
     .replace(/^-|-$/g, "");
 }
 
-async function main() {
+function main() {
   const jobDir = process.argv[2];
   if (!jobDir) throw new Error("Usage: node run_accessibility_insights.js <job_dir>");
 
@@ -32,53 +32,28 @@ async function main() {
 
   console.log(`Found ${urls.length} URLs to scan with Accessibility Insights.\n`);
 
-  let scanner;
-  try {
-    scanner = new AiScanner();
-  } catch (initErr) {
-    console.error("💥 Failed to initialize AiScanner:", initErr);
-    throw initErr;
-  }
-
   for (let i = 0; i < urls.length; i++) {
     const url = urls[i];
     console.log(`[${i + 1}/${urls.length}] Scanning: ${url}...`);
 
+    const slug = safeSlug(url) || "report";
+    const reportFile = path.join(reportsDir, `${slug}.json`);
+
     try {
-      const scanOptions = {
-        url: url,
-        output: reportsDir,
-      };
-
-      const result = await scanner.scan(scanOptions);
-
-      if (result && result.scanFailed) {
-        console.error(`❌ Scan failed for ${url}:`, result.errorOutput || JSON.stringify(result));
-        fs.writeFileSync(
-          path.join(reportsDir, `${safeSlug(url)}.json`),
-          JSON.stringify(
-            {
-              tool: "accessibility-insights",
-              url,
-              error: result.errorOutput || "Scan failed",
-              scanned_at: new Date().toISOString()
-            },
-            null,
-            2
-          )
-        );
-      } else {
-        console.log(`✅ Scan finished for ${url}!`);
-      }
+      // Invoke the CLI command directly using npx or local node_modules binary
+      const cmd = `npx accessibility-insights-scan --url "${url}" --output "${reportsDir}" --silentMode true`;
+      
+      execSync(cmd, { stdio: "inherit", env: process.env });
+      console.log(`✅ Scan finished for ${url}!`);
     } catch (err) {
-      console.error(`💥 Unexpected error scanning ${url}:`, err.stack || err.message || err);
+      console.error(`💥 Unexpected error scanning ${url}:`, err.message);
       fs.writeFileSync(
-        path.join(reportsDir, `${safeSlug(url)}.json`),
+        reportFile,
         JSON.stringify(
           {
             tool: "accessibility-insights",
             url,
-            error: String(err && (err.stack || err.message) ? (err.stack || err.message) : err),
+            error: String(err && err.message ? err.message : err),
             scanned_at: new Date().toISOString()
           },
           null,
@@ -92,7 +67,4 @@ async function main() {
   console.log("Accessibility Insights batch scanning sequence complete.");
 }
 
-main().catch(err => {
-  console.error("FATAL ERROR in run_accessibility_insights.js:", err.stack || err);
-  process.exit(1);
-});
+main();
