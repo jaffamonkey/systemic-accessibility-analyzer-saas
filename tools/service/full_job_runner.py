@@ -27,6 +27,7 @@ DEFAULT_TOOLS = [
     "alfa",
     "speca11y",
     "a11yhawk"
+    "accessibility-insights",
     "pa11y-axe",
     "pa11y-htmlcs",
     "virtual-screenreader",
@@ -45,6 +46,7 @@ AUTH_TOOL_MODULES = {
     "alfa": "service.run_authenticated_alfa",
     "speca11y": "service.run_authenticated_speca11y",
     "a11yhawk": "service.run_authenticated_a11yhawk",
+    "accessibility-checker": "service.run_authenticated_accessibility_insights",
     "pa11y-htmlcs": "service.run_authenticated_pa11y_htmlcs",
     "pa11y-axe": "service.run_authenticated_pa11y_axe",
     "virtual-screenreader": "service.run_virtual_screenreader",
@@ -69,6 +71,7 @@ PUBLIC_TOOL_MODULES = {
     "colorblind-checker": "service.run_colorblind_checker",
     "speca11y": "service.run_speca11y",
     "a11yhawk": "service.run_a11yhawk",
+    "accessibility-insights": "service.run_accessibility_insights",
 }
 
 def _run_command(cmd: list[str], *, cwd: Path | None = None, timeout: int | None = None) -> subprocess.CompletedProcess:

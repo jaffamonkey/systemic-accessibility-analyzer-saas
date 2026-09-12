@@ -48,6 +48,7 @@ const TOOL_LEVELS = {
 
 const ENGINE_META = {
     "axe-core": { label: "Axe", badge: "🪓", className: "engine-axe" },
+    "accessibility-insights": { label: "Axe", badge: "🪓", className: "engine-axe" },
     "pa11y-axe": { label: "Axe", badge: "🪓", className: "engine-axe" },
     "html-sniffer": { label: "HTMLCS", badge: "🔍", className: "engine-htmlcs" },
     "htmlcs": { label: "HTMLCS", badge: "🔍", className: "engine-htmlcs" },
@@ -383,9 +384,10 @@ function renderWcagSupportPanel() {
 
     const rows = [
         ["Axe-core", "A/AA/some AAA", "A/AA/some AAA", "A/AA", "—", "axe-core"],
+        ["Accessibility Insights", "A/AA", "A/AA", "A/AA", "—", "accessibility-insights"],
         ["UUV", "A/AA", "A/AA", "A/AA", "—", "uuv"],
         ["Lighthouse", "A/AA", "A/AA", "A/AA", "—", "lighthouse"],
-        ["a11yhawk", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "—", "a11yhawk"], // 👈 Fixed comma & key
+        ["a11yhawk", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "—", "a11yhawk"],
         ["IBM Accessibility Checker", "A/AA", "A/AA", "A/AA", "—", "ibm"],
         ["Oobee", "A/AA/some AAA", "A/AA/some AAA", "Limited", "—", "oobee"],
         ["Pa11y Axe", "A/AA/AAA", "A/AA/AAA", "A/AA", "—", "pa11y-axe"],
