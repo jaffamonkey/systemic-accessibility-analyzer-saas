@@ -76,7 +76,6 @@ TOOL_FAMILY_MAP = {
     "lighthouse": "axe-like",
     "pa11y-axe": "axe-like",
     "a11yhawk": "axe-like",
-    "accessibility-insights": "axe-like",
     "pa11y-htmlcs": "htmlcs-like",
     "htmlcs": "htmlcs-like",
     "html-sniffer": "htmlcs-like",
@@ -93,7 +92,6 @@ TOOL_ENGINE_MAP = {
     "axe": "axe",
     "lighthouse": "axe",
     "a11yhawk": "axe",
-    "accessibility-insights": "axe",
     "htmlcs": "htmlcs",
     "html-sniffer": "htmlcs",
     "pa11y-axe": "axe",
@@ -109,7 +107,6 @@ TOOL_ENGINE_MAP = {
 ENGINE_FAMILY_MAP = {
     "axe-core": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "pa11y-axe": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
-    "accessibility-insights": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "html-sniffer": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
     "htmlcs": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
     "pa11y-htmlcs": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},

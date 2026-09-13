@@ -602,7 +602,6 @@ def home():
 
               <div class="tools">
                 <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk" />a11yhawk</label>
-                <label class="tool-item"><input type="checkbox" name="tools" value="accessibility-insights" />accessibility-insights</label>
                 <label class="tool-item"><input type="checkbox" name="tools" value="axe-core" />axe-core</label>
                 <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer" />html-sniffer</label>
                 <label class="tool-item"><input type="checkbox" name="tools" value="oobee" />oobee</label>
