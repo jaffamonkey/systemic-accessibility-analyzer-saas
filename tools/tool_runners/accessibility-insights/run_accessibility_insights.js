@@ -1,7 +1,7 @@
 require("reflect-metadata");
 
 const fs = require("fs");
-const path = path = require("path");
+const path = require("path");
 const { execSync } = require("child_process");
 
 function safeSlug(input) {
