@@ -84,7 +84,7 @@ TOOL_FAMILY_MAP = {
     "oobee": "custom-like",
     "uuv": "custom-like",
     "alfa": "htmlcs-like",
-    "nu-html-checker": "htmlcs-like",
+    "nu-html-checker": "custom-like",
     "speca11y": "speca11y-like"
 }
 

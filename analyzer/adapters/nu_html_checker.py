@@ -24,10 +24,10 @@ NU_MESSAGE_MAP = {
     },
 }
 
-
 def detect_nu_html_checker(data):
     if not isinstance(data, dict):
         return False
+    # Match either wrapped output or raw vnu.jar output
     if data.get("tool") == "nu-html-checker":
         return True
     if isinstance(data.get("result"), dict) and isinstance(data["result"].get("messages"), list):
@@ -40,7 +40,6 @@ def detect_nu_html_checker(data):
         if isinstance(first, dict) and ("type" in first or "message" in first or "lastLine" in first):
             return True
     return False
-
 
 def _severity(msg_type, subtype):
     msg_type = str(msg_type or "").lower()
