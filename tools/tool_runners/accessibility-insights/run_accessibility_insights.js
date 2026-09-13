@@ -13,28 +13,16 @@ function safeSlug(input) {
 }
 
 function ensureSystemDependencies() {
-    const missingLibPath = "/usr/lib/x86_64-linux-gnu/libXcursor.so.1";
-    if (!fs.existsSync(missingLibPath)) {
-        try {
-            console.log("📦 Provisioning missing browser runtime dependencies locally...");
-            execSync(
-                "apt-get update -y && apt-get install -y libxcursor1 libxss1 libxi6 libxtst6 libxrandr2 libxcomposite1 libxdamage1 libxfixes3 libx11-xcb1 libatk-bridge2.0-0 libgtk-3-0 libnss3 libnspr4 libasound2 libgbm1 fonts-liberation",
-                { stdio: "inherit" }
-            );
-            console.log("✅ Runtime dependencies installed successfully.\n");
-        } catch (err) {
-            console.warn("⚠️ Could not auto-install system dependencies via apt-get:", err.message);
-        }
-    }
-}
-
-function upgradePuppeteerForModernJS(toolDir) {
     try {
-        console.log("🔄 Upgrading Puppeteer in tool directory to support modern JavaScript syntax...");
-        execSync("npm install puppeteer@latest", { cwd: toolDir, stdio: "inherit" });
-        console.log("✅ Puppeteer upgraded successfully.\n");
+        console.log("📦 Provisioning modern Chromium and missing runtime dependencies locally...");
+        // Added 'chromium' to the apt-get install list
+        execSync(
+            "apt-get update -y && apt-get install -y chromium libxcursor1 libxss1 libxi6 libxtst6 libxrandr2 libxcomposite1 libxdamage1 libxfixes3 libx11-xcb1 libatk-bridge2.0-0 libgtk-3-0 libnss3 libnspr4 libasound2 libgbm1 fonts-liberation",
+            { stdio: "inherit" }
+        );
+        console.log("✅ Modern Chromium and dependencies installed successfully.\n");
     } catch (err) {
-        console.warn("⚠️ Could not upgrade puppeteer automatically:", err.message);
+        console.warn("⚠️ Could not auto-install system dependencies via apt-get:", err.message);
     }
 }
 
@@ -88,13 +76,14 @@ function main() {
     if (!jobDir) throw new Error("Usage: node run_accessibility_insights.js <job_dir>");
 
     ensureSystemDependencies();
-
-    const toolDir = path.join(__dirname, "node_modules", "accessibility-insights-scan");
-    if (fs.existsSync(toolDir)) {
-        upgradePuppeteerForModernJS(toolDir);
-    }
-
     patchSandboxIfNeeded();
+
+    // FORCE Puppeteer to use the modern system Chromium we just installed
+    // This bypasses the outdated bundled Chromium that throws the SyntaxError
+    if (fs.existsSync("/usr/bin/chromium")) {
+        process.env.PUPPETEER_EXECUTABLE_PATH = "/usr/bin/chromium";
+        console.log("🔗 Bound Puppeteer executable path to modern system Chromium (/usr/bin/chromium).");
+    }
 
     const inputFile = path.join(jobDir, "input", "urls.txt");
     if (!fs.existsSync(inputFile)) {
