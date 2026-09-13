@@ -13,13 +13,12 @@ function safeSlug(input) {
 }
 
 function ensureSystemDependencies() {
-    // If running as root in a Debian/Ubuntu container, ensure Puppeteer's bundled browser requirements are met locally
     const missingLibPath = "/usr/lib/x86_64-linux-gnu/libXcursor.so.1";
     if (!fs.existsSync(missingLibPath)) {
         try {
             console.log("📦 Provisioning missing browser runtime dependencies locally...");
             execSync(
-                "apt-get update -y && apt-get install -y libxcursor1 libxi6 libxtst6 libxrandr2 libxcomposite1 libxdamage1 libxfixes3 libx11-xcb1 libatk-bridge2.0-0 libgtk-3-0 libnss3 libnspr4 libasound2 libgbm1 fonts-liberation",
+                "apt-get update -y && apt-get install -y libxcursor1 libxss1 libxi6 libxtst6 libxrandr2 libxcomposite1 libxdamage1 libxfixes3 libx11-xcb1 libatk-bridge2.0-0 libgtk-3-0 libnss3 libnspr4 libasound2 libgbm1 fonts-liberation",
                 { stdio: "inherit" }
             );
             console.log("✅ Runtime dependencies installed successfully.\n");
