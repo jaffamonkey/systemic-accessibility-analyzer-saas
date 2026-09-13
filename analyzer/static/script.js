@@ -61,7 +61,7 @@ const ENGINE_META = {
     "uuv": { label: "UUV", badge: "🧪", className: "engine-uuv" },
     "oobee": { label: "Oobee", badge: "🧩", className: "engine-oobee" },
     "speca11y": { label: "Validator", badge: "⚖️", className: "engine-speca11y" },
-    "nu html checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
+    "nu-html-checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
     "alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "siteimprove alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "contrast-checker": { label: "Visual", badge: "👁️", className: "engine-visual" },
