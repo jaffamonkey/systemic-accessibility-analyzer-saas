@@ -42,13 +42,8 @@ function main() {
         try {
             const cmd = `npx accessibility-insights-scan --url "${url}" --output "${reportsDir}" --silentMode true`;
 
-            // Force Puppeteer to use the system-installed chromium package instead of its bundled binary
-            const modifiedEnv = {
-                ...process.env,
-                PUPPETEER_EXECUTABLE_PATH: "/usr/bin/chromium"
-            };
-
-            execSync(cmd, { stdio: "inherit", env: modifiedEnv });
+            // Run using its bundled binary (relies on nixPkgs in nixpacks.toml for shared libraries)
+            execSync(cmd, { stdio: "inherit", env: process.env });
             console.log(`✅ Scan finished for ${url}!`);
         } catch (err) {
             console.error(`💥 Unexpected error scanning ${url}:`, err.message);
