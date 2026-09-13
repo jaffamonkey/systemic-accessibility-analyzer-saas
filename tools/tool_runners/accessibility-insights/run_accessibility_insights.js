@@ -1,7 +1,7 @@
 require("reflect-metadata");
 
 const fs = require("fs");
-const path = require("path");
+const path = path = require("path");
 const { execSync } = require("child_process");
 
 function safeSlug(input) {
@@ -28,12 +28,32 @@ function ensureSystemDependencies() {
     }
 }
 
+function patchSandboxIfNeeded() {
+    try {
+        const launcherPath = path.join(__dirname, "node_modules", "puppeteer", "lib", "launcher", "Launcher.js");
+        if (fs.existsSync(launcherPath)) {
+            let content = fs.readFileSync(launcherPath, "utf8");
+            if (!content.includes("--no-sandbox")) {
+                const target = "static async launch(options = {}) {";
+                const replacement = "static async launch(options = {}) {\n    options.args = options.args || [];\n    if (!options.args.includes('--no-sandbox')) options.args.push('--no-sandbox');\n    if (!options.args.includes('--disable-setuid-sandbox')) options.args.push('--disable-setuid-sandbox');";
+                if (content.includes(target)) {
+                    content = content.replace(target, replacement);
+                    fs.writeFileSync(launcherPath, content, "utf8");
+                    console.log("🔓 Patched Puppeteer Launcher for root execution (--no-sandbox).\n");
+                }
+            }
+        }
+    } catch (e) {
+        console.warn("⚠️ Could not patch Puppeteer launcher:", e.message);
+    }
+}
+
 function main() {
     const jobDir = process.argv[2];
     if (!jobDir) throw new Error("Usage: node run_accessibility_insights.js <job_dir>");
 
-    // Ensure tool dependencies are satisfied self-contained
     ensureSystemDependencies();
+    patchSandboxIfNeeded();
 
     const inputFile = path.join(jobDir, "input", "urls.txt");
     if (!fs.existsSync(inputFile)) {
