@@ -9,6 +9,38 @@ findings from different tools into the same cluster.
 
 WCAG_RULE_MAP = {
     # -------------------
+    # Canonical Aliases (from ibm_aliases.py)
+    # -------------------
+    "color-contrast": "1.4.3",
+    "use-of-color": "1.4.1",
+    "target-size": "2.5.8",
+    "sensory-instructions": "1.3.3",
+    "form-label": "3.3.2",
+    "fieldset-legend": "1.3.1",
+    "link-name": "2.4.4",
+    "button-name": "4.1.2",
+    "missing-alt": "1.1.1",
+    "redundant-alt": "1.1.1",
+    "frame-title": "4.1.2",
+    "table-header": "1.3.1",
+    "heading-hierarchy": "2.4.6",
+    "html-has-lang": "3.1.1",
+    "html-lang-valid": "3.1.1",
+    "page-title": "2.4.2",
+    "skip-to-main": "2.4.1",
+    "landmarks": "1.3.1",
+    "aria-valid-role": "4.1.2",
+    "aria-required-parent": "4.1.2",
+    "aria-required-children": "4.1.2",
+    "aria-valid-attr": "4.1.2",
+    "duplicate-id": "4.1.1",
+    "aria-hidden-focus": "4.1.2",
+    "visible-focus": "2.4.7",
+    "focus-not-obscured": "2.4.11",
+    "focus-management": "2.1.1",
+    "hidden-content": "1.3.1",
+
+    # -------------------
     # WCAG 1.1.1 Non-text Content
     # -------------------
     "svg_graphics_labelled": "1.1.1",
@@ -297,8 +329,22 @@ WCAG_RULE_MAP = {
     # --- A11yHawk Descriptive Rules ---
     "`<object>` elements do not have alternate text": "1.1.1",
     '`[user-scalable="no"]` is used in the `<meta name="viewport">` element or the `[maximum-scale]` attribute is less than 5.': "1.4.4",
-}
 
+# --- Alfa & UUV Additional Canonical Mappings ---
+    "html-xml-lang-match": "3.1.1",
+    "meta-refresh": "2.2.1",
+    "identical-links-purpose": "2.4.4",
+    "identical-links-context": "2.4.4",
+    "color-contrast-review": "1.4.3",
+    "no-justified-text": "1.4.8",
+    "line-height": "1.4.8",
+    "absolute-font-size": "1.4.4",
+    "absolute-line-height": "1.4.8",
+    "text-spacing": "1.4.12",
+    "aria-hidden-body": "4.1.2",
+    "role-supports-aria": "4.1.2",
+    "widget-name": "4.1.2",
+}
 
 def format_rule_label(rule_id: str) -> str:
     """Takes a raw rule ID and returns its mapped WCAG string, normalizing hyphens and underscores."""
