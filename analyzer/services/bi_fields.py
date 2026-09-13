@@ -84,6 +84,7 @@ TOOL_FAMILY_MAP = {
     "oobee": "custom-like",
     "uuv": "custom-like",
     "alfa": "htmlcs-like",
+    "nu-html-checker": "htmlcs-like",
     "speca11y": "speca11y-like"
 }
 
@@ -102,6 +103,7 @@ TOOL_ENGINE_MAP = {
     "uuv": "custom",
     "alfa": "alfa",
     "speca11y": "speca11y",
+    "nu-html-checker": "nuval",
     }
 
 ENGINE_FAMILY_MAP = {
@@ -118,6 +120,7 @@ ENGINE_FAMILY_MAP = {
     "oobee": {"label": "Oobee", "badge": "🧩", "class": "engine-oobee"},
     "alfa": {"label": "Alfa", "badge": "🧩", "class": "engine-alfa"},
     "speca11y": { "label": "SpecA11y", "badge": "🧪", "class": "engine-speca11y" },
+    "nu-html-checker": {"label": "Validator", "badge": "⚖️", "class": "engine-validator"},
     "contrast-checker": {"label": "Visual", "badge": "👁️", "class": "engine-visual"},
     "tab-map": {"label": "Keyboard", "badge": "⌨️", "class": "engine-keyboard"},
     "virtual-screenreader": {"label": "AT", "badge": "🗣️", "class": "engine-at"},

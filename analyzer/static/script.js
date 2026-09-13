@@ -61,7 +61,7 @@ const ENGINE_META = {
     "uuv": { label: "UUV", badge: "🧪", className: "engine-uuv" },
     "oobee": { label: "Oobee", badge: "🧩", className: "engine-oobee" },
     "speca11y": { label: "Validator", badge: "⚖️", className: "engine-speca11y" },
-    // "nu html checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
+    "nu html checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
     "alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "siteimprove alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "contrast-checker": { label: "Visual", badge: "👁️", className: "engine-visual" },
@@ -392,7 +392,8 @@ function renderWcagSupportPanel() {
         ["Pa11y HTMLCS", "A/AA/AAA", "A/AA/AAA", "A/AA", "—", "pa11y-htmlcs"],
         ["HTML CodeSniffer", "A/AA/AAA", "A/AA/AAA", "No", "—", "html-sniffer"],
         ["Siteimprove Alfa", "A/AA/AAA*", "A/AA/AAA*", "No", "—", "alfa"],
-        ["SpecA11y", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "🧪 Draft outcomes", "speca11y"]
+        ["SpecA11y", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "🧪 Draft outcomes", "speca11y"],
+        ["Nu HTML Checker", "Markup / ARIA", "Markup / ARIA", "No", "—", "nu-html-checker"],
     ];
 
     const html = `
