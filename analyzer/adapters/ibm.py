@@ -1,4 +1,5 @@
 from analyzer.adapters.registry import register_adapter
+import re
 
 
 def detect_ibm(data):
@@ -33,7 +34,6 @@ IBM_RULE_WCAG_MAP = {
     "aria_form_label_unique": (["1.3.1"], "A"),
     "aria_role_valid": (["4.1.2"], "A"),
     "aria_parent_required": (["1.3.1"], "A"),
-    "input_label_exists": (["3.3.2", "4.1.2"], "A"),
     "widget_tabbable_exists": (["2.1.1"], "A"),
     "blockquote_cite_exists": (["Best Practice"], None),
     "aria_attribute_valid": (["4.1.2"], "A"),
@@ -53,6 +53,9 @@ def _normalize_severity(level):
 
 
 def _wcag_for_rule(rule_id):
+    if not rule_id:
+        return [], None
+    # Check direct map, or try to infer common prefixes/suffixes if needed
     return IBM_RULE_WCAG_MAP.get(rule_id, ([], None))
 
 
@@ -89,6 +92,11 @@ def _push(out, file, page_url, result, result_type):
     rule_id = result.get("ruleId")
     wcag_criteria, wcag_level = _wcag_for_rule(rule_id)
 
+    # Format criteria cleanly as a string and block date leaks
+    wcag_str = ", ".join(wcag_criteria) if isinstance(wcag_criteria, list) else ""
+    if re.fullmatch(r"\d{4}\.\d{2}\.\d{2}", wcag_str):
+        wcag_str = ""
+
     selector, dom, raw_path = _extract_path_fields(result)
     html = result.get("snippet") or ""
 
@@ -110,6 +118,7 @@ def _push(out, file, page_url, result, result_type):
         "result_type": result_type,
         "needs_review": is_review,
         "is_audit_note": is_audit_note,
+        "wcag": wcag_str,  # Explicitly supply the string key expected by exporters
         "wcag_criteria": wcag_criteria,
         "wcag_level": wcag_level,
         "helpUrl": result.get("help"),
