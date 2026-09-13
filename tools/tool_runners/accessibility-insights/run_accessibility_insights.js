@@ -28,6 +28,16 @@ function ensureSystemDependencies() {
     }
 }
 
+function upgradePuppeteerForModernJS(toolDir) {
+    try {
+        console.log("🔄 Upgrading Puppeteer in tool directory to support modern JavaScript syntax...");
+        execSync("npm install puppeteer@latest", { cwd: toolDir, stdio: "inherit" });
+        console.log("✅ Puppeteer upgraded successfully.\n");
+    } catch (err) {
+        console.warn("⚠️ Could not upgrade puppeteer automatically:", err.message);
+    }
+}
+
 function patchSandboxIfNeeded() {
     try {
         const puppeteerDir = path.join(__dirname, "node_modules", "puppeteer");
@@ -52,7 +62,6 @@ function patchSandboxIfNeeded() {
             let content = fs.readFileSync(file, "utf8");
             let modified = false;
 
-            // Target the default flags array in older Puppeteer builds (Chromium rev 756035 era)
             if (content.includes("--disable-background-networking") && !content.includes("--no-sandbox")) {
                 content = content.replace(
                     /['"]--disable-background-networking['"]/,
@@ -63,7 +72,6 @@ function patchSandboxIfNeeded() {
 
             if (modified) {
                 fs.writeFileSync(file, content, "utf8");
-                console.log(`🔓 Injected sandbox bypass flags into: ${path.relative(__dirname, file)}`);
                 patchedCount++;
             }
         }
@@ -80,6 +88,12 @@ function main() {
     if (!jobDir) throw new Error("Usage: node run_accessibility_insights.js <job_dir>");
 
     ensureSystemDependencies();
+
+    const toolDir = path.join(__dirname, "node_modules", "accessibility-insights-scan");
+    if (fs.existsSync(toolDir)) {
+        upgradePuppeteerForModernJS(toolDir);
+    }
+
     patchSandboxIfNeeded();
 
     const inputFile = path.join(jobDir, "input", "urls.txt");
