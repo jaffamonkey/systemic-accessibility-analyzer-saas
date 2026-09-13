@@ -8,17 +8,20 @@ infer the correct WCAG ID when it is missing from the raw report.
 """
 
 import re
-from analyzer.services.wcag_refs import RULE_WCAG_MAP, resolve_rule_wcag
+from analyzer.services.wcag_refs import RULE_WCAG_MAP, resolve_rule_wcag, WCAG_SUCCESS_CRITERIA
 
 
 def extract_wcag_from_text(text: str | None) -> str | None:
-    """Uses regex to scrape standard WCAG IDs (e.g., '1.4.3', '1.4.10', '2.4.11') directly from text."""
+    """Uses regex to scrape standard WCAG IDs (e.g., '1.4.3', '1.4.10', '2.4.11') directly from text, excluding version dates."""
     if not text:
         return None
 
-    match = re.search(r"\b\d+\.\d+\.\d+\b", str(text))
+    # Restrict match to valid WCAG principle prefixes [1-4] to prevent matching date stamps like 2026.07.13
+    match = re.search(r"\b[1-4]\.\d+\.\d+\b", str(text))
     if match:
-        return match.group(0)
+        wcag_id = match.group(0)
+        if wcag_id in WCAG_SUCCESS_CRITERIA:
+            return wcag_id
 
     return None
 
@@ -110,9 +113,12 @@ def ensure_wcag(row: dict) -> str | None:
     mapped = resolve_rule_wcag(normalized_rule)
     if mapped: return mapped
 
-    # 3. Attempt to extract a raw WCAG ID from the rule string itself
-    match = re.search(r"\d+\.\d+\.\d+", rule)
-    if match: return match.group(0)
+    # 3. Attempt to extract a valid raw WCAG ID from the rule string itself
+    match = re.search(r"\b[1-4]\.\d+\.\d+\b", rule)
+    if match:
+        wcag_id = match.group(0)
+        if wcag_id in WCAG_SUCCESS_CRITERIA:
+            return wcag_id
 
     # 4. Fallback: Concatenate all available text and perform heuristic keyword mapping
     message = str(row.get("message", "") or "")
@@ -170,7 +176,7 @@ def ensure_wcag(row: dict) -> str | None:
     if "page-errors" in combined: return "3.3.1"
     if "bookmarks-missing" in combined or "bookmark" in combined: return "2.4.5"
 
-    # 5. Final pass using standard string extractors
+    # 5. Final pass using validated standard string extractors
     wcag = extract_wcag_from_text(message) or extract_wcag_from_text(help_url) or extract_wcag_from_text(description)
     if wcag: return wcag
 
