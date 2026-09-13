@@ -30,21 +30,48 @@ function ensureSystemDependencies() {
 
 function patchSandboxIfNeeded() {
     try {
-        const launcherPath = path.join(__dirname, "node_modules", "puppeteer", "lib", "launcher", "Launcher.js");
-        if (fs.existsSync(launcherPath)) {
-            let content = fs.readFileSync(launcherPath, "utf8");
-            if (!content.includes("--no-sandbox")) {
-                const target = "static async launch(options = {}) {";
-                const replacement = "static async launch(options = {}) {\n    options.args = options.args || [];\n    if (!options.args.includes('--no-sandbox')) options.args.push('--no-sandbox');\n    if (!options.args.includes('--disable-setuid-sandbox')) options.args.push('--disable-setuid-sandbox');";
-                if (content.includes(target)) {
-                    content = content.replace(target, replacement);
-                    fs.writeFileSync(launcherPath, content, "utf8");
-                    console.log("🔓 Patched Puppeteer Launcher for root execution (--no-sandbox).\n");
+        const puppeteerDir = path.join(__dirname, "node_modules", "puppeteer");
+        if (!fs.existsSync(puppeteerDir)) return;
+
+        const walkSync = (dir, fileList = []) => {
+            fs.readdirSync(dir).forEach(file => {
+                const filePath = path.join(dir, file);
+                if (fs.statSync(filePath).isDirectory()) {
+                    walkSync(filePath, fileList);
+                } else if (filePath.endsWith('.js')) {
+                    fileList.push(filePath);
                 }
+            });
+            return fileList;
+        };
+
+        const jsFiles = walkSync(puppeteerDir);
+        let patchedCount = 0;
+
+        for (const file of jsFiles) {
+            let content = fs.readFileSync(file, "utf8");
+            let modified = false;
+
+            // Target the default flags array in older Puppeteer builds (Chromium rev 756035 era)
+            if (content.includes("--disable-background-networking") && !content.includes("--no-sandbox")) {
+                content = content.replace(
+                    /['"]--disable-background-networking['"]/,
+                    "'--no-sandbox', '--disable-setuid-sandbox', '--disable-background-networking'"
+                );
+                modified = true;
+            }
+
+            if (modified) {
+                fs.writeFileSync(file, content, "utf8");
+                console.log(`🔓 Injected sandbox bypass flags into: ${path.relative(__dirname, file)}`);
+                patchedCount++;
             }
         }
+        if (patchedCount > 0) {
+            console.log(`🔓 Sandbox patching complete. Total files patched: ${patchedCount}\n`);
+        }
     } catch (e) {
-        console.warn("⚠️ Could not patch Puppeteer launcher:", e.message);
+        console.warn("⚠️ Could not patch Puppeteer sandbox:", e.message);
     }
 }
 
