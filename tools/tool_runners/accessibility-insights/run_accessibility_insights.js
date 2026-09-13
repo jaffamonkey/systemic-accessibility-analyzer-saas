@@ -12,6 +12,27 @@ function safeSlug(input) {
         .replace(/^-|-$/g, "");
 }
 
+function getRuntimeEnv() {
+    const env = { ...process.env };
+    try {
+        if (fs.existsSync('/nix/store')) {
+            const findCmd = `find /nix/store -maxdepth 4 \\( -name "libXcursor.so.1" -o -name "libgbm.so.1" -o -name "libnspr4.so" -o -name "libnss3.so" \\) 2>/dev/null`;
+            const result = execSync(findCmd, { encoding: 'utf8' }).trim();
+            if (result) {
+                const dirs = new Set();
+                result.split('\n').forEach(p => dirs.add(path.dirname(p)));
+                const nixLibPath = Array.from(dirs).join(':');
+                env.LD_LIBRARY_PATH = env.LD_LIBRARY_PATH 
+                    ? `${nixLibPath}:${env.LD_LIBRARY_PATH}` 
+                    : nixLibPath;
+            }
+        }
+    } catch (e) {
+        // Fallback gracefully if resolution fails
+    }
+    return env;
+}
+
 function main() {
     const jobDir = process.argv[2];
     if (!jobDir) throw new Error("Usage: node run_accessibility_insights.js <job_dir>");
@@ -42,8 +63,7 @@ function main() {
         try {
             const cmd = `npx accessibility-insights-scan --url "${url}" --output "${reportsDir}" --silentMode true`;
 
-            // Run using its bundled binary (relies on nixPkgs in nixpacks.toml for shared libraries)
-            execSync(cmd, { stdio: "inherit", env: process.env });
+            execSync(cmd, { stdio: "inherit", env: getRuntimeEnv() });
             console.log(`✅ Scan finished for ${url}!`);
         } catch (err) {
             console.error(`💥 Unexpected error scanning ${url}:`, err.message);
