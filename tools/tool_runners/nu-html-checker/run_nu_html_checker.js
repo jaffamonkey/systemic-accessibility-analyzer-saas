@@ -84,9 +84,10 @@ async function runNuForUrl(url, reportsDir, storageStatePath, jarPath) {
 
     let parsed = null;
     try {
-      const jsonText = result.stdout && result.stdout.trim()
-        ? result.stdout
-        : result.stderr;
+      // 🔥 FIX: vnu.jar outputs its JSON report to stderr instead of stdout
+      const jsonText = (result.stderr && result.stderr.trim())
+        ? result.stderr
+        : result.stdout;
 
       parsed = JSON.parse(jsonText || "{}");
     } catch (_) {
