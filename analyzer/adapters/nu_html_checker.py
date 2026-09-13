@@ -26,12 +26,20 @@ NU_MESSAGE_MAP = {
 
 
 def detect_nu_html_checker(data):
-    return (
-        isinstance(data, dict)
-        and data.get("tool") == "nu-html-checker"
-        and isinstance(data.get("result"), dict)
-        and isinstance(data["result"].get("messages"), list)
-    )
+    if not isinstance(data, dict):
+        return False
+    if data.get("tool") == "nu-html-checker":
+        return True
+    if isinstance(data.get("result"), dict) and isinstance(data["result"].get("messages"), list):
+        return True
+    if isinstance(data.get("messages"), list):
+        msgs = data.get("messages")
+        if not msgs:
+            return True
+        first = msgs[0]
+        if isinstance(first, dict) and ("type" in first or "message" in first or "lastLine" in first):
+            return True
+    return False
 
 
 def _severity(msg_type, subtype):
@@ -72,10 +80,11 @@ def _rule_from_message(message, msg_type, subtype):
 
 def adapt_nu_html_checker(file, data):
     out = []
-    page_url = data.get("url")
-    result = data.get("result") or {}
-    messages = result.get("messages") or []
-    version = result.get("version")
+    
+    result = data.get("result") if isinstance(data.get("result"), dict) else data
+    page_url = data.get("url") or result.get("url")
+    messages = result.get("messages") or data.get("messages") or []
+    version = result.get("version") or data.get("version")
 
     for msg in messages:
         msg_type = str(msg.get("type") or "").lower()
@@ -91,22 +100,25 @@ def adapt_nu_html_checker(file, data):
         line = msg.get("lastLine")
         column = msg.get("lastColumn")
         extract = msg.get("extract") or ""
+        is_page_level = not (line or column or extract)
 
         out.append({
-            "file": file,
+            "file": str(file),
             "page_url": page_url,
             "url": page_url,
             "ruleId": rule_id,
+            "rule_id": rule_id,
             "rule_name": rule_name,
+            "rule_label": rule_name,
+            "issue_scope": "page" if is_page_level else "dom",
             "message": message,
-            
-            # 🔥 FIX: Isolate DOM to purely HTML snippets and route selector to pattern
+            "description": message,
             "dom": extract,
             "selector": "",
             "pattern": "",
             "display_pattern": rule_name,
-            
             "html": extract,
+            "component": "document_metadata" if is_page_level else None,
             "severity": _severity(msg_type, subtype),
             "source": "nu-html-checker",
             "result_type": _result_type(msg_type),
