@@ -4,6 +4,55 @@ const { chromium } = require('playwright');
 const { JSDOM } = require('jsdom');
 const { virtual } = require('@guidepup/virtual-screen-reader');
 const { dismissCookieBanner } = require('../common/job_utils.cjs');
+
+// NEW: Helper utility to strip verbose structural screen reader noise
+function cleanScreenReaderLog(log) {
+  if (!Array.isArray(log)) return [];
+
+  const cleaned = [];
+  let lastAdded = null;
+
+  for (let i = 0; i < log.length; i++) {
+    const phrase = String(log[i] || "").trim();
+    const lowerPhrase = phrase.toLowerCase();
+
+    // 1. Skip structural setup and teardown noise
+    if (
+      !phrase ||
+      lowerPhrase === 'document' ||
+      lowerPhrase === 'image' ||
+      lowerPhrase === 'link' ||
+      lowerPhrase.startsWith('end of ') ||
+      /^(banner|contentinfo|navigation|region|main|complimentary|group|section)$/i.test(phrase) ||
+      /^(navigation|region|banner|contentinfo),/i.test(phrase)
+    ) {
+      continue;
+    }
+
+    // 2. Clear out the duplicate inner text row that follows a link announcement
+    // Example: Skips the standalone "About us" if the previous line was "link, About us"
+    if (
+      lastAdded &&
+      lastAdded.startsWith('link, ') &&
+      lastAdded.substring(6) === phrase
+    ) {
+      continue;
+    }
+
+    // 3. Stop an infinite loop or trapped cycles from muddying the report output
+    // Avoids adding identical announcements back-to-back
+    if (phrase === lastAdded) {
+      continue;
+    }
+
+    cleaned.push(phrase);
+    lastAdded = phrase;
+  }
+
+  return cleaned;
+}
+
+
 function readUrls(filePath) {
   return fs
     .readFileSync(filePath, 'utf8')
@@ -36,7 +85,6 @@ function shouldBlockRequest(url) {
   );
 }
 
-// Helper to enforce a timeout on individual URL scans
 function runWithTimeout(promise, ms) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -56,7 +104,7 @@ function runWithTimeout(promise, ms) {
 
 async function getVirtualScreenReaderLinesFromHtml(html) {
   const dom = new JSDOM(html, {
-    url: "https://example.test/",
+    url: "https://example.test",
   });
 
   global.window = dom.window;
@@ -79,13 +127,12 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
     let lastPhrase = await virtual.lastSpokenPhrase();
     let previousPhrase = null;
 
-    // Guard limit reduced to 300 and added stuck-phrase detection
     while (lastPhrase !== "end of document" && guard < 300) {
       await virtual.next();
       lastPhrase = await virtual.lastSpokenPhrase();
-      
+
       if (lastPhrase === previousPhrase) {
-        break; // Break early if the reader stops advancing
+        break;
       }
       previousPhrase = lastPhrase;
       guard += 1;
@@ -94,11 +141,12 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
     const spoken = await virtual.spokenPhraseLog();
     const items = await virtual.itemTextLog();
 
-    const lines = (Array.isArray(spoken) && spoken.length ? spoken : items || [])
+    const rawLines = (Array.isArray(spoken) && spoken.length ? spoken : items || [])
       .map((x) => String(x || "").trim())
       .filter(Boolean);
 
-    return lines;
+    // MODIFIED: Run the output lines through the filter function before returning
+    return cleanScreenReaderLog(rawLines);
   } finally {
     try {
       await virtual.stop();
@@ -177,13 +225,8 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
           timeout: 120000,
         });
 
-        // 1. Give the external cookie scripts a moment to download and inject the banner on a cold cache
         await page.waitForTimeout(2500);
-
-        // 2. Search for and click the accept button
         await dismissCookieBanner(page);
-
-        // 3. Give the banner's fade-out animation time to actually remove the HTML nodes before capturing
         await page.waitForTimeout(1500);
 
         const title = await page.title();
@@ -196,7 +239,7 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
           title,
           page: slug,
           captured_at: new Date().toISOString(),
-          lines,
+          lines, // Contains the cleaned, filtered array
         };
 
         fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
@@ -236,7 +279,6 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
         console.error(`Virtual screenreader failed for ${url}: ${error.message || String(error)}`);
       }
 
-      // FIX: The manifest is now incrementally saved after every URL
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
     }
 

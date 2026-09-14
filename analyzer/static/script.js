@@ -393,7 +393,7 @@ function renderWcagSupportPanel() {
         ["HTML CodeSniffer", "A/AA/AAA", "A/AA/AAA", "No", "—", "html-sniffer"],
         ["Siteimprove Alfa", "A/AA/AAA*", "A/AA/AAA*", "No", "—", "alfa"],
         ["SpecA11y", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "🧪 Draft outcomes", "speca11y"],
-        ["Nu HTML Checker", "Markup / ARIA", "Markup / ARIA", "No", "—", "nu-html-checker"],
+        ["Nu HTML Checker", "Markup / ARIA", "Markup / ARIA", "Markup / ARIA", "—", "nu-html-checker"],
     ];
 
     const html = `

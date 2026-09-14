@@ -1051,20 +1051,21 @@ def export_xlsx(rows, clusters, metrics, output_path):
     # --- Isolated Nu HTML Validation Sheet ---
     if nu_html_rows:
         ws_nu = wb.create_sheet("Nu HTML Validation")
-        nu_headers = [
-            "Page", "Severity / Type", "Line", "Column", 
-            "Specification Message", "Element Extract", "Source Tool"
-        ]
+        # nu_headers = [
+        #     "Page", "Severity / Type", "Line", "Column", 
+        #     "Specification Message", "Element Extract", "Source Tool"
+        # ]
+        nu_headers = ["Specification Message", "Element Extract"]
         nu_table_rows = []
         for r in nu_html_rows:
             nu_table_rows.append([
-                r.get("page_display") or r.get("page"),
-                r.get("severity_label") or r.get("result_type"),
-                r.get("line"),
-                r.get("column"),
+                # r.get("page_display") or r.get("page"),
+                # r.get("severity_label") or r.get("result_type"),
+                # r.get("line"),
+                # r.get("column"),
                 r.get("message"),
                 r.get("selector") or r.get("dom"),
-                r.get("source")
+                # r.get("source")
             ])
         _write_sheet(ws_nu, nu_headers, nu_table_rows, severity_col="B")
 

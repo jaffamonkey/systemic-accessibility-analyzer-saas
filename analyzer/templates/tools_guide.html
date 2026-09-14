@@ -322,6 +322,16 @@
       <p>A markup and syntax validator that checks HTML, SVG, and MathML documents against W3C specifications. It represents a different kind of validator focused on structural document correctness and standards compliance rather than specific accessibility heuristics, though valid markup forms a foundational layer for accessible experiences.
       </p>
 
+      <h4>How Nu HTML Checker Relates to WCAG</h4>
+
+      <p>Syntax and Parsing: WCAG Success Criterion 4.1.1 (Parsing) requires proper nesting, complete tags, and unique IDs. Fixing errors flagged by the Nu HTML Checker helps satisfy these technical markup requirements.</p>
+      
+      <p>Accessibility Checks: The checker flags semantic and accessibility-related mistakes like missing form labels, invalid ARIA attributes, or incorrect element use.</p>
+        
+      <p>Filtering for WCAG: Specific tools, such as bookmarklets created by accessibility experts, can filter the output of the Nu HTML Checker to highlight messages relevant to specific requirements like WCAG 2.1.</p>
+        
+      <p>Not a Full Audit: It is a syntax and conformance checker, meaning it cannot test for contrast, keyboard navigation, or overall content accessibility, and must be paired with manual audits or dedicated accessibility testing tools.</p>
+
     </div>
   </div>
 
