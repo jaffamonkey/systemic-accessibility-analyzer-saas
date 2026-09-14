@@ -190,16 +190,22 @@ def _resolve_wcag_name(row):
 
 
 def _build_powerbi_rows(rows, clusters):
-    """Flattens the data structure to prepare it for Star Schema modeling."""
+    """Flattens the data structure to prepare it for Star Schema modeling with robust safety fallbacks."""
+    dataset = []
+    if not rows:
+        return dataset
+
     cluster_map = {}
-    for c in clusters:
+    for c in clusters or []:
         pat = c.get("pattern") or c.get("display_pattern") or c.get("rule_id") or c.get("rule")
         if pat:
             cluster_map[pat] = c
 
-    # Pre-calculate true page counts per pattern to guarantee accuracy across sheets
+    # Pre-calculate true page counts per pattern safely
     pattern_page_counts = defaultdict(set)
     for r in rows:
+        if not isinstance(r, dict):
+            continue
         pat = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
         page_val = (
             r.get("page_names") or 
@@ -215,43 +221,115 @@ def _build_powerbi_rows(rows, clusters):
                 if p.strip():
                     pattern_page_counts[pat].add(p.strip())
 
-    dataset = []
     for idx, r in enumerate(rows, start=1):
-        pat = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
-        cluster = cluster_map.get(pat, {})
-        
-        true_page_count = len(pattern_page_counts.get(pat, set())) or 1
-        
-        # Extract the new 'files' list and safely join it for Excel
-        files_list = cluster.get("files") or r.get("files") or []
-        page_names_val = ", ".join(files_list) if files_list else cluster.get("page_names")
-        
-        # Robustly resolve raw page source across adapters (with cluster fallbacks)
-        raw_page = (
-            r.get("page") or 
-            r.get("url") or 
-            r.get("file") or 
-            r.get("filename") or 
-            r.get("page_name") or 
-            r.get("documentTitle") or
-            (files_list[0] if files_list else None) or
-            (str(page_names_val).split(",")[0].strip() if page_names_val else None)
-        )
-        resolved_page_display = (
-            r.get("page_display") or 
-            r.get("page_name") or 
-            humanize_page_key(raw_page) or 
-            clean_page_name(raw_page)
-        )
-        if not resolved_page_display or str(resolved_page_display).lower() in ("none", "unknown", ""):
-            resolved_page_display = raw_page or "Unknown"
+        if not isinstance(r, dict):
+            continue
+        try:
+            pat = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
+            cluster = cluster_map.get(pat, {})
+            
+            true_page_count = len(pattern_page_counts.get(pat, set())) or 1
+            
+            files_list = cluster.get("files") or r.get("files") or []
+            page_names_val = ", ".join(str(f) for f in files_list if f) if files_list else cluster.get("page_names")
+            
+            # Robustly resolve raw page source with a guaranteed string fallback ("Unknown")
+            raw_page = (
+                r.get("page") or 
+                r.get("url") or 
+                r.get("file") or 
+                r.get("filename") or 
+                r.get("page_name") or 
+                r.get("documentTitle") or
+                (files_list[0] if files_list else None) or
+                (str(page_names_val).split(",")[0].strip() if page_names_val else None) or
+                "Unknown"
+            )
+            
+            resolved_page_display = None
+            for candidate in [r.get("page_display"), r.get("page_name")]:
+                if candidate and str(candidate).strip().lower() not in ("none", "unknown", ""):
+                    resolved_page_display = str(candidate).strip()
+                    break
+            
+            if not resolved_page_display:
+                try:
+                    resolved_page_display = humanize_page_key(raw_page) or clean_page_name(raw_page)
+                except Exception:
+                    resolved_page_display = raw_page
 
-        final_page_names = (
-            page_names_val or 
-            r.get("page_name") or 
-            resolved_page_display
-        )
-        
+            if not resolved_page_display or str(resolved_page_display).lower() in ("none", "unknown", ""):
+                resolved_page_display = raw_page if raw_page != "Unknown" else "Unknown"
+
+            final_page_names = (
+                page_names_val or 
+                r.get("page_name") or 
+                resolved_page_display
+            )
+
+            dataset.append({
+                "finding_key": idx,
+                "page": raw_page,
+                "page_display": resolved_page_display,
+                "page_group": r.get("page_group") or "root",
+                "page_names": final_page_names,
+                "rule": _resolve_rule_display(r),
+                "wcag_name": _resolve_wcag_name(r),
+                "rule_id": r.get("ruleId") or r.get("rule_id"),
+                "wcag": r.get("wcag"),
+                "wcag_level": r.get("wcag_level"),
+                "wcag_level_sort": r.get("wcag_level_sort") or 99,
+                "severity": normalize_severity(r.get("severity")),
+                "severity_sort": r.get("severity_sort") or 99,
+                "severity_label": r.get("severity_label") or humanize_slug(r.get("severity")),
+                "component": r.get("component"),
+                "component_display": r.get("component_display") or humanize_slug(r.get("component")),
+                "component_group": r.get("component_group"),
+                "component_group_display": r.get("component_group_display") or humanize_slug(r.get("component_group")),
+                "display_pattern": r.get("display_pattern") or humanize_slug(r.get("pattern")),
+                "pattern": r.get("pattern"),
+                "design_system": r.get("design_system"),
+                "design_system_issue": bool(cluster.get("design_system_issue") or r.get("design_system_issue")),
+                "issue_scope": cluster.get("issue_scope") or r.get("issue_scope") or "Unknown",
+                "issue_scope_sort": cluster.get("issue_scope_sort") or r.get("issue_scope_sort") or issue_scope_sort_value(cluster.get("issue_scope") or r.get("issue_scope")),
+                "is_systemic": bool(cluster.get("systemic") or r.get("is_systemic")),
+                "affected_pages_count": true_page_count,
+                "issue_rank_score": cluster.get("issue_rank_score") or r.get("issue_rank_score") or 0,
+                "owner_team": cluster.get("owner_team") or r.get("owner_team"),
+                "root_cause": cluster.get("root_cause"),
+                "instance_count": r.get("instance_count") or 1,
+                "tool_count": r.get("tool_count") or 1,
+                "tool_family_count": r.get("tool_family_count") or 1,
+                "tool_families": ", ".join(str(tf) for tf in r.get("tool_families", []) if tf),
+                "consensus": r.get("consensus"),
+                "confidence": r.get("confidence"),
+                "message": r.get("message"),
+                "dom": r.get("dom"),
+                "dom_path": r.get("dom_path") or r.get("selector") or r.get("dom"),
+                "fingerprint": r.get("fingerprint") or cluster.get("fingerprint"),
+                "sources": ", ".join(str(s) for s in r.get("sources", []) if s),
+                "source": r.get("source"),
+            })
+        except Exception as e:
+            # Fallback append so an individual malformed finding never crashes the job
+            dataset.append({
+                "finding_key": idx,
+                "page": "Unknown",
+                "page_display": "Unknown",
+                "page_group": "root",
+                "page_names": "Unknown",
+                "rule": _resolve_rule_display(r),
+                "wcag_name": _resolve_wcag_name(r),
+                "rule_id": r.get("ruleId") or r.get("rule_id"),
+                "wcag": r.get("wcag"),
+                "wcag_level": r.get("wcag_level"),
+                "severity": normalize_severity(r.get("severity")),
+                "instance_count": 1,
+                "affected_pages_count": 1,
+            })
+            
+    return dataset
+         
 def _build_star_schema(powerbi_rows):
     """
     Transforms the flat dataset into a relational Star Schema.
