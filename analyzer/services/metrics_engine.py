@@ -70,7 +70,7 @@ def _is_balanced_agreement_candidate(r):
         return source == "axe-core"
 
     if result_type == "warning":
-        return source in {"html-sniffer", "pa11y-htmlcs", "speca11y"}
+        return source in {"html-sniffer", "pa11y-htmlcs", "speca11y", "nu-html-checker"}
 
     if needs_review:
         return source in {"ibm", "axe-core", "html-sniffer", "pa11y-htmlcs", "speca11y"}
