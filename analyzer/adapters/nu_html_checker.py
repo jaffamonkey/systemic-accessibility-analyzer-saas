@@ -1,5 +1,6 @@
+import json
+import re
 from analyzer.adapters.registry import register_adapter
-
 
 NU_MESSAGE_MAP = {
     "duplicate id": {
@@ -24,22 +25,16 @@ NU_MESSAGE_MAP = {
     },
 }
 
+
 def detect_nu_html_checker(data):
     if not isinstance(data, dict):
         return False
-    # Match either wrapped output or raw vnu.jar output
-    if data.get("tool") == "nu-html-checker":
-        return True
-    if isinstance(data.get("result"), dict) and isinstance(data["result"].get("messages"), list):
-        return True
-    if isinstance(data.get("messages"), list):
-        msgs = data.get("messages")
-        if not msgs:
-            return True
-        first = msgs[0]
-        if isinstance(first, dict) and ("type" in first or "message" in first or "lastLine" in first):
-            return True
-    return False
+    return (
+        data.get("tool") == "nu-html-checker"
+        or (isinstance(data.get("result"), dict) and ("messages" in data["result"] or "stdout" in data["result"] or "stderr" in data["result"]))
+        or isinstance(data.get("messages"), list)
+    )
+
 
 def _severity(msg_type, subtype):
     msg_type = str(msg_type or "").lower()
@@ -82,10 +77,29 @@ def adapt_nu_html_checker(file, data):
     
     result = data.get("result") if isinstance(data.get("result"), dict) else data
     page_url = data.get("url") or result.get("url")
-    messages = result.get("messages") or data.get("messages") or []
     version = result.get("version") or data.get("version")
 
+    messages = result.get("messages") or []
+
+    # Defensive fallback: extract messages from raw stdout/stderr if JSON parsing failed earlier
+    if not messages and isinstance(result, dict):
+        for field in ["stdout", "stderr"]:
+            text = result.get(field)
+            if isinstance(text, str) and "{" in text:
+                try:
+                    match = re.search(r'\{.*\}', text, re.DOTALL)
+                    if match:
+                        sub_json = json.loads(match.group(0))
+                        if isinstance(sub_json, dict) and "messages" in sub_json:
+                            messages = sub_json.get("messages")
+                            break
+                except Exception:
+                    pass
+
     for msg in messages:
+        if not isinstance(msg, dict):
+            continue
+            
         msg_type = str(msg.get("type") or "").lower()
         subtype = str(msg.get("subType") or "").lower()
         message = msg.get("message") or "Nu HTML Checker message"

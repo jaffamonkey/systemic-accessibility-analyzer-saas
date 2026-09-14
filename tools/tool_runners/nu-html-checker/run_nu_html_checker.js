@@ -83,18 +83,28 @@ async function runNuForUrl(url, reportsDir, storageStatePath, jarPath) {
     } catch (_) {}
 
     let parsed = null;
-    try {
-      // 🔥 FIX: vnu.jar outputs its JSON report to stderr instead of stdout
-      const jsonText = (result.stderr && result.stderr.trim())
-        ? result.stderr
-        : result.stdout;
+    const rawOutput = (result.stdout && result.stdout.trim()) ? result.stdout : result.stderr;
 
-      parsed = JSON.parse(jsonText || "{}");
+    try {
+      parsed = JSON.parse(rawOutput);
     } catch (_) {
-      parsed = {
-        stdout: result.stdout,
-        stderr: result.stderr
-      };
+      try {
+        // Strip any Java runtime noise by isolating the JSON object
+        const firstBrace = rawOutput.indexOf("{");
+        const lastBrace = rawOutput.lastIndexOf("}");
+        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+          parsed = JSON.parse(rawOutput.substring(firstBrace, lastBrace + 1));
+        } else {
+          throw new Error("No JSON object found");
+        }
+      } catch (err2) {
+        parsed = {
+          messages: [],
+          stdout: result.stdout,
+          stderr: result.stderr,
+          parse_error: err2.message
+        };
+      }
     }
 
     writeJson(outPath, {
