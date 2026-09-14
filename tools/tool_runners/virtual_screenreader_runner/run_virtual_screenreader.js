@@ -16,12 +16,10 @@ function cleanScreenReaderLog(log) {
     const phrase = String(log[i] || "").trim();
     const lowerPhrase = phrase.toLowerCase();
 
-    // 1. Skip structural setup and teardown noise
+    // 1. ONLY remove strict structural markers and boundary closures
     if (
       !phrase ||
       lowerPhrase === 'document' ||
-      lowerPhrase === 'image' ||
-      lowerPhrase === 'link' ||
       lowerPhrase.startsWith('end of ') ||
       /^(banner|contentinfo|navigation|region|main|complimentary|group|section)$/i.test(phrase) ||
       /^(navigation|region|banner|contentinfo),/i.test(phrase)
@@ -29,19 +27,18 @@ function cleanScreenReaderLog(log) {
       continue;
     }
 
-    // 2. Clear out the duplicate inner text row that follows a link announcement
-    // Example: Skips the standalone "About us" if the previous line was "link, About us"
-    if (
-      lastAdded &&
-      lastAdded.startsWith('link, ') &&
-      lastAdded.substring(6) === phrase
-    ) {
+    // 2. Prevent identical adjacent rows (e.g., repeating loops or stuck nodes)
+    if (phrase === lastAdded) {
       continue;
     }
 
-    // 3. Stop an infinite loop or trapped cycles from muddying the report output
-    // Avoids adding identical announcements back-to-back
-    if (phrase === lastAdded) {
+    // 3. Keep the duplicate text block ONLY if it's not immediately duplicating the line before it
+    // If the reader said "link, Contact Us" and the next line is exactly "Contact Us", we skip the duplicate string.
+    if (
+      lastAdded &&
+      (lastAdded.startsWith('link, ') || lastAdded.startsWith('heading, ') || lastAdded.startsWith('button, ')) &&
+      lastAdded.split(', ').slice(1).join(', ').toLowerCase() === lowerPhrase
+    ) {
       continue;
     }
 
@@ -51,7 +48,6 @@ function cleanScreenReaderLog(log) {
 
   return cleaned;
 }
-
 
 function readUrls(filePath) {
   return fs
