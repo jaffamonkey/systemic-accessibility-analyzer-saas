@@ -1,36 +1,13 @@
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
-const { spawnSync } = require("child_process");
 const { chromium } = require("playwright");
+const { vnu } = require("vnu-jar");
 const { safeSlug, ensureJob, preparePage } = require("../common/job_utils.cjs");
 
 function writeJson(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
-}
-
-function resolveVnuJar() {
-  try {
-    const resolved = require("vnu-jar");
-    if (typeof resolved === "string") return resolved;
-    if (resolved && typeof resolved.path === "string") return resolved.path;
-    if (resolved && typeof resolved.jarPath === "string") return resolved.jarPath;
-  } catch (_) {}
-
-  const candidates = [
-    "vnu-jar/build/dist/vnu.jar",
-    "vnu-jar/build/dist/vnu.jar",
-    "vnu-jar/vnu.jar"
-  ];
-
-  for (const candidate of candidates) {
-    try {
-      return require.resolve(candidate);
-    } catch (_) {}
-  }
-
-  throw new Error("Could not resolve vnu.jar. Try: npm install --save-dev vnu-jar");
 }
 
 async function fetchHtml(url, storageStatePath) {
@@ -46,7 +23,8 @@ async function fetchHtml(url, storageStatePath) {
 
   try {
     await preparePage(page, url);
-    return await page.content();
+    await page.waitForLoadState("networkidle").catch(() => {});
+    return await page.evaluate(() => document.documentElement.outerHTML);
   } finally {
     await page.close();
     await context.close();
@@ -54,75 +32,47 @@ async function fetchHtml(url, storageStatePath) {
   }
 }
 
-async function runNuForUrl(url, reportsDir, storageStatePath, jarPath) {
+async function runNuForUrl(url, reportsDir, storageStatePath) {
   const outPath = path.join(reportsDir, `${safeSlug(url)}.json`);
+  let tmpFile = null;
 
   try {
     const html = await fetchHtml(url, storageStatePath);
-    const tmpFile = path.join(os.tmpdir(), `${safeSlug(url)}-${Date.now()}.html`);
+    tmpFile = path.join(os.tmpdir(), `${safeSlug(url)}-${Date.now()}.html`);
     fs.writeFileSync(tmpFile, html, "utf8");
 
-    const result = spawnSync(
-      "java",
-      [
-        "-jar",
-        jarPath,
-        "--format",
-        "json",
-        "--skip-non-html",
-        tmpFile
-      ],
-      {
-        encoding: "utf8",
-        maxBuffer: 1024 * 1024 * 20
-      }
-    );
+    // Invoke vnu via the package's built-in programmatic runner
+    const rawOutput = await vnu.check([
+      "--format",
+      "json",
+      "--skip-non-html",
+      tmpFile
+    ]);
 
+    let parsed = {};
     try {
-      fs.unlinkSync(tmpFile);
-    } catch (_) {}
-
-    let parsed = null;
-    const rawOutput = (result.stdout && result.stdout.trim()) ? result.stdout : result.stderr;
-
-    try {
-      parsed = JSON.parse(rawOutput);
+      parsed = JSON.parse(rawOutput || "{}");
     } catch (_) {
-      try {
-        // Strip any Java runtime noise by isolating the JSON object
-        const firstBrace = rawOutput.indexOf("{");
-        const lastBrace = rawOutput.lastIndexOf("}");
-        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-          parsed = JSON.parse(rawOutput.substring(firstBrace, lastBrace + 1));
-        } else {
-          throw new Error("No JSON object found");
-        }
-      } catch (err2) {
-        parsed = {
-          messages: [],
-          stdout: result.stdout,
-          stderr: result.stderr,
-          parse_error: err2.message
-        };
-      }
+      parsed = { raw: rawOutput };
     }
 
     writeJson(outPath, {
       tool: "nu-html-checker",
       url,
       scanned_at: new Date().toISOString(),
-      returncode: result.status,
-      result: parsed,
-      stderr: result.stderr || ""
+      result: parsed
     });
   } catch (err) {
     writeJson(outPath, {
       tool: "nu-html-checker",
       url,
       scanned_at: new Date().toISOString(),
-      error: err && err.message ? err.message : String(err),
-      stack: err && err.stack ? err.stack : null
+      error: err && err.message ? err.message : String(err)
     });
+  } finally {
+    if (tmpFile) {
+      try { fs.unlinkSync(tmpFile); } catch (_) {}
+    }
   }
 }
 
@@ -131,11 +81,10 @@ async function main() {
   if (!jobDir) throw new Error("Usage: node run_nu_html_checker.js <job_dir>");
 
   const { urls, storageStatePath, reportsDir } = ensureJob(jobDir, "nu-html-checker");
-  const jarPath = resolveVnuJar();
 
   for (const url of urls) {
     console.log(`Nu Html Checker scanning ${url}`);
-    await runNuForUrl(url, reportsDir, storageStatePath, jarPath);
+    await runNuForUrl(url, reportsDir, storageStatePath);
   }
 }
 
