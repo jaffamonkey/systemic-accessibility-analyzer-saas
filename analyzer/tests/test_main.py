@@ -202,7 +202,7 @@ def test_dashboard_template():
 def test_documentation_endpoints(tmp_path):
     """Test simple static HTML file serves by pointing TEMPLATES_DIR to a tmp path"""
     # Create dummy files
-    for filename in ["workbook_guide.html", "readme_overview.html", "dashboard_guide.html"]:
+    for filename in ["workbook_guide.html", "tools_guide.html", "dashboard_guide.html"]:
         (tmp_path / filename).write_text(f"<h1>{filename}</h1>")
 
     with patch("main.TEMPLATES_DIR", tmp_path):
@@ -210,7 +210,7 @@ def test_documentation_endpoints(tmp_path):
         assert res1.status_code == 200
         assert "workbook_guide" in res1.text
 
-        res2 = client.get("/readme_overview.html")
+        res2 = client.get("/tools_guide.html")
         assert res2.status_code == 200
 
         res3 = client.get("/dashboard_guide.html")

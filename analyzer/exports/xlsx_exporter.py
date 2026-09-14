@@ -670,11 +670,10 @@ def _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data):
 # 🚀 MAIN EXPORTER ENTRYPOINT
 # -------------------------
 def export_xlsx(rows, clusters, metrics, output_path):
-    """
-    Orchestrates the generation of the entire Excel Workbook.
-    Creates Summary tabs, flattens clusters, builds the Star Schema, 
-    and saves the file to disk.
-    """
+    # Split Nu HTML out immediately so core metrics/schemas ignore it
+    core_rows = [r for r in rows if r.get("source") != "nu-html-checker"]
+    nu_html_rows = [r for r in rows if r.get("source") == "nu-html-checker"]
+
     wb = Workbook()
     ws_summary = wb.active
     ws_summary.title = "Summary"
@@ -705,7 +704,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
     auto_width(ws_summary)
 
     # 0. Build the unified PowerBI flattened rows FIRST!
-    powerbi_data = _build_powerbi_rows(rows, clusters)
+    powerbi_data = _build_powerbi_rows(core_rows, clusters)
 
     # --- Systemic Clusters Sheet ---
     cluster_headers = [
@@ -1048,6 +1047,26 @@ def export_xlsx(rows, clusters, metrics, output_path):
     _add_component_severity_heatmap(wb, powerbi_data)
     _add_component_wcag_matrix(wb, powerbi_data)
     _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data)
+
+    # --- Isolated Nu HTML Validation Sheet ---
+    if nu_html_rows:
+        ws_nu = wb.create_sheet("Nu HTML Validation")
+        nu_headers = [
+            "Page", "Severity / Type", "Line", "Column", 
+            "Specification Message", "Element Extract", "Source Tool"
+        ]
+        nu_table_rows = []
+        for r in nu_html_rows:
+            nu_table_rows.append([
+                r.get("page_display") or r.get("page"),
+                r.get("severity_label") or r.get("result_type"),
+                r.get("line"),
+                r.get("column"),
+                r.get("message"),
+                r.get("selector") or r.get("dom"),
+                r.get("source")
+            ])
+        _write_sheet(ws_nu, nu_headers, nu_table_rows, severity_col="B")
 
     print(f"\n🎯 ATTEMPTING TO SAVE EXCEL FILE TO: {output_path}")
     wb.save(output_path)

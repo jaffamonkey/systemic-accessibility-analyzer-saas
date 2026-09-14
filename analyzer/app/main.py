@@ -366,9 +366,9 @@ def suggested_components():
 def workbook_guide():
     return FileResponse(TEMPLATES_DIR / "workbook_guide.html")
 
-@app.get("/readme_overview.html")
+@app.get("/tools_guide.html")
 def readme_overview():
-    return FileResponse(TEMPLATES_DIR / "readme_overview.html")
+    return FileResponse(TEMPLATES_DIR / "tools_guide.html")
 
 @app.get("/dashboard_guide.html")
 def dashboard_charts_and_metrics_guide():
