@@ -226,14 +226,16 @@ def _build_powerbi_rows(rows, clusters):
         files_list = cluster.get("files") or r.get("files") or []
         page_names_val = ", ".join(files_list) if files_list else cluster.get("page_names")
         
-        # Robustly resolve raw page source across adapters
+        # Robustly resolve raw page source across adapters (with cluster fallbacks)
         raw_page = (
             r.get("page") or 
             r.get("url") or 
             r.get("file") or 
             r.get("filename") or 
             r.get("page_name") or 
-            r.get("documentTitle")
+            r.get("documentTitle") or
+            (files_list[0] if files_list else None) or
+            (str(page_names_val).split(",")[0].strip() if page_names_val else None)
         )
         resolved_page_display = (
             r.get("page_display") or 
@@ -249,52 +251,7 @@ def _build_powerbi_rows(rows, clusters):
             r.get("page_name") or 
             resolved_page_display
         )
-
-        dataset.append({
-            "finding_key": idx,
-            "page": raw_page or "Unknown",
-            "page_display": resolved_page_display,
-            "page_group": r.get("page_group") or "root",
-            "page_names": final_page_names,
-            "rule": _resolve_rule_display(r),
-            "wcag_name": _resolve_wcag_name(r),
-            "rule_id": r.get("ruleId"),
-            "wcag": r.get("wcag"),
-            "wcag_level": r.get("wcag_level"),
-            "wcag_level_sort": r.get("wcag_level_sort"),
-            "severity": normalize_severity(r.get("severity")),
-            "severity_sort": r.get("severity_sort"),
-            "severity_label": r.get("severity_label") or humanize_slug(r.get("severity")),
-            "component": r.get("component"),
-            "component_display": r.get("component_display") or humanize_slug(r.get("component")),
-            "component_group": r.get("component_group"),
-            "component_group_display": r.get("component_group_display") or humanize_slug(r.get("component_group")),
-            "display_pattern": r.get("display_pattern") or humanize_slug(r.get("pattern")),
-            "pattern": r.get("pattern"),
-            "design_system": r.get("design_system"),
-            "design_system_issue": bool(cluster.get("design_system_issue") or r.get("design_system_issue")),
-            "issue_scope": cluster.get("issue_scope") or r.get("issue_scope") or "Unknown",
-            "issue_scope_sort": cluster.get("issue_scope_sort") or r.get("issue_scope_sort") or issue_scope_sort_value(cluster.get("issue_scope") or r.get("issue_scope")),
-            "is_systemic": bool(cluster.get("systemic") or r.get("is_systemic")),
-            "affected_pages_count": true_page_count,
-            "issue_rank_score": cluster.get("issue_rank_score") or r.get("issue_rank_score") or 0,
-            "owner_team": cluster.get("owner_team") or r.get("owner_team"),
-            "root_cause": cluster.get("root_cause"),
-            "instance_count": r.get("instance_count"),
-            "tool_count": r.get("tool_count"),
-            "tool_family_count": r.get("tool_family_count"),
-            "tool_families": ", ".join(r.get("tool_families", [])),
-            "consensus": r.get("consensus"),
-            "confidence": r.get("confidence"),
-            "message": r.get("message"),
-            "dom": r.get("dom"),
-            "dom_path": r.get("dom_path") or r.get("selector") or r.get("dom"),
-            "fingerprint": r.get("fingerprint") or cluster.get("fingerprint"),
-            "sources": ", ".join(r.get("sources", [])),
-            "source": r.get("source"),
-        })
-    return dataset
-    
+        
 def _build_star_schema(powerbi_rows):
     """
     Transforms the flat dataset into a relational Star Schema.
