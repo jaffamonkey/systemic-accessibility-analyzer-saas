@@ -201,7 +201,15 @@ def _build_powerbi_rows(rows, clusters):
     pattern_page_counts = defaultdict(set)
     for r in rows:
         pat = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
-        page_val = r.get("page_names") or r.get("page_display") or r.get("page")
+        page_val = (
+            r.get("page_names") or 
+            r.get("page_display") or 
+            r.get("page") or 
+            r.get("url") or 
+            r.get("file") or 
+            r.get("filename") or 
+            r.get("page_name")
+        )
         if pat and page_val:
             for p in str(page_val).split(","):
                 if p.strip():
@@ -218,12 +226,36 @@ def _build_powerbi_rows(rows, clusters):
         files_list = cluster.get("files") or r.get("files") or []
         page_names_val = ", ".join(files_list) if files_list else cluster.get("page_names")
         
+        # Robustly resolve raw page source across adapters
+        raw_page = (
+            r.get("page") or 
+            r.get("url") or 
+            r.get("file") or 
+            r.get("filename") or 
+            r.get("page_name") or 
+            r.get("documentTitle")
+        )
+        resolved_page_display = (
+            r.get("page_display") or 
+            r.get("page_name") or 
+            humanize_page_key(raw_page) or 
+            clean_page_name(raw_page)
+        )
+        if not resolved_page_display or str(resolved_page_display).lower() in ("none", "unknown", ""):
+            resolved_page_display = raw_page or "Unknown"
+
+        final_page_names = (
+            page_names_val or 
+            r.get("page_name") or 
+            resolved_page_display
+        )
+
         dataset.append({
             "finding_key": idx,
-            "page": r.get("page"),
-            "page_display": r.get("page_display") or humanize_page_key(r.get("page")) or clean_page_name(r.get("page")),
+            "page": raw_page or "Unknown",
+            "page_display": resolved_page_display,
             "page_group": r.get("page_group") or "root",
-            "page_names": page_names_val or (r.get("page_display") or humanize_page_key(r.get("page")) or clean_page_name(r.get("page"))),
+            "page_names": final_page_names,
             "rule": _resolve_rule_display(r),
             "wcag_name": _resolve_wcag_name(r),
             "rule_id": r.get("ruleId"),
@@ -262,8 +294,7 @@ def _build_powerbi_rows(rows, clusters):
             "source": r.get("source"),
         })
     return dataset
-
-
+    
 def _build_star_schema(powerbi_rows):
     """
     Transforms the flat dataset into a relational Star Schema.
@@ -748,7 +779,15 @@ def export_xlsx(rows, clusters, metrics, output_path):
         agg["systemic"] = agg["systemic"] or r.get("is_systemic")
         agg["design_system_issue"] = agg["design_system_issue"] or r.get("design_system_issue")
         
-        page_data = r.get("page_names") or r.get("page_display") or r.get("page")
+        page_data = (
+            r.get("page_names") or 
+            r.get("page_display") or 
+            r.get("page") or 
+            r.get("url") or 
+            r.get("file") or 
+            r.get("filename") or 
+            r.get("page_name")
+        )
         if page_data:
             # Split the comma-separated string so the set counts unique pages accurately
             for p in str(page_data).split(","):
@@ -895,7 +934,15 @@ def export_xlsx(rows, clusters, metrics, output_path):
         
         agg["findings"] += (r.get("instance_count") or 1)
         
-        page_data = r.get("page_names") or r.get("page_display") or r.get("page")
+        page_data = (
+            r.get("page_names") or 
+            r.get("page_display") or 
+            r.get("page") or 
+            r.get("url") or 
+            r.get("file") or 
+            r.get("filename") or 
+            r.get("page_name")
+        )
         if page_data:
             for p in str(page_data).split(","):
                 if p.strip():
@@ -1051,23 +1098,14 @@ def export_xlsx(rows, clusters, metrics, output_path):
     # --- Isolated Nu HTML Validation Sheet ---
     if nu_html_rows:
         ws_nu = wb.create_sheet("Nu HTML Validation")
-        # nu_headers = [
-        #     "Page", "Severity / Type", "Line", "Column", 
-        #     "Specification Message", "Element Extract", "Source Tool"
-        # ]
         nu_headers = ["Specification Message", "Element Extract"]
         nu_table_rows = []
         for r in nu_html_rows:
             nu_table_rows.append([
-                # r.get("page_display") or r.get("page"),
-                # r.get("severity_label") or r.get("result_type"),
-                # r.get("line"),
-                # r.get("column"),
                 r.get("message"),
                 r.get("selector") or r.get("dom"),
-                # r.get("source")
             ])
-        _write_sheet(ws_nu, nu_headers, nu_table_rows, severity_col="B")
+        _write_sheet(ws_nu, nu_headers, nu_table_rows)  # Removed severity_col="B"
 
     print(f"\n🎯 ATTEMPTING TO SAVE EXCEL FILE TO: {output_path}")
     wb.save(output_path)

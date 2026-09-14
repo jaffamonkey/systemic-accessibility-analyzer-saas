@@ -76,4 +76,13 @@ ALFA_ALIASES = {
     "sia-r90": "focus-management",
     "sia-r109": "aria-valid-attr",
     "sia-r111": "target-size",
+
+    # -------------------------------------------------------------------------
+    # MISC Bugfixes
+    # -------------------------------------------------------------------------
+    "sia-r11": "link-has-accessible-name",
+    "sia-r4": "page-has-lang-attribute",
+    "sia-r61": "page-starts-with-heading-level-1",
+    "sia-r53": "headings-are-structured",
+    "sia-r78": "content-between-headings-of-same-level"
 }

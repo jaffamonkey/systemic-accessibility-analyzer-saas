@@ -11,6 +11,7 @@ WCAG_RULE_MAP = {
     # -------------------
     # Canonical Aliases (from ibm_aliases.py)
     # -------------------
+    "page-has-lang-attribute": "3.1.1",
     "color-contrast": "1.4.3",
     "use-of-color": "1.4.1",
     "target-size": "2.5.8",
@@ -197,6 +198,7 @@ WCAG_RULE_MAP = {
     # -------------------
     # WCAG 2.4.4 Link Purpose
     # -------------------
+    "link-has-accessible-name": "2.4.4",
     "link-name": "2.4.4",
     "link-purpose": "2.4.4",
     "link-in-text-block": "2.4.4",
@@ -212,6 +214,7 @@ WCAG_RULE_MAP = {
     # -------------------
     # WCAG 2.4.6 Headings and Labels
     # -------------------
+    "headings-are-structured": "1.3.1",
     "heading-order": "2.4.6",
     "heading-levels": "2.4.6",
     "headings-not-nested-properly": "2.4.6",
