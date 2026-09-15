@@ -347,6 +347,13 @@ WCAG_RULE_MAP = {
     "aria-hidden-body": "4.1.2",
     "role-supports-aria": "4.1.2",
     "widget-name": "4.1.2",
+
+    # --- Pa11y Additional Canonical Mappings ---
+    "1.1.1 [H30]": "1.1.1",
+    "4.1.2 [H91]": "4.1.2",
+    "1.4.1": "1.4.1",
+    "1.4.3 [G18]": "1.4.3",
+    "1.3.1 [H48]": "1.3.1",
 }
 
 def format_rule_label(rule_id: str) -> str:

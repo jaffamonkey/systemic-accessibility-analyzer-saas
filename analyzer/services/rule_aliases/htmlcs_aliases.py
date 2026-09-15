@@ -144,4 +144,12 @@ HTMLCS_ALIASES = {
     "deprecatedrole": "aria-validity",
     "unsupportedrole": "aria-validity",
     "abstractrole": "aria-validity",
+
+    # Additional WCAG Criterion & Technique mappings
+    "1.4.6 [G17]": "color-contrast-enhanced",
+    "1.1.1 [H30]": "link-name",
+    "4.1.2 [H91]": "widget-name",
+    "1.4.1": "use-of-color",
+    "1.3.1 [H48]": "list-structure",
+    "3.2.5 [G200]": "change-on-request",
 }
