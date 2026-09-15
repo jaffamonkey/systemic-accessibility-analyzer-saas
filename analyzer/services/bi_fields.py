@@ -459,26 +459,25 @@ def _normalize_page_token(value: str | None) -> str:
 
 from urllib.parse import urlparse
 
-def canonical_page_key(page: str | None) -> str:
-    """Normalizes a URL or path into a standard technical key."""
-    if not page:
+def canonical_page_key(page: str | None = None, *args) -> str:
+    """Normalizes a path into a standard technical key for inventory matching."""
+    candidates = [page] + list(args) if page is not None else list(args)
+    
+    chosen = None
+    for cand in candidates:
+        if cand and str(cand).strip() and str(cand).strip().lower() not in ("none", "unknown", ""):
+            chosen = cand
+            break
+            
+    if not chosen:
         return "home"
         
-    page_str = str(page).strip()
-    
-    # Strip protocol and domain if present
-    if "://" in page_str or page_str.startswith("http"):
-        parsed = urlparse(page_str)
-        page_str = parsed.path if parsed.path else "/"
-        
-    # Standard normalization (lowercasing, cleaning slashes/dots)
+    page_str = str(chosen).strip()
     key = page_str.strip("/")
     if not key or key.lower() in ("index.html", "index.htm", "home"):
         return "home"
         
-    # Convert path separators and dots to underscores
-    key = key.replace("/", "_").replace(".", "_")
-    return key.lower()
+    return key.replace("/", "_").replace(".", "_").lower()
 
 def humanize_page_key(page: str | None) -> str:
     """Formats a technical page key into a clean breadcrumb for the dashboard."""
