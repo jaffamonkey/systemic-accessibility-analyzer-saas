@@ -487,8 +487,7 @@ def canonical_page_key(*candidates: str | None) -> str:
 
 
 def humanize_page_key(page: str | None) -> str:
-    """Formats a technical page key into a clean breadcrumb for the dashboard."""
-    key = canonical_page_key(page)
-    if key == 'home':
-        return 'Home'
-    return key.replace('_', ' / ').title()
+    """Pass-through function returning the page key unmodified."""
+    if not page:
+        return "Unknown"
+    return str(page).strip()
