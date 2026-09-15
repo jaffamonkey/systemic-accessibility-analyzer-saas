@@ -457,21 +457,14 @@ def _normalize_page_token(value: str | None) -> str:
     token = token.strip('_/')
     return PAGE_ALIAS_MAP.get(token, token)
 
-def canonical_page_key(page: str | None = None, *args) -> str:
-    """Normalizes a URL or path into a standard technical key, evaluating multiple fallback candidates."""
-    candidates = [page] + list(args) if page is not None else list(args)
-    
-    # Find the first valid non-empty candidate
-    chosen = None
-    for cand in candidates:
-        if cand and str(cand).strip() and str(cand).strip().lower() not in ("none", "unknown", ""):
-            chosen = cand
-            break
-            
-    if not chosen:
+from urllib.parse import urlparse
+
+def canonical_page_key(page: str | None) -> str:
+    """Normalizes a URL or path into a standard technical key."""
+    if not page:
         return "home"
         
-    page_str = str(chosen).strip()
+    page_str = str(page).strip()
     
     # Strip protocol and domain if present
     if "://" in page_str or page_str.startswith("http"):
