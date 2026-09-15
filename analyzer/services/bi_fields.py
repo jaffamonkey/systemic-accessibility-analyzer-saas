@@ -485,10 +485,16 @@ def canonical_page_key(*candidates: str | None) -> str:
 
     return 'unknown'
 
-
 def humanize_page_key(page: str | None) -> str:
     """Formats a technical page key into a clean breadcrumb for the dashboard."""
-    key = canonical_page_key(page)
+    if not page:
+        return ""
+    
+    # Strip the domain/protocol if it's a full URL, keeping only the path/slug
+    parsed = urlparse(str(page))
+    path_only = parsed.path if parsed.netloc else str(page)
+    
+    key = canonical_page_key(path_only)
     if key == 'home':
         return 'Home'
     return key.replace('_', ' / ').title()
