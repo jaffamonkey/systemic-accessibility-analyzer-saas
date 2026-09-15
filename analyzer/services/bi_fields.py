@@ -310,18 +310,45 @@ def estimate_issue_rank_score(
 # 🏷️ FORMATTING & LOOKUPS
 # -------------------------
 
-def clean_page_name(page: str | None) -> str:
-    """Extracts a clean, readable path from a full URL."""
-    if not page:
-        return "unknown"
+# def clean_page_name(page: str | None) -> str:
+#     """Extracts a clean, readable path from a full URL."""
+#     if not page:
+#         return "unknown"
 
-    page = str(page).strip()
-    if page.startswith("http"):
-        parsed = urlparse(page)
-        path = parsed.path.strip("/")
-        return path.replace("_", "-") or "home"
-    return page
+#     page = str(page).strip()
+#     if page.startswith("http"):
+#         parsed = urlparse(page)
+#         path = parsed.path.strip("/")
+#         return path.replace("_", "-") or "home"
+#     return page
 
+import re
+
+def clean_page_name(url_or_path):
+    """Cleans a URL or path into a safe identifier, preserving hyphens (-) 
+    while converting slashes and dots to underscores."""
+    if not url_or_path:
+        return ""
+    
+    text = str(url_or_path).strip()
+    
+    # 1. Strip protocol if present (https://, http://)
+    text = re.sub(r"^https?://", "", text)
+    
+    # 2. Replace slashes with underscores
+    text = text.replace("/", "_")
+    
+    # 3. Replace dots (e.g., in domain names like example.com) with underscores
+    text = text.replace(".", "_")
+    
+    # 4. Remove any remaining truly illegal filename characters, but EXCLUDE hyphens (-)
+    text = re.sub(r"[^\w\-]", "", text)
+    
+    # 5. Collapse duplicate underscores into a single underscore
+    text = re.sub(r"_+", "_", text)
+    
+    # 6. Strip leading/trailing underscores
+    return text.strip("_")
 
 def derive_page_group(page: str | None) -> str:
     """Extracts the top-level directory from a page URL to group related views."""

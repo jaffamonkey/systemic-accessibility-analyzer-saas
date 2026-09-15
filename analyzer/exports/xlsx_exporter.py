@@ -329,7 +329,7 @@ def _build_powerbi_rows(rows, clusters):
             })
             
     return dataset
-         
+
 def _build_star_schema(powerbi_rows):
     """
     Transforms the flat dataset into a relational Star Schema.
@@ -893,7 +893,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
     detail_rows = []
     for r in powerbi_data:
         detail_rows.append([
-            r["page_display"],
+            r["page"],
             r["page_group"],
             r.get("page_names"),
             r["rule"],
