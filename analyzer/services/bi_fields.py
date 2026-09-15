@@ -457,38 +457,38 @@ def _normalize_page_token(value: str | None) -> str:
     token = token.strip('_/')
     return PAGE_ALIAS_MAP.get(token, token)
 
-from urllib.parse import urlparse
 
-def canonical_page_key(page: str | None = None, *args) -> str:
-    """Normalizes a path into a standard technical key for inventory matching."""
-    candidates = [page] + list(args) if page is not None else list(args)
-    
-    chosen = None
-    for cand in candidates:
-        if cand and str(cand).strip() and str(cand).strip().lower() not in ("none", "unknown", ""):
-            chosen = cand
-            break
-            
-    if not chosen:
-        return "home"
-        
-    page_str = str(chosen).strip()
-    key = page_str.strip("/")
-    if not key or key.lower() in ("index.html", "index.htm", "home"):
-        return "home"
-        
-    return key.replace("/", "_").replace(".", "_").lower()
+def canonical_page_key(*candidates: str | None) -> str:
+    """
+    Takes multiple possible page references (URLs, file paths, IDs) and returns 
+    the most stable, normalized key to ensure cross-tool alignment.
+    """
+    for candidate in candidates:
+        if not candidate:
+            continue
+
+        raw = str(candidate).strip()
+        if not raw or raw.startswith('data:'):
+            continue
+
+        if raw.startswith('http://') or raw.startswith('https://'):
+            parsed = urlparse(raw)
+            path = _normalize_page_token(parsed.path)
+            # Avoid using axe report artifact paths as the page key
+            if path and not path.startswith('rules/axe/'):
+                return path or 'home'
+            continue
+
+        token = _normalize_page_token(raw)
+        if token:
+            return token
+
+    return 'unknown'
+
 
 def humanize_page_key(page: str | None) -> str:
     """Formats a technical page key into a clean breadcrumb for the dashboard."""
-    if not page:
-        return ""
-    
-    # Strip the domain/protocol if it's a full URL, keeping only the path/slug
-    parsed = urlparse(str(page))
-    path_only = parsed.path if parsed.netloc else str(page)
-    
-    key = canonical_page_key(path_only)
+    key = canonical_page_key(page)
     if key == 'home':
         return 'Home'
     return key.replace('_', ' / ').title()
