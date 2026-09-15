@@ -458,33 +458,6 @@ def _normalize_page_token(value: str | None) -> str:
     return PAGE_ALIAS_MAP.get(token, token)
 
 
-# def canonical_page_key(*candidates: str | None) -> str:
-#     """
-#     Takes multiple possible page references (URLs, file paths, IDs) and returns 
-#     the most stable, normalized key to ensure cross-tool alignment.
-#     """
-#     for candidate in candidates:
-#         if not candidate:
-#             continue
-
-#         raw = str(candidate).strip()
-#         if not raw or raw.startswith('data:'):
-#             continue
-
-#         if raw.startswith('http://') or raw.startswith('https://'):
-#             parsed = urlparse(raw)
-#             path = _normalize_page_token(parsed.path)
-#             # Avoid using axe report artifact paths as the page key
-#             if path and not path.startswith('rules/axe/'):
-#                 return path or 'home'
-#             continue
-
-#         token = _normalize_page_token(raw)
-#         if token:
-#             return token
-
-#     return 'unknown'
-
 def canonical_page_key(page: str | None) -> str:
     """Normalizes a URL or path into a standard technical key."""
     if not page:
@@ -511,12 +484,11 @@ def humanize_page_key(page: str | None) -> str:
     if not page:
         return ""
     
-    page_str = str(page)
-    if "://" in page_str or page_str.startswith("http"):
-        parsed = urlparse(page_str)
-        page_str = parsed.path if parsed.path else "/"
-        
-    key = canonical_page_key(page_str)
-    if key == 'home' or not key:
+    # Strip the domain/protocol if it's a full URL, keeping only the path/slug
+    parsed = urlparse(str(page))
+    path_only = parsed.path if parsed.netloc else str(page)
+    
+    key = canonical_page_key(path_only)
+    if key == 'home':
         return 'Home'
     return key.replace('_', ' / ').title()
