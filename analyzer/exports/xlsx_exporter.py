@@ -271,7 +271,7 @@ def _build_powerbi_rows(rows, clusters):
                 "finding_key": idx,
                 "page": raw_page,
                 "page_display": resolved_page_display,
-                "page_group": r.get("page_group") or "root",
+                # "page_group": r.get("page_group") or "root",
                 "page_names": final_page_names,
                 "rule": _resolve_rule_display(r),
                 "wcag_name": _resolve_wcag_name(r),
@@ -316,7 +316,7 @@ def _build_powerbi_rows(rows, clusters):
                 "finding_key": idx,
                 "page": "Unknown",
                 "page_display": "Unknown",
-                "page_group": "root",
+                # "page_group": "root",
                 "page_names": "Unknown",
                 "rule": _resolve_rule_display(r),
                 "wcag_name": _resolve_wcag_name(r),
@@ -419,7 +419,7 @@ def _build_star_schema(powerbi_rows):
             "page_key": idx,
             "page": row.get("page"),
             "page_display": row.get("page_display"),
-            "page_group": row.get("page_group"),
+            # "page_group": row.get("page_group"),
         })
 
     rule_dim = []
@@ -884,7 +884,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
 
     # --- Issue Details Sheet ---
     details_headers = [
-        "Page", "Page Group", "Affected Pages", "Rule", "Rule Id", "WCAG", "WCAG Name", "Level", "Level Sort",
+        "Page", "Affected Pages", "Rule", "Rule Id", "WCAG", "WCAG Name", "Level", "Level Sort",
         "Severity", "Severity Sort", "Component", "Component Group", "Display Pattern",
         "Design System", "Design System Issue", "Systemic", "Affected Pages Count",
         "Issue Rank Score", "Owner Team", "Consensus", "Confidence", "Instances",
@@ -894,7 +894,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
     for r in powerbi_data:
         detail_rows.append([
             r["page"],
-            r["page_group"],
+            # r["page_group"],
             r.get("page_names"),
             r["rule"],
             r["rule_id"],
@@ -928,7 +928,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
 
     # --- PowerBI Flattened Sheet ---
     powerbi_headers = [
-        "finding_key", "page", "page_display", "page_group", "rule", "rule_id", "wcag", "wcag_name", "wcag_level",
+        "finding_key", "page", "page_display", "rule", "rule_id", "wcag", "wcag_name", "wcag_level",
         "wcag_level_sort", "severity", "severity_sort", "severity_label", "component",
         "component_display", "component_group", "component_group_display", "pattern",
         "display_pattern", "design_system", "design_system_issue", "issue_scope", "issue_scope_sort", "is_systemic",
@@ -1040,7 +1040,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
     ws_fact = wb.create_sheet("Fact Findings")
     _write_sheet(ws_fact, fact_headers, fact_rows, severity_col="F")
 
-    dim_page_headers = ["page_key", "page", "page_display", "page_group"]
+    dim_page_headers = ["page_key", "page", "page_display"]
     dim_page_rows = [[row.get(h) for h in dim_page_headers] for row in schema["dim_page"]]
     ws_dim_page = wb.create_sheet("Dim Page")
     _write_sheet(ws_dim_page, dim_page_headers, dim_page_rows)
@@ -1094,7 +1094,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
         ["pattern_findings_count", "How many processed findings belong to the pattern"],
         ["top_fix_rank", "Pre-ranked order for the Fix Once, Benefit Many panel"],
         ["top_fix_candidate", "True for patterns that belong in the top-fix shortlist"],
-        ["page_group", "Top-level page grouping for filtering"],
+        # ["page_group", "Top-level page grouping for filtering"],
         ["Fact Findings", "Star-schema fact table with one row per processed finding"],
         ["Dim Page", "Page dimension keyed by page_key"],
         ["Dim Rule", "Rule dimension keyed by rule_key"],

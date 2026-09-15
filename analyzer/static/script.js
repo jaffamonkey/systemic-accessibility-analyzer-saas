@@ -91,6 +91,15 @@ function chartToolLabel(tool) {
     return `${meta.badge} ${tool}`;
 }
 
+function parseBooleanFlag(val) {
+    if (typeof val === "boolean") return val;
+    if (typeof val === "string") {
+        const lower = val.trim().toLowerCase();
+        return ["true", "yes", "1", "y", "t"].includes(lower);
+    }
+    return Boolean(val);
+}
+
 function renderEnginePill(source) {
     const meta = engineBadgeFor(source);
     return `
@@ -824,14 +833,22 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     window.GLOBAL_NEXT_BEST_FIXES = items;
-    
-    // Let's see what keys the backend actually passed in this object
+
+    // Debug helper to inspect payload shape if needed
     console.log("DEBUG summary payload:", summary);
 
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
-    document.getElementById("systemicFixes").innerText = summary.systemic_fixes ?? summary.systemicCount ?? summary.total_systemic ?? 0;
+    // Robust fallback for systemic summary counts
+    const systemicTotal =
+        summary.systemic_fixes ??
+        summary.systemic_count ??
+        summary.systemicCount ??
+        summary.total_systemic ??
+        items.filter(i => parseBooleanFlag(i.is_systemic ?? i.systemic)).length;
+
+    document.getElementById("systemicFixes").innerText = systemicTotal;
     document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
     document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
 
@@ -847,8 +864,11 @@ function renderNextBestFixes(items, summary) {
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
 
+        // Safely parse systemic flag regardless of whether it's boolean or string
+        const isSys = parseBooleanFlag(item.is_systemic ?? item.systemic);
+
         return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}', '${encodeURIComponent(item.display_pattern || item.pattern || 'Unknown pattern')}')">
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
                     <div><strong>${escapeHtml(item.display_pattern || item.pattern || "Unknown pattern")}</strong></div>
@@ -859,7 +879,7 @@ function renderNextBestFixes(items, summary) {
                 <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
-                <td><span class="badge ${item.is_systemic ? "badge-systemic" : "badge-local"}">${item.is_systemic ? "Yes" : "No"}</span></td>
+                <td><span class="badge ${isSys ? "badge-systemic" : "badge-local"}">${isSys ? "Yes" : "No"}</span></td>
                 <td>${escapeHtml(item.owner_team || "-")}</td>
                 <td class="priority-cell">
                     <strong>${item.priority_score || 0}</strong>
@@ -895,7 +915,7 @@ function renderNextBestFixes(items, summary) {
 function showNextBestFixDrilldown(patternEncoded) {
     const pattern = decodeURIComponent(patternEncoded || "");
     const fixItem = window.GLOBAL_NEXT_BEST_FIXES.find(i => i.pattern === pattern);
-    
+
     if (!fixItem) return;
 
     // Grab the full multi-page array from the backend rollup
