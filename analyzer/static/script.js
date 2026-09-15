@@ -859,9 +859,10 @@ function renderNextBestFixes(items, summary) {
         };
     });
 
-    // Calculate total systemic count dynamically from resolved items
+    // 🔥 Prioritize the computed count if the summary object is returning 0 or missing keys
     const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
-    const systemicTotal = summary.systemic_fixes ?? summary.systemic_count ?? summary.systemicCount ?? summary.total_systemic ?? computedSystemicTotal;
+    const summaryVal = summary.systemic_fixes ?? summary.systemic_count ?? summary.systemicCount ?? summary.total_systemic;
+    const systemicTotal = (summaryVal !== undefined && summaryVal !== null && summaryVal > 0) ? summaryVal : computedSystemicTotal;
 
     document.getElementById("systemicFixes").innerText = systemicTotal;
     document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
