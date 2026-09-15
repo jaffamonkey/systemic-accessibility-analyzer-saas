@@ -76,4 +76,18 @@ IBM_ALIASES = {
     # Content Visibility / Review Flags
     # -------------------------------------------------------------------------
     "hidden-content": "hidden-content",
+    "fail_no_alt": "missing-alt",
+    "img_alt_valid": "missing-alt",
+    "fail_contrast": "color-contrast",
+    "text_contrast_sufficient": "color-contrast",
+    "fail_acc_name": "link-name",
+    "input_label_exists": "label",
+    "inputs-missing-label": "label",
+    "html_lang_valid": "html-has-lang",
+    "html_lang_exists": "html-has-lang",
+    "table_headers_exists": "table-header",
+    "table_headers_related": "table-header",
+    "aria_complementary_labelled": "landmark-complementary-top-level",
+    "aria_hidden_nontabbable": "aria-hidden-content",
+    "a_text_purpose": "link-name",
 }
