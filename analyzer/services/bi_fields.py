@@ -457,8 +457,7 @@ def _normalize_page_token(value: str | None) -> str:
     token = token.strip('_/')
     return PAGE_ALIAS_MAP.get(token, token)
 
-
-def canonical_page_key(page: str | None) -> str:
+def canonical_page_key(page: str | None, *args, **kwargs) -> str:
     """Normalizes a URL or path into a standard technical key."""
     if not page:
         return "home"
