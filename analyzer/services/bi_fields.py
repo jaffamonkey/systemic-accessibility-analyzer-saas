@@ -490,11 +490,12 @@ def humanize_page_key(page: str | None) -> str:
     if not page:
         return ""
     
-    # Strip the domain/protocol if it's a full URL, keeping only the path/slug
-    parsed = urlparse(str(page))
-    path_only = parsed.path if parsed.netloc else str(page)
-    
-    key = canonical_page_key(path_only)
-    if key == 'home':
+    page_str = str(page)
+    if "://" in page_str or page_str.startswith("http"):
+        parsed = urlparse(page_str)
+        page_str = parsed.path if parsed.path else "/"
+        
+    key = canonical_page_key(page_str)
+    if key == 'home' or not key:
         return 'Home'
     return key.replace('_', ' / ').title()
