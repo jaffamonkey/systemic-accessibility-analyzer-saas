@@ -458,32 +458,53 @@ def _normalize_page_token(value: str | None) -> str:
     return PAGE_ALIAS_MAP.get(token, token)
 
 
-def canonical_page_key(*candidates: str | None) -> str:
-    """
-    Takes multiple possible page references (URLs, file paths, IDs) and returns 
-    the most stable, normalized key to ensure cross-tool alignment.
-    """
-    for candidate in candidates:
-        if not candidate:
-            continue
+# def canonical_page_key(*candidates: str | None) -> str:
+#     """
+#     Takes multiple possible page references (URLs, file paths, IDs) and returns 
+#     the most stable, normalized key to ensure cross-tool alignment.
+#     """
+#     for candidate in candidates:
+#         if not candidate:
+#             continue
 
-        raw = str(candidate).strip()
-        if not raw or raw.startswith('data:'):
-            continue
+#         raw = str(candidate).strip()
+#         if not raw or raw.startswith('data:'):
+#             continue
 
-        if raw.startswith('http://') or raw.startswith('https://'):
-            parsed = urlparse(raw)
-            path = _normalize_page_token(parsed.path)
-            # Avoid using axe report artifact paths as the page key
-            if path and not path.startswith('rules/axe/'):
-                return path or 'home'
-            continue
+#         if raw.startswith('http://') or raw.startswith('https://'):
+#             parsed = urlparse(raw)
+#             path = _normalize_page_token(parsed.path)
+#             # Avoid using axe report artifact paths as the page key
+#             if path and not path.startswith('rules/axe/'):
+#                 return path or 'home'
+#             continue
 
-        token = _normalize_page_token(raw)
-        if token:
-            return token
+#         token = _normalize_page_token(raw)
+#         if token:
+#             return token
 
-    return 'unknown'
+#     return 'unknown'
+
+def canonical_page_key(page: str | None) -> str:
+    """Normalizes a URL or path into a standard technical key."""
+    if not page:
+        return "home"
+        
+    page_str = str(page).strip()
+    
+    # Strip protocol and domain if present
+    if "://" in page_str or page_str.startswith("http"):
+        parsed = urlparse(page_str)
+        page_str = parsed.path if parsed.path else "/"
+        
+    # Standard normalization (lowercasing, cleaning slashes/dots)
+    key = page_str.strip("/")
+    if not key or key.lower() in ("index.html", "index.htm", "home"):
+        return "home"
+        
+    # Convert path separators and dots to underscores
+    key = key.replace("/", "_").replace(".", "_")
+    return key.lower()
 
 def humanize_page_key(page: str | None) -> str:
     """Formats a technical page key into a clean breadcrumb for the dashboard."""
