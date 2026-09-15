@@ -833,39 +833,47 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     window.GLOBAL_NEXT_BEST_FIXES = items;
-
-    // Debug helper to inspect payload shape if needed
-    console.log("DEBUG summary payload:", summary);
-
+    
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
-
-    // Robust fallback for systemic summary counts
-    const systemicTotal =
-        summary.systemic_fixes ??
-        summary.systemic_count ??
-        summary.systemicCount ??
-        summary.total_systemic ??
-        items.filter(i => parseBooleanFlag(i.is_systemic ?? i.systemic)).length;
-
-    document.getElementById("systemicFixes").innerText = systemicTotal;
-    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
-    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
 
     if (!items || !items.length) {
         container.innerHTML = "<p>No prioritized fixes yet.</p>";
         return;
     }
 
-    const maxPriority = Math.max(...items.map(i => i.priority_score || 0), 1);
+    // 🔥 FRONTEND SAFETY: Evaluate systemic status dynamically if missing from JSON
+    const processedItems = items.map(item => {
+        const explicitFlag = item.is_systemic ?? item.systemic ?? item.design_system_issue;
+        const isExplicit = typeof explicitFlag === "boolean" ? explicitFlag : ["true", "yes", "1", "y"].includes(String(explicitFlag).trim().toLowerCase());
+        
+        const pagesList = item.pages || item.affected_pages || [];
+        const isMultiPage = Array.isArray(pagesList) && pagesList.length >= 2;
+        
+        // Systemic if explicitly flagged, has a root cause, or impacts multiple pages
+        const isSystemicResolved = isExplicit || Boolean(item.root_cause) || isMultiPage;
 
-    const rowsHtml = items.map((item) => {
+        return {
+            ...item,
+            _resolved_systemic: isSystemicResolved
+        };
+    });
+
+    // Calculate total systemic count dynamically from resolved items
+    const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
+    const systemicTotal = summary.systemic_fixes ?? summary.systemic_count ?? summary.systemicCount ?? summary.total_systemic ?? computedSystemicTotal;
+
+    document.getElementById("systemicFixes").innerText = systemicTotal;
+    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
+    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
+
+    const maxPriority = Math.max(...processedItems.map(i => i.priority_score || 0), 1);
+
+    const rowsHtml = processedItems.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
-
-        // Safely parse systemic flag regardless of whether it's boolean or string
-        const isSys = parseBooleanFlag(item.is_systemic ?? item.systemic);
+        const isSys = item._resolved_systemic;
 
         return `
             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}')">
