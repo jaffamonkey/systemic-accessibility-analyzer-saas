@@ -34,69 +34,76 @@ from analyzer.services.bi_fields import (
 # -------------------------
 # 🧩 TIER 2: PROXIMITY LOGIC
 # -------------------------
+
 # def is_proximity_match(row: dict, cluster: dict) -> bool:
-#     """
-#     Fuzzy matching to detect if two issues point to the exact same DOM node, 
-#     even if different tools generated slightly different selectors.
-#     """
-    
-#     # 1. The Easy Win: Exact Fingerprint Match
+#     r_page = row.get("page") or row.get("url") or row.get("document") or row.get("file")
+#     cluster_files = cluster.get("files", set())
+#     is_same_page = (not r_page or not cluster_files or r_page in cluster_files)
+
+#     # 1. CROSS-PAGE SYSTEMIC MATCH: Only allow merging across different pages 
+#     # if the structural fingerprint is an exact match (guaranteeing it's the exact same element/template).
 #     if row.get("fingerprint") and cluster.get("fingerprint"):
 #         if row["fingerprint"] == cluster["fingerprint"]:
 #             return True
 
-#     # Helper: Safely extract CSS IDs (e.g., #my-element) for strict anchoring
+#     # If it's NOT the same page, stop here! Do not let loose selectors or 
+#     # DOM snippets merge different elements across different pages.
+#     if not is_same_page:
+#         return False
+
+#     # 2. SAME-PAGE MATCHING ONLY BELOW THIS LINE:
+#     # Safe to use leaf nodes, IDs, and attributes because we are guaranteed 
+#     # to be looking at elements on the exact same page.
+
 #     def extract_id(text):
 #         if not text: return None
 #         match = re.search(r'#([a-zA-Z0-9_-]+)', str(text))
 #         return match.group(1) if match else None
 
-#     r_sel = str(row.get("selector") or row.get("pattern") or "").lower()
-#     c_sel = str(cluster.get("pattern") or "").lower()
+#     r_sel = str(row.get("selector") or row.get("pattern") or "").strip().lower()
+#     c_sel = str(cluster.get("pattern") or "").strip().lower()
 
-#     # 2. Shared Exact ID (The Anchor)
-#     # If both tools flagged elements with the exact same CSS ID, they are the same issue.
+#     # Shared Exact ID on the same page
 #     r_id = extract_id(r_sel) or extract_id(str(row.get("dom") or "").lower())
 #     c_id = extract_id(c_sel) or extract_id(str(cluster.get("dom") or "").lower())
 #     if r_id and c_id and r_id == c_id:
 #         return True
 
-#     # 3. Robust Substring Match (Selectors)
-#     # We require length > 8 to prevent a generic "a" from falsely matching "nav > a"
-#     if r_sel and c_sel and len(r_sel) > 8 and len(c_sel) > 8:
-#         if r_sel in c_sel or c_sel in r_sel:
-#             return True
-
-#     # 4. Robust Substring Match (Raw DOM Snippets)
-#     # If the raw HTML string provided by the tools overlaps significantly, merge them.
-#     r_dom = str(row.get("dom") or "").lower()
-#     c_dom = str(cluster.get("dom") or "").lower()
-#     if r_dom and c_dom and len(r_dom) > 15 and len(c_dom) > 15:
-#         if r_dom in c_dom or c_dom in r_dom:
+#     # Strict Leaf Node Match on the same page
+#     if r_sel and c_sel:
+#         r_leaf = re.split(r'[\s>+~]+', r_sel)[-1]
+#         c_leaf = re.split(r'[\s>+~]+', c_sel)[-1]
+#         if r_leaf and c_leaf and r_leaf == c_leaf:
 #             return True
 
 #     return False
 
 def is_proximity_match(row: dict, cluster: dict) -> bool:
+    """
+    Fingerprint-First Proximity Matching:
+    - Cross-page merging requires an exact structural fingerprint match.
+    - Same-page merging can use leaf nodes and IDs.
+    - Loose substring/attribute matching across different pages is completely disabled.
+    """
+    
     r_page = row.get("page") or row.get("url") or row.get("document") or row.get("file")
     cluster_files = cluster.get("files", set())
     is_same_page = (not r_page or not cluster_files or r_page in cluster_files)
 
-    # 1. CROSS-PAGE SYSTEMIC MATCH: Only allow merging across different pages 
-    # if the structural fingerprint is an exact match (guaranteeing it's the exact same element/template).
+    # 1. Fingerprint Match is King (Works cross-page or same-page)
+    # If the structural hash is identical, it's definitively the exact same node/component.
     if row.get("fingerprint") and cluster.get("fingerprint"):
         if row["fingerprint"] == cluster["fingerprint"]:
             return True
 
-    # If it's NOT the same page, stop here! Do not let loose selectors or 
-    # DOM snippets merge different elements across different pages.
+    # 2. Hard Boundary: If it's on a different page and fingerprints didn't match, STOP.
+    # This completely eliminates false systemic clustering caused by shared class names.
     if not is_same_page:
         return False
 
-    # 2. SAME-PAGE MATCHING ONLY BELOW THIS LINE:
-    # Safe to use leaf nodes, IDs, and attributes because we are guaranteed 
-    # to be looking at elements on the exact same page.
-
+    # 3. Same-Page Local Matching (Safe because we are on the exact same page)
+    
+    # Helper: Safely extract CSS IDs
     def extract_id(text):
         if not text: return None
         match = re.search(r'#([a-zA-Z0-9_-]+)', str(text))
@@ -119,7 +126,7 @@ def is_proximity_match(row: dict, cluster: dict) -> bool:
             return True
 
     return False
-
+    
 # -------------------------
 # 🚀 CORE CLUSTERING ENGINE
 # -------------------------
