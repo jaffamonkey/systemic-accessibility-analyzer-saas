@@ -850,7 +850,6 @@ function renderNextBestFixes(items, summary) {
         const pagesList = item.pages || item.affected_pages || [];
         const isMultiPage = Array.isArray(pagesList) && pagesList.length >= 2;
         
-        // Systemic if explicitly flagged, has a root cause, or impacts multiple pages
         const isSystemicResolved = isExplicit || Boolean(item.root_cause) || isMultiPage;
 
         return {
@@ -859,10 +858,13 @@ function renderNextBestFixes(items, summary) {
         };
     });
 
-    // 🔥 Prioritize the computed count if the summary object is returning 0 or missing keys
+    // Fallback safety net for the global count
     const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
-    const summaryVal = summary.systemic_fixes ?? summary.systemic_count ?? summary.systemicCount ?? summary.total_systemic;
-    const systemicTotal = (summaryVal !== undefined && summaryVal !== null && summaryVal > 0) ? summaryVal : computedSystemicTotal;
+    const systemicTotal = 
+        summary.systemic_fixes ?? 
+        summary.total_systemic_count ?? 
+        summary.systemic_count ?? 
+        computedSystemicTotal;
 
     document.getElementById("systemicFixes").innerText = systemicTotal;
     document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;

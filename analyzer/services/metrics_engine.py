@@ -793,7 +793,8 @@ def _build_next_best_fixes(clusters, rows=None):
         top_owner_team = max(owner_counts.items(), key=lambda pair: pair[1])[0]
 
     summary = {
-        "systemic_fixes": sum(1 for item in top_fixes if item.get("is_systemic")),
+        # Change 'top_fixes' here to your full, master list of issues
+        "systemic_fixes": sum(1 for item in all_issues if item.get("is_systemic")),
         "pages_impacted_top5": len(top5_pages),
         "top_owner_team": top_owner_team or "-",
         "top5_pages": top5_pages,
