@@ -657,6 +657,7 @@ def get_suggested_components(user_learning_dict: dict = None):
 
 def _build_next_best_fixes(clusters, rows=None):
     pattern_rollup = {}
+    all_issues = rows
 
     # Build a quick lookup from pattern/rule to its page files using raw rows
     pattern_to_pages = {}
