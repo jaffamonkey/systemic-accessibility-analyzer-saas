@@ -2,14 +2,8 @@
 Deduplicate Engine
 
 This module is responsible for taking a flat list of normalized accessibility 
-violations and grouping them into "Systemic Clusters". 
-
-Because different accessibility tools report the exact same issue using slightly 
-different DOM selectors (e.g., Tool A reports `nav > ul > li > a` while Tool B 
-reports `.menu-item`), this engine uses a two-tier approach:
-1. Strict Bucketing: Group issues by their canonical Rule ID and UI Component.
-2. Proximity Matching: Fuzzy-match the DOM snippets and selectors within that 
-   bucket to determine if they point to the exact same physical node.
+violations and grouping them into "Systemic Clusters" based on strict bucketing 
+and proximity matching, keeping reporting concerns strictly out of the core engine.
 """
 
 import re
@@ -35,44 +29,32 @@ from analyzer.services.bi_fields import (
 # 🧩 TIER 2: PROXIMITY LOGIC
 # -------------------------
 
+import re
+
 def is_proximity_match(row: dict, cluster: dict) -> bool:
     """
-    Strict Proximity Matching with Proper Same-Page Fallback:
-    Ensures generic/fallback fingerprints (like 'page-level-issue') never bleed 
-    across different pages, but correctly group together when they occur on the same page.
+    Strict Fingerprint-Driven Proximity Matching:
+    Eliminates pattern and selector substring matching completely. 
+    Items only merge if their structural fingerprints match.
     """
     
     r_fp = row.get("fingerprint")
     c_fp = cluster.get("fingerprint")
 
-    def is_generic_fingerprint(fp: str) -> bool:
-        if not fp:
-            return True
-        fp_lower = fp.lower()
-        return "page-level-issue" in fp_lower or "unknown" in fp_lower or "document_metadata" in fp_lower
-
-    # 1. If BOTH have unique structural hashes, match strictly on fingerprint equality
-    if not is_generic_fingerprint(r_fp) and not is_generic_fingerprint(c_fp):
+    # 1. Fingerprint is the absolute source of truth
+    if r_fp and c_fp:
+        # If both have fingerprints, they MUST match. 
+        # If they don't match, we block the merge immediately—no pattern fallbacks allowed.
         return r_fp == c_fp
 
-    # 2. Page Isolation Check: If either is generic, they MUST be on the same page
+    # 2. Fallback strict check only if a fingerprint is missing
     r_page = row.get("page") or row.get("url") or row.get("document") or row.get("file")
     cluster_files = cluster.get("files", set())
     
     if r_page and cluster_files and r_page not in cluster_files:
         return False
 
-    # 3. Same-Page Generic/Identical Fingerprint Match:
-    # If they are on the same page and share the exact same fingerprint string, they match.
-    if r_fp and c_fp and r_fp == c_fp:
-        return True
-
-    # 4. If both are generic page-level findings on the same page, group them together 
-    # rather than fracturing them into endless separate rows.
-    if is_generic_fingerprint(r_fp) and is_generic_fingerprint(c_fp):
-        return True
-
-    # 5. DOM ID Proximity Fallback (for element-level nodes)
+    # Helper: Exact ID check for rare cases where fingerprints didn't generate
     def extract_id(text):
         if not text: return None
         match = re.search(r'#([a-zA-Z0-9_-]+)', str(text))
@@ -98,7 +80,8 @@ def deduplicate_rows(rows: list) -> list:
     """
     Takes a flat list of normalized accessibility violations and groups them 
     into Systemic Clusters using strict bucketing (Rule ID + UI Component) 
-    and proximity matching.
+    and proximity matching, tracking occurrence counts and affected files 
+    without retaining raw row arrays.
     """
     if not rows:
         return []
@@ -122,11 +105,6 @@ def deduplicate_rows(rows: list) -> list:
         page_val = row.get("page") or row.get("url") or row.get("document") or row.get("file")
 
         if matched_cluster:
-            if "instances" in matched_cluster:
-                matched_cluster["instances"].append(row)
-            else:
-                matched_cluster["instances"] = [row]
-            
             if "files" in matched_cluster and isinstance(matched_cluster["files"], set):
                 if page_val:
                     matched_cluster["files"].add(page_val)
@@ -142,7 +120,6 @@ def deduplicate_rows(rows: list) -> list:
             new_cluster = dict(row)
             new_cluster["rule_id"] = rule_id
             new_cluster["component"] = component
-            new_cluster["instances"] = [row]
             new_cluster["files"] = {page_val} if page_val else set()
             if "count" not in new_cluster:
                 new_cluster["count"] = 1
