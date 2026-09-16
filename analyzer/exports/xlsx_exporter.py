@@ -877,8 +877,8 @@ def export_xlsx(rows, clusters, metrics, output_path):
                 data["display_pattern"],
                 "Yes" if (data["systemic"] or len(data["pages_set"]) > 1) else "No",
                 "Yes" if data["design_system_issue"] else "No",
-                len(data["pages_set"]),                      
-                ", ".join(sorted(data["pages_set"]))[:500],  
+                ", ".join(sorted(data["pages_set"]))[:500],  # Put the page list under "Pages" (or rename header to "Page List")
+                len(data["pages_set"]),                      # Put the numeric count under "Affected Pages"  
                 data["count"],
                 data["max_rank"],
                 data["owner_team"],
