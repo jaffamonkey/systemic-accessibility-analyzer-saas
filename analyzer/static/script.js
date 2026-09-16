@@ -800,9 +800,7 @@ function renderDrilldownPage() {
     `;
 
     pageItems.forEach(i => {
-        // Prioritize actual rule names/labels/IDs, avoiding ruleId which holds WCAG references
-        const ruleLabel = escapeHtml(i.rule_label || i.rule_name || i.rule_id || i.display_pattern || i.pattern || "Unknown");
-        const wcagRef = escapeHtml(i.wcag || (isValidWcagCode(i.ruleId) ? i.ruleId : ""));
+        const ruleLabel = escapeHtml(i.rule_label || i.rule_id || i.rule_name || i.ruleId || "Unknown");
         const componentLabel = escapeHtml(i.component || "Other");
         const sourceRaw = i.source || "-";
         const pageLabel = escapeHtml(
@@ -827,7 +825,7 @@ function renderDrilldownPage() {
 
         html += `
             <div style="padding:10px;border-bottom:1px solid #eee;">
-                <b>${ruleLabel}</b> ${wcagRef ? `<span style="color:#666; font-size:12px; margin-left:6px;">(WCAG ${wcagRef})</span>` : ""}<br>
+                <b>${ruleLabel}</b><br>
                 <strong>Page:</strong> ${pageLabel}<br>
                 <strong>Component:</strong> ${componentLabel}<br>
                 ${patternLabel ? `<strong>Pattern:</strong> <span style="font-family:monospace; font-size:12px;">${patternLabel}</span><br>` : ""}
@@ -869,7 +867,7 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     window.GLOBAL_NEXT_BEST_FIXES = items;
-    
+
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
@@ -882,10 +880,10 @@ function renderNextBestFixes(items, summary) {
     const processedItems = items.map(item => {
         const explicitFlag = item.is_systemic ?? item.systemic ?? item.design_system_issue;
         const isExplicit = typeof explicitFlag === "boolean" ? explicitFlag : ["true", "yes", "1", "y"].includes(String(explicitFlag).trim().toLowerCase());
-        
+
         const pagesList = item.pages || item.affected_pages || [];
         const isMultiPage = Array.isArray(pagesList) && pagesList.length >= 2;
-        
+
         const isSystemicResolved = isExplicit || Boolean(item.root_cause) || isMultiPage;
 
         return {
@@ -896,10 +894,10 @@ function renderNextBestFixes(items, summary) {
 
     // Fallback safety net for the global count
     const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
-    const systemicTotal = 
-        summary.systemic_fixes ?? 
-        summary.total_systemic_count ?? 
-        summary.systemic_count ?? 
+    const systemicTotal =
+        summary.systemic_fixes ??
+        summary.total_systemic_count ??
+        summary.systemic_count ??
         computedSystemicTotal;
 
     document.getElementById("systemicFixes").innerText = systemicTotal;
