@@ -144,17 +144,21 @@ def _canonicalize_htmlsniffer_rule(raw: str) -> str:
 
 
 def _canonicalize_rule_id(source: str, raw_rule_id: str = None, rule_label: str = None, message: str = None) -> str:
-    """
-    Maps tool-specific rule IDs to our universal taxonomy. If a direct alias
-    doesn't exist, it falls back to a slugified version of the rule label or message.
-    """
     source = str(source or "").strip().lower()
     raw = str(raw_rule_id or "").strip()
 
-    # Handle HTMLCS idiosyncrasies first
+    if raw:
+        raw_lower = raw.lower()
+        # Direct lookup in alias map first (catches "1.4.3 [g18]", "1.1.1 [h30]", etc.)
+        if raw_lower in RULE_ALIAS_MAP:
+            return RULE_ALIAS_MAP[raw_lower]
+
+    # Handle structural HTMLCS idiosyncrasies if no direct alias matched
     if source in {"html-sniffer", "htmlcs", "html_codesniffer", "pa11y-htmlcs"} and raw:
         canonical = _canonicalize_htmlsniffer_rule(raw)
-        return RULE_ALIAS_MAP.get(canonical, canonical)
+        if canonical in RULE_ALIAS_MAP:
+            return RULE_ALIAS_MAP[canonical]
+        return canonical
 
     if raw:
         raw_lower = raw.lower()
