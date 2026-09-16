@@ -333,7 +333,7 @@ WCAG_RULE_MAP = {
     "`<object>` elements do not have alternate text": "1.1.1",
     '`[user-scalable="no"]` is used in the `<meta name="viewport">` element or the `[maximum-scale]` attribute is less than 5.': "1.4.4",
 
-# --- Alfa & UUV Additional Canonical Mappings ---
+    # --- Alfa & UUV Additional Canonical Mappings ---
     "html-xml-lang-match": "3.1.1",
     "meta-refresh": "2.2.1",
     "identical-links-purpose": "2.4.4",
@@ -347,13 +347,6 @@ WCAG_RULE_MAP = {
     "aria-hidden-body": "4.1.2",
     "role-supports-aria": "4.1.2",
     "widget-name": "4.1.2",
-
-    # --- Pa11y Additional Canonical Mappings ---
-    "1.1.1 [H30]": "1.1.1",
-    "4.1.2 [H91]": "4.1.2",
-    "1.4.1": "1.4.1",
-    "1.4.3 [G18]": "1.4.3",
-    "1.3.1 [H48]": "1.3.1",
 }
 
 def format_rule_label(rule_id: str) -> str:

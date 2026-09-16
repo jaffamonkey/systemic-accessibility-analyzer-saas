@@ -243,19 +243,10 @@ def resolve_wcag_level(wcag_id: str) -> str | None:
 
 
 def slugify_title(title: str) -> str:
-    """Cleans a string for use as an ID or CSS class name."""
+    """Cleans a string for use as an ID or CSS class name using a single regex pass."""
     if not title:
         return ""
 
-    return (
-        title.lower()
-        .replace("_", "-")
-        .replace("(", "")
-        .replace(")", "")
-        .replace(":", "")
-        .replace(",", "")
-        .replace(".", "")
-        .replace("/", "-")
-        .strip()
-        .replace(" ", "-")
-    )
+    # Strip out non-alphanumeric characters (except spaces and hyphens), then collapse spaces to hyphens
+    cleaned = re.sub(r"[^\w\s-]", "", title.lower())
+    return re.sub(r"[-\s]+", "-", cleaned).strip("-")

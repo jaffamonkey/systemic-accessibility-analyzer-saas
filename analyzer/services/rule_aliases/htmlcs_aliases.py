@@ -5,29 +5,56 @@ Maps raw HTML_CodeSniffer rule strings to Canonical Rules.
 
 HTMLCS_ALIASES = {
     # -------------------------------------------------------------------------
-    # WCAG Criterion + Technique Bracket Format (e.g., "1.4.6 [G17]")
+    # WCAG Criterion + Technique Bracket Format
     # -------------------------------------------------------------------------
+    "1.1.1 [H30]": "link-name",
     "1.1.1 [H37]": "missing-alt",
     "1.1.1 [H67]": "decorative-image",
     "1.1.1 [G94]": "missing-alt",
+    
+    "1.3.1 [H39]": "table-header",
     "1.3.1 [H42]": "heading-hierarchy",
     "1.3.1 [H43]": "table-header",
-    "1.3.1 [H63]": "table-header",
+    "1.3.1 [H44]": "label",
     "1.3.1 [H48]": "list-structure",
+    "1.3.1 [H49]": "emphasis-semantics",
+    "1.3.1 [H63]": "table-header",
     "1.3.1 [H71]": "fieldset-legend",
     "1.3.1 [H85]": "form-structure",
+    "1.3.1 [G141]": "heading-hierarchy",
+
+    "1.4.1": "use-of-color",
     "1.4.1 [G14]": "color-alone",
+
+    "1.4.3": "color-contrast",
     "1.4.3 [G18]": "color-contrast",
     "1.4.3 [G145]": "color-contrast",
+
     "1.4.6 [G17]": "color-contrast-enhanced",
+    "1.4.6 [G18]": "color-contrast-enhanced",
+
     "1.4.10 [C32]": "reflow",
     "1.4.10 [G206]": "reflow",
+
+    "2.1.1": "keyboard",
+    "2.1.1 [G90]": "keyboard",
+
     "2.4.1 [G1]": "bypass-blocks",
     "2.4.1 [G123]": "bypass-blocks",
     "2.4.1 [H64]": "frame-title",
+
     "2.4.2 [H25]": "page-title",
+
     "2.4.4 [H30]": "link-name",
+
+    "3.2.2 [H32]": "on-input",
+    "3.2.5 [G200]": "change-on-request",
+    "3.2.5 [H83]": "change-on-request",
+
     "3.3.2 [H44]": "form-label",
+
+    "4.1.1": "parsing",
+
     "4.1.2 [H91]": "widget-name",
 
     # -------------------------------------------------------------------------
@@ -144,35 +171,4 @@ HTMLCS_ALIASES = {
     "deprecatedrole": "aria-validity",
     "unsupportedrole": "aria-validity",
     "abstractrole": "aria-validity",
-
-    # Additional WCAG Criterion & Technique mappings
-    "1.4.6 [G17]": "color-contrast-enhanced",
-    "1.1.1 [H30]": "link-name",
-    "4.1.2 [H91]": "widget-name",
-    "1.4.1": "use-of-color",
-    "1.3.1 [H48]": "list-structure",
-    "3.2.5 [G200]": "change-on-request",
-    "1.1.1 [h30]": "decorative-image",
-    "1.1.1 [h37]": "missing-alt",
-    "1.1.1 [h67]": "decorative-image",
-    "1.3.1 [g141]": "heading-hierarchy",
-    "1.3.1 [h39]": "table-header",
-    "1.3.1 [h42]": "heading-hierarchy",
-    "1.3.1 [h43]": "table-header",
-    "1.3.1 [h44]": "label",
-    "1.3.1 [h48]": "list-structure",
-    "1.3.1 [h49]": "emphasis-semantics",
-    "1.3.1 [h85]": "form-structure",
-    "1.4.1": "use-of-color",
-    "1.4.3": "color-contrast",
-    "1.4.3 [g145]": "color-contrast",
-    "1.4.3 [g18]": "color-contrast",
-    "1.4.6 [g17]": "color-contrast-enhanced",
-    "1.4.6 [g18]": "color-contrast-enhanced",
-    "2.1.1": "keyboard",
-    "2.1.1 [g90]": "keyboard",
-    "3.2.2 [h32]": "on-input",
-    "3.2.5 [h83]": "change-on-request",
-    "4.1.1": "parsing",
-    "4.1.2 [h91]": "name-role-value",
 }
