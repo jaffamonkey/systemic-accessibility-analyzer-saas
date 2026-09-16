@@ -318,8 +318,7 @@ from analyzer.services.bi_fields import (
 def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
     """
     Takes a list of normalized violation rows and groups them by Rule, 
-    Component, and Fingerprint. Calculates the systemic impact (how many 
-    pages are affected) and applies a business-value priority score.
+    Component, and Fingerprint. Calculates systemic impact and priority.
     """
     clusters = {}
     if user_learning_dict is None:
@@ -376,12 +375,10 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
                 "sources": set(),
                 "canonical_rule_id": r.get("canonical_rule_id"),
                 "canonical_problem_type": r.get("canonical_problem_type"),
-                "instances": [],  # Retains individual violation rows for dashboard drilldown
             }
 
-        # --- 4. AGGREGATE INSTANCES ---
+        # --- 4. AGGREGATE COUNTS & METRICS ---
         clusters[fp]["count"] += 1
-        clusters[fp]["instances"].append(r)  # Populates individual records for the UI
         clusters[fp]["sources"].add(r.get("source") or "unknown")
         
         page = r.get("page") or r.get("url") or r.get("document") or r.get("file")
