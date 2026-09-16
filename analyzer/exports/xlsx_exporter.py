@@ -238,8 +238,11 @@ def _build_powerbi_rows(rows, clusters):
             
             true_page_count = len(pattern_page_counts.get(pat, set())) or 1
             
-            files_list = r.get("files") if isinstance(r.get("files"), list) else (cluster.get("files") or [])
-            page_names_val = ", ".join(str(f) for f in files_list if f) if files_list else (cluster.get("page_names") or r.get("page_names"))
+            # files_list = r.get("files") if isinstance(r.get("files"), list) else (cluster.get("files") or [])
+            # page_names_val = ", ".join(str(f) for f in files_list if f) if files_list else (cluster.get("page_names") or r.get("page_names"))
+
+            files_list = r.get("files") if isinstance(r.get("files"), list) else []
+            page_names_val = ", ".join(str(f) for f in files_list if f) if files_list else (r.get("page_names") or r.get("page"))
             
             # Robustly resolve raw page source with a guaranteed string fallback ("Unknown")
             raw_page = (
