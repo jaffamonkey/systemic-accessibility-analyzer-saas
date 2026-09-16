@@ -1023,18 +1023,32 @@ def calculate_metrics(rows, clusters):
         sorted(problem_types.items(), key=lambda x: x[1], reverse=True)
     )
 
+    # full_issues_per_page = {}
+    # for r in rows:
+    #     # Pull the list of files from the row
+    #     pages = r.get("files")
+        
+    #     # If 'files' is a list and not empty, iterate through it
+    #     if pages and isinstance(pages, list):
+    #         for page in pages:
+    #             full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
+    #     else:
+    #         # Fallback if no files are associated with the row
+    #         full_issues_per_page["unknown"] = full_issues_per_page.get("unknown", 0) + 1
+
     full_issues_per_page = {}
     for r in rows:
-        # Pull the list of files from the row
         pages = r.get("files")
-        
-        # If 'files' is a list and not empty, iterate through it
-        if pages and isinstance(pages, list):
+        if isinstance(pages, list) and pages:
             for page in pages:
-                full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
+                if page:
+                    full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
         else:
-            # Fallback if no files are associated with the row
-            full_issues_per_page["unknown"] = full_issues_per_page.get("unknown", 0) + 1
+            page = r.get("page")
+            if page:
+                full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
+            else:
+                full_issues_per_page["unknown"] = full_issues_per_page.get("unknown", 0) + 1
 
     sorted_page_counts = sorted(
         full_issues_per_page.items(),

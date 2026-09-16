@@ -574,9 +574,31 @@ function renderToolAgreementChart(data) {
     });
 }
 
+// function renderPageChart(data) {
+//     const labels = Object.keys(data || {});
+//     const values = Object.values(data || {});
+
+//     pageChart = buildChart(
+//         "pageChart",
+//         labels,
+//         values,
+//         pageChart,
+//         "Issues per page",
+//         (label) => {
+//             const matches = GLOBAL_ROWS.filter(r => {
+//                 const pageFiles = Array.isArray(r.files) ? r.files : [r.page];
+//                 return pageFiles.includes(label);
+//             });
+//             showDrilldown(`Page: ${label}`, matches);
+//         }
+//     );
+// }
+
 function renderPageChart(data) {
-    const labels = Object.keys(data || {});
-    const values = Object.values(data || {});
+    // Sort entries by issue count descending so highest-issue pages are prominent
+    const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
+    const labels = entries.map(([label]) => label);
+    const values = entries.map(([, count]) => count);
 
     pageChart = buildChart(
         "pageChart",
@@ -585,10 +607,22 @@ function renderPageChart(data) {
         pageChart,
         "Issues per page",
         (label) => {
+            const target = String(label || "").trim();
+            const targetLower = target.toLowerCase();
+            const targetBase = targetLower.split("/").pop();
+
+            // Robust matching supporting exact paths, basenames, and case-insensitivity
             const matches = GLOBAL_ROWS.filter(r => {
-                const pageFiles = Array.isArray(r.files) ? r.files : [r.page];
-                return pageFiles.includes(label);
+                const pageFiles = Array.isArray(r.files) && r.files.length > 0 ? r.files : [r.page];
+                return pageFiles.some(f => {
+                    if (!f) return false;
+                    const fStr = String(f).trim();
+                    const fLower = fStr.toLowerCase();
+                    const fBase = fLower.split("/").pop();
+                    return fLower === targetLower || fBase === targetBase || fStr === target;
+                });
             });
+
             showDrilldown(`Page: ${label}`, matches);
         }
     );
