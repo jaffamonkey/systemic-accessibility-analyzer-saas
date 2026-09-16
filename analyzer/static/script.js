@@ -799,8 +799,7 @@ function renderDrilldownPage() {
         </div>
     `;
 
-    pageItems.forEach(i => {
-        pageItems.forEach(i => {
+    ageItems.forEach(i => {
         // Prioritize actual rule names/labels/IDs, avoiding ruleId which holds WCAG references
         const ruleLabel = escapeHtml(i.rule_label || i.rule_name || i.rule_id || i.display_pattern || i.pattern || "Unknown");
         const wcagRef = escapeHtml(i.wcag || (isValidWcagCode(i.ruleId) ? i.ruleId : ""));
