@@ -35,32 +35,44 @@ from analyzer.services.bi_fields import (
 # 🧩 TIER 2: PROXIMITY LOGIC
 # -------------------------
 
-import re
-
 def is_proximity_match(row: dict, cluster: dict) -> bool:
     """
-    Strict Fingerprint-Driven Proximity Matching:
-    Eliminates pattern and selector substring matching completely. 
-    Items only merge if their structural fingerprints match.
+    Strict Proximity Matching with Proper Same-Page Fallback:
+    Ensures generic/fallback fingerprints (like 'page-level-issue') never bleed 
+    across different pages, but correctly group together when they occur on the same page.
     """
     
     r_fp = row.get("fingerprint")
     c_fp = cluster.get("fingerprint")
 
-    # 1. Fingerprint is the absolute source of truth
-    if r_fp and c_fp:
-        # If both have fingerprints, they MUST match. 
-        # If they don't match, we block the merge immediately—no pattern fallbacks allowed.
+    def is_generic_fingerprint(fp: str) -> bool:
+        if not fp:
+            return True
+        fp_lower = fp.lower()
+        return "page-level-issue" in fp_lower or "unknown" in fp_lower or "document_metadata" in fp_lower
+
+    # 1. If BOTH have unique structural hashes, match strictly on fingerprint equality
+    if not is_generic_fingerprint(r_fp) and not is_generic_fingerprint(c_fp):
         return r_fp == c_fp
 
-    # 2. Fallback strict check only if a fingerprint is missing
+    # 2. Page Isolation Check: If either is generic, they MUST be on the same page
     r_page = row.get("page") or row.get("url") or row.get("document") or row.get("file")
     cluster_files = cluster.get("files", set())
     
     if r_page and cluster_files and r_page not in cluster_files:
         return False
 
-    # Helper: Exact ID check for rare cases where fingerprints didn't generate
+    # 3. Same-Page Generic/Identical Fingerprint Match:
+    # If they are on the same page and share the exact same fingerprint string, they match.
+    if r_fp and c_fp and r_fp == c_fp:
+        return True
+
+    # 4. If both are generic page-level findings on the same page, group them together 
+    # rather than fracturing them into endless separate rows.
+    if is_generic_fingerprint(r_fp) and is_generic_fingerprint(c_fp):
+        return True
+
+    # 5. DOM ID Proximity Fallback (for element-level nodes)
     def extract_id(text):
         if not text: return None
         match = re.search(r'#([a-zA-Z0-9_-]+)', str(text))
