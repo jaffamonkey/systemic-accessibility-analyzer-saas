@@ -800,7 +800,10 @@ function renderDrilldownPage() {
     `;
 
     pageItems.forEach(i => {
-        const ruleLabel = escapeHtml(i.rule_label || i.ruleId || "Unknown");
+        pageItems.forEach(i => {
+        // Prioritize actual rule names/labels/IDs, avoiding ruleId which holds WCAG references
+        const ruleLabel = escapeHtml(i.rule_label || i.rule_name || i.rule_id || i.display_pattern || i.pattern || "Unknown");
+        const wcagRef = escapeHtml(i.wcag || (isValidWcagCode(i.ruleId) ? i.ruleId : ""));
         const componentLabel = escapeHtml(i.component || "Other");
         const sourceRaw = i.source || "-";
         const pageLabel = escapeHtml(
@@ -825,7 +828,7 @@ function renderDrilldownPage() {
 
         html += `
             <div style="padding:10px;border-bottom:1px solid #eee;">
-                <b>${ruleLabel}</b><br>
+                <b>${ruleLabel}</b> ${wcagRef ? `<span style="color:#666; font-size:12px; margin-left:6px;">(WCAG ${wcagRef})</span>` : ""}<br>
                 <strong>Page:</strong> ${pageLabel}<br>
                 <strong>Component:</strong> ${componentLabel}<br>
                 ${patternLabel ? `<strong>Pattern:</strong> <span style="font-family:monospace; font-size:12px;">${patternLabel}</span><br>` : ""}
