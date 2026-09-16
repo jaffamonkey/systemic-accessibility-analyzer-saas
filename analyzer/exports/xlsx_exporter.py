@@ -202,11 +202,19 @@ def _build_powerbi_rows(rows, clusters):
             cluster_map[pat] = c
 
     # Pre-calculate true page counts per pattern safely
+    # Pre-calculate true page counts per pattern safely
     pattern_page_counts = defaultdict(set)
     for r in rows:
         if not isinstance(r, dict):
             continue
         pat = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
+        
+        # Check files list first
+        files_list = r.get("files") if isinstance(r.get("files"), list) else []
+        for f in files_list:
+            if f:
+                pattern_page_counts[pat].add(str(f).strip())
+                
         page_val = (
             r.get("page_names") or 
             r.get("page_display") or 
@@ -230,18 +238,18 @@ def _build_powerbi_rows(rows, clusters):
             
             true_page_count = len(pattern_page_counts.get(pat, set())) or 1
             
-            files_list = cluster.get("files") or r.get("files") or []
-            page_names_val = ", ".join(str(f) for f in files_list if f) if files_list else cluster.get("page_names")
+            files_list = r.get("files") if isinstance(r.get("files"), list) else (cluster.get("files") or [])
+            page_names_val = ", ".join(str(f) for f in files_list if f) if files_list else (cluster.get("page_names") or r.get("page_names"))
             
             # Robustly resolve raw page source with a guaranteed string fallback ("Unknown")
             raw_page = (
+                (files_list[0] if files_list else None) or
                 r.get("page") or 
                 r.get("url") or 
                 r.get("file") or 
                 r.get("filename") or 
                 r.get("page_name") or 
                 r.get("documentTitle") or
-                (files_list[0] if files_list else None) or
                 (str(page_names_val).split(",")[0].strip() if page_names_val else None) or
                 "Unknown"
             )
@@ -814,7 +822,10 @@ def export_xlsx(rows, clusters, metrics, output_path):
         agg["systemic"] = agg["systemic"] or r.get("is_systemic")
         agg["design_system_issue"] = agg["design_system_issue"] or r.get("design_system_issue")
         
+        files_list = r.get("files") if isinstance(r.get("files"), list) else []
         page_data = (
+            (", ".join(str(f) for f in files_list if f)) if files_list else None
+        ) or (
             r.get("page_names") or 
             r.get("page_display") or 
             r.get("page") or 
@@ -824,7 +835,6 @@ def export_xlsx(rows, clusters, metrics, output_path):
             r.get("page_name")
         )
         if page_data:
-            # Split the comma-separated string so the set counts unique pages accurately
             for p in str(page_data).split(","):
                 p_clean = p.strip()
                 if p_clean:
@@ -969,7 +979,10 @@ def export_xlsx(rows, clusters, metrics, output_path):
         
         agg["findings"] += (r.get("instance_count") or 1)
         
+        files_list = r.get("files") if isinstance(r.get("files"), list) else []
         page_data = (
+            (", ".join(str(f) for f in files_list if f)) if files_list else None
+        ) or (
             r.get("page_names") or 
             r.get("page_display") or 
             r.get("page") or 
@@ -1126,15 +1139,10 @@ def export_xlsx(rows, clusters, metrics, output_path):
     ws_model = wb.create_sheet("Model Notes")
     _write_sheet(ws_model, model_headers, model_rows)
 
-    _add_component_severity_heatmap(wb, powerbi_data)
-    # --- Dashboard Supporting Sheets ---
+    # --- Dashboard & Visual Supporting Sheets ---
     _add_component_severity_heatmap(wb, powerbi_data)
     _add_component_wcag_matrix(wb, powerbi_data)
-    
-    # ─── THE MISSING PARETO SHEET LINE & CALL 
     _add_page_pareto_sheet(wb, powerbi_data)
-    _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data)
-    _add_component_wcag_matrix(wb, powerbi_data)
     _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data)
 
     # --- Isolated Nu HTML Validation Sheet ---
@@ -1147,7 +1155,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
                 r.get("message"),
                 r.get("selector") or r.get("dom"),
             ])
-        _write_sheet(ws_nu, nu_headers, nu_table_rows)  # Removed severity_col="B"
+        _write_sheet(ws_nu, nu_headers, nu_table_rows)
 
     print(f"\n🎯 ATTEMPTING TO SAVE EXCEL FILE TO: {output_path}")
     wb.save(output_path)
