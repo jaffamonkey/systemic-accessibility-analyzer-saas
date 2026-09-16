@@ -800,7 +800,8 @@ function renderDrilldownPage() {
     `;
 
     pageItems.forEach(i => {
-        const ruleLabel = escapeHtml(i.rule_label || i.rule_id || i.rule_name || i.ruleId || "Unknown");
+        const ruleLabel = escapeHtml(i.rule_label || i.rule_id || i.rule_name || i.ruleId || i.wcag_title || "Unknown");
+        console.log(`RULE_LABEL_VALUES: ${i.rule_label} | ${i.rule_id} |${i.rule_name} |${i.ruleId} ${i.rule_label} |`);
         const componentLabel = escapeHtml(i.component || "Other");
         const sourceRaw = i.source || "-";
         const pageLabel = escapeHtml(
