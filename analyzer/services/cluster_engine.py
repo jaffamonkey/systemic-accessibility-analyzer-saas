@@ -95,37 +95,37 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
         #         "canonical_problem_type": r.get("canonical_problem_type"),
         #     }
 
-    if fp not in clusters:
-            clusters[fp] = {
-                "ruleId": r.get("ruleId"),
-                "rule_name": r.get("rule_name") or r.get("rule") or r.get("rule_display"),
-                "rule_key": rule_key,
-                "source": r.get("source"),
-                "wcag": r.get("wcag"),
-                "wcag_level": r.get("wcag_level"),
-                "wcag_title": r.get("wcag_title"),
-                "wcag_url": r.get("wcag_url"),
-                "message": r.get("message"),
-                "dom": dom,
-                "dom_path": selector or dom,
-                "fingerprint": fingerprint,
-                "normalized_target_key": r.get("normalized_target_key"),
-                "severity": r.get("severity"),
-                "component": component,
-                "root_cause": None,
-                "count": 0,
-                "files": set(),
-                "page_displays": set(),
-                "pattern": r.get("pattern"),
-                "component_group": r.get("component_group") or component,
-                "tool_count": 0,
-                "tool_family_count": 0,
-                "tool_families": [],
-                "sources": set(),
-                "canonical_rule_id": r.get("canonical_rule_id"),
-                "canonical_problem_type": r.get("canonical_problem_type"),
-                "instances": [],  # <-- ADD THIS LINE
-            }
+        if fp not in clusters:
+                clusters[fp] = {
+                    "ruleId": r.get("ruleId"),
+                    "rule_name": r.get("rule_name") or r.get("rule") or r.get("rule_display"),
+                    "rule_key": rule_key,
+                    "source": r.get("source"),
+                    "wcag": r.get("wcag"),
+                    "wcag_level": r.get("wcag_level"),
+                    "wcag_title": r.get("wcag_title"),
+                    "wcag_url": r.get("wcag_url"),
+                    "message": r.get("message"),
+                    "dom": dom,
+                    "dom_path": selector or dom,
+                    "fingerprint": fingerprint,
+                    "normalized_target_key": r.get("normalized_target_key"),
+                    "severity": r.get("severity"),
+                    "component": component,
+                    "root_cause": None,
+                    "count": 0,
+                    "files": set(),
+                    "page_displays": set(),
+                    "pattern": r.get("pattern"),
+                    "component_group": r.get("component_group") or component,
+                    "tool_count": 0,
+                    "tool_family_count": 0,
+                    "tool_families": [],
+                    "sources": set(),
+                    "canonical_rule_id": r.get("canonical_rule_id"),
+                    "canonical_problem_type": r.get("canonical_problem_type"),
+                    "instances": [],  # <-- ADD THIS LINE
+                }
 
         # # --- 4. AGGREGATE INSTANCES ---
         # clusters[fp]["count"] += 1
