@@ -1127,6 +1127,13 @@ def export_xlsx(rows, clusters, metrics, output_path):
     _write_sheet(ws_model, model_headers, model_rows)
 
     _add_component_severity_heatmap(wb, powerbi_data)
+    # --- Dashboard Supporting Sheets ---
+    _add_component_severity_heatmap(wb, powerbi_data)
+    _add_component_wcag_matrix(wb, powerbi_data)
+    
+    # ─── THE MISSING PARETO SHEET LINE & CALL 
+    _add_page_pareto_sheet(wb, powerbi_data)
+    _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data)
     _add_component_wcag_matrix(wb, powerbi_data)
     _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data)
 
