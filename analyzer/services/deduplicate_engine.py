@@ -37,77 +37,75 @@ from analyzer.services.bi_fields import (
 
 # def is_proximity_match(row: dict, cluster: dict) -> bool:
 #     """
-#     Fingerprint-First Proximity Matching:
-#     - Cross-page merging requires an exact structural fingerprint match.
-#     - Same-page merging can use leaf nodes and IDs.
-#     - Loose substring/attribute matching across different pages is completely disabled.
+#     Strict Fingerprint-Driven Proximity Matching:
+#     Eliminates pattern and selector substring matching completely. 
+#     Items only merge if their structural fingerprints match.
 #     """
     
+#     r_fp = row.get("fingerprint")
+#     c_fp = cluster.get("fingerprint")
+
+#     # 1. Fingerprint is the absolute source of truth
+#     if r_fp and c_fp:
+#         # If both have fingerprints, they MUST match. 
+#         # If they don't match, we block the merge immediately—no pattern fallbacks allowed.
+#         return r_fp == c_fp
+
+#     # 2. Fallback strict check only if a fingerprint is missing
 #     r_page = row.get("page") or row.get("url") or row.get("document") or row.get("file")
 #     cluster_files = cluster.get("files", set())
-#     is_same_page = (not r_page or not cluster_files or r_page in cluster_files)
-
-#     # 1. Fingerprint Match is King (Works cross-page or same-page)
-#     # If the structural hash is identical, it's definitively the exact same node/component.
-#     if row.get("fingerprint") and cluster.get("fingerprint"):
-#         if row["fingerprint"] == cluster["fingerprint"]:
-#             return True
-
-#     # 2. Hard Boundary: If it's on a different page and fingerprints didn't match, STOP.
-#     # This completely eliminates false systemic clustering caused by shared class names.
-#     if not is_same_page:
+    
+#     if r_page and cluster_files and r_page not in cluster_files:
 #         return False
 
-#     # 3. Same-Page Local Matching (Safe because we are on the exact same page)
-    
-#     # Helper: Safely extract CSS IDs
+#     # Helper: Exact ID check for rare cases where fingerprints didn't generate
 #     def extract_id(text):
 #         if not text: return None
 #         match = re.search(r'#([a-zA-Z0-9_-]+)', str(text))
 #         return match.group(1) if match else None
 
-#     r_sel = str(row.get("selector") or row.get("pattern") or "").strip().lower()
-#     c_sel = str(cluster.get("pattern") or "").strip().lower()
+#     r_sel = str(row.get("selector") or row.get("pattern") or "")
+#     c_sel = str(cluster.get("pattern") or "")
+    
+#     r_id = extract_id(r_sel) or extract_id(str(row.get("dom") or ""))
+#     c_id = extract_id(c_sel) or extract_id(str(cluster.get("dom") or ""))
 
-#     # Shared Exact ID on the same page
-#     r_id = extract_id(r_sel) or extract_id(str(row.get("dom") or "").lower())
-#     c_id = extract_id(c_sel) or extract_id(str(cluster.get("dom") or "").lower())
 #     if r_id and c_id and r_id == c_id:
 #         return True
 
-#     # Strict Leaf Node Match on the same page
-#     if r_sel and c_sel:
-#         r_leaf = re.split(r'[\s>+~]+', r_sel)[-1]
-#         c_leaf = re.split(r'[\s>+~]+', c_sel)[-1]
-#         if r_leaf and c_leaf and r_leaf == c_leaf:
-#             return True
-
 #     return False
+
 
 def is_proximity_match(row: dict, cluster: dict) -> bool:
     """
-    Strict Fingerprint-Driven Proximity Matching:
-    Eliminates pattern and selector substring matching completely. 
-    Items only merge if their structural fingerprints match.
+    Strict Proximity Matching with Fallback Protection:
+    Ignores generic/fallback fingerprints (like 'page-level-issue') so they 
+    never cause unrelated elements across pages to merge.
     """
     
     r_fp = row.get("fingerprint")
     c_fp = cluster.get("fingerprint")
 
-    # 1. Fingerprint is the absolute source of truth
-    if r_fp and c_fp:
-        # If both have fingerprints, they MUST match. 
-        # If they don't match, we block the merge immediately—no pattern fallbacks allowed.
+    # Helper to check if a fingerprint is just a generic fallback rather than a true unique structural hash
+    def is_generic_fingerprint(fp: str) -> bool:
+        if not fp:
+            return True
+        fp_lower = fp.lower()
+        return "page-level-issue" in fp_lower or "unknown" in fp_lower or "document_metadata" in fp_lower
+
+    # 1. Only match fingerprints if BOTH are valid, unique, structural hashes
+    if not is_generic_fingerprint(r_fp) and not is_generic_fingerprint(c_fp):
         return r_fp == c_fp
 
-    # 2. Fallback strict check only if a fingerprint is missing
+    # 2. If we are dealing with fallback/generic fingerprints, 
+    # DO NOT let them merge across different pages. Enforce strict page isolation.
     r_page = row.get("page") or row.get("url") or row.get("document") or row.get("file")
     cluster_files = cluster.get("files", set())
     
     if r_page and cluster_files and r_page not in cluster_files:
         return False
 
-    # Helper: Exact ID check for rare cases where fingerprints didn't generate
+    # 3. Same-page fallback: Exact ID match only
     def extract_id(text):
         if not text: return None
         match = re.search(r'#([a-zA-Z0-9_-]+)', str(text))
