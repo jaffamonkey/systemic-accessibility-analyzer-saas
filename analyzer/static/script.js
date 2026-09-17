@@ -800,8 +800,7 @@ function renderDrilldownPage() {
     `;
 
     pageItems.forEach(i => {
-        const ruleLabel = escapeHtml(i.rule_label || i.rule_id || i.rule_name || i.ruleId || i.wcag_title || "Unknown");
-        console.log(`RULE_LABEL_VALUES: ${i.rule_label} | ${i.rule_id} |${i.rule_name} |${i.ruleId} ${i.rule_label} |`);
+        const ruleLabel = escapeHtml(i.rule_label || i.ruleId || "Unknown");
         const componentLabel = escapeHtml(i.component || "Other");
         const sourceRaw = i.source || "-";
         const pageLabel = escapeHtml(
@@ -868,7 +867,7 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     window.GLOBAL_NEXT_BEST_FIXES = items;
-
+    
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
@@ -881,10 +880,10 @@ function renderNextBestFixes(items, summary) {
     const processedItems = items.map(item => {
         const explicitFlag = item.is_systemic ?? item.systemic ?? item.design_system_issue;
         const isExplicit = typeof explicitFlag === "boolean" ? explicitFlag : ["true", "yes", "1", "y"].includes(String(explicitFlag).trim().toLowerCase());
-
+        
         const pagesList = item.pages || item.affected_pages || [];
         const isMultiPage = Array.isArray(pagesList) && pagesList.length >= 2;
-
+        
         const isSystemicResolved = isExplicit || Boolean(item.root_cause) || isMultiPage;
 
         return {
@@ -895,10 +894,10 @@ function renderNextBestFixes(items, summary) {
 
     // Fallback safety net for the global count
     const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
-    const systemicTotal =
-        summary.systemic_fixes ??
-        summary.total_systemic_count ??
-        summary.systemic_count ??
+    const systemicTotal = 
+        summary.systemic_fixes ?? 
+        summary.total_systemic_count ?? 
+        summary.systemic_count ?? 
         computedSystemicTotal;
 
     document.getElementById("systemicFixes").innerText = systemicTotal;
