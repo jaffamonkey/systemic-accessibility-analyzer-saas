@@ -95,7 +95,8 @@ def adapt_a11yhawk(file, data):
                 "dom": html,
                 "selector": raw_selector,
                 "pattern": raw_selector,  # 🔥 FIXED: Now uses the selector instead of pattern_detected
-                "display_pattern": rule_name,
+                # "display_pattern": rule_name,
+                "display_pattern": raw_selector,
                 "html": html,
                 "severity": _normalize_severity(
                     issue.get("severity") or issue.get("impact")

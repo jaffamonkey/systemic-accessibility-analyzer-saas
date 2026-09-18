@@ -972,14 +972,40 @@ function showNextBestFixDrilldown(patternEncoded) {
 
     let displayRows = [];
 
+    // if (matchingRows.length > 0) {
+    //     // Map matching raw rows, but override the page display with the full multi-page list
+    //     displayRows = matchingRows.map(r => ({
+    //         ...r,
+    //         page_display: pagesString, // Shows all pages if systemic/multi-page
+    //         rule_id: fixItem.display_pattern || r.rule_id || pattern,
+    //         component: fixItem.component_display || r.component || "-",
+    //         pattern: fixItem.pattern || r.pattern,
+    //         source: r.source || "🧪",
+    //         fingerprint: r.fingerprint || "-",
+    //         message: r.message || r.finding_text || ""
+    //     }));
+    // } else {
+    //     // Fallback card if no raw row match is found
+    //     displayRows = [{
+    //         page_display: pagesString,
+    //         rule_id: fixItem.display_pattern || pattern,
+    //         component: fixItem.component_display || fixItem.component || "-",
+    //         pattern: fixItem.pattern,
+    //         source: fixItem.source || "🧪",
+    //         fingerprint: "-",
+    //         message: fixItem.root_cause || "Cross-page remediation candidate"
+    //     }];
+    // }
+
     if (matchingRows.length > 0) {
-        // Map matching raw rows, but override the page display with the full multi-page list
+        // Map matching raw rows, keeping actual rule IDs intact
         displayRows = matchingRows.map(r => ({
             ...r,
-            page_display: pagesString, // Shows all pages if systemic/multi-page
-            rule_id: fixItem.display_pattern || r.rule_id || pattern,
+            page_display: pagesString,
+            rule_id: r.rule_id || r.ruleId || fixItem.rule_id || pattern,
             component: fixItem.component_display || r.component || "-",
-            pattern: fixItem.pattern || r.pattern,
+            pattern: fixItem.pattern || r.pattern || r.selector,
+            display_pattern: fixItem.display_pattern || r.display_pattern || r.selector,
             source: r.source || "🧪",
             fingerprint: r.fingerprint || "-",
             message: r.message || r.finding_text || ""
@@ -988,9 +1014,10 @@ function showNextBestFixDrilldown(patternEncoded) {
         // Fallback card if no raw row match is found
         displayRows = [{
             page_display: pagesString,
-            rule_id: fixItem.display_pattern || pattern,
+            rule_id: fixItem.rule_id || fixItem.rule || pattern,
             component: fixItem.component_display || fixItem.component || "-",
-            pattern: fixItem.pattern,
+            pattern: fixItem.pattern || fixItem.display_pattern,
+            display_pattern: fixItem.display_pattern,
             source: fixItem.source || "🧪",
             fingerprint: "-",
             message: fixItem.root_cause || "Cross-page remediation candidate"
