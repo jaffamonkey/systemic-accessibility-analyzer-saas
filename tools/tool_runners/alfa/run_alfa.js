@@ -69,13 +69,18 @@ async function runAlfaForUrl(context, url, reportsDir) {
 
     const documentHandle = await page.evaluateHandle(() => window.document);
     const alfaPage = await Playwright.toPage(documentHandle);
-    const alfaResult = await Audit.run(alfaPage);
+    
+    // Audit.run returns an Iterable/Sequence of Outcome objects
+    const rawResult = await Audit.run(alfaPage);
+
+    // Convert Sequence to a standard Array and invoke native .toJSON() on each outcome
+    const outcomes = Array.from(rawResult).map((outcome) => outcome.toJSON());
 
     writeJson(outPath, {
       tool: "alfa",
       url,
       scanned_at: new Date().toISOString(),
-      result: toPlain(alfaResult)
+      result: outcomes
     });
   } catch (err) {
     writeJson(outPath, {

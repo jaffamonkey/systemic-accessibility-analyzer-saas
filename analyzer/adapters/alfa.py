@@ -101,12 +101,16 @@ ALFA_RULE_MAP = {
 
 
 def detect_alfa(data):
-    return (
-        isinstance(data, dict)
-        and data.get("tool") == "alfa"
-        and isinstance(data.get("result"), dict)
-        and isinstance(data["result"].get("outcomes"), list)
-    )
+    if not (isinstance(data, dict) and data.get("tool") == "alfa"):
+        return False
+
+    result = data.get("result")
+    if isinstance(result, list):
+        return True
+    if isinstance(result, dict) and isinstance(result.get("outcomes"), list):
+        return True
+
+    return False
 
 
 def _rule_id_from_uri(uri):
@@ -201,14 +205,24 @@ def _normalise_alfa_target(target):
 def adapt_alfa(file, data):
     out = []
     page_url = data.get("url")
-    result = data.get("result") or {}
-    outcomes = result.get("outcomes") or []
-    alfa_version = result.get("alfaVersion")
+    result = data.get("result")
+
+    if isinstance(result, list):
+        outcomes = result
+        alfa_version = None
+    elif isinstance(result, dict):
+        outcomes = result.get("outcomes") or []
+        alfa_version = result.get("alfaVersion")
+    else:
+        outcomes = []
+        alfa_version = None
 
     for item in outcomes:
-        outcome = str(item.get("outcome") or "").lower()
+        # Check both 'type' (Alfa default in .toJSON()) and 'outcome'
+        raw_outcome = item.get("type") or item.get("outcome") or ""
+        outcome = str(raw_outcome).lower().replace("-", "")
 
-        # Ignore passed, inapplicable, and canttell (warnings)
+        # Ignore passed, inapplicable, and canttell/cant-tell
         if outcome in {"passed", "inapplicable", "canttell"}:
             continue
 
