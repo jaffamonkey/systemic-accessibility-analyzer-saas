@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 import { chromium } from "playwright";
-import { Audit } from "@siteimprove/alfa-test-utils";
+import { Audit } from "@siteimprove/alfa-act";
+import Rules from "@siteimprove/alfa-rules";
 import { Playwright } from "@siteimprove/alfa-playwright";
 import { createRequire } from "module";
 
@@ -21,45 +22,6 @@ function buildContextOptions(storageStatePath) {
   return options;
 }
 
-function toPlain(value, depth = 0) {
-  if (depth > 8) return String(value);
-
-  if (value == null) return value;
-
-  if (Array.isArray(value)) {
-    return value.map((item) => toPlain(item, depth + 1));
-  }
-
-  if (typeof value !== "object") {
-    return value;
-  }
-
-  if (typeof value.toJSON === "function") {
-    try {
-      return toPlain(value.toJSON(), depth + 1);
-    } catch {}
-  }
-
-  if (typeof value.toString === "function" && value.constructor?.name !== "Object") {
-    try {
-      const text = value.toString();
-      if (text && text !== "[object Object]") {
-        return text;
-      }
-    } catch {}
-  }
-
-  const out = {};
-  for (const key of Object.keys(value)) {
-    try {
-      out[key] = toPlain(value[key], depth + 1);
-    } catch {
-      out[key] = "[unserializable]";
-    }
-  }
-  return out;
-}
-
 async function runAlfaForUrl(context, url, reportsDir) {
   const page = await context.newPage();
   const outPath = path.join(reportsDir, `${safeSlug(url)}.json`);
@@ -69,18 +31,19 @@ async function runAlfaForUrl(context, url, reportsDir) {
 
     const documentHandle = await page.evaluateHandle(() => window.document);
     const alfaPage = await Playwright.toPage(documentHandle);
-    
-    // Audit.run returns an Iterable/Sequence of Outcome objects
-    const rawResult = await Audit.run(alfaPage);
 
-    // Convert Sequence to a standard Array and invoke native .toJSON() on each outcome
-    const outcomes = Array.from(rawResult).map((outcome) => outcome.toJSON());
+    // Bind rule set to page model & evaluate rules
+    const audit = Audit.of(alfaPage, Rules);
+    const outcomes = await audit.evaluate();
+
+    // Convert iterable outcomes to clean, serializable JSON
+    const jsonOutcomes = Array.from(outcomes).map((outcome) => outcome.toJSON());
 
     writeJson(outPath, {
       tool: "alfa",
       url,
       scanned_at: new Date().toISOString(),
-      result: outcomes
+      result: jsonOutcomes
     });
   } catch (err) {
     writeJson(outPath, {
