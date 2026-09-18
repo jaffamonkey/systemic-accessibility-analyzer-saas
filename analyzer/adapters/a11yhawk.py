@@ -48,7 +48,7 @@ def _extract_wcag_criteria(tags_or_criteria):
 
 
 def _extract_string(val):
-    """Safely extracts a CSS selector string from str, list, or dict."""
+    """Safely extracts a string from str, list, or dict."""
     if not val:
         return ""
     if isinstance(val, str):
@@ -81,25 +81,88 @@ def _extract_html(val):
     return ""
 
 
-def detect_a11yhawk(data):
-    return isinstance(data, dict) and data.get("tool") == "a11yhawk"
+def _extract_issues_list(data):
+    """Cascades through all possible JSON locations for the issues array."""
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict):
+        # 1. Nested under 'result' or 'results'
+        res = data.get("result") or data.get("results")
+        if isinstance(res, dict):
+            for key in ["issues", "violations", "items", "results"]:
+                if isinstance(res.get(key), list):
+                    return res[key]
+        elif isinstance(res, list):
+            return res
+
+        # 2. Top-level keys
+        for key in ["issues", "violations", "items", "results"]:
+            if isinstance(data.get(key), list):
+                return data[key]
+
+    return []
+
+
+def detect_a11yhawk(data, *args, **kwargs):
+    """Universal detector matching tool names, structural signatures, or root arrays."""
+    # Check filename string if passed as extra argument
+    for arg in args:
+        if isinstance(arg, str) and "a11yhawk" in arg.lower():
+            return True
+
+    if isinstance(data, dict):
+        tool_str = str(
+            data.get("tool")
+            or data.get("tool_name")
+            or data.get("runner")
+            or data.get("scanner")
+            or data.get("source")
+            or ""
+        ).lower()
+        if "a11yhawk" in tool_str or "a11y-hawk" in tool_str:
+            return True
+
+        # Unique a11yhawk fingerprints
+        if "patternDetected" in data or "wcagCriteria" in data:
+            return True
+
+        issues = _extract_issues_list(data)
+        if issues and isinstance(issues[0], dict):
+            first = issues[0]
+            if "patternDetected" in first or "wcagCriteria" in first or "a11yhawk" in str(first).lower():
+                return True
+
+    if isinstance(data, list) and len(data) > 0:
+        first = data[0]
+        if isinstance(first, dict) and ("patternDetected" in first or "wcagCriteria" in first):
+            return True
+
+    return False
 
 
 def adapt_a11yhawk(file, data):
     out = []
-    page_url = data.get("url", "unknown_url")
-    result = data.get("result") or {}
 
-    issues = result.get("issues", [])
+    page_url = "unknown_url"
+    if isinstance(data, dict):
+        page_url = data.get("url") or data.get("page_url") or data.get("target") or "unknown_url"
+
+    issues = _extract_issues_list(data)
 
     for issue in issues:
         if not isinstance(issue, dict):
             continue
 
         pattern_detected = issue.get("patternDetected") or ""
-        rule_id = pattern_detected or issue.get("id") or "a11yhawk-issue"
-        rule_name = issue.get("title") or issue.get("name") or rule_id
-        message = issue.get("impact") or issue.get("userImpact") or issue.get("description") or rule_name
+        rule_id = pattern_detected or issue.get("id") or issue.get("ruleId") or "a11yhawk-issue"
+        rule_name = issue.get("title") or issue.get("name") or issue.get("rule_name") or rule_id
+        message = (
+            issue.get("impact")
+            or issue.get("userImpact")
+            or issue.get("description")
+            or issue.get("message")
+            or rule_name
+        )
 
         wcag_raw = issue.get("wcagCriteria") or issue.get("tags") or []
         wcag_criteria = _extract_wcag_criteria(wcag_raw)
@@ -108,10 +171,10 @@ def adapt_a11yhawk(file, data):
             wcag_level = None
 
         severity = _normalize_severity(issue.get("severity") or issue.get("impact"))
-        help_url = issue.get("recommendation") or issue.get("helpUrl") or ""
+        help_url = issue.get("recommendation") or issue.get("helpUrl") or issue.get("help") or ""
 
-        # Safely acquire node list or default to parent issue
-        raw_nodes = issue.get("nodes") or issue.get("elements") or issue.get("items")
+        # Safely unroll nodes, elements, or fallback to single issue
+        raw_nodes = issue.get("nodes") or issue.get("elements") or issue.get("items") or issue.get("targets")
         if not raw_nodes or not isinstance(raw_nodes, list):
             raw_nodes = [issue]
 
@@ -121,6 +184,7 @@ def adapt_a11yhawk(file, data):
                     _extract_string(node.get("selector"))
                     or _extract_string(node.get("target"))
                     or _extract_string(node.get("location"))
+                    or _extract_string(node.get("path"))
                     or _extract_string(issue.get("selector"))
                     or _extract_string(issue.get("target"))
                     or _extract_string(issue.get("location"))
