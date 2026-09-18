@@ -143,5 +143,4 @@ def adapt_a11yhawk(file, data):
 
     return out
 
-
 register_adapter(detect_a11yhawk, adapt_a11yhawk)
