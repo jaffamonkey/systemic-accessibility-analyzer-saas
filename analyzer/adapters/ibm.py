@@ -52,11 +52,22 @@ def _normalize_severity(level):
     return SEVERITY_MAP.get(str(level).strip().lower(), "moderate")
 
 
+def _normalize_identifier(val):
+    if not val or not isinstance(val, str):
+        return ""
+    s = val.strip()
+    # Normalize code identifiers to kebab-case while leaving prose messages untouched
+    if " " not in s:
+        return s.replace("_", "-").lower()
+    return s
+
+
 def _wcag_for_rule(rule_id):
     if not rule_id:
         return [], None
-    # Check direct map, or try to infer common prefixes/suffixes if needed
-    return IBM_RULE_WCAG_MAP.get(rule_id, ([], None))
+    # Normalize hyphens back to underscores for lookup in IBM_RULE_WCAG_MAP
+    key = str(rule_id).strip().replace("-", "_")
+    return IBM_RULE_WCAG_MAP.get(key, ([], None))
 
 
 def _extract_path_fields(result):
@@ -80,17 +91,21 @@ def _extract_path_fields(result):
 
 
 def _friendly_rule_name(result, rule_id):
-    return (
+    raw = (
         result.get("reasonId")
         or result.get("message")
         or result.get("help")
         or rule_id
     )
+    if isinstance(raw, str) and " " not in raw:
+        return raw.replace("_", "-").lower()
+    return raw
 
 
 def _push(out, file, page_url, result, result_type):
-    rule_id = result.get("ruleId")
-    wcag_criteria, wcag_level = _wcag_for_rule(rule_id)
+    raw_rule_id = result.get("ruleId") or ""
+    norm_rule_id = _normalize_identifier(raw_rule_id)
+    wcag_criteria, wcag_level = _wcag_for_rule(raw_rule_id)
 
     # Format criteria cleanly as a string and block date leaks
     wcag_str = ", ".join(wcag_criteria) if isinstance(wcag_criteria, list) else ""
@@ -103,14 +118,20 @@ def _push(out, file, page_url, result, result_type):
     is_review = result_type != "violation"
     is_audit_note = result_type == "recommendation"
 
+    raw_reason = result.get("reasonId") or ""
+    norm_reason = _normalize_identifier(raw_reason)
+    rule_name = _friendly_rule_name(result, norm_rule_id or raw_rule_id)
+
     out.append({
         "file": file,
         "page_url": page_url,
         "url": page_url,
-        "ruleId": rule_id,
-        "rule_name": _friendly_rule_name(result, rule_id),
-        "message": result.get("message") or rule_id,
-        "dom": dom or html or selector or (result.get("message") or rule_id),
+        "ruleId": norm_rule_id or raw_rule_id,
+        "pattern": norm_rule_id or raw_rule_id,
+        "display_pattern": norm_rule_id or raw_rule_id,
+        "rule_name": rule_name,
+        "message": result.get("message") or raw_rule_id,
+        "dom": dom or html or selector or (result.get("message") or raw_rule_id),
         "selector": selector,
         "html": html,
         "severity": _normalize_severity(result.get("level")),
@@ -122,7 +143,7 @@ def _push(out, file, page_url, result, result_type):
         "wcag_criteria": wcag_criteria,
         "wcag_level": wcag_level,
         "helpUrl": result.get("help"),
-        "reasonId": result.get("reasonId"),
+        "reasonId": norm_reason or raw_reason,
         "ibm_value": result.get("value"),
         "ibm_level": result.get("level"),
         "ignored": result.get("ignored"),

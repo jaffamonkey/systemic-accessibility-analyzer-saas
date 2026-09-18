@@ -17,22 +17,34 @@ def _normalize_severity(value, default="serious"):
     return SEVERITY_MAP.get(str(value).strip().lower(), default)
 
 
-def _extract_wcag_criteria(val):
-    if not val:
+def _extract_wcag_criteria(tags_or_criteria):
+    if not tags_or_criteria:
         return []
-    if isinstance(val, str):
-        val = [val]
+
+    if isinstance(tags_or_criteria, str):
+        tags_or_criteria = [tags_or_criteria]
+
     out = []
-    for item in val:
-        if isinstance(item, str) and item.strip():
-            t = item.strip().lower()
-            if t.startswith("wcag"):
-                suffix = t.replace("wcag", "").strip()
-                if "." in suffix:
-                    out.append(suffix)
-            elif "." in t and t.replace(".", "").isdigit():
-                out.append(t)
-    return list(dict.fromkeys(out))
+    for tag in tags_or_criteria:
+        if not isinstance(tag, str):
+            continue
+        t = tag.strip().lower()
+        if t == "unknown":
+            continue
+        if t.startswith("wcag"):
+            suffix = t.replace("wcag", "").strip()
+            if "." in suffix:
+                out.append(suffix)
+        elif "." in t and t.replace(".", "").isdigit():
+            out.append(t)
+
+    seen = set()
+    deduped = []
+    for item in out:
+        if item not in seen:
+            seen.add(item)
+            deduped.append(item)
+    return deduped
 
 
 def detect_a11yhawk(data):
@@ -43,19 +55,34 @@ def adapt_a11yhawk(file, data):
     out = []
     page_url = data.get("url", "unknown_url")
     result = data.get("result") or {}
+
     issues = result.get("issues", [])
 
     for issue in issues:
         pattern_detected = issue.get("patternDetected") or ""
         rule_id = pattern_detected or issue.get("id") or "a11yhawk-issue"
-        rule_name = issue.get("title") or rule_id
 
         location = issue.get("location") or ""
-        if location == "[unknown element]":
-            location = ""
+        code_context = issue.get("codeContext") or ""
 
-        # Target fix: 'pattern' gets rule key (e.g. 'color-contrast') instead of selector/location
-        pattern = pattern_detected or rule_id
+        raw_selector = (
+            issue.get("selector")
+            or issue.get("target")
+            or (location if location and location != "[unknown element]" else "")
+            or pattern_detected
+            or rule_id
+        )
+
+        html = code_context or issue.get("html") or issue.get("snippet") or ""
+
+        wcag_raw = issue.get("wcagCriteria") or issue.get("tags") or []
+        wcag_criteria = _extract_wcag_criteria(wcag_raw)
+        wcag_level = issue.get("wcagLevel")
+        if wcag_level == "unknown":
+            wcag_level = None
+
+        rule_name = issue.get("title") or rule_id
+        message = issue.get("impact") or issue.get("userImpact") or rule_name
 
         out.append(
             {
@@ -64,18 +91,20 @@ def adapt_a11yhawk(file, data):
                 "url": page_url,
                 "ruleId": rule_id,
                 "rule_name": rule_name,
-                "message": issue.get("impact") or rule_name,
-                "dom": issue.get("codeContext") or "",
-                "selector": location or "document",
-                "pattern": pattern,
+                "message": message,
+                "dom": html,
+                "selector": raw_selector,
+                "pattern": pattern_detected or raw_selector,
                 "display_pattern": rule_name,
-                "html": issue.get("codeContext") or "",
-                "severity": _normalize_severity(issue.get("severity")),
+                "html": html,
+                "severity": _normalize_severity(
+                    issue.get("severity") or issue.get("impact")
+                ),
                 "source": "a11yhawk",
                 "result_type": "violation",
                 "needs_review": False,
-                "wcag_criteria": _extract_wcag_criteria(issue.get("wcagCriteria")),
-                "wcag_level": issue.get("wcagLevel"),
+                "wcag_criteria": wcag_criteria,
+                "wcag_level": wcag_level,
                 "helpUrl": issue.get("recommendation") or "",
             }
         )
