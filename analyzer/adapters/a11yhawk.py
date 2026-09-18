@@ -20,6 +20,7 @@ def _normalize_severity(value, default="serious"):
 def _extract_wcag_criteria(tags_or_criteria):
     if not tags_or_criteria:
         return []
+
     if isinstance(tags_or_criteria, str):
         tags_or_criteria = [tags_or_criteria]
 
@@ -46,20 +47,37 @@ def _extract_wcag_criteria(tags_or_criteria):
     return deduped
 
 
-def _extract_string_selector(target_val):
+def _extract_string(val):
     """Safely extracts a CSS selector string from str, list, or dict."""
-    if not target_val:
+    if not val:
         return ""
-    if isinstance(target_val, str):
-        return target_val.strip()
-    if isinstance(target_val, list) and len(target_val) > 0:
-        first = target_val[0]
-        if isinstance(first, str):
-            return first.strip()
-        if isinstance(first, dict):
-            return first.get("selector") or first.get("target") or ""
-    if isinstance(target_val, dict):
-        return target_val.get("selector") or target_val.get("target") or target_val.get("path") or ""
+    if isinstance(val, str):
+        return val.strip()
+    if isinstance(val, list) and len(val) > 0:
+        return _extract_string(val[0])
+    if isinstance(val, dict):
+        for key in ["selector", "target", "path", "pointer", "location"]:
+            if val.get(key):
+                res = _extract_string(val.get(key))
+                if res:
+                    return res
+    return ""
+
+
+def _extract_html(val):
+    """Safely extracts HTML code snippet string from str, dict, or list."""
+    if not val:
+        return ""
+    if isinstance(val, str):
+        return val.strip()
+    if isinstance(val, dict):
+        for key in ["codeContext", "html", "snippet", "outerHTML", "context"]:
+            if val.get(key):
+                res = _extract_html(val.get(key))
+                if res:
+                    return res
+    if isinstance(val, list) and len(val) > 0:
+        return _extract_html(val[0])
     return ""
 
 
@@ -75,9 +93,12 @@ def adapt_a11yhawk(file, data):
     issues = result.get("issues", [])
 
     for issue in issues:
+        if not isinstance(issue, dict):
+            continue
+
         pattern_detected = issue.get("patternDetected") or ""
         rule_id = pattern_detected or issue.get("id") or "a11yhawk-issue"
-        rule_name = issue.get("title") or rule_id
+        rule_name = issue.get("title") or issue.get("name") or rule_id
         message = issue.get("impact") or issue.get("userImpact") or issue.get("description") or rule_name
 
         wcag_raw = issue.get("wcagCriteria") or issue.get("tags") or []
@@ -89,34 +110,35 @@ def adapt_a11yhawk(file, data):
         severity = _normalize_severity(issue.get("severity") or issue.get("impact"))
         help_url = issue.get("recommendation") or issue.get("helpUrl") or ""
 
-        # Check for nested node array (common when a11yhawk wraps multi-instance engine outputs)
-        nodes = issue.get("nodes") or issue.get("elements") or issue.get("items") or [issue]
+        # Safely acquire node list or default to parent issue
+        raw_nodes = issue.get("nodes") or issue.get("elements") or issue.get("items")
+        if not raw_nodes or not isinstance(raw_nodes, list):
+            raw_nodes = [issue]
 
-        for node in nodes:
-            # Extract selector from node or parent issue
-            raw_selector = (
-                _extract_string_selector(node.get("selector"))
-                or _extract_string_selector(node.get("target"))
-                or _extract_string_selector(node.get("location"))
-                or _extract_string_selector(issue.get("selector"))
-                or _extract_string_selector(issue.get("target"))
-                or _extract_string_selector(issue.get("location"))
-            )
+        for node in raw_nodes:
+            if isinstance(node, dict):
+                raw_selector = (
+                    _extract_string(node.get("selector"))
+                    or _extract_string(node.get("target"))
+                    or _extract_string(node.get("location"))
+                    or _extract_string(issue.get("selector"))
+                    or _extract_string(issue.get("target"))
+                    or _extract_string(issue.get("location"))
+                )
+                html = _extract_html(node) or _extract_html(issue)
+            elif isinstance(node, str):
+                raw_selector = (
+                    _extract_string(node)
+                    or _extract_string(issue.get("location"))
+                    or _extract_string(issue.get("target"))
+                )
+                html = _extract_html(issue)
+            else:
+                raw_selector = ""
+                html = ""
 
-            # Clean up unknown/empty selectors
-            if not raw_selector or raw_selector in ["[unknown element]", "unknown"]:
-                # Fallback to document for page-level issues instead of rule_id
+            if not raw_selector or raw_selector.lower() in ["[unknown element]", "unknown"]:
                 raw_selector = "document"
-
-            html = (
-                node.get("codeContext")
-                or node.get("html")
-                or node.get("snippet")
-                or issue.get("codeContext")
-                or issue.get("html")
-                or issue.get("snippet")
-                or ""
-            )
 
             out.append(
                 {
@@ -142,5 +164,6 @@ def adapt_a11yhawk(file, data):
             )
 
     return out
+
 
 register_adapter(detect_a11yhawk, adapt_a11yhawk)
