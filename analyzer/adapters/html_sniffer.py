@@ -17,7 +17,6 @@ SEVERITY_MAP = {
     "notice": "minor",
 }
 
-
 def _clean(value):
     return str(value or "").strip()
 
@@ -35,13 +34,16 @@ def _normalize_severity(value, default="moderate"):
     return SEVERITY_MAP.get(str(value).strip().lower(), default)
 
 
-def _wcag_level_from_rule(rule: str | None):
+def _wcag_level_from_rule(rule: str | None, wcag_criterion: str | None = None):
+    if wcag_criterion and wcag_criterion in WCAG_LEVEL_MAP:
+        return WCAG_LEVEL_MAP[wcag_criterion]
+        
     s = str(rule or "").upper()
-    if "WCAG2AAA" in s or "WCAG21AAA" in s or "WCAG22AAA" in s:
+    if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
         return "AAA"
-    if "WCAG2AA" in s or "WCAG21AA" in s or "WCAG22AA" in s:
+    if "WCAG2AA" in s or "WCAG22AA" in s or "WCAG21AA" in s:
         return "AA"
-    if "WCAG2A" in s or "WCAG21A" in s or "WCAG22A" in s:
+    if "WCAG2A" in s or "WCAG22A" in s or "WCAG21A" in s:
         return "A"
     return None
 
@@ -159,9 +161,12 @@ def adapt_htmlcs(file, data):
             [parts[0], parts[1], target, context, message, cleaned_html]
         )
 
+        # wcag_match = WCAG_RE.search(rule)
+        # wcag = wcag_match.group(0) if wcag_match else None
+        # wcag_level = _wcag_level_from_rule(rule)
         wcag_match = WCAG_RE.search(rule)
         wcag = wcag_match.group(0) if wcag_match else None
-        wcag_level = _wcag_level_from_rule(rule)
+        wcag_level = _wcag_level_from_rule(rule, wcag)
 
         page_url = (
             entry.get("url")

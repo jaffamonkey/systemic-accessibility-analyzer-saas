@@ -55,6 +55,19 @@ def extract_wcag_from_htmlcs(code):
         return f"{match.group(1)}.{match.group(2)}.{match.group(3)}"
     return None
 
+def _htmlcs_level_from_code(code, wcag=None):
+    if wcag and wcag in WCAG_LEVEL_MAP:
+        return WCAG_LEVEL_MAP[wcag]
+        
+    s = str(code or "").upper()
+    if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
+        return "AAA"
+    if "WCAG2AA" in s or "WCAG22AA" in s or "WCAG21AA" in s:
+        return "AA"
+    if "WCAG2A" in s or "WCAG22A" in s or "WCAG21A" in s:
+        return "A"
+    return None
+
 
 def detect_issue_runner(issue, file=None, data=None):
     issue_runner = str(issue.get("runner") or "").lower().strip()
@@ -190,7 +203,7 @@ def adapt_pa11y(file, data):
         else:
             wcag = extract_wcag_from_htmlcs(code)
             wcag_criteria = [wcag] if wcag else []
-            wcag_level = _htmlcs_level_from_code(code)
+            wcag_level = _htmlcs_level_from_code(code, wcag)
             severity = issue.get("type")
 
         _push(
