@@ -1,4 +1,5 @@
 from analyzer.adapters.registry import register_adapter
+from analyzer.services.wcag_refs import resolve_wcag_level, WCAG_SUCCESS_CRITERIA
 import html
 import re
 
@@ -10,21 +11,6 @@ NOISY_ATTR_RE = re.compile(
     r'\s(?:tabindex|aria-describedby|data-google-[\w-]+|data-google[\w-]*)="[^"]*"',
     re.I,
 )
-
-WCAG_LEVEL_MAP = {
-    "1.1.1": "A", "1.2.1": "A", "1.2.2": "A", "1.2.3": "A", "1.2.4": "AA", "1.2.5": "AA", "1.2.6": "AAA", "1.2.7": "AAA", "1.2.8": "AAA", "1.2.9": "AAA",
-    "1.3.1": "A", "1.3.2": "A", "1.3.3": "A", "1.3.4": "AA", "1.3.5": "AA", "1.3.6": "AAA",
-    "1.4.1": "A", "1.4.2": "A", "1.4.3": "AA", "1.4.4": "AA", "1.4.5": "AA", "1.4.6": "AAA", "1.4.7": "AAA", "1.4.8": "AAA", "1.4.9": "AAA",
-    "2.1.1": "A", "2.1.2": "A", "2.1.3": "AAA", "2.1.4": "A",
-    "2.2.1": "A", "2.2.2": "A", "2.2.3": "AAA", "2.2.4": "AAA", "2.2.5": "AAA", "2.2.6": "AAA",
-    "2.3.1": "A", "2.3.2": "AAA", "2.3.3": "AAA",
-    "2.4.1": "A", "2.4.2": "A", "2.4.3": "A", "2.4.4": "A", "2.4.5": "AA", "2.4.6": "AA", "2.4.7": "AA", "2.4.8": "AAA", "2.4.9": "AAA", "2.4.10": "AAA",
-    "2.5.1": "A", "2.5.2": "A", "2.5.3": "A", "2.5.4": "A", "2.5.5": "AAA", "2.5.6": "AAA", "2.5.7": "AA", "2.5.8": "AA",
-    "3.1.1": "A", "3.1.2": "AA", "3.1.3": "AAA", "3.1.4": "AAA", "3.1.5": "AAA", "3.1.6": "AAA",
-    "3.2.1": "A", "3.2.2": "A", "3.2.3": "AA", "3.2.4": "AA", "3.2.5": "AAA",
-    "3.3.1": "A", "3.3.2": "A", "3.3.3": "AA", "3.3.4": "AA", "3.3.5": "AAA", "3.3.6": "AAA",
-    "4.1.1": "A", "4.1.2": "A", "4.1.3": "AA"
-}
 
 SEVERITY_MAP = {
     "error": "serious",
@@ -51,9 +37,13 @@ def _normalize_severity(value, default="moderate"):
 
 
 def _wcag_level_from_rule(rule: str | None, wcag_criterion: str | None = None):
-    if wcag_criterion and wcag_criterion in WCAG_LEVEL_MAP:
-        return WCAG_LEVEL_MAP[wcag_criterion]
+    # 1. Try resolving directly using the official taxonomy module lookup
+    if wcag_criterion:
+        level = resolve_wcag_level(wcag_criterion)
+        if level:
+            return level
 
+    # 2. Fallback check embedded rule strings
     s = str(rule or "").upper()
     if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
         return "AAA"
@@ -142,7 +132,7 @@ def _extract_target_fields(parts):
 def adapt_htmlcs(file, data):
     out = []
 
-    # SHIM: Unwrap your sanitized Pa11y format to feed the original parser
+    # SHIM: Unwrap sanitized wrapper format to feed the original parser
     if isinstance(data, dict) and "issues" in data:
         page_url = data.get("pageUrl") or data.get("documentTitle")
         entries = []
@@ -227,7 +217,7 @@ def adapt_htmlcs(file, data):
 
 
 def detect_htmlcs(data):
-    # 1. Matches your new sanitized wrapper format STRICTLY for html-sniffer
+    # 1. Matches sanitized wrapper format strictly for html-sniffer
     if isinstance(data, dict) and "issues" in data:
         issues = data.get("issues", [])
         if issues and isinstance(issues[0], dict):

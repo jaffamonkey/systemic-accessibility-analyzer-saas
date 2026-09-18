@@ -1,31 +1,16 @@
 import re
 from analyzer.adapters.registry import register_adapter
+from analyzer.services.wcag_refs import resolve_wcag_level, resolve_rule_wcag
 
 
 def detect_pa11y(data):
     return isinstance(data, dict) and "issues" in data
 
 
-WCAG_LEVEL_MAP = {
-    "1.1.1": "A", "1.2.1": "A", "1.2.2": "A", "1.2.3": "A", "1.2.4": "AA", "1.2.5": "AA", "1.2.6": "AAA", "1.2.7": "AAA", "1.2.8": "AAA", "1.2.9": "AAA",
-    "1.3.1": "A", "1.3.2": "A", "1.3.3": "A", "1.3.4": "AA", "1.3.5": "AA", "1.3.6": "AAA",
-    "1.4.1": "A", "1.4.2": "A", "1.4.3": "AA", "1.4.4": "AA", "1.4.5": "AA", "1.4.6": "AAA", "1.4.7": "AAA", "1.4.8": "AAA", "1.4.9": "AAA",
-    "2.1.1": "A", "2.1.2": "A", "2.1.3": "AAA", "2.1.4": "A",
-    "2.2.1": "A", "2.2.2": "A", "2.2.3": "AAA", "2.2.4": "AAA", "2.2.5": "AAA", "2.2.6": "AAA",
-    "2.3.1": "A", "2.3.2": "AAA", "2.3.3": "AAA",
-    "2.4.1": "A", "2.4.2": "A", "2.4.3": "A", "2.4.4": "A", "2.4.5": "AA", "2.4.6": "AA", "2.4.7": "AA", "2.4.8": "AAA", "2.4.9": "AAA", "2.4.10": "AAA",
-    "2.5.1": "A", "2.5.2": "A", "2.5.3": "A", "2.5.4": "A", "2.5.5": "AAA", "2.5.6": "AAA", "2.5.7": "AA", "2.5.8": "AA",
-    "3.1.1": "A", "3.1.2": "AA", "3.1.3": "AAA", "3.1.4": "AAA", "3.1.5": "AAA", "3.1.6": "AAA",
-    "3.2.1": "A", "3.2.2": "A", "3.2.3": "AA", "3.2.4": "AA", "3.2.5": "AAA",
-    "3.3.1": "A", "3.3.2": "A", "3.3.3": "AA", "3.3.4": "AA", "3.3.5": "AAA", "3.3.6": "AAA",
-    "4.1.1": "A", "4.1.2": "A", "4.1.3": "AA"
-}
-
-
 AXE_RULE_WCAG_MAP = {
     "area-alt": (["1.1.1"], "A"),
     
-    # Newly mapped rules to resolve blank WCAG reporting gaps
+    # Mapped rules to resolve blank WCAG reporting gaps
     "aria-allowed-attr": (["4.1.2"], "A"),
     "aria-prohibited-attr": (["4.1.2"], "A"),
     
@@ -73,8 +58,10 @@ def extract_wcag_from_htmlcs(code):
 
 
 def _htmlcs_level_from_code(code, wcag=None):
-    if wcag and wcag in WCAG_LEVEL_MAP:
-        return WCAG_LEVEL_MAP[wcag]
+    if wcag:
+        level = resolve_wcag_level(wcag)
+        if level:
+            return level
         
     s = str(code or "").upper()
     if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
@@ -205,6 +192,12 @@ def adapt_pa11y(file, data):
 
         if runner == "axe":
             wcag_criteria, wcag_level = AXE_RULE_WCAG_MAP.get(str(code or ""), ([], None))
+            # Smart fallback to centralized registry if missing from manual map
+            if not wcag_criteria:
+                resolved_wcag = resolve_rule_wcag(str(code or ""))
+                if resolved_wcag:
+                    wcag_criteria = [resolved_wcag]
+                    wcag_level = resolve_wcag_level(resolved_wcag)
             severity = (issue.get("runnerExtras") or {}).get("impact") or issue.get("type")
         else:
             wcag = extract_wcag_from_htmlcs(code)
