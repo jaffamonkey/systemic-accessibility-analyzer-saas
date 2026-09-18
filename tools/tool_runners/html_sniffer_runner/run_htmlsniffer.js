@@ -3,39 +3,6 @@ const fs = require('fs');
 const path = require('path');
 const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
 
-
-// A simple mapping dictionary of Success Criteria to their baseline levels
-const SC_LEVELS = {
-  // Principle 1: Perceivable
-  '1_1_1': 'A', '1_2_1': 'A', '1_2_2': 'A', '1_2_3': 'A', '1_2_4': 'AA', '1_2_5': 'AA',
-  '1_2_6': 'AAA', '1_2_7': 'AAA', '1_2_8': 'AAA', '1_2_9': 'AAA', '1_3_1': 'A', '1_3_2': 'A',
-  '1_3_3': 'A', '1_4_1': 'A', '1_4_2': 'A', '1_4_3': 'AA', '1_4_4': 'AA', '1_4_5': 'AA',
-  '1_4_6': 'AAA', '1_4_7': 'AAA', '1_4_8': 'AAA', '1_4_9': 'AAA',
-
-  // Principle 2: Operable
-  '2_1_1': 'A', '2_1_2': 'A', '2_1_3': 'AAA', '2_2_1': 'A', '2_2_2': 'A', '2_2_3': 'AAA',
-  '2_2_4': 'AAA', '2_2_5': 'AAA', '2_3_1': 'A', '2_3_2': 'AAA', '2_4_1': 'A', '2_4_2': 'A',
-  '2_4_3': 'A', '2_4_4': 'A', '2_4_5': 'AA', '2_4_6': 'AA', '2_4_7': 'AA', '2_4_8': 'AAA',
-  '2_4_9': 'AAA', '2_4_10': 'AAA',
-
-  // Principle 3: Understandable
-  '3_1_1': 'A', '3_1_2': 'AA', '3_1_3': 'AAA', '3_1_4': 'AAA', '3_1_5': 'AAA', '3_1_6': 'AAA',
-  '3_2_1': 'A', '3_2_2': 'A', '3_2_3': 'AA', '3_2_4': 'AA', '3_3_1': 'A', '3_3_2': 'A',
-  '3_3_3': 'AA', '3_3_4': 'AA', '3_3_5': 'AAA', '3_3_6': 'AAA',
-
-  // Principle 4: Robust
-  '4_1_1': 'A', '4_1_2': 'A'
-};
-
-function getWcagLevel(code) {
-  // Extracts the success criterion segment (e.g., '1_4_3') from the error code string
-  const match = code.match(/Guideline\d+_\d+\.(\d+_\d+_\d+)/);
-  if (match && match[1]) {
-    return SC_LEVELS[match[1]] || 'Unknown';
-  }
-  return 'Unknown';
-}
-
 function normalizeWhitespace(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
@@ -121,18 +88,15 @@ function buildContextOptions(storageStatePath) {
             const filtered = messages.filter(msg => msg.type === 1 || msg.type === 2);
 
             const formatted = filtered.map((msg) => ({
-              time: new Date().toISOString(), // Assuming time variable handling
+              time,
               type: TYPE_MAP[msg.type] || String(msg.type || ''),
               code: msg.code || '',
-
-              // Dynamically calculate and append the exact conformance level (A, AA, or AAA)
-              wcagLevel: getWcagLevel(msg.code || ''),
-
               tag: msg.element?.tagName?.toLowerCase() || '',
               selector: getSelector(msg.element),
               message: msg.msg || msg.message || '',
               html: msg.element?.outerHTML || ''
             }));
+
             resolve(formatted);
           });
         });

@@ -11,11 +11,27 @@ NOISY_ATTR_RE = re.compile(
     re.I,
 )
 
+WCAG_LEVEL_MAP = {
+    "1.1.1": "A", "1.2.1": "A", "1.2.2": "A", "1.2.3": "A", "1.2.4": "AA", "1.2.5": "AA", "1.2.6": "AAA", "1.2.7": "AAA", "1.2.8": "AAA", "1.2.9": "AAA",
+    "1.3.1": "A", "1.3.2": "A", "1.3.3": "A", "1.3.4": "AA", "1.3.5": "AA", "1.3.6": "AAA",
+    "1.4.1": "A", "1.4.2": "A", "1.4.3": "AA", "1.4.4": "AA", "1.4.5": "AA", "1.4.6": "AAA", "1.4.7": "AAA", "1.4.8": "AAA", "1.4.9": "AAA",
+    "2.1.1": "A", "2.1.2": "A", "2.1.3": "AAA", "2.1.4": "A",
+    "2.2.1": "A", "2.2.2": "A", "2.2.3": "AAA", "2.2.4": "AAA", "2.2.5": "AAA", "2.2.6": "AAA",
+    "2.3.1": "A", "2.3.2": "AAA", "2.3.3": "AAA",
+    "2.4.1": "A", "2.4.2": "A", "2.4.3": "A", "2.4.4": "A", "2.4.5": "AA", "2.4.6": "AA", "2.4.7": "AA", "2.4.8": "AAA", "2.4.9": "AAA", "2.4.10": "AAA",
+    "2.5.1": "A", "2.5.2": "A", "2.5.3": "A", "2.5.4": "A", "2.5.5": "AAA", "2.5.6": "AAA", "2.5.7": "AA", "2.5.8": "AA",
+    "3.1.1": "A", "3.1.2": "AA", "3.1.3": "AAA", "3.1.4": "AAA", "3.1.5": "AAA", "3.1.6": "AAA",
+    "3.2.1": "A", "3.2.2": "A", "3.2.3": "AA", "3.2.4": "AA", "3.2.5": "AAA",
+    "3.3.1": "A", "3.3.2": "A", "3.3.3": "AA", "3.3.4": "AA", "3.3.5": "AAA", "3.3.6": "AAA",
+    "4.1.1": "A", "4.1.2": "A", "4.1.3": "AA"
+}
+
 SEVERITY_MAP = {
     "error": "serious",
     "warning": "moderate",
     "notice": "minor",
 }
+
 
 def _clean(value):
     return str(value or "").strip()
@@ -37,7 +53,7 @@ def _normalize_severity(value, default="moderate"):
 def _wcag_level_from_rule(rule: str | None, wcag_criterion: str | None = None):
     if wcag_criterion and wcag_criterion in WCAG_LEVEL_MAP:
         return WCAG_LEVEL_MAP[wcag_criterion]
-        
+
     s = str(rule or "").upper()
     if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
         return "AAA"
@@ -161,9 +177,6 @@ def adapt_htmlcs(file, data):
             [parts[0], parts[1], target, context, message, cleaned_html]
         )
 
-        # wcag_match = WCAG_RE.search(rule)
-        # wcag = wcag_match.group(0) if wcag_match else None
-        # wcag_level = _wcag_level_from_rule(rule)
         wcag_match = WCAG_RE.search(rule)
         wcag = wcag_match.group(0) if wcag_match else None
         wcag_level = _wcag_level_from_rule(rule, wcag)
@@ -186,7 +199,7 @@ def adapt_htmlcs(file, data):
             "rule_name": rule,
             "message": clean_message,
             
-            # 🔥 FIX: Isolate DOM to purely HTML snippets. Do NOT fallback to Rule IDs.
+            # Isolate DOM to purely HTML snippets. Do NOT fallback to Rule IDs.
             "dom": extracted_html or cleaned_html,
             "selector": selector or target,
             "pattern": selector or target,
@@ -218,7 +231,6 @@ def detect_htmlcs(data):
     if isinstance(data, dict) and "issues" in data:
         issues = data.get("issues", [])
         if issues and isinstance(issues[0], dict):
-            # Check the custom extras you added during sanitization
             extras = issues[0].get("runnerExtras", {})
             if extras.get("originalRunner") == "html-sniffer":
                 return True
