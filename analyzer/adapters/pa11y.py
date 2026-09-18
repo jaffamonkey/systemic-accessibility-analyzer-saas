@@ -6,6 +6,22 @@ def detect_pa11y(data):
     return isinstance(data, dict) and "issues" in data
 
 
+WCAG_LEVEL_MAP = {
+    "1.1.1": "A", "1.2.1": "A", "1.2.2": "A", "1.2.3": "A", "1.2.4": "AA", "1.2.5": "AA", "1.2.6": "AAA", "1.2.7": "AAA", "1.2.8": "AAA", "1.2.9": "AAA",
+    "1.3.1": "A", "1.3.2": "A", "1.3.3": "A", "1.3.4": "AA", "1.3.5": "AA", "1.3.6": "AAA",
+    "1.4.1": "A", "1.4.2": "A", "1.4.3": "AA", "1.4.4": "AA", "1.4.5": "AA", "1.4.6": "AAA", "1.4.7": "AAA", "1.4.8": "AAA", "1.4.9": "AAA",
+    "2.1.1": "A", "2.1.2": "A", "2.1.3": "AAA", "2.1.4": "A",
+    "2.2.1": "A", "2.2.2": "A", "2.2.3": "AAA", "2.2.4": "AAA", "2.2.5": "AAA", "2.2.6": "AAA",
+    "2.3.1": "A", "2.3.2": "AAA", "2.3.3": "AAA",
+    "2.4.1": "A", "2.4.2": "A", "2.4.3": "A", "2.4.4": "A", "2.4.5": "AA", "2.4.6": "AA", "2.4.7": "AA", "2.4.8": "AAA", "2.4.9": "AAA", "2.4.10": "AAA",
+    "2.5.1": "A", "2.5.2": "A", "2.5.3": "A", "2.5.4": "A", "2.5.5": "AAA", "2.5.6": "AAA", "2.5.7": "AA", "2.5.8": "AA",
+    "3.1.1": "A", "3.1.2": "AA", "3.1.3": "AAA", "3.1.4": "AAA", "3.1.5": "AAA", "3.1.6": "AAA",
+    "3.2.1": "A", "3.2.2": "A", "3.2.3": "AA", "3.2.4": "AA", "3.2.5": "AAA",
+    "3.3.1": "A", "3.3.2": "A", "3.3.3": "AA", "3.3.4": "AA", "3.3.5": "AAA", "3.3.6": "AAA",
+    "4.1.1": "A", "4.1.2": "A", "4.1.3": "AA"
+}
+
+
 AXE_RULE_WCAG_MAP = {
     "area-alt": (["1.1.1"], "A"),
     
@@ -55,6 +71,7 @@ def extract_wcag_from_htmlcs(code):
         return f"{match.group(1)}.{match.group(2)}.{match.group(3)}"
     return None
 
+
 def _htmlcs_level_from_code(code, wcag=None):
     if wcag and wcag in WCAG_LEVEL_MAP:
         return WCAG_LEVEL_MAP[wcag]
@@ -97,17 +114,6 @@ def detect_issue_runner(issue, file=None, data=None):
         return "axe"
 
     return "unknown"
-
-
-def _htmlcs_level_from_code(code):
-    s = str(code or "").upper()
-    if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
-        return "AAA"
-    if "WCAG2AA" in s or "WCAG22AA" in s or "WCAG21AA" in s:
-        return "AA"
-    if "WCAG2A" in s or "WCAG22A" in s or "WCAG21A" in s:
-        return "A"
-    return None
 
 
 def _source_from_runner(runner):
