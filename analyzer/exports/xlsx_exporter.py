@@ -301,7 +301,7 @@ def _build_powerbi_rows(rows, clusters):
                 "root_cause": cluster.get("root_cause"),
                 "instance_count": r.get("instance_count") or 1,
                 # --- CONSENSUS & TOOL METRICS ---
-                "consensus": r.get("consensus") or ("verified" if (r.get("tool_family_count") or r.get("tool_count") or 1) >= 2 else "single"),
+                "consensus": cluster.get("consensus") or r.get("consensus") or "single",
                 "confidence": r.get("confidence") or "high",
                 "tool_count": r.get("tool_count") or 1,
                 "tool_family_count": r.get("tool_family_count") or 1,
