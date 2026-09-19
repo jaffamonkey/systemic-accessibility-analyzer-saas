@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { chromium } from "playwright";
-import { Audit } from "@siteimprove/alfa-act";
+import { Audit } from "@siteimprove/alfa-test-utils";
 import Rules from "@siteimprove/alfa-rules";
 import { Playwright } from "@siteimprove/alfa-playwright";
 import { createRequire } from "module";
@@ -33,10 +33,11 @@ async function runAlfaForUrl(context, url, reportsDir) {
     const alfaPage = await Playwright.toPage(documentHandle);
 
     // Bind rule set to page model & evaluate rules
-    const audit = Audit.of(alfaPage, Rules);
+    const rulesList = Array.from(Rules.values ? Rules.values() : Rules);
+    const audit = Audit.of(alfaPage, rulesList);
     const outcomes = await audit.evaluate();
 
-    // Convert iterable outcomes to clean, serializable JSON
+    // Convert outcomes to serializable JSON objects
     const jsonOutcomes = Array.from(outcomes).map((outcome) => outcome.toJSON());
 
     writeJson(outPath, {
