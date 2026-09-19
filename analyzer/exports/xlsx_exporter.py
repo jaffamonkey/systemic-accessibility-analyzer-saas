@@ -188,6 +188,45 @@ def _resolve_wcag_name(row):
     meta = WCAG_SUCCESS_CRITERIA.get(str(wcag).strip(), {})
     return meta.get("title", "")
 
+def _resolve_consensus(r, cluster):
+    """Resolves consensus rating or derives it from tool/source counts."""
+    val = r.get("consensus") or cluster.get("consensus")
+    if val:
+        return str(val)
+
+    # Fallback derivation based on tool/family/source count
+    tool_count = r.get("tool_count") or r.get("tool_family_count") or cluster.get("tool_count") or 1
+    sources = r.get("sources") or cluster.get("sources") or []
+    if isinstance(sources, (list, set)):
+        src_count = len(sources)
+    elif isinstance(sources, str) and sources:
+        src_count = len([s for s in sources.split(",") if s.strip()])
+    else:
+        src_count = 1
+
+    effective_count = max(tool_count, src_count)
+    if effective_count >= 3:
+        return "Strong"
+    elif effective_count == 2:
+        return "Some"
+    return "Single-tool"
+
+
+def _resolve_confidence(r, cluster):
+    """Resolves confidence level or derives it from overlap and page reach."""
+    val = r.get("confidence") or cluster.get("confidence")
+    if val:
+        return str(val)
+
+    consensus = _resolve_consensus(r, cluster)
+    pages_count = r.get("affected_pages_count") or cluster.get("affected_pages_count") or 1
+
+    if consensus == "Strong" or (consensus == "Some" and pages_count > 1):
+        return "High"
+    elif consensus == "Some" or pages_count > 2:
+        return "Established"
+    return "Emerging"
+
 
 def _build_powerbi_rows(rows, clusters):
     """Flattens the data structure to prepare it for Star Schema modeling with robust safety fallbacks."""
@@ -312,8 +351,8 @@ def _build_powerbi_rows(rows, clusters):
                 "tool_count": r.get("tool_count") or 1,
                 "tool_family_count": r.get("tool_family_count") or 1,
                 "tool_families": ", ".join(str(tf) for tf in r.get("tool_families", []) if tf),
-                "consensus": r.get("consensus"),
-                "confidence": r.get("confidence"),
+                "consensus": _resolve_consensus(r, cluster),
+                "confidence": _resolve_confidence(r, cluster),
                 "message": r.get("message"),
                 "dom": r.get("dom"),
                 "dom_path": r.get("dom_path") or r.get("selector") or r.get("dom"),
@@ -785,10 +824,10 @@ def export_xlsx(rows, clusters, metrics, output_path):
 
     # --- Systemic Clusters Sheet ---
     cluster_headers = [
-        "Rule", "WCAG", "Level", "Level Sort", "Severity", "Severity Sort",
-        "Component", "Component Group", "Display Pattern", "Systemic",
-        "Design System Issue", "Pages", "Affected Pages", "Count", "Issue Rank Score",
-        "Owner Team", "Root Cause", "DOM Path", "Fingerprint", "Message", "Sources"
+    "Rule", "WCAG", "Level", "Level Sort", "Severity", "Severity Sort",
+    "Component", "Component Group", "Display Pattern", "Systemic",
+    "Design System Issue", "Consensus", "Confidence", "Pages", "Affected Pages", "Count", "Issue Rank Score",
+    "Owner Team", "Root Cause", "DOM Path", "Fingerprint", "Message", "Sources"
     ]
     
     # Aggregate directly from the unified powerbi_data
@@ -798,7 +837,9 @@ def export_xlsx(rows, clusters, metrics, output_path):
         "display_pattern": "", "systemic": False, "design_system_issue": False,
         "pages_set": set(), "count": 0, "max_rank": 0,
         "owner_team": "", "root_cause": "", "dom_path": "", "fingerprint": "", 
-        "message": "", "sources": set()
+        "message": "", "sources": set(),
+        agg["consensus"] = r.get("consensus") or agg["consensus"]
+        agg["confidence"] = r.get("confidence") or agg["confidence"]
     })
 
     for r in powerbi_data:
@@ -880,8 +921,10 @@ def export_xlsx(rows, clusters, metrics, output_path):
                 data["display_pattern"],
                 "Yes" if (data["systemic"] or len(data["pages_set"]) > 1) else "No",
                 "Yes" if data["design_system_issue"] else "No",
-                ", ".join(sorted(data["pages_set"]))[:500],  # Put the page list under "Pages" (or rename header to "Page List")
-                len(data["pages_set"]),                      # Put the numeric count under "Affected Pages"  
+                data["consensus"],
+                data["confidence"],
+                ", ".join(sorted(data["pages_set"]))[:500],
+                len(data["pages_set"]),
                 data["count"],
                 data["max_rank"],
                 data["owner_team"],
