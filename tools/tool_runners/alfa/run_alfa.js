@@ -1,8 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { chromium } from "playwright";
-import { Audit } from "@siteimprove/alfa-test-utils";
-import Rules from "@siteimprove/alfa-rules";
+import { Audit, Rules } from "@siteimprove/alfa-test-utils";
 import { Playwright } from "@siteimprove/alfa-playwright";
 import { createRequire } from "module";
 
@@ -32,19 +31,19 @@ async function runAlfaForUrl(context, url, reportsDir) {
     const documentHandle = await page.evaluateHandle(() => window.document);
     const alfaPage = await Playwright.toPage(documentHandle);
 
-    // Bind rule set to page model & evaluate rules
-    const rulesList = Array.from(Rules.values ? Rules.values() : Rules);
-    const audit = Audit.of(alfaPage, rulesList);
-    const outcomes = await audit.evaluate();
+    // Run audit using built-in WCAG AA rule filters
+    const alfaResult = await Audit.run(alfaPage, {
+      rules: { include: Rules.aaFilter }
+    });
 
-    // Convert outcomes to serializable JSON objects
-    const jsonOutcomes = Array.from(outcomes).map((outcome) => outcome.toJSON());
+    // Serialize result to clean JSON
+    const reportJson = alfaResult.toJSON ? alfaResult.toJSON() : alfaResult;
 
     writeJson(outPath, {
       tool: "alfa",
       url,
       scanned_at: new Date().toISOString(),
-      result: jsonOutcomes
+      result: reportJson
     });
   } catch (err) {
     writeJson(outPath, {

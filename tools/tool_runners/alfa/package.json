@@ -8,7 +8,6 @@
   },
   "dependencies": {
     "@siteimprove/alfa-playwright": "^0.84.0",
-    "@siteimprove/alfa-rules": "^0.84.0",
     "@siteimprove/alfa-test-utils": "^0.84.0",
     "playwright": "^1.54.0"
   }
