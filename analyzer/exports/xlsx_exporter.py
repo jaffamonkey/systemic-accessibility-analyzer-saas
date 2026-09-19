@@ -270,15 +270,24 @@ def _build_powerbi_rows(rows, clusters):
             sources_raw = r.get("sources", [])
             sources_str = ", ".join(str(s) for s in sources_raw if s) if isinstance(sources_raw, list) else str(sources_raw or "")
             # Pull tool counts and sources from the aggregated cluster if available, falling back to row
+            # --- PULL METRICS FROM CLUSTER INSTEAD OF ROW ---
             cluster_sources = cluster.get("sources") or r.get("sources") or r.get("source") or []
+            if isinstance(cluster_sources, set):
+                cluster_sources = list(cluster_sources)
             sources_list = cluster_sources if isinstance(cluster_sources, list) else [s.strip() for s in str(cluster_sources).split(",") if s.strip()]
+            
+            tool_fams = cluster.get("tool_families") or r.get("tool_families", [])
+            if isinstance(tool_fams, set):
+                tool_fams = list(tool_fams)
+            tool_families_str = ", ".join(str(tf) for tf in tool_fams if tf) if isinstance(tool_fams, list) else str(tool_fams or "")
 
-            source_count = max(
-                len(sources_list),
-                cluster.get("tool_count") or r.get("tool_count") or 1,
-                cluster.get("tool_family_count") or r.get("tool_family_count") or 1
-            )
+            sources_str = ", ".join(str(s) for s in sources_list if s) if sources_list else str(cluster.get("sources") or "")
 
+            resolved_tool_count = cluster.get("tool_count") or cluster.get("tool_engine_count") or r.get("tool_count") or len(sources_list) or 1
+            resolved_family_count = cluster.get("tool_family_count") or r.get("tool_family_count") or len(tool_fams) or 1
+            
+            source_count = max(len(sources_list), resolved_tool_count, resolved_family_count)
+            
             if source_count >= 3:
                 consensus_val = "verified"
             elif source_count == 2:
@@ -318,9 +327,9 @@ def _build_powerbi_rows(rows, clusters):
                 "instance_count": r.get("instance_count") or 1,
                 # --- CONSENSUS & TOOL METRICS ---
                 "consensus": r.get("consensus") or cluster.get("consensus") or consensus_val,
-                "confidence": r.get("confidence") or "high",
-                "tool_count": r.get("tool_count") or 1,
-                "tool_family_count": r.get("tool_family_count") or 1,
+                "confidence": r.get("confidence") or cluster.get("confidence") or "high",
+                "tool_count": resolved_tool_count,
+                "tool_family_count": resolved_family_count,
                 "tool_families": tool_families_str,
                 # -------------------------------
                 "message": r.get("message"),
