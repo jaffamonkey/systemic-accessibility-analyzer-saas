@@ -27,7 +27,7 @@ from analyzer.services.severity import normalize_severity
 from analyzer.services.wcag_refs import enrich_wcag_rule, WCAG_SUCCESS_CRITERIA
 
 # -------------------------
-# 🧹 DATA SANITIZATION
+# 🧹 DATA SANITIZATION & HELPERS
 # -------------------------
 
 ILLEGAL_EXCEL_RE = re.compile(r"[\x00-\x08\x0B-\x0C\x0E-\x1F]")
@@ -41,15 +41,26 @@ def _excel_safe(value):
         text = text[:32764] + "..."
     return text
 
+def _format_comma_separated(value):
+    if not value:
+        return ""
+    if isinstance(value, (list, tuple, set)):
+        return ", ".join(str(v).strip() for v in value if str(v).strip())
+    return str(value).strip()
+
 def _looks_like_wcag_code(value):
-    if not value: return False
+    if not value:
+        return False
     text = str(value).strip()
-    if re.fullmatch(r"\d+\.\d+\.\d+(?:\s*\[[A-Z0-9]+\])?", text): return True
-    if text.startswith("WCAG2"): return True
+    if re.fullmatch(r"\d+\.\d+\.\d+(?:\s*\[[A-Z0-9]+\])?", text):
+        return True
+    if text.startswith("WCAG2"):
+        return True
     return False
 
 def _humanize_rule_id(rule_id):
-    if not rule_id: return ""
+    if not rule_id:
+        return ""
     text = str(rule_id).strip().replace("_", " ").replace("-", " ")
     text = re.sub(r"\s+", " ", text)
     return text.title()
@@ -135,10 +146,12 @@ def _write_sheet(ws, headers, rows, severity_col=None, wcag_level_col=None):
 # -------------------------
 
 def _resolve_rule_display(row):
+    if not isinstance(row, dict):
+        return ""
     for key in ("rule_name", "rule_label", "title"):
         value = row.get(key)
         if value and not _looks_like_wcag_code(value):
-            return value
+            return str(value)
 
     rule_id = row.get("ruleId") or row.get("rule_id")
     if rule_id and not _looks_like_wcag_code(rule_id):
@@ -153,7 +166,7 @@ def _resolve_rule_display(row):
         meta = WCAG_SUCCESS_CRITERIA.get(str(wcag).strip(), {})
         title = meta.get("title")
         if title:
-            return title
+            return str(title)
         return str(wcag)
 
     if rule_id:
@@ -166,19 +179,25 @@ def _resolve_rule_display(row):
     return ""
 
 def _resolve_wcag_name(row):
+    if not isinstance(row, dict):
+        return ""
     wcag = row.get("wcag")
-    if not wcag: return ""
+    if not wcag:
+        return ""
     meta = WCAG_SUCCESS_CRITERIA.get(str(wcag).strip(), {})
     return meta.get("title", "")
 
 def _resolve_consensus(r, cluster):
+    if not isinstance(r, dict): r = {}
+    if not isinstance(cluster, dict): cluster = {}
+    
     val = r.get("consensus") or cluster.get("consensus")
     if val:
         return str(val)
 
     tool_count = r.get("tool_count") or r.get("tool_family_count") or cluster.get("tool_count") or 1
     sources = r.get("sources") or cluster.get("sources") or []
-    if isinstance(sources, (list, set)):
+    if isinstance(sources, (list, set, tuple)):
         src_count = len(sources)
     elif isinstance(sources, str) and sources:
         src_count = len([s for s in sources.split(",") if s.strip()])
@@ -193,6 +212,9 @@ def _resolve_consensus(r, cluster):
     return "Single-tool"
 
 def _resolve_confidence(r, cluster):
+    if not isinstance(r, dict): r = {}
+    if not isinstance(cluster, dict): cluster = {}
+
     val = r.get("confidence") or cluster.get("confidence")
     if val:
         return str(val)
@@ -213,17 +235,20 @@ def _build_powerbi_rows(rows, clusters):
 
     cluster_map = {}
     for c in clusters or []:
-        pat = c.get("pattern") or c.get("display_pattern") or c.get("rule_id") or c.get("rule")
-        if pat:
-            cluster_map[pat] = c
+        if isinstance(c, dict):
+            pat = c.get("pattern") or c.get("display_pattern") or c.get("rule_id") or c.get("rule")
+            if pat:
+                cluster_map[str(pat)] = c
 
     pattern_page_counts = defaultdict(set)
     for r in rows:
         if not isinstance(r, dict):
             continue
-        pat = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
+        pat = str(r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule") or "")
+        if not pat:
+            continue
         
-        files_list = r.get("files") if isinstance(r.get("files"), list) else []
+        files_list = r.get("files") if isinstance(r.get("files"), (list, tuple, set)) else []
         for f in files_list:
             if f:
                 pattern_page_counts[pat].add(str(f).strip())
@@ -237,7 +262,7 @@ def _build_powerbi_rows(rows, clusters):
             r.get("filename") or 
             r.get("page_name")
         )
-        if pat and page_val:
+        if page_val:
             for p in str(page_val).split(","):
                 if p.strip():
                     pattern_page_counts[pat].add(p.strip())
@@ -246,11 +271,12 @@ def _build_powerbi_rows(rows, clusters):
         if not isinstance(r, dict):
             continue
         try:
-            pat = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
-            cluster = cluster_map.get(pat, {})
-            true_page_count = len(pattern_page_counts.get(pat, set())) or 1
+            pat_raw = r.get("pattern") or r.get("display_pattern") or r.get("rule_id") or r.get("rule")
+            pat_str = str(pat_raw) if pat_raw is not None else ""
+            cluster = cluster_map.get(pat_str, {})
+            true_page_count = len(pattern_page_counts.get(pat_str, set())) or 1
             
-            files_list = r.get("files") if isinstance(r.get("files"), list) else []
+            files_list = r.get("files") if isinstance(r.get("files"), (list, tuple, set)) else []
             page_names_val = ", ".join(str(f) for f in files_list if f) if files_list else (r.get("page_names") or r.get("page"))
             
             raw_page = (
@@ -264,6 +290,7 @@ def _build_powerbi_rows(rows, clusters):
                 (str(page_names_val).split(",")[0].strip() if page_names_val else None) or
                 "Unknown"
             )
+            raw_page = str(raw_page)
             
             resolved_page_display = None
             for candidate in [r.get("page_display"), r.get("page_name")]:
@@ -286,62 +313,99 @@ def _build_powerbi_rows(rows, clusters):
                 resolved_page_display
             )
 
+            sev = normalize_severity(r.get("severity"))
+            sev_sort = r.get("severity_sort") if r.get("severity_sort") is not None else severity_sort_value(sev)
+            wcag_lvl_sort = r.get("wcag_level_sort") if r.get("wcag_level_sort") is not None else 99
+            scope_val = cluster.get("issue_scope") or r.get("issue_scope") or "Unknown"
+            scope_sort = cluster.get("issue_scope_sort") or r.get("issue_scope_sort") or issue_scope_sort_value(scope_val)
+
             dataset.append({
                 "finding_key": idx,
                 "page": raw_page,
-                "page_display": resolved_page_display,
-                "page_names": final_page_names,
+                "page_display": str(resolved_page_display),
+                "page_names": str(final_page_names),
                 "rule": _resolve_rule_display(r),
                 "wcag_name": _resolve_wcag_name(r),
-                "rule_id": r.get("ruleId") or r.get("rule_id"),
-                "wcag": r.get("wcag"),
-                "wcag_level": r.get("wcag_level"),
-                "wcag_level_sort": r.get("wcag_level_sort") or 99,
-                "severity": normalize_severity(r.get("severity")),
-                "severity_sort": r.get("severity_sort") or 99,
-                "severity_label": r.get("severity_label") or humanize_slug(r.get("severity")),
-                "component": r.get("component"),
-                "component_display": r.get("component_display") or humanize_slug(r.get("component")),
-                "component_group": r.get("component_group"),
-                "component_group_display": r.get("component_group_display") or humanize_slug(r.get("component_group")),
-                "display_pattern": r.get("display_pattern") or humanize_slug(r.get("pattern")),
-                "pattern": r.get("pattern"),
-                "design_system": r.get("design_system"),
+                "rule_id": str(r.get("ruleId") or r.get("rule_id") or ""),
+                "wcag": str(r.get("wcag") or ""),
+                "wcag_level": str(r.get("wcag_level") or ""),
+                "wcag_level_sort": wcag_lvl_sort,
+                "severity": sev,
+                "severity_sort": sev_sort,
+                "severity_label": str(r.get("severity_label") or humanize_slug(sev)),
+                "component": str(r.get("component") or ""),
+                "component_display": str(r.get("component_display") or humanize_slug(r.get("component"))),
+                "component_group": str(r.get("component_group") or ""),
+                "component_group_display": str(r.get("component_group_display") or humanize_slug(r.get("component_group"))),
+                "display_pattern": str(r.get("display_pattern") or humanize_slug(r.get("pattern"))),
+                "pattern": str(r.get("pattern") or ""),
+                "design_system": str(r.get("design_system") or ""),
                 "design_system_issue": bool(cluster.get("design_system_issue") or r.get("design_system_issue")),
-                "issue_scope": cluster.get("issue_scope") or r.get("issue_scope") or "Unknown",
-                "issue_scope_sort": cluster.get("issue_scope_sort") or r.get("issue_scope_sort") or issue_scope_sort_value(cluster.get("issue_scope") or r.get("issue_scope")),
+                "issue_scope": str(scope_val),
+                "issue_scope_sort": scope_sort,
                 "is_systemic": bool(cluster.get("systemic") or r.get("is_systemic")),
                 "affected_pages_count": true_page_count,
                 "issue_rank_score": cluster.get("issue_rank_score") or r.get("issue_rank_score") or 0,
-                "owner_team": cluster.get("owner_team") or r.get("owner_team"),
-                "root_cause": cluster.get("root_cause"),
+                "owner_team": str(cluster.get("owner_team") or r.get("owner_team") or ""),
+                "root_cause": str(cluster.get("root_cause") or ""),
                 "instance_count": r.get("instance_count") or 1,
                 "tool_count": r.get("tool_count") or 1,
                 "tool_family_count": r.get("tool_family_count") or 1,
-                "tool_families": ", ".join(str(tf) for tf in r.get("tool_families", []) if tf),
+                "tool_families": _format_comma_separated(r.get("tool_families")),
                 "consensus": _resolve_consensus(r, cluster),
                 "confidence": _resolve_confidence(r, cluster),
-                "message": r.get("message"),
-                "dom": r.get("dom"),
-                "dom_path": r.get("dom_path") or r.get("selector") or r.get("dom"),
-                "fingerprint": r.get("fingerprint") or cluster.get("fingerprint"),
-                "sources": ", ".join(str(s) for s in r.get("sources", []) if s),
-                "source": r.get("source"),
+                "message": str(r.get("message") or ""),
+                "dom": str(r.get("dom") or ""),
+                "dom_path": str(r.get("dom_path") or r.get("selector") or r.get("dom") or ""),
+                "fingerprint": str(r.get("fingerprint") or cluster.get("fingerprint") or ""),
+                "sources": _format_comma_separated(r.get("sources")),
+                "source": str(r.get("source") or ""),
             })
         except Exception:
+            sev = normalize_severity(r.get("severity")) if isinstance(r, dict) else "unknown"
+            rule_id = str(r.get("ruleId") or r.get("rule_id") or "") if isinstance(r, dict) else ""
+            wcag = str(r.get("wcag") or "") if isinstance(r, dict) else ""
             dataset.append({
                 "finding_key": idx,
                 "page": "Unknown",
                 "page_display": "Unknown",
                 "page_names": "Unknown",
-                "rule": _resolve_rule_display(r),
-                "wcag_name": _resolve_wcag_name(r),
-                "rule_id": r.get("ruleId") or r.get("rule_id"),
-                "wcag": r.get("wcag"),
-                "wcag_level": r.get("wcag_level"),
-                "severity": normalize_severity(r.get("severity")),
-                "instance_count": 1,
+                "rule": _resolve_rule_display(r) if isinstance(r, dict) else "",
+                "wcag_name": _resolve_wcag_name(r) if isinstance(r, dict) else "",
+                "rule_id": rule_id,
+                "wcag": wcag,
+                "wcag_level": str(r.get("wcag_level") or "") if isinstance(r, dict) else "",
+                "wcag_level_sort": 99,
+                "severity": sev,
+                "severity_sort": severity_sort_value(sev),
+                "severity_label": humanize_slug(sev),
+                "component": "unknown",
+                "component_display": "Unknown",
+                "component_group": "unknown",
+                "component_group_display": "Unknown",
+                "display_pattern": "Unknown",
+                "pattern": "unknown",
+                "design_system": "",
+                "design_system_issue": False,
+                "issue_scope": "Unknown",
+                "issue_scope_sort": 99,
+                "is_systemic": False,
                 "affected_pages_count": 1,
+                "issue_rank_score": 0,
+                "owner_team": "Unassigned",
+                "root_cause": "",
+                "instance_count": 1,
+                "tool_count": 1,
+                "tool_family_count": 1,
+                "tool_families": "",
+                "consensus": "Single-tool",
+                "confidence": "Emerging",
+                "message": str(r.get("message") or "") if isinstance(r, dict) else "",
+                "dom": str(r.get("dom") or "") if isinstance(r, dict) else "",
+                "dom_path": str(r.get("dom_path") or r.get("selector") or r.get("dom") or "") if isinstance(r, dict) else "",
+                "fingerprint": str(r.get("fingerprint") or "") if isinstance(r, dict) else "",
+                "sources": "",
+                "source": str(r.get("source") or "") if isinstance(r, dict) else "",
             })
             
     return dataset
@@ -368,7 +432,7 @@ def _build_star_schema(powerbi_rows):
             "design_system": row.get("design_system"),
             "design_system_issue": False,
             "issue_scope": row.get("issue_scope") or "Unknown",
-            "issue_scope_sort": row.get("issue_scope_sort") or issue_scope_sort_value(row.get("issue_scope")),
+            "issue_scope_sort": row.get("issue_scope_sort") if row.get("issue_scope_sort") is not None else issue_scope_sort_value(row.get("issue_scope")),
             "is_systemic": False,
             "affected_pages_count": 0,
             "issue_rank_score": 0,
@@ -378,7 +442,7 @@ def _build_star_schema(powerbi_rows):
             "owner_team": row.get("owner_team"),
             "severity": row.get("severity"),
             "severity_display": row.get("severity_label") or humanize_slug(row.get("severity")),
-            "severity_sort": row.get("severity_sort") or severity_sort_value(row.get("severity")),
+            "severity_sort": row.get("severity_sort") if row.get("severity_sort") is not None else severity_sort_value(row.get("severity")),
             "findings_count": 0,
             "page_keys": set(),
         })
@@ -387,9 +451,11 @@ def _build_star_schema(powerbi_rows):
         stats["design_system_issue"] = stats["design_system_issue"] or bool(row.get("design_system_issue"))
         stats["is_systemic"] = stats["is_systemic"] or bool(row.get("is_systemic"))
         
-        if (row.get("issue_scope_sort") or 99) < (stats.get("issue_scope_sort") or 99):
+        row_scope_sort = row.get("issue_scope_sort") if row.get("issue_scope_sort") is not None else 99
+        stat_scope_sort = stats.get("issue_scope_sort") if stats.get("issue_scope_sort") is not None else 99
+        if row_scope_sort < stat_scope_sort:
             stats["issue_scope"] = row.get("issue_scope") or stats.get("issue_scope")
-            stats["issue_scope_sort"] = row.get("issue_scope_sort") or stats.get("issue_scope_sort")
+            stats["issue_scope_sort"] = row_scope_sort
             
         stats["affected_pages_count"] = max(stats["affected_pages_count"], row.get("affected_pages_count") or 0)
         stats["issue_rank_score"] = max(stats["issue_rank_score"], row.get("issue_rank_score") or 0)
@@ -398,7 +464,7 @@ def _build_star_schema(powerbi_rows):
         if page:
             stats["page_keys"].add(page)
             
-        current_sort = row.get("severity_sort") or severity_sort_value(row.get("severity"))
+        current_sort = row.get("severity_sort") if row.get("severity_sort") is not None else severity_sort_value(row.get("severity"))
         if current_sort < stats["severity_sort"]:
             stats["severity_sort"] = current_sort
             stats["severity"] = row.get("severity")
@@ -504,6 +570,8 @@ def _build_star_schema(powerbi_rows):
             "severity_sort": row.get("severity_sort"),
             "severity_label": row.get("severity_label"),
             "design_system_issue": row.get("design_system_issue"),
+            "issue_scope": row.get("issue_scope"),
+            "issue_scope_sort": row.get("issue_scope_sort"),
             "is_systemic": row.get("is_systemic"),
             "affected_pages_count": row.get("affected_pages_count"),
             "issue_rank_score": row.get("issue_rank_score"),
@@ -560,52 +628,70 @@ def _build_star_schema(powerbi_rows):
 # -------------------------
 
 def _add_fix_impact_chart(ws, data_sheet_name):
-    chart = BarChart()
-    chart.type = "bar"
-    chart.style = 10
-    chart.title = "Fix-once impact by pattern"
-    chart.y_axis.title = "Pattern"
-    chart.x_axis.title = "Affected pages"
-    chart.height = 8
-    chart.width = 18
-
-    data = Reference(ws.parent[data_sheet_name], min_col=9, min_row=1, max_row=min(11, ws.parent[data_sheet_name].max_row))
-    cats = Reference(ws.parent[data_sheet_name], min_col=4, min_row=2, max_row=min(11, ws.parent[data_sheet_name].max_row))
-    chart.add_data(data, titles_from_data=True)
-    chart.set_categories(cats)
-    chart.dLbls = DataLabelList()
-    chart.dLbls.showVal = True
-    ws.add_chart(chart, "B2")
-
-def _add_owner_team_chart(ws, data_sheet_name):
-    source = ws.parent[data_sheet_name]
-    owner_counts = defaultdict(int)
-    for row in source.iter_rows(min_row=2, values_only=True):
-        owner = row[11] or "Unassigned"
-        findings = row[7] or 0
-        owner_counts[str(owner)] += int(findings)
-
-    owner_sheet = ws.parent.create_sheet("Chart Data - Owners")
-    owner_sheet.append(["Owner Team", "Findings"])
-    for owner, total in sorted(owner_counts.items(), key=lambda x: x[1], reverse=True)[:10]:
-        owner_sheet.append([owner, total])
-
-    if owner_sheet.max_row >= 2:
+    try:
+        data_ws = ws.parent[data_sheet_name]
+        if data_ws.max_row < 2:
+            return
         chart = BarChart()
+        chart.type = "bar"
         chart.style = 10
-        chart.title = "Owner team workload"
-        chart.y_axis.title = "Findings"
-        chart.x_axis.title = "Owner team"
-        chart.height = 7
-        chart.width = 16
+        chart.title = "Fix-once impact by pattern"
+        chart.y_axis.title = "Pattern"
+        chart.x_axis.title = "Affected pages"
+        chart.height = 8
+        chart.width = 18
 
-        data = Reference(owner_sheet, min_col=2, min_row=1, max_row=owner_sheet.max_row)
-        cats = Reference(owner_sheet, min_col=1, min_row=2, max_row=owner_sheet.max_row)
+        data = Reference(data_ws, min_col=9, min_row=1, max_row=min(11, data_ws.max_row))
+        cats = Reference(data_ws, min_col=4, min_row=2, max_row=min(11, data_ws.max_row))
         chart.add_data(data, titles_from_data=True)
         chart.set_categories(cats)
         chart.dLbls = DataLabelList()
         chart.dLbls.showVal = True
-        ws.add_chart(chart, "B20")
+        ws.add_chart(chart, "B2")
+    except Exception as e:
+        print(f"Warning: Fix impact chart could not be created: {e}")
+
+def _add_owner_team_chart(ws, data_sheet_name):
+    try:
+        source = ws.parent[data_sheet_name]
+        if source.max_row < 2:
+            return
+            
+        owner_counts = defaultdict(int)
+        for row in source.iter_rows(min_row=2, values_only=True):
+            if not row:
+                continue
+            owner = (row[11] if len(row) > 11 and row[11] else "Unassigned")
+            findings = row[7] if len(row) > 7 and row[7] is not None else 0
+            try:
+                val = int(findings)
+            except (ValueError, TypeError):
+                val = 0
+            owner_counts[str(owner)] += val
+
+        owner_sheet = ws.parent.create_sheet("Chart Data - Owners")
+        owner_sheet.append(["Owner Team", "Findings"])
+        for owner, total in sorted(owner_counts.items(), key=lambda x: x[1], reverse=True)[:10]:
+            owner_sheet.append([owner, total])
+
+        if owner_sheet.max_row >= 2:
+            chart = BarChart()
+            chart.style = 10
+            chart.title = "Owner team workload"
+            chart.y_axis.title = "Findings"
+            chart.x_axis.title = "Owner team"
+            chart.height = 7
+            chart.width = 16
+
+            data = Reference(owner_sheet, min_col=2, min_row=1, max_row=owner_sheet.max_row)
+            cats = Reference(owner_sheet, min_col=1, min_row=2, max_row=owner_sheet.max_row)
+            chart.add_data(data, titles_from_data=True)
+            chart.set_categories(cats)
+            chart.dLbls = DataLabelList()
+            chart.dLbls.showVal = True
+            ws.add_chart(chart, "B20")
+    except Exception as e:
+        print(f"Warning: Owner team chart could not be created: {e}")
 
 def _add_page_pareto_sheet(wb, powerbi_data):
     counts = defaultdict(int)
@@ -627,33 +713,35 @@ def _add_page_pareto_sheet(wb, powerbi_data):
         cell.number_format = "0.0%"
 
     if ws.max_row >= 2:
-        bar = BarChart()
-        bar.title = "Page concentration Pareto"
-        bar.y_axis.title = "Findings"
-        bar.x_axis.title = "Page"
-        bar.height = 8
-        bar.width = 18
-        data = Reference(ws, min_col=2, min_row=1, max_row=ws.max_row)
-        cats = Reference(ws, min_col=1, min_row=2, max_row=ws.max_row)
-        bar.add_data(data, titles_from_data=True)
-        bar.set_categories(cats)
-        bar.dLbls = DataLabelList()
-        bar.dLbls.showVal = True
+        try:
+            bar = BarChart()
+            bar.title = "Page concentration Pareto"
+            bar.y_axis.title = "Findings"
+            bar.x_axis.title = "Page"
+            bar.height = 8
+            bar.width = 18
+            data = Reference(ws, min_col=2, min_row=1, max_row=ws.max_row)
+            cats = Reference(ws, min_col=1, min_row=2, max_row=ws.max_row)
+            bar.add_data(data, titles_from_data=True)
+            bar.set_categories(cats)
+            bar.dLbls = DataLabelList()
+            bar.dLbls.showVal = True
 
-        line = LineChart()
-        line.y_axis.title = "Cumulative %"
-        line.y_axis.axId = 200
-        line.height = 8
-        line.width = 18
-        line_data = Reference(ws, min_col=4, min_row=1, max_row=ws.max_row)
-        line.add_data(line_data, titles_from_data=True)
-        line.set_categories(cats)
-        line.y_axis.crosses = "max"
-        line.y_axis.number_format = "0%"
-        line.legend = None
+            line = LineChart()
+            line.y_axis.title = "Cumulative %"
+            line.height = 8
+            line.width = 18
+            line_data = Reference(ws, min_col=4, min_row=1, max_row=ws.max_row)
+            line.add_data(line_data, titles_from_data=True)
+            line.set_categories(cats)
+            line.y_axis.crosses = "max"
+            line.y_axis.number_format = "0%"
+            line.legend = None
 
-        bar += line
-        ws.add_chart(bar, "F2")
+            bar += line
+            ws.add_chart(bar, "F2")
+        except Exception as e:
+            print(f"Warning: Pareto chart could not be created: {e}")
     return ws
 
 def _add_component_severity_heatmap(wb, powerbi_data):
@@ -662,7 +750,7 @@ def _add_component_severity_heatmap(wb, powerbi_data):
 
     for row in powerbi_data:
         comp = row.get("component_display") or row.get("component") or "Other"
-        sev = (row.get("severity") or "unknown").lower()
+        sev = str(row.get("severity") or "unknown").lower()
         if sev not in severities:
             sev = "unknown"
         matrix[comp][sev] += 1
@@ -678,15 +766,18 @@ def _add_component_severity_heatmap(wb, powerbi_data):
     auto_width(ws)
 
     if ws.max_row >= 2:
-        rng = f"B2:G{ws.max_row}"
-        ws.conditional_formatting.add(
-            rng,
-            ColorScaleRule(
-                start_type="min", start_color="FFF7FB",
-                mid_type="percentile", mid_value=50, mid_color="9ECAE1",
-                end_type="max", end_color="3182BD"
+        try:
+            rng = f"B2:G{ws.max_row}"
+            ws.conditional_formatting.add(
+                rng,
+                ColorScaleRule(
+                    start_type="min", start_color="FFF7FB",
+                    mid_type="percentile", mid_value=50, mid_color="9ECAE1",
+                    end_type="max", end_color="3182BD"
+                )
             )
-        )
+        except Exception as e:
+            print(f"Warning: Heatmap formatting failed: {e}")
     return ws
 
 def _add_component_wcag_matrix(wb, powerbi_data):
@@ -694,12 +785,12 @@ def _add_component_wcag_matrix(wb, powerbi_data):
 
     for row in powerbi_data:
         comp = row.get("component_display") or row.get("component") or "Other"
-        wcag = row.get("wcag") or "Unmapped"
+        wcag = str(row.get("wcag") or "Unmapped")
         matrix[comp][wcag] += 1
 
     all_wcag = sorted(
         {wcag for comp_map in matrix.values() for wcag in comp_map.keys()},
-        key=lambda x: (x == "Unmapped", x)
+        key=lambda x: (x == "Unmapped", str(x))
     )
     top_components = sorted(matrix.keys(), key=lambda c: sum(matrix[c].values()), reverse=True)[:20]
     top_wcag = all_wcag[:15]
@@ -714,16 +805,19 @@ def _add_component_wcag_matrix(wb, powerbi_data):
     auto_width(ws)
 
     if ws.max_row >= 2 and ws.max_column >= 2:
-        end_col = get_column_letter(ws.max_column)
-        rng = f"B2:{end_col}{ws.max_row}"
-        ws.conditional_formatting.add(
-            rng,
-            ColorScaleRule(
-                start_type="min", start_color="F7FBFF",
-                mid_type="percentile", mid_value=50, mid_color="C6DBEF",
-                end_type="max", end_color="2171B5"
+        try:
+            end_col = get_column_letter(ws.max_column)
+            rng = f"B2:{end_col}{ws.max_row}"
+            ws.conditional_formatting.add(
+                rng,
+                ColorScaleRule(
+                    start_type="min", start_color="F7FBFF",
+                    mid_type="percentile", mid_value=50, mid_color="C6DBEF",
+                    end_type="max", end_color="2171B5"
+                )
             )
-        )
+        except Exception as e:
+            print(f"Warning: WCAG matrix formatting failed: {e}")
     return ws
 
 def _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data):
@@ -746,8 +840,15 @@ def _add_workbook_charts_sheet(wb, fix_panel_rows, powerbi_data):
 # -------------------------
 
 def export_xlsx(rows, clusters, metrics, output_path):
-    core_rows = [r for r in rows if r.get("source") != "nu-html-checker"]
-    nu_html_rows = [r for r in rows if r.get("source") == "nu-html-checker"]
+    if not isinstance(rows, (list, tuple)):
+        rows = []
+    if not isinstance(clusters, (list, tuple)):
+        clusters = []
+    if not isinstance(metrics, dict):
+        metrics = {}
+
+    core_rows = [r for r in rows if isinstance(r, dict) and r.get("source") != "nu-html-checker"]
+    nu_html_rows = [r for r in rows if isinstance(r, dict) and r.get("source") == "nu-html-checker"]
 
     wb = Workbook()
     ws_summary = wb.active
@@ -767,7 +868,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
         for item in row:
             if item is None:
                 sanitized_row.append("")
-            elif isinstance(item, list):
+            elif isinstance(item, (list, tuple, set)):
                 sanitized_row.append(", ".join(str(i) for i in item if i is not None))
             else:
                 sanitized_row.append(item)
@@ -804,37 +905,29 @@ def export_xlsx(rows, clusters, metrics, output_path):
         if not pat:
             continue
 
-        agg = systemic_agg[pat]
+        agg = systemic_agg[str(pat)]
 
         agg["consensus"] = r.get("consensus") or agg["consensus"]
         agg["confidence"] = r.get("confidence") or agg["confidence"]
         agg["rule"] = r.get("rule") or agg["rule"]
         agg["wcag"] = r.get("wcag") or agg["wcag"]
         agg["wcag_level"] = r.get("wcag_level") or agg["wcag_level"]
-        agg["wcag_level_sort"] = min(agg["wcag_level_sort"], r.get("wcag_level_sort") or 99)
         
-        if (r.get("severity_sort") or 99) < agg["severity_sort"]:
-            agg["severity_sort"] = r.get("severity_sort") or 99
+        r_lvl_sort = r.get("wcag_level_sort") if r.get("wcag_level_sort") is not None else 99
+        agg["wcag_level_sort"] = min(agg["wcag_level_sort"], r_lvl_sort)
+        
+        r_sev_sort = r.get("severity_sort") if r.get("severity_sort") is not None else 99
+        if r_sev_sort < agg["severity_sort"]:
+            agg["severity_sort"] = r_sev_sort
             agg["severity"] = r.get("severity")
             
         agg["component"] = r.get("component_display") or agg["component"]
         agg["component_group"] = r.get("component_group_display") or agg["component_group"]
         agg["display_pattern"] = r.get("display_pattern") or agg["display_pattern"]
-        agg["systemic"] = agg["systemic"] or r.get("is_systemic")
-        agg["design_system_issue"] = agg["design_system_issue"] or r.get("design_system_issue")
+        agg["systemic"] = agg["systemic"] or bool(r.get("is_systemic"))
+        agg["design_system_issue"] = agg["design_system_issue"] or bool(r.get("design_system_issue"))
         
-        files_list = r.get("files") if isinstance(r.get("files"), list) else []
-        page_data = (
-            (", ".join(str(f) for f in files_list if f)) if files_list else None
-        ) or (
-            r.get("page_names") or 
-            r.get("page_display") or 
-            r.get("page") or 
-            r.get("url") or 
-            r.get("file") or 
-            r.get("filename") or 
-            r.get("page_name")
-        )
+        page_data = r.get("page_names") or r.get("page_display") or r.get("page")
         if page_data:
             for p in str(page_data).split(","):
                 p_clean = p.strip()
@@ -903,34 +996,34 @@ def export_xlsx(rows, clusters, metrics, output_path):
     detail_rows = []
     for r in powerbi_data:
         detail_rows.append([
-            r["page"],
-            r.get("page_names"),
-            r["rule"],
-            r["rule_id"],
-            r["wcag"],
-            r.get("wcag_name"),
-            r["wcag_level"],
-            r["wcag_level_sort"],
-            r["severity"],
-            r["severity_sort"],
-            r["component_display"],
-            r["component_group_display"],
-            r["display_pattern"],
-            r["design_system"],
-            "Yes" if r["design_system_issue"] else "No",
-            "Yes" if r["is_systemic"] else "No",
-            r["affected_pages_count"],
-            r["issue_rank_score"],
-            r["owner_team"],
-            r["consensus"],
-            r["confidence"],
-            r["instance_count"],
-            r["tool_count"],
-            r["dom"],
-            r.get("dom_path"),
-            r.get("fingerprint"),
-            r["message"],
-            r["sources"],
+            r.get("page", "Unknown"),
+            r.get("page_names", ""),
+            r.get("rule", ""),
+            r.get("rule_id", ""),
+            r.get("wcag", ""),
+            r.get("wcag_name", ""),
+            r.get("wcag_level", ""),
+            r.get("wcag_level_sort", 99),
+            r.get("severity", ""),
+            r.get("severity_sort", 99),
+            r.get("component_display", ""),
+            r.get("component_group_display", ""),
+            r.get("display_pattern", ""),
+            r.get("design_system", ""),
+            "Yes" if r.get("design_system_issue") else "No",
+            "Yes" if r.get("is_systemic") else "No",
+            r.get("affected_pages_count", 1),
+            r.get("issue_rank_score", 0),
+            r.get("owner_team", ""),
+            r.get("consensus", ""),
+            r.get("confidence", ""),
+            r.get("instance_count", 1),
+            r.get("tool_count", 1),
+            r.get("dom", ""),
+            r.get("dom_path", ""),
+            r.get("fingerprint", ""),
+            r.get("message", ""),
+            r.get("sources", ""),
         ])
     ws_details = wb.create_sheet("Issue Details")
     _write_sheet(ws_details, details_headers, detail_rows, severity_col="I", wcag_level_col="G")
