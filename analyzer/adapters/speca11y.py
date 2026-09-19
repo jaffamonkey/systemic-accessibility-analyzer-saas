@@ -5,104 +5,9 @@ Parses report outputs from the SpecA11y execution engine into the standard
 Systemic Accessibility Analyzer schema.
 """
 
-from analyzer.adapters.registry import register_adapter
 import re
-
-WCAG_LEVEL_MAP = {
-    # Principle 1: Perceivable
-    "1.1.1": "A",
-    "1.2.1": "A",
-    "1.2.2": "A",
-    "1.2.3": "AA",
-    "1.2.4": "AA",
-    "1.2.5": "AA",
-    "1.2.6": "AAA",
-    "1.2.7": "AAA",
-    "1.2.8": "AAA",
-    "1.2.9": "AAA",
-    "1.3.1": "A",
-    "1.3.2": "A",
-    "1.3.3": "A",
-    "1.3.4": "AA",
-    "1.3.5": "AA",
-    "1.3.6": "AAA",
-    "1.4.1": "A",
-    "1.4.2": "A",
-    "1.4.3": "AA",
-    "1.4.4": "AA",
-    "1.4.5": "AA",
-    "1.4.6": "AAA",
-    "1.4.7": "AAA",
-    "1.4.8": "AAA",
-    "1.4.9": "AAA",
-    "1.4.10": "AA",
-    "1.4.11": "AA",
-    "1.4.12": "AA",
-    "1.4.13": "AA",
-    
-    # Principle 2: Operable
-    "2.1.1": "A",
-    "2.1.2": "A",
-    "2.1.3": "AAA",
-    "2.1.4": "A",
-    "2.2.1": "A",
-    "2.2.2": "A",
-    "2.2.3": "AAA",
-    "2.2.4": "AAA",
-    "2.2.5": "AAA",
-    "2.2.6": "AAA",
-    "2.3.1": "A",
-    "2.3.2": "AAA",
-    "2.3.3": "AAA",
-    "2.4.1": "A",
-    "2.4.2": "A",
-    "2.4.3": "A",
-    "2.4.4": "A",
-    "2.4.5": "AA",
-    "2.4.6": "AA",
-    "2.4.7": "AA",
-    "2.4.8": "AAA",
-    "2.4.9": "AAA",
-    "2.4.10": "AAA",
-    "2.4.11": "AA",
-    "2.4.12": "AAA",  # Focus Not Obscured (Enhanced) - WCAG 2.2
-    "2.4.13": "AAA",  # Focus Appearance - WCAG 2.2
-    "2.5.1": "A",
-    "2.5.2": "A",
-    "2.5.3": "A",
-    "2.5.4": "A",
-    "2.5.5": "AAA",
-    "2.5.6": "AAA",
-    "2.5.7": "AA",
-    "2.5.8": "AA",
-    
-    # Principle 3: Understandable
-    "3.1.1": "A",
-    "3.1.2": "AA",
-    "3.1.3": "AAA",
-    "3.1.4": "AAA",
-    "3.1.5": "AAA",
-    "3.1.6": "AAA",
-    "3.2.1": "A",
-    "3.2.2": "A",
-    "3.2.3": "AA",
-    "3.2.4": "AA",
-    "3.2.5": "AAA",
-    "3.2.6": "A",
-    "3.3.1": "A",
-    "3.3.2": "A",
-    "3.3.3": "AA",
-    "3.3.4": "AA",
-    "3.3.5": "AAA",
-    "3.3.6": "AAA",
-    "3.3.7": "A",
-    "3.3.8": "AA",
-    "3.3.9": "AAA",  # Accessible Authentication (Enhanced) - WCAG 2.2
-    
-    # Principle 4: Robust
-    "4.1.2": "A",
-    "4.1.3": "AA",
-}
+from analyzer.adapters.registry import register_adapter
+from analyzer.services.wcag_refs import resolve_wcag_level, resolve_rule_wcag
 
 
 SEVERITY_MAP = {
@@ -122,6 +27,7 @@ RESULT_TYPE_MAP = {
     "review": "needs_review",
 }
 
+
 def detect_speca11y(data):
     return (
         isinstance(data, dict)
@@ -135,16 +41,21 @@ def detect_speca11y(data):
         )
     )
 
+
 def _first(value):
     if isinstance(value, list) and value:
         return value[0]
     return None
 
+
 def _wcag_level(criteria):
+    if isinstance(criteria, str):
+        criteria = [criteria]
+
     levels = [
-        WCAG_LEVEL_MAP.get(str(code).strip())
-        for code in criteria or []
-        if WCAG_LEVEL_MAP.get(str(code).strip())
+        resolve_wcag_level(str(code).strip())
+        for code in (criteria or [])
+        if resolve_wcag_level(str(code).strip())
     ]
 
     if "A" in levels:
@@ -156,11 +67,14 @@ def _wcag_level(criteria):
 
     return None
 
+
 def _normalise_severity(value):
     return SEVERITY_MAP.get(str(value or "").strip().lower(), "moderate")
 
+
 def _normalise_result_type(value):
     return RESULT_TYPE_MAP.get(str(value or "").strip().lower(), "warning")
+
 
 def _normalise_element(element):
     if not isinstance(element, dict):
@@ -182,14 +96,14 @@ def _normalise_element(element):
     )
 
     html = element.get("html") or ""
-    
+
     # Strip hyper-dynamic SmartMenu IDs from selectors and HTML
-    selector = re.sub(r'#sm-\d+-\d+', '', selector)
-    html = re.sub(r'id="sm-\d+-\d+"', '', html)
-    html = re.sub(r'aria-controls="sm-\d+-\d+"', '', html)
+    selector = re.sub(r"#sm-\d+-\d+", "", selector)
+    html = re.sub(r'id="sm-\d+-\d+"', "", html)
+    html = re.sub(r'aria-controls="sm-\d+-\d+"', "", html)
 
     # Repair SpecA11y's 200-character truncation
-    html = re.sub(r'<[^>]*$', '', html).strip()
+    html = re.sub(r"<[^>]*$", "", html).strip()
 
     accessible_name = element.get("accessibleName")
     role = element.get("role")
@@ -205,8 +119,10 @@ def _normalise_element(element):
         "bounding_box": element.get("boundingBox"),
     }
 
+
 def _is_page_level(element):
     return not (element.get("selector") or element.get("html") or element.get("dom"))
+
 
 def adapt_speca11y(file, data):
     out = []
@@ -234,6 +150,13 @@ def adapt_speca11y(file, data):
 
         wcag_criteria = rule.get("wcagCriteria") or []
         wcag = _first(wcag_criteria)
+
+        # Fallback lookup by rule ID if WCAG criteria array is empty in engine output
+        if not wcag:
+            wcag = resolve_rule_wcag(entry_rule_id)
+            if wcag:
+                wcag_criteria = [wcag]
+
         wcag_level = _wcag_level(wcag_criteria)
 
         wcag3 = (
