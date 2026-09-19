@@ -1,8 +1,9 @@
-from analyzer.adapters.registry import register_adapter
-from analyzer.services.wcag_refs import resolve_wcag_level, WCAG_SUCCESS_CRITERIA
 import html
 import re
 
+from analyzer.adapters.registry import register_adapter
+from analyzer.services.htmlcs_alias import HTMLCS_ALIASES
+from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, resolve_wcag_level
 
 WCAG_RE = re.compile(r"\d+\.\d+\.\d+")
 STYLE_ATTR_RE = re.compile(r'\sstyle="[^"]*"', re.I)
@@ -34,6 +35,30 @@ def _normalize_severity(value, default="moderate"):
     if value is None:
         return default
     return SEVERITY_MAP.get(str(value).strip().lower(), default)
+
+
+def _resolve_canonical_rule(rule: str | None) -> str:
+    """
+    Maps a raw HTMLCS rule string or technique code to its canonical rule alias.
+    """
+    if not rule:
+        return "unknown"
+
+    cleaned = str(rule).strip()
+    if not cleaned:
+        return "unknown"
+
+    # 1. Exact match (handles bracketed keys like '1.1.1 [H37]' and exact case keys)
+    if cleaned in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[cleaned]
+
+    # 2. Case-insensitive lookup (handles raw lower/upper dot-notation WCAG rules)
+    lowered = cleaned.lower()
+    if lowered in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[lowered]
+
+    # 3. Fallback to raw cleaned rule string if no alias exists
+    return cleaned
 
 
 def _wcag_level_from_rule(rule: str | None, wcag_criterion: str | None = None):
@@ -162,6 +187,8 @@ def adapt_htmlcs(file, data):
         message = _clean(parts[4]) if len(parts) > 4 else ""
         html_snippet = _clean(parts[5]) if len(parts) > 5 else ""
 
+        canonical_rule = _resolve_canonical_rule(rule)
+
         cleaned_html = _clean_html_snippet(html_snippet)
         selector, dom_path, extracted_html = _extract_target_fields(
             [parts[0], parts[1], target, context, message, cleaned_html]
@@ -186,14 +213,15 @@ def adapt_htmlcs(file, data):
             "page_url": page_url,
             "url": page_url,
             "ruleId": rule,
-            "rule_name": rule,
+            "rule_name": canonical_rule,
+            "canonical_rule": canonical_rule,
             "message": clean_message,
             
             # Isolate DOM to purely HTML snippets. Do NOT fallback to Rule IDs.
             "dom": extracted_html or cleaned_html,
             "selector": selector or target,
             "pattern": selector or target,
-            "display_pattern": rule,
+            "display_pattern": canonical_rule,
             
             "dom_path": dom_path or selector or target,
             "html": extracted_html or cleaned_html,
