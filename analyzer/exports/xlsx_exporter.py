@@ -269,6 +269,15 @@ def _build_powerbi_rows(rows, clusters):
 
             sources_raw = r.get("sources", [])
             sources_str = ", ".join(str(s) for s in sources_raw if s) if isinstance(sources_raw, list) else str(sources_raw or "")
+            # Determine consensus based on tool count / family count
+            sources_list = r.get("sources") if isinstance(r.get("sources"), list) else [s.strip() for s in str(r.get("sources", "")).split(",") if s.strip()]
+            source_count = max(len(sources_list), r.get("tool_count") or 1, r.get("tool_family_count") or 1)
+            if source_count >= 3:
+                consensus_val = "verified"
+            elif source_count == 2:
+                consensus_val = "likely"
+            else:
+                consensus_val = "single"
 
             dataset.append({
                 "finding_key": idx,
@@ -301,7 +310,7 @@ def _build_powerbi_rows(rows, clusters):
                 "root_cause": cluster.get("root_cause"),
                 "instance_count": r.get("instance_count") or 1,
                 # --- CONSENSUS & TOOL METRICS ---
-                "consensus": cluster.get("consensus") or r.get("consensus") or "single",
+                "consensus": r.get("consensus") or consensus_val,
                 "confidence": r.get("confidence") or "high",
                 "tool_count": r.get("tool_count") or 1,
                 "tool_family_count": r.get("tool_family_count") or 1,
