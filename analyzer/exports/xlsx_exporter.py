@@ -276,15 +276,14 @@ def _build_powerbi_rows(rows, clusters):
                 cluster_sources = list(cluster_sources)
             sources_list = cluster_sources if isinstance(cluster_sources, list) else [s.strip() for s in str(cluster_sources).split(",") if s.strip()]
             
-            tool_fams = cluster.get("tool_families") or r.get("tool_families", [])
-            if isinstance(tool_fams, set):
-                tool_fams = list(tool_fams)
-            tool_families_str = ", ".join(str(tf) for tf in tool_fams if tf) if isinstance(tool_fams, list) else str(tool_fams or "")
-
-            sources_str = ", ".join(str(s) for s in sources_list if s) if sources_list else str(cluster.get("sources") or "")
+            cluster_fams = cluster.get("tool_families") or r.get("tool_families", [])
+            if isinstance(cluster_fams, set):
+                cluster_fams = list(cluster_fams)
+            tool_families_str = ", ".join(str(tf) for tf in cluster_fams if tf) if isinstance(cluster_fams, list) else str(cluster_fams or "")
+            sources_str = ", ".join(str(s) for s in sources_list if s)
 
             resolved_tool_count = cluster.get("tool_count") or cluster.get("tool_engine_count") or r.get("tool_count") or len(sources_list) or 1
-            resolved_family_count = cluster.get("tool_family_count") or r.get("tool_family_count") or len(tool_fams) or 1
+            resolved_family_count = cluster.get("tool_family_count") or r.get("tool_family_count") or len(cluster_fams) or 1
             
             source_count = max(len(sources_list), resolved_tool_count, resolved_family_count)
             
@@ -331,6 +330,7 @@ def _build_powerbi_rows(rows, clusters):
                 "tool_count": resolved_tool_count,
                 "tool_family_count": resolved_family_count,
                 "tool_families": tool_families_str,
+                "sources": sources_str,
                 # -------------------------------
                 "message": r.get("message"),
                 "dom": r.get("dom"),
