@@ -9,24 +9,101 @@ from analyzer.adapters.registry import register_adapter
 import re
 
 WCAG_LEVEL_MAP = {
+    # Principle 1: Perceivable
     "1.1.1": "A",
+    "1.2.1": "A",
+    "1.2.2": "A",
+    "1.2.3": "AA",
+    "1.2.4": "AA",
+    "1.2.5": "AA",
+    "1.2.6": "AAA",
+    "1.2.7": "AAA",
+    "1.2.8": "AAA",
+    "1.2.9": "AAA",
     "1.3.1": "A",
     "1.3.2": "A",
+    "1.3.3": "A",
+    "1.3.4": "AA",
+    "1.3.5": "AA",
+    "1.3.6": "AAA",
+    "1.4.1": "A",
+    "1.4.2": "A",
     "1.4.3": "AA",
     "1.4.4": "AA",
+    "1.4.5": "AA",
+    "1.4.6": "AAA",
+    "1.4.7": "AAA",
+    "1.4.8": "AAA",
+    "1.4.9": "AAA",
+    "1.4.10": "AA",
     "1.4.11": "AA",
     "1.4.12": "AA",
     "1.4.13": "AA",
+    
+    # Principle 2: Operable
     "2.1.1": "A",
+    "2.1.2": "A",
+    "2.1.3": "AAA",
+    "2.1.4": "A",
+    "2.2.1": "A",
+    "2.2.2": "A",
+    "2.2.3": "AAA",
+    "2.2.4": "AAA",
+    "2.2.5": "AAA",
+    "2.2.6": "AAA",
+    "2.3.1": "A",
+    "2.3.2": "AAA",
+    "2.3.3": "AAA",
     "2.4.1": "A",
+    "2.4.2": "A",
     "2.4.3": "A",
     "2.4.4": "A",
+    "2.4.5": "AA",
+    "2.4.6": "AA",
     "2.4.7": "AA",
+    "2.4.8": "AAA",
+    "2.4.9": "AAA",
+    "2.4.10": "AAA",
+    "2.4.11": "AA",
+    "2.4.12": "AAA",  # Focus Not Obscured (Enhanced) - WCAG 2.2
+    "2.4.13": "AAA",  # Focus Appearance - WCAG 2.2
+    "2.5.1": "A",
+    "2.5.2": "A",
     "2.5.3": "A",
+    "2.5.4": "A",
+    "2.5.5": "AAA",
+    "2.5.6": "AAA",
+    "2.5.7": "AA",
+    "2.5.8": "AA",
+    
+    # Principle 3: Understandable
+    "3.1.1": "A",
+    "3.1.2": "AA",
+    "3.1.3": "AAA",
+    "3.1.4": "AAA",
+    "3.1.5": "AAA",
+    "3.1.6": "AAA",
+    "3.2.1": "A",
+    "3.2.2": "A",
     "3.2.3": "AA",
+    "3.2.4": "AA",
+    "3.2.5": "AAA",
+    "3.2.6": "A",
+    "3.3.1": "A",
+    "3.3.2": "A",
     "3.3.3": "AA",
+    "3.3.4": "AA",
+    "3.3.5": "AAA",
+    "3.3.6": "AAA",
+    "3.3.7": "A",
+    "3.3.8": "AA",
+    "3.3.9": "AAA",  # Accessible Authentication (Enhanced) - WCAG 2.2
+    
+    # Principle 4: Robust
     "4.1.2": "A",
+    "4.1.3": "AA",
 }
+
 
 SEVERITY_MAP = {
     "critical": "critical",
@@ -96,24 +173,22 @@ def _normalise_element(element):
             "bounding_box": None,
         }
 
+    # Prioritise 'selector' before 'cssSelector'
     selector = (
-        element.get("cssSelector")
-        or element.get("selector")
+        element.get("selector")
+        or element.get("cssSelector")
         or element.get("xpath")
         or ""
     )
 
     html = element.get("html") or ""
     
-    # 🔥 FIX 1: Strip hyper-dynamic SmartMenu IDs from selectors and HTML
-    # so they don't break the deduplication fingerprinting
-    import re
+    # Strip hyper-dynamic SmartMenu IDs from selectors and HTML
     selector = re.sub(r'#sm-\d+-\d+', '', selector)
     html = re.sub(r'id="sm-\d+-\d+"', '', html)
     html = re.sub(r'aria-controls="sm-\d+-\d+"', '', html)
 
-    # 🔥 FIX 2: Repair SpecA11y's violent 200-character truncation
-    # If the HTML ends in a broken tag (like '<span clas'), chop it off cleanly
+    # Repair SpecA11y's 200-character truncation
     html = re.sub(r'<[^>]*$', '', html).strip()
 
     accessible_name = element.get("accessibleName")
@@ -129,6 +204,7 @@ def _normalise_element(element):
         "role": role,
         "bounding_box": element.get("boundingBox"),
     }
+
 def _is_page_level(element):
     return not (element.get("selector") or element.get("html") or element.get("dom"))
 
@@ -180,7 +256,6 @@ def adapt_speca11y(file, data):
 
             result_type = _normalise_result_type(result.get("type"))
 
-            # Filter out execution timeouts (common in intensive layout checks)
             if (
                 result_type == "needs_review"
                 and "timed out" in message.lower()
@@ -191,7 +266,6 @@ def adapt_speca11y(file, data):
 
             element = _normalise_element(result.get("element") or {})
 
-            # Scrub the rule ID from the DOM to prevent it mimicking an element
             if element["selector"] == result_rule_id or element["dom"] == result_rule_id:
                 element["selector"] = ""
                 element["dom"] = ""
@@ -224,6 +298,9 @@ def adapt_speca11y(file, data):
                 "dom": "" if is_page_level else element["dom"],
                 "selector": "" if is_page_level else element["selector"],
                 "html": "" if is_page_level else element["html"],
+
+                # Pattern (mapped directly to selector for developer drilldown)
+                "pattern": "" if is_page_level else element["selector"],
 
                 # Component
                 "component": "document_metadata" if is_page_level else None,

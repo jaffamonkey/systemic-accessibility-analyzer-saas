@@ -144,14 +144,17 @@ def _extract_selector(target):
 
     elem_id = attr_map.get("id")
     classes = attr_map.get("class", "").split() if attr_map.get("class") else []
+    role = attr_map.get("role")
 
     selector = tag.lower() if tag else ""
     if elem_id:
         return f"{selector}#{elem_id}" if selector else f"#{elem_id}"
     elif classes:
         return f"{selector}.{'.'.join(classes)}" if selector else f".{'.'.join(classes)}"
+    elif role:
+        return f"{selector}[role=\"{role}\"]"
 
-    return selector
+    return selector or "document"
 
 
 def _message_and_threshold(expectations):
