@@ -23,6 +23,7 @@ HTMLCS_ALIASES = {
     "1.3.1 [H85]": "form-structure",
     "1.3.1 [G141]": "heading-hierarchy",
 
+ 
     "1.4.1": "use-of-color",
     "1.4.1 [G14]": "color-alone",
 
@@ -157,6 +158,7 @@ HTMLCS_ALIASES = {
     "wcag2aaa.principle1.guideline1_4.1_4_6.g18.fail": "color-contrast-enhanced",
     "wcag2aaa.principle1.guideline1_4.1_4_6.g18.bgimage": "color-contrast-review",
     "wcag2aaa.principle1.guideline1_4.1_4_6.g18.abs": "color-contrast-enhanced",
+    "WCAG2AAA.Principle1.Guideline1_3.1_3_1_AAA.G141": "heading-hierarchy",
 
     # Navigable / Bypass Blocks (2.4.1 / 2.4.2 / 2.4.4)
     "wcag2a.principle2.guideline2_4.2_4_1.g1,g123,g124.nosuchid": "bypass-blocks",
