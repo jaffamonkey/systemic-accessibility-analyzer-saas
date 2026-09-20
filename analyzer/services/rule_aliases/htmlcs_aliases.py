@@ -60,6 +60,13 @@ HTMLCS_ALIASES = {
     "1.3.1 [g141]": "heading-hierarchy",
     "1.3.1-g141": "heading-hierarchy",
 
+    # Additional G141 variants and fallbacks
+    "1.3.1 (G141)": "heading-hierarchy",
+    "1.3.1 (g141)": "heading-hierarchy",
+    "1.3.1-G141": "heading-hierarchy",
+    "G141": "heading-hierarchy",
+    "g141": "heading-hierarchy",
+
     # -------------------------------------------------------------------------
     # Normalised short-code mappings
     # -------------------------------------------------------------------------
@@ -201,6 +208,10 @@ HTMLCS_ALIASES = {
     "wcag2aaa.principle4.guideline4_1.4_1_1.f77": "parsing",
     "wcag2aaa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
     "wcag2aaa.principle2.guideline2_4.2_4_8.h59.1": "page-breadcrumbs",
+    "WCAG2A.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
+    "WCAG2AA.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
+    "WCAG2AAA.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
+    "WCAG2AAA.Principle1.Guideline1_3.1_3_1.H48.2": "list-structure",
 
     # -------------------------------------------------------------------------
     # Uppercase fallbacks (Pa11y / custom wrappers)
