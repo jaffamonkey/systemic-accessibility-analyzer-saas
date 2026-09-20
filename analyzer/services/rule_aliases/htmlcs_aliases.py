@@ -57,6 +57,8 @@ HTMLCS_ALIASES = {
     "4.1.1": "parsing",
 
     "4.1.2 [H91]": "widget-name",
+    "1.3.1 [g141]": "heading-hierarchy",
+    "1.3.1-g141": "heading-hierarchy",
 
     # -------------------------------------------------------------------------
     # Normalised short-code mappings
@@ -91,6 +93,8 @@ HTMLCS_ALIASES = {
     "htmlcs-h44": "form-label",
     "htmlcs-4_1_2-h91": "widget-name",
     "htmlcs-h91": "widget-name",
+    "htmlcs-1_3_1-g141": "heading-hierarchy",
+    "htmlcs-g141": "heading-hierarchy",
 
     # Under Normalised short-code mappings:
     "htmlcs-1_3_1-g141": "heading-hierarchy",
@@ -124,6 +128,8 @@ HTMLCS_ALIASES = {
     "wcag2a.principle1.guideline1_3.1_3_1.h85.2": "form-structure",
     "wcag2aa.principle1.guideline1_3.1_3_1.h85.2": "form-structure",
     "wcag2aaa.principle1.guideline1_3.1_3_1.h85.2": "form-structure",
+    "wcag2a.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
+    "wcag2aa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
 
     # Contrast & Visuals (1.4.3 / 1.4.6 / 1.4.10)
     "wcag2aa.principle1.guideline1_4.1_4_3.g18.fail": "color-contrast",
