@@ -212,8 +212,7 @@ def adapt_htmlcs(file, data):
             "file": file,
             "page_url": page_url,
             "url": page_url,
-            # "ruleId": rule,
-            "ruleId": canonical_rule,
+            "ruleId": canonical_rule,  # Updated from 'rule' to use the canonical alias
             "rule_name": canonical_rule,
             "canonical_rule": canonical_rule,
             "message": clean_message,

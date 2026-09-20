@@ -62,7 +62,8 @@ def _normalize_severity(value, default="moderate"):
 def extract_wcag_from_htmlcs(code):
     if not code:
         return None
-    match = re.search(r"(\d)_(\d)_(\d)", str(code))
+    # Match either dot or underscore notation (e.g., 1.4.3 or 1_4_3)
+    match = re.search(r"(\d)[._](\d)[._](\d)", str(code))
     if match:
         return f"{match.group(1)}.{match.group(2)}.{match.group(3)}"
     return None
@@ -89,6 +90,9 @@ def detect_issue_runner(issue, file=None, data=None):
     if issue_runner in {"axe", "htmlcs"}:
         return issue_runner
 
+    if extract_wcag_from_htmlcs(code) or str(code).strip() in HTMLCS_ALIASES:
+        return "htmlcs"
+        
     code = str(issue.get("code") or "")
     runner_extras = issue.get("runnerExtras") or {}
 
