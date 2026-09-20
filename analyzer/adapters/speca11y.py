@@ -78,15 +78,6 @@ def _normalise_result_type(value):
 
 def _normalise_element(element):
     if not isinstance(element, dict):
-        if isinstance(element, str) and element.strip():
-            return {
-                "selector": element.strip(),
-                "dom": "",
-                "html": "",
-                "accessible_name": None,
-                "role": None,
-                "bounding_box": None,
-            }
         return {
             "selector": "",
             "dom": "",
@@ -96,15 +87,15 @@ def _normalise_element(element):
             "bounding_box": None,
         }
 
-    # Prioritise 'selector' before 'cssSelector'
+    html = element.get("html") or ""
+
+    # Prioritise 'selector' before 'cssSelector' / 'xpath'
     selector = (
         element.get("selector")
         or element.get("cssSelector")
         or element.get("xpath")
         or ""
     )
-
-    html = element.get("html") or ""
 
     # Strip hyper-dynamic SmartMenu IDs from selectors and HTML
     selector = re.sub(r"#sm-\d+-\d+", "", selector)
@@ -114,9 +105,26 @@ def _normalise_element(element):
     # Repair SpecA11y's 200-character truncation
     html = re.sub(r"<[^>]*$", "", html).strip()
 
+    # If selector is missing or just a generic tag name, extract a precise CSS selector from HTML
+    if not selector or (selector.isalpha() and len(selector) <= 10):
+        tag_match = re.match(r"<([a-zA-Z0-9_-]+)", html)
+        if tag_match:
+            tag = tag_match.group(1).lower()
+            id_match = re.search(r'id=["\']([^"\']+)["\']', html)
+            elem_id = id_match.group(1) if id_match else ""
+            class_match = re.search(r'class=["\']([^"\']+)["\']', html)
+            classes = class_match.group(1).split() if class_match else []
+            
+            derived = tag
+            if elem_id and not re.search(r'\d+', elem_id):
+                derived += f"#{elem_id}"
+            if classes:
+                derived += "." + ".".join(classes[:3])
+            if derived:
+                selector = derived
+
     accessible_name = element.get("accessibleName")
     role = element.get("role")
-
     dom = html or ""
 
     return {
@@ -127,7 +135,6 @@ def _normalise_element(element):
         "role": role,
         "bounding_box": element.get("boundingBox"),
     }
-
 
 def _is_page_level(element):
     return not (element.get("selector") or element.get("html") or element.get("dom"))
