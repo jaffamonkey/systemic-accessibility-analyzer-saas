@@ -200,7 +200,7 @@ HTMLCS_ALIASES = {
     "wcag2aaa.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
     "wcag2aaa.principle4.guideline4_1.4_1_1.f77": "parsing",
     "wcag2aaa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
-    "wcag2aaa.principle2.guideline2_4.2_4_8.h59.1": "page-breadcrumbs", # or appropriate canonical name
+    "wcag2aaa.principle2.guideline2_4.2_4_8.h59.1": "page-breadcrumbs",
 
     # -------------------------------------------------------------------------
     # Uppercase fallbacks (Pa11y / custom wrappers)
