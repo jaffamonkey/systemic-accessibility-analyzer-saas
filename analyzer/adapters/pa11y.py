@@ -1,7 +1,18 @@
 import re
 from analyzer.adapters.registry import register_adapter
 from analyzer.services.wcag_refs import resolve_wcag_level, resolve_rule_wcag
+from analyzer.services.rule_aliases import HTMLCS_ALIASES
 
+def _resolve_canonical_rule(rule: str | None) -> str:
+    if not rule:
+        return "unknown"
+    cleaned = str(rule).strip()
+    if cleaned in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[cleaned]
+    lowered = cleaned.lower()
+    if lowered in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[lowered]
+    return cleaned
 
 def detect_pa11y(data):
     return isinstance(data, dict) and "issues" in data
@@ -147,11 +158,25 @@ def _push(out, file, page_url, issue, runner, wcag_criteria, wcag_level, result_
 
     softened = _soften_frame_tested(issue, runner, result_type, severity)
 
+    if runner == "htmlcs":
+        canonical_rule = _resolve_canonical_rule(issue.get("code"))
+        ruleId = canonical_rule
+        rule_name = canonical_rule
+    else:
+        ruleId = issue.get("code")
+        rule_name = (
+            runner_extras.get("help")
+            or runner_extras.get("description")
+            or issue.get("message")
+            or ruleId
+        )
+
     out.append({
         "file": file,
         "page_url": page_url,
         "url": page_url,
-        "ruleId": issue.get("code"),
+        # "ruleId": issue.get("code"),
+        "ruleId": ruleId,
         "rule_name": rule_name,
         "message": softened["message"],
         "dom": selector or html or softened["message"] or issue.get("message"),
