@@ -916,7 +916,7 @@ function renderNextBestFixes(items, summary) {
             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.selector || item.pattern || "Unknown pattern")}</strong></div>
+                    <div><strong>${escapeHtml(item.display_pattern || item.pattern || "Unknown pattern")}</strong></div>
                     <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
                 </td>
                 <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
@@ -997,32 +997,32 @@ function showNextBestFixDrilldown(patternEncoded) {
     //     }];
     // }
 
-    if (matchingRows.length > 0) {
-        // Map matching raw rows, keeping actual rule IDs intact
-        displayRows = matchingRows.map(r => ({
-            ...r,
-            page_display: pagesString,
-            rule_id: r.rule_id || r.ruleId || fixItem.rule_id || pattern,
-            component: fixItem.component_display || r.component || "-",
-            pattern: fixItem.selector || r.pattern || r.selector,
-            display_pattern: fixItem.display_pattern || r.display_pattern || r.selector,
-            source: r.source || "🧪",
-            fingerprint: r.fingerprint || "-",
-            message: r.message || r.finding_text || ""
-        }));
-    } else {
-        // Fallback card if no raw row match is found
-        displayRows = [{
-            page_display: pagesString,
-            rule_id: fixItem.rule_id || fixItem.rule || pattern,
-            component: fixItem.component_display || fixItem.component || "-",
-            pattern: fixItem.selector || fixItem.display_pattern,
-            display_pattern: fixItem.display_pattern,
-            source: fixItem.source || "🧪",
-            fingerprint: "-",
-            message: fixItem.root_cause || "Cross-page remediation candidate"
-        }];
-    }
+if (matchingRows.length > 0) {
+    // Map matching raw rows, keeping actual rule IDs intact
+    displayRows = matchingRows.map(r => ({
+        ...r,
+        page_display: pagesString,
+        rule_id: r.rule_id || r.ruleId || fixItem.rule_id || pattern,
+        component: fixItem.component_display || r.component || "-",
+        pattern: fixItem.pattern || r.pattern || r.selector,
+        display_pattern: fixItem.display_pattern || r.display_pattern || r.selector,
+        source: r.source || "🧪",
+        fingerprint: r.fingerprint || "-",
+        message: r.message || r.finding_text || ""
+    }));
+} else {
+    // Fallback card if no raw row match is found
+    displayRows = [{
+        page_display: pagesString,
+        rule_id: fixItem.rule_id || fixItem.rule || pattern,
+        component: fixItem.component_display || fixItem.component || "-",
+        pattern: fixItem.pattern || fixItem.display_pattern,
+        display_pattern: fixItem.display_pattern,
+        source: fixItem.source || "🧪",
+        fingerprint: "-",
+        message: fixItem.root_cause || "Cross-page remediation candidate"
+    }];
+}
 
     showDrilldown(`Fix Candidate: ${fixItem.display_pattern || pattern}`, displayRows);
 }

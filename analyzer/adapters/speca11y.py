@@ -246,7 +246,7 @@ def adapt_speca11y(file, data):
                 "html": "" if is_page_level else element["html"],
 
                 # Pattern (mapped directly to selector for developer drilldown)
-                "pattern": "" if is_page_level else element[""],
+                "pattern": "" if is_page_level else element["selector"],
 
                 # Component
                 "component": "document_metadata" if is_page_level else None,
