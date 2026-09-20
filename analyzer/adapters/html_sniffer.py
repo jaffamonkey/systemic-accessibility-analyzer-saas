@@ -38,9 +38,6 @@ def _normalize_severity(value, default="moderate"):
 
 
 def _resolve_canonical_rule(rule: str | None) -> str:
-    """
-    Maps a raw HTMLCS rule string or technique code to its canonical rule alias.
-    """
     if not rule:
         return "unknown"
 
@@ -48,27 +45,22 @@ def _resolve_canonical_rule(rule: str | None) -> str:
     if not cleaned:
         return "unknown"
 
-    # 1. Exact match (handles bracketed keys like '1.1.1 [H37]' and exact case keys)
     if cleaned in HTMLCS_ALIASES:
         return HTMLCS_ALIASES[cleaned]
 
-    # 2. Case-insensitive lookup (handles raw lower/upper dot-notation WCAG rules)
     lowered = cleaned.lower()
     if lowered in HTMLCS_ALIASES:
         return HTMLCS_ALIASES[lowered]
 
-    # 3. Fallback to raw cleaned rule string if no alias exists
     return cleaned
 
 
 def _wcag_level_from_rule(rule: str | None, wcag_criterion: str | None = None):
-    # 1. Try resolving directly using the official taxonomy module lookup
     if wcag_criterion:
         level = resolve_wcag_level(wcag_criterion)
         if level:
             return level
 
-    # 2. Fallback check embedded rule strings
     s = str(rule or "").upper()
     if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
         return "AAA"
@@ -91,8 +83,7 @@ def _clean_html_snippet(value: str) -> str:
     text = DATA_ATTR_RE.sub("", text)
     text = NOISY_ATTR_RE.sub("", text)
 
-    text = " ".join(text.split())
-    return text
+    return " ".join(text.split())
 
 
 def _derive_selector_from_html(html_snippet: str, fallback: str = "") -> str:
@@ -157,7 +148,6 @@ def _extract_target_fields(parts):
 def adapt_htmlcs(file, data):
     out = []
 
-    # SHIM: Unwrap sanitized wrapper format to feed the original parser
     if isinstance(data, dict) and "issues" in data:
         page_url = data.get("pageUrl") or data.get("documentTitle")
         entries = []
@@ -212,17 +202,14 @@ def adapt_htmlcs(file, data):
             "file": file,
             "page_url": page_url,
             "url": page_url,
-            "ruleId": canonical_rule,  # Updated from 'rule' to use the canonical alias
+            "ruleId": canonical_rule,
             "rule_name": canonical_rule,
             "canonical_rule": canonical_rule,
             "message": clean_message,
-            
-            # Isolate DOM to purely HTML snippets. Do NOT fallback to Rule IDs.
             "dom": extracted_html or cleaned_html,
             "selector": selector or target,
             "pattern": selector or target,
             "display_pattern": canonical_rule,
-            
             "dom_path": dom_path or selector or target,
             "html": extracted_html or cleaned_html,
             "severity": _normalize_severity(severity),
@@ -245,7 +232,6 @@ def adapt_htmlcs(file, data):
 
 
 def detect_htmlcs(data):
-    # 1. Matches sanitized wrapper format strictly for html-sniffer
     if isinstance(data, dict) and "issues" in data:
         issues = data.get("issues", [])
         if issues and isinstance(issues[0], dict):
@@ -254,7 +240,6 @@ def detect_htmlcs(data):
                 return True
         return False
         
-    # 2. Matches legacy raw format
     return (
         isinstance(data, list)
         and len(data) > 0

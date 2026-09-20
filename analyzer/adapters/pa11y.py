@@ -20,11 +20,8 @@ def detect_pa11y(data):
 
 AXE_RULE_WCAG_MAP = {
     "area-alt": (["1.1.1"], "A"),
-    
-    # Mapped rules to resolve blank WCAG reporting gaps
     "aria-allowed-attr": (["4.1.2"], "A"),
     "aria-prohibited-attr": (["4.1.2"], "A"),
-    
     "button-name": (["4.1.2"], "A"),
     "bypass": (["2.4.1"], "A"),
     "html-has-lang": (["3.1.1"], "A"),
@@ -62,7 +59,6 @@ def _normalize_severity(value, default="moderate"):
 def extract_wcag_from_htmlcs(code):
     if not code:
         return None
-    # Match either dot or underscore notation (e.g., 1.4.3 or 1_4_3)
     match = re.search(r"(\d)[._](\d)[._](\d)", str(code))
     if match:
         return f"{match.group(1)}.{match.group(2)}.{match.group(3)}"
@@ -86,14 +82,15 @@ def _htmlcs_level_from_code(code, wcag=None):
 
 
 def detect_issue_runner(issue, file=None, data=None):
+    code = str(issue.get("code") or "")
     issue_runner = str(issue.get("runner") or "").lower().strip()
+    
     if issue_runner in {"axe", "htmlcs"}:
         return issue_runner
 
     if extract_wcag_from_htmlcs(code) or str(code).strip() in HTMLCS_ALIASES:
         return "htmlcs"
         
-    code = str(issue.get("code") or "")
     runner_extras = issue.get("runnerExtras") or {}
 
     if extract_wcag_from_htmlcs(code):
@@ -153,12 +150,6 @@ def _push(out, file, page_url, issue, runner, wcag_criteria, wcag_level, result_
     runner_extras = issue.get("runnerExtras") or {}
     selector = issue.get("selector") or ""
     html = issue.get("context") or ""
-    rule_name = (
-        runner_extras.get("help")
-        or runner_extras.get("description")
-        or issue.get("message")
-        or issue.get("code")
-    )
 
     softened = _soften_frame_tested(issue, runner, result_type, severity)
 
@@ -179,7 +170,6 @@ def _push(out, file, page_url, issue, runner, wcag_criteria, wcag_level, result_
         "file": file,
         "page_url": page_url,
         "url": page_url,
-        # "ruleId": issue.get("code"),
         "ruleId": ruleId,
         "rule_name": rule_name,
         "message": softened["message"],
@@ -221,7 +211,6 @@ def adapt_pa11y(file, data):
 
         if runner == "axe":
             wcag_criteria, wcag_level = AXE_RULE_WCAG_MAP.get(str(code or ""), ([], None))
-            # Smart fallback to centralized registry if missing from manual map
             if not wcag_criteria:
                 resolved_wcag = resolve_rule_wcag(str(code or ""))
                 if resolved_wcag:
