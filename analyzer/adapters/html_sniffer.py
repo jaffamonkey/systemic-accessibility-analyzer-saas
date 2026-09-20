@@ -42,6 +42,7 @@ def _resolve_canonical_rule(rule: str | None) -> str:
         return "unknown"
 
     cleaned = str(rule).strip()
+    print(f"HTMLCS_DEBUG_RULE_LOOKUP: repr={repr(cleaned)}")  # See what's *actually* arriving
     if not cleaned:
         return "unknown"
 

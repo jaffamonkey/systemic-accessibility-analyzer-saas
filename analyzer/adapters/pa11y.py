@@ -7,6 +7,7 @@ def _resolve_canonical_rule(rule: str | None) -> str:
     if not rule:
         return "unknown"
     cleaned = str(rule).strip()
+    print(f"PA11Y_DEBUG_RULE_LOOKUP: repr={repr(cleaned)}")  # See what's *actually* arriving
     if cleaned in HTMLCS_ALIASES:
         return HTMLCS_ALIASES[cleaned]
     lowered = cleaned.lower()
