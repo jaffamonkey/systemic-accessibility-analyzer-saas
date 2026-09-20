@@ -473,12 +473,11 @@ def _build_star_schema(powerbi_rows):
 
     rule_dim = []
     rule_key_map = {}
-    for idx, row in enumerate(ordered_unique(powerbi_rows, "rule_id"), start=1):
-        rule_code = row.get("rule_id") or row.get("wcag") or row.get("rule")
+    for idx, row in enumerate(ordered_unique(powerbi_rows, "rule"), start=1): 
+        rule_code = row.get("wcag") or row.get("rule")
         rule_key_map[rule_code] = idx
         rule_dim.append({
             "rule_key": idx,
-            "rule_id": row.get("rule_id"),
             "rule": row.get("rule"),
             "wcag": row.get("wcag"),
             "wcag_name": row.get("wcag_name"),
@@ -918,7 +917,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
 
     # --- Issue Details Sheet ---
     details_headers = [
-        "Page", "Affected Pages", "Rule", "Rule Id", "WCAG", "WCAG Name", "Level", "Level Sort",
+        "Page", "Affected Pages", "Rule", "WCAG", "WCAG Name", "Level", "Level Sort", # <-- Removed "Rule Id" here
         "Severity", "Severity Sort", "Component", "Component Group", "Display Pattern",
         "Design System", "Design System Issue", "Systemic", "Affected Pages Count",
         "Issue Rank Score", "Owner Team", "Consensus", "Confidence", "Instances",
@@ -930,7 +929,6 @@ def export_xlsx(rows, clusters, metrics, output_path):
             r.get("page"),
             r.get("page_names"),
             r.get("rule"),
-            r.get("rule_id"),
             r.get("wcag"),
             r.get("wcag_name"),
             r.get("wcag_level"),
@@ -962,7 +960,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
 
     # --- PowerBI Flattened Sheet ---
     powerbi_headers = [
-        "finding_key", "page", "page_display", "rule", "rule_id", "wcag", "wcag_name", "wcag_level",
+        "finding_key", "page", "page_display", "rule", "wcag", "wcag_name", "wcag_level",
         "wcag_level_sort", "severity", "severity_sort", "severity_label", "component",
         "component_display", "component_group", "component_group_display", "pattern",
         "display_pattern", "design_system", "design_system_issue", "issue_scope", "issue_scope_sort", "is_systemic",
