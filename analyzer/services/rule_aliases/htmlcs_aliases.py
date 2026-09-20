@@ -32,6 +32,7 @@ HTMLCS_ALIASES = {
 
     "1.4.6 [G17]": "color-contrast-enhanced",
     "1.4.6 [G18]": "color-contrast-enhanced",
+    "1.4.6 [G18]": "color-contrast-enhanced",
 
     "1.4.10 [C32]": "reflow",
     "1.4.10 [G206]": "reflow",
@@ -91,6 +92,14 @@ HTMLCS_ALIASES = {
     "htmlcs-4_1_2-h91": "widget-name",
     "htmlcs-h91": "widget-name",
 
+    # Under Normalised short-code mappings:
+    "htmlcs-1_3_1-g141": "heading-hierarchy",
+    "htmlcs-g141": "heading-hierarchy",
+
+    # Under Raw HTMLCS output intercepts (Structure & Info 1.3.1):
+    "wcag2a.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
+    "wcag2aa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
+    "wcag2aaa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
     # -------------------------------------------------------------------------
     # Raw HTMLCS output intercepts (WCAG2A / WCAG2AA / WCAG2AAA)
     # -------------------------------------------------------------------------
@@ -132,6 +141,9 @@ HTMLCS_ALIASES = {
     "wcag2aa.principle1.guideline1_4.1_4_3.g18.alpha": "color-contrast-review",
     "wcag2aa.principle1.guideline1_4.1_4_10.c32,c31,c33,c38,scr34,g206": "reflow",
     "wcag2aaa.principle1.guideline1_4.1_4_10.c32,c31,c33,c38,scr34,g206": "reflow",
+    "wcag2aaa.principle1.guideline1_4.1_4_6.g18.fail": "color-contrast-enhanced",
+    "wcag2aaa.principle1.guideline1_4.1_4_6.g18.bgimage": "color-contrast-review",
+    "wcag2aaa.principle1.guideline1_4.1_4_6.g18.abs": "color-contrast-enhanced",
 
     # Navigable / Bypass Blocks (2.4.1 / 2.4.2 / 2.4.4)
     "wcag2a.principle2.guideline2_4.2_4_1.g1,g123,g124.nosuchid": "bypass-blocks",
