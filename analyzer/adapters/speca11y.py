@@ -87,24 +87,13 @@ def _normalise_element(element):
             "bounding_box": None,
         }
 
-    # Prioritise selector keys, including xpath or fallback string representations
+    # Prioritise 'selector' before 'cssSelector'
     selector = (
         element.get("selector")
         or element.get("cssSelector")
         or element.get("xpath")
         or ""
     )
-
-    # Clean up Playwright-style compound locators (e.g., ' >> nth=55') so it's a valid displayable selector
-    if " >> " in selector:
-        selector = selector.split(" >> ")[0].strip()
-
-    # If selector is still blank but we have a fingerprint or HTML snippet, derive a clean selector fallback
-    if not selector and isinstance(element.get("html"), str) and element.get("html"):
-        html_snippet = element.get("html").strip()
-        tag_match = re.match(r"<([a-z0-9\-]+)", html_snippet, re.I)
-        if tag_match:
-            selector = tag_match.group(1).lower()
 
     html = element.get("html") or ""
 
@@ -228,12 +217,13 @@ def adapt_speca11y(file, data):
                 "message": message,
                 "description": rule.get("description"),
 
-                # DOM & Selectors (Mapped consistently with oobee)
+                # DOM
                 "dom": "" if is_page_level else element["dom"],
                 "selector": "" if is_page_level else element["selector"],
                 "html": "" if is_page_level else element["html"],
-                "pattern": "" if is_page_level else (element["selector"] or result_rule_id),
-                "display_pattern": rule_name,
+
+                # Pattern (mapped directly to selector for developer drilldown)
+                "pattern": "" if is_page_level else element["selector"],
 
                 # Component
                 "component": "document_metadata" if is_page_level else None,

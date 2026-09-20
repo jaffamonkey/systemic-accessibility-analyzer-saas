@@ -553,11 +553,12 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         r["wcag_level_sort"] = wcag_level_sort_value(r.get("wcag_level"))
         r["component_display"] = humanize_slug(component)
         r["component_group_display"] = humanize_slug(group)
-        r["display_pattern"] = (
-            r.get("rule_name")
-            if str(r.get("source") or "").strip().lower() == "speca11y" and r.get("rule_name")
-            else humanize_slug(pattern)
-        )
+        r["display_pattern"] = pattern
+        # r["display_pattern"] = (
+        #     r.get("rule_name")
+        #     if str(r.get("source") or "").strip().lower() == "speca11y" and r.get("rule_name")
+        #     else humanize_slug(pattern)
+        # )
         r["rule_display"] = (
             r.get("rule_name")
             or r.get("rule")
