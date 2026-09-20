@@ -92,9 +92,12 @@ def _normalise_element(element):
         element.get("selector")
         or element.get("cssSelector")
         or element.get("xpath")
-        or element.get("target")
         or ""
     )
+
+    # Clean up Playwright-style compound locators (e.g., ' >> nth=55') so it's a valid displayable selector
+    if " >> " in selector:
+        selector = selector.split(" >> ")[0].strip()
 
     # If selector is still blank but we have a fingerprint or HTML snippet, derive a clean selector fallback
     if not selector and isinstance(element.get("html"), str) and element.get("html"):
