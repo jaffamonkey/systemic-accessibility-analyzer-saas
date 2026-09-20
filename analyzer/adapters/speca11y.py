@@ -78,6 +78,15 @@ def _normalise_result_type(value):
 
 def _normalise_element(element):
     if not isinstance(element, dict):
+        if isinstance(element, str) and element.strip():
+            return {
+                "selector": element.strip(),
+                "dom": "",
+                "html": "",
+                "accessible_name": None,
+                "role": None,
+                "bounding_box": None,
+            }
         return {
             "selector": "",
             "dom": "",
@@ -189,7 +198,14 @@ def adapt_speca11y(file, data):
 
             element = _normalise_element(result.get("element") or {})
 
-            if element["selector"] == result_rule_id or element["dom"] == result_rule_id:
+            # Prevent rule IDs, rule names, or rule labels from leaking into the selector
+            if (
+                element["selector"] == result_rule_id
+                or element["selector"] == entry_rule_id
+                or element["selector"] == rule_name
+                or element["selector"].lower() == str(rule_name).lower()
+                or element["dom"] == result_rule_id
+            ):
                 element["selector"] = ""
                 element["dom"] = ""
                 element["html"] = ""
