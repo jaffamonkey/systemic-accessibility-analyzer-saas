@@ -172,6 +172,35 @@ HTMLCS_ALIASES = {
     "wcag2a.principle4.guideline4_1.4_1_2.h91.select.value": "form-label",
     "wcag2aa.principle4.guideline4_1.4_1_2.h91.select.value": "form-label",
     "wcag2aaa.principle4.guideline4_1.4_1_2.h91.select.value": "form-label",
+    
+    # 1.3.1 [G141] & [H48] variants with suffixes
+    "wcag2a.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
+    "wcag2aa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
+    "wcag2aaa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
+    "wcag2a.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
+    "wcag2aa.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
+    "wcag2aaa.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
+
+    # 2.4.8 [H59] (Page Location / Breadcrumbs)
+    "wcag2a.principle2.guideline2_4.2_4_8.h59.1": "page-location",
+    "wcag2aa.principle2.guideline2_4.2_4_8.h59.1": "page-location",
+    "wcag2aaa.principle2.guideline2_4.2_4_8.h59.1": "page-location",
+
+    # 2.5.3 [F96] (Label in Name)
+    "wcag2a.principle2.guideline2_5.2_5_3.f96": "accessible-name",
+    "wcag2aa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
+    "wcag2aaa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
+
+    # 4.1.1 [F77] (Parsing / Duplicate IDs)
+    "wcag2a.principle4.guideline4_1.4_1_1.f77": "parsing",
+    "wcag2aa.principle4.guideline4_1.4_1_1.f77": "parsing",
+    "wcag2aaa.principle4.guideline4_1.4_1_1.f77": "parsing",
+
+    # Formats appearing in your debug log:
+    "wcag2aaa.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
+    "wcag2aaa.principle4.guideline4_1.4_1_1.f77": "parsing",
+    "wcag2aaa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
+    "wcag2aaa.principle2.guideline2_4.2_4_8.h59.1": "page-breadcrumbs", # or appropriate canonical name
 
     # -------------------------------------------------------------------------
     # Uppercase fallbacks (Pa11y / custom wrappers)
