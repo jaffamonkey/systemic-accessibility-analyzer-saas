@@ -693,6 +693,9 @@ function renderDrilldownPage() {
     const start = totalItems === 0 ? 0 : (DRILLDOWN_PAGE - 1) * DRILLDOWN_PAGE_SIZE;
     const end = start + DRILLDOWN_PAGE_SIZE;
     const pageItems = DRILLDOWN_FILTERED_ITEMS.slice(start, end);
+    const messageLabel = escapeHtml(i.message || i.description || i.help || i.failureSummary || "");
+    const rawHtmlLabel = escapeHtml(i.dom || i.html || i.snippet || i.element || "");
+    const severityVal = escapeHtml(i.severity || i.impact || i.level || i.severity_level || "moderate");
 
     let html = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0 14px 0;border-bottom:1px solid #eee;">
@@ -965,35 +968,51 @@ function showNextBestFixDrilldown(encodedKey) {
     const findingsHtml = item.findings.map(f => {
         const pageStr = f.page || (Array.isArray(f.files) ? f.files.join(", ") : "Unknown page");
         const ruleName = f.rule_label || f.ruleId || f.rule_id || "Unknown Rule";
-        const messageVal = f.message || f.description || f.help || "No description provided.";
-        const htmlSnippet = f.html || f.snippet || f.element || "";
+
+        // Catch all possible failure message keys across different tools
+        const messageVal = f.message || f.description || f.help || f.failureSummary || "";
+
+        // Catch all possible HTML snippet keys across different tools
+        const htmlSnippet = f.html || f.snippet || f.element || f.dom || "";
+
         const patternVal = f.pattern || f.selector || "-";
         const sourceVal = f.source || "Unknown";
         const fingerprintVal = f.fingerprint || "-";
         const compVal = f.component || "Other";
-        const severityVal = f.severity || f.impact || f.level || "moderate";
 
-        // Render source badge if helper exists, otherwise styled fallback
-        const sourceBadge = typeof sourceBadgeHtml === "function"
-            ? sourceBadgeHtml(sourceVal)
+        // Catch all possible severity keys and ensure proper lowercase normalization
+        const severityVal = (f.severity || f.impact || f.level || f.severity_level || "moderate").toLowerCase();
+
+        // Render the proper engine badge with its icon/image
+        const sourceBadge = typeof renderEnginePill === "function"
+            ? renderEnginePill(sourceVal)
             : `<span class="badge">${escapeHtml(sourceVal)}</span>`;
+
+        const severityClass = typeof severityBadgeClass === "function"
+            ? severityBadgeClass(severityVal)
+            : `badge-${severityVal}`;
 
         return `
             <div class="drilldown-finding-card" style="border:1px solid #dde3ea; padding:14px; margin-bottom:12px; border-radius:6px; background:#fff;">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
                     <div style="font-weight:600; font-size:14px; color:#1f2328;">${escapeHtml(ruleName)}</div>
-                    <div><span class="badge ${severityBadgeClass(severityVal)}">${escapeHtml(severityVal)}</span></div>
+                    <div><span class="badge ${severityClass}">${escapeHtml(severityVal)}</span></div>
                 </div>
-                <div style="font-size:13px; color:#24292f; margin-bottom:8px; background:#f6f8fa; padding:8px; border-radius:4px;">
+                ${messageVal ? `
+                <div style="font-size:13px; color:#24292f; margin-bottom:8px; background:#f6f8fa; padding:8px; border-radius:4px; white-space: pre-wrap;">
                     ${escapeHtml(messageVal)}
-                </div>
-                ${htmlSnippet ? `<div style="font-family:monospace; font-size:12px; background:#f1f3f5; padding:6px 8px; border-radius:4px; margin-bottom:8px; overflow-x:auto; color:#cf222e;">${escapeHtml(htmlSnippet)}</div>` : ''}
+                </div>` : ''}
+                ${htmlSnippet ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="font-size:12px; color:#526070;">Failing HTML:</strong>
+                    <pre style="font-family:monospace; font-size:12px; background:#f1f3f5; padding:6px 8px; border-radius:4px; margin-top:4px; overflow-x:auto; color:#cf222e;"><code>${escapeHtml(htmlSnippet)}</code></pre>
+                </div>` : ''}
                 <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:#526070; border-top:1px solid #eaeef2; padding-top:6px; margin-top:6px;">
                     <div><strong>Page:</strong> ${escapeHtml(pageStr)}</div>
                     <div><strong>Component:</strong> ${escapeHtml(compVal)}</div>
                     <div><strong>Pattern:</strong> ${escapeHtml(patternVal)}</div>
                     <div><strong>Source:</strong> ${sourceBadge}</div>
-                    <div><strong>Fingerprint:</strong> ${escapeHtml(fingerprintVal)}</div>
+                    ${fingerprintVal !== '-' ? `<div><strong>Fingerprint:</strong> ${escapeHtml(fingerprintVal)}</div>` : ''}
                 </div>
             </div>
         `;
