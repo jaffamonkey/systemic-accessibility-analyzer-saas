@@ -789,17 +789,13 @@ function renderDrilldownPage() {
 // 🚀 NEXT BEST FIXES (PRIORITIZATION)
 // -------------------------
 
-// -------------------------
-// 🚀 NEXT BEST FIXES (PRIORITIZATION)
-// -------------------------
-
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
     const groupMode = document.getElementById("fixGroupBy")?.value || "rule";
     const ruleMap = {};
 
     sourceRows.forEach(r => {
-        // Dynamic grouping key based on dropdown choice
+        // Dynamic grouping key based on the dropdown choice
         let ruleKey;
         if (groupMode === "component") {
             ruleKey = r.component || "Other Component";
@@ -876,6 +872,11 @@ function renderNextBestFixes(items, summary) {
     // 🛑 Cap the displayed table rows to the top 10
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
+    // Adjust column header label based on grouping view
+    const groupColumnLabel = groupMode === "source" ? "Engine / Source" : 
+                             groupMode === "severity" ? "Severity Tier" : 
+                             groupMode === "component" ? "Component Group" : "Rule / Issue Group";
+
     const rowsHtml = top10Fixes.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
@@ -885,8 +886,8 @@ function renderNextBestFixes(items, summary) {
             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_label || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.rule_label || "Unknown Rule")}</strong></div>
-                    <div class="muted-text">Rule-level batch remediation candidate</div>
+                    <div><strong>${escapeHtml(item.rule_label || "Unknown")}</strong></div>
+                    <div class="muted-text">Batch remediation candidate (${groupMode})</div>
                 </td>
                 <td>${escapeHtml(item.component_display || "Other")}</td>
                 <td>Rule Cluster</td>
@@ -909,7 +910,7 @@ function renderNextBestFixes(items, summary) {
                 <thead>
                     <tr>
                         <th>Rank</th>
-                        <th>Rule / Issue Group</th>
+                        <th>${groupColumnLabel}</th>
                         <th>Affected Component</th>
                         <th>Shared Source</th>
                         <th>Severity</th>
