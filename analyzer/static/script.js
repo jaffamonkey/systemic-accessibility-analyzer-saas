@@ -813,7 +813,8 @@ function renderNextBestFixes(items, summary) {
         }
 
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
-        const rowSeverity = (r.severity || "moderate").toLowerCase();
+        // const rowSeverity = (r.severity || "moderate").toLowerCase();
+        const rowSeverity = (r.severity || r.impact || r.level || "moderate").toLowerCase();
 
         if (!ruleMap[groupKey]) {
             ruleMap[groupKey] = {
@@ -964,25 +965,42 @@ function showNextBestFixDrilldown(encodedKey) {
     const findingsHtml = item.findings.map(f => {
         const pageStr = f.page || (Array.isArray(f.files) ? f.files.join(", ") : "Unknown page");
         const ruleName = f.rule_label || f.ruleId || f.rule_id || "Unknown Rule";
-        const patternVal = f.pattern || f.selector || f.element || "-";
+        const messageVal = f.message || f.description || f.help || "No description provided.";
+        const htmlSnippet = f.html || f.snippet || f.element || "";
+        const patternVal = f.pattern || f.selector || "-";
         const sourceVal = f.source || "Unknown";
         const fingerprintVal = f.fingerprint || "-";
         const compVal = f.component || "Other";
+        const severityVal = f.severity || f.impact || f.level || "moderate";
+
+        // Render source badge if helper exists, otherwise styled fallback
+        const sourceBadge = typeof sourceBadgeHtml === "function"
+            ? sourceBadgeHtml(sourceVal)
+            : `<span class="badge">${escapeHtml(sourceVal)}</span>`;
 
         return `
-            <div class="drilldown-finding-card" style="border:1px solid #dde3ea; padding:12px; margin-bottom:10px; border-radius:6px; background:#fff;">
-                <div style="font-weight:600; font-size:14px; margin-bottom:4px;">${escapeHtml(ruleName)}</div>
-                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Page:</strong> ${escapeHtml(pageStr)}</div>
-                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Component:</strong> ${escapeHtml(compVal)}</div>
-                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Pattern / Selector:</strong> ${escapeHtml(patternVal)}</div>
-                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Source:</strong> ${escapeHtml(sourceVal)}</div>
-                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Fingerprint:</strong> ${escapeHtml(fingerprintVal)}</div>
+            <div class="drilldown-finding-card" style="border:1px solid #dde3ea; padding:14px; margin-bottom:12px; border-radius:6px; background:#fff;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+                    <div style="font-weight:600; font-size:14px; color:#1f2328;">${escapeHtml(ruleName)}</div>
+                    <div><span class="badge ${severityBadgeClass(severityVal)}">${escapeHtml(severityVal)}</span></div>
+                </div>
+                <div style="font-size:13px; color:#24292f; margin-bottom:8px; background:#f6f8fa; padding:8px; border-radius:4px;">
+                    ${escapeHtml(messageVal)}
+                </div>
+                ${htmlSnippet ? `<div style="font-family:monospace; font-size:12px; background:#f1f3f5; padding:6px 8px; border-radius:4px; margin-bottom:8px; overflow-x:auto; color:#cf222e;">${escapeHtml(htmlSnippet)}</div>` : ''}
+                <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:#526070; border-top:1px solid #eaeef2; padding-top:6px; margin-top:6px;">
+                    <div><strong>Page:</strong> ${escapeHtml(pageStr)}</div>
+                    <div><strong>Component:</strong> ${escapeHtml(compVal)}</div>
+                    <div><strong>Pattern:</strong> ${escapeHtml(patternVal)}</div>
+                    <div><strong>Source:</strong> ${sourceBadge}</div>
+                    <div><strong>Fingerprint:</strong> ${escapeHtml(fingerprintVal)}</div>
+                </div>
             </div>
         `;
     }).join("");
 
     contentEl.innerHTML = `
-        <div style="margin-bottom:10px; font-size:13px; color:#526070;">
+        <div style="margin-bottom:12px; font-size:13px; color:#526070;">
             Showing <strong>${item.findings.length}</strong> findings across <strong>${item.affected_pages_count}</strong> pages for this ${subTitleType.toLowerCase()}.
         </div>
         ${findingsHtml}
