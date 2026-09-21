@@ -795,10 +795,22 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
+    const groupMode = document.getElementById("fixGroupBy")?.value || "rule";
     const ruleMap = {};
 
     sourceRows.forEach(r => {
-        const ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+        // Dynamic grouping key based on dropdown choice
+        let ruleKey;
+        if (groupMode === "component") {
+            ruleKey = r.component || "Other Component";
+        } else if (groupMode === "severity") {
+            ruleKey = r.severity || "moderate";
+        } else if (groupMode === "source") {
+            ruleKey = r.source || "Unknown Engine";
+        } else {
+            ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+        }
+
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
 
         if (!ruleMap[ruleKey]) {
