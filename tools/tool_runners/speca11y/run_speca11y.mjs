@@ -99,7 +99,7 @@ async function processUrl(url) {
 
     // 2. Filter the report array to strictly include 'pass' and 'fail' outcomes
     const filteredReport = Array.isArray(rawReport)
-      ? rawReport.filter(result => result.outcome === "pass" || result.outcome === "fail")
+      ? rawReport.filter(result => result.outcome === "fail")
       : rawReport;
 
     // 3. Save the clean, filtered version to your JSON file
