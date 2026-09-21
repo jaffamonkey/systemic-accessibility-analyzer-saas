@@ -473,7 +473,7 @@ def _build_star_schema(powerbi_rows):
 
     rule_dim = []
     rule_key_map = {}
-    for idx, row in enumerate(ordered_unique(powerbi_rows, "rule"), start=1): 
+    for idx, row in enumerate(ordered_unique(powerbi_rows, "rule"), start=1): # Key by "rule" instead of "rule_id"
         rule_code = row.get("wcag") or row.get("rule")
         rule_key_map[rule_code] = idx
         rule_dim.append({
@@ -1065,10 +1065,10 @@ def export_xlsx(rows, clusters, metrics, output_path):
     ws_dim_page = wb.create_sheet("Dim Page")
     _write_sheet(ws_dim_page, dim_page_headers, dim_page_rows)
 
-    dim_rule_headers = ["rule_key", "rule_id", "rule", "wcag", "wcag_name", "wcag_level", "wcag_level_sort"]
+    dim_rule_headers = ["rule_key", "rule", "wcag", "wcag_name", "wcag_level", "wcag_level_sort"]
     dim_rule_rows = [[row.get(h) for h in dim_rule_headers] for row in schema["dim_rule"]]
     ws_dim_rule = wb.create_sheet("Dim Rule")
-    _write_sheet(ws_dim_rule, dim_rule_headers, dim_rule_rows, wcag_level_col="F")
+    _write_sheet(ws_dim_rule, dim_rule_headers, dim_rule_rows, wcag_level_col="E")
 
     dim_component_headers = ["component_key", "component", "component_display", "component_group", "component_group_display", "owner_team"]
     dim_component_rows = [[row.get(h) for h in dim_component_headers] for row in schema["dim_component"]]
