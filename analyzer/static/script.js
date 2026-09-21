@@ -866,53 +866,106 @@ function renderDrilldownPage() {
 // -------------------------
 
 function renderNextBestFixes(items, summary) {
-    window.GLOBAL_NEXT_BEST_FIXES = items;
-    
-    const container = document.getElementById("nextBestFixes");
-    if (!container) return;
+    function renderNextBestFixes(items, summary) {
+        // Fallback or derive rule-based groups directly from GLOBAL_ROWS if available
+        const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
 
-    if (!items || !items.length) {
-        container.innerHTML = "<p>No prioritized fixes yet.</p>";
-        return;
-    }
+        const ruleMap = {};
 
-    // 🔥 FRONTEND SAFETY: Evaluate systemic status dynamically if missing from JSON
-    const processedItems = items.map(item => {
-        const explicitFlag = item.is_systemic ?? item.systemic ?? item.design_system_issue;
-        const isExplicit = typeof explicitFlag === "boolean" ? explicitFlag : ["true", "yes", "1", "y"].includes(String(explicitFlag).trim().toLowerCase());
-        
-        const pagesList = item.pages || item.affected_pages || [];
-        const isMultiPage = Array.isArray(pagesList) && pagesList.length >= 2;
-        
-        const isSystemicResolved = isExplicit || Boolean(item.root_cause) || isMultiPage;
+        sourceRows.forEach(r => {
+            const ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+            const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
 
-        return {
-            ...item,
-            _resolved_systemic: isSystemicResolved
-        };
-    });
+            if (!ruleMap[ruleKey]) {
+                ruleMap[ruleKey] = {
+                    rule_label: ruleKey,
+                    severity: r.severity || "moderate",
+                    component: r.component || "Other",
+                    findings: [],
+                    pages: new Set()
+                };
+            }
 
-    // Fallback safety net for the global count
-    const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
-    const systemicTotal = 
-        summary.systemic_fixes ?? 
-        summary.total_systemic_count ?? 
-        summary.systemic_count ?? 
-        computedSystemicTotal;
+            ruleMap[ruleKey].findings.push(r);
+            if (pageName && pageName !== "Unknown page") {
+                ruleMap[ruleKey].pages.add(pageName);
+            }
+        });
 
-    document.getElementById("systemicFixes").innerText = systemicTotal;
-    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
-    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
+        // Convert map to array and calculate metrics & priority scores
+        const aggregatedFixes = Object.values(ruleMap).map((group, index) => {
+            const findingsCount = group.findings.length;
+            const affectedPagesCount = group.pages.size;
 
-    const maxPriority = Math.max(...processedItems.map(i => i.priority_score || 0), 1);
+            // Simple priority heuristic: findings × affected pages
+            const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
 
-    const rowsHtml = processedItems.map((item) => {
-        const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
-        const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
-        const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
-        const isSys = item._resolved_systemic;
+            return {
+                top_fix_rank: index + 1,
+                rule_label: group.rule_label,
+                component_display: group.component,
+                severity: group.severity,
+                findings_count: findingsCount,
+                affected_pages_count: affectedPagesCount,
+                pages: Array.from(group.pages),
+                priority_score: priorityScore,
+                findings: group.findings
+            };
+        });
 
-        return `
+        // Sort by priority score descending
+        aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
+
+        // Re-assign clean ranks after sorting
+        aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
+
+        window.GLOBAL_RULE_FIXES = aggregatedFixes;
+
+        const container = document.getElementById("nextBestFixes");
+        if (!container) return;
+
+        if (!items || !items.length) {
+            container.innerHTML = "<p>No prioritized fixes yet.</p>";
+            return;
+        }
+
+        // 🔥 FRONTEND SAFETY: Evaluate systemic status dynamically if missing from JSON
+        const processedItems = items.map(item => {
+            const explicitFlag = item.is_systemic ?? item.systemic ?? item.design_system_issue;
+            const isExplicit = typeof explicitFlag === "boolean" ? explicitFlag : ["true", "yes", "1", "y"].includes(String(explicitFlag).trim().toLowerCase());
+
+            const pagesList = item.pages || item.affected_pages || [];
+            const isMultiPage = Array.isArray(pagesList) && pagesList.length >= 2;
+
+            const isSystemicResolved = isExplicit || Boolean(item.root_cause) || isMultiPage;
+
+            return {
+                ...item,
+                _resolved_systemic: isSystemicResolved
+            };
+        });
+
+        // Fallback safety net for the global count
+        const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
+        const systemicTotal =
+            summary.systemic_fixes ??
+            summary.total_systemic_count ??
+            summary.systemic_count ??
+            computedSystemicTotal;
+
+        document.getElementById("systemicFixes").innerText = systemicTotal;
+        document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
+        document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
+
+        const maxPriority = Math.max(...processedItems.map(i => i.priority_score || 0), 1);
+
+        const rowsHtml = processedItems.map((item) => {
+            const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
+            const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
+            const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
+            const isSys = item._resolved_systemic;
+
+            return `
             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
@@ -932,9 +985,9 @@ function renderNextBestFixes(items, summary) {
                 </td>
             </tr>
         `;
-    }).join("");
+        }).join("");
 
-    container.innerHTML = `
+        container.innerHTML = `
         <div class="fix-table-wrap">
             <table class="fix-table">
                 <thead>
@@ -955,206 +1008,185 @@ function renderNextBestFixes(items, summary) {
             </table>
         </div>
     `;
-}
-
-function showNextBestFixDrilldown(patternEncoded) {
-    const pattern = decodeURIComponent(patternEncoded || "");
-    const fixItem = window.GLOBAL_NEXT_BEST_FIXES.find(i => i.pattern === pattern);
-
-    if (!fixItem) return;
-
-    // Grab the full multi-page array from the backend rollup
-    const affectedPages = fixItem.pages || [];
-    const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
-
-    // Find all raw rows that match this pattern to get the actual HTML, source, and fingerprint
-    const matchingRows = GLOBAL_ROWS.filter(r => r.pattern === pattern || r.display_pattern === pattern);
-
-    let displayRows = [];
-
-    // if (matchingRows.length > 0) {
-    //     // Map matching raw rows, but override the page display with the full multi-page list
-    //     displayRows = matchingRows.map(r => ({
-    //         ...r,
-    //         page_display: pagesString, // Shows all pages if systemic/multi-page
-    //         rule_id: fixItem.display_pattern || r.rule_id || pattern,
-    //         component: fixItem.component_display || r.component || "-",
-    //         pattern: fixItem.pattern || r.pattern,
-    //         source: r.source || "🧪",
-    //         fingerprint: r.fingerprint || "-",
-    //         message: r.message || r.finding_text || ""
-    //     }));
-    // } else {
-    //     // Fallback card if no raw row match is found
-    //     displayRows = [{
-    //         page_display: pagesString,
-    //         rule_id: fixItem.display_pattern || pattern,
-    //         component: fixItem.component_display || fixItem.component || "-",
-    //         pattern: fixItem.pattern,
-    //         source: fixItem.source || "🧪",
-    //         fingerprint: "-",
-    //         message: fixItem.root_cause || "Cross-page remediation candidate"
-    //     }];
-    // }
-
-if (matchingRows.length > 0) {
-    // Map matching raw rows, keeping actual rule IDs intact
-    displayRows = matchingRows.map(r => ({
-        ...r,
-        page_display: pagesString,
-        rule_id: r.rule_id || r.ruleId || fixItem.rule_id || pattern,
-        component: fixItem.component_display || r.component || "-",
-        pattern: fixItem.pattern || r.pattern || r.selector,
-        display_pattern: fixItem.display_pattern || r.display_pattern || r.selector,
-        source: r.source || "🧪",
-        fingerprint: r.fingerprint || "-",
-        message: r.message || r.finding_text || ""
-    }));
-} else {
-    // Fallback card if no raw row match is found
-    displayRows = [{
-        page_display: pagesString,
-        rule_id: fixItem.rule_id || fixItem.rule || pattern,
-        component: fixItem.component_display || fixItem.component || "-",
-        pattern: fixItem.pattern || fixItem.display_pattern,
-        display_pattern: fixItem.display_pattern,
-        source: fixItem.source || "🧪",
-        fingerprint: "-",
-        message: fixItem.root_cause || "Cross-page remediation candidate"
-    }];
-}
-
-    showDrilldown(`Fix Candidate: ${fixItem.display_pattern || pattern}`, displayRows);
-}
-
-// -------------------------
-// 🩺 INVENTORY & DIAGNOSTICS
-// -------------------------
-
-function renderInventoryStatusBadge(status) {
-    const raw = String(status || "").trim();
-    const lower = raw.toLowerCase();
-
-    let label = raw || "Unknown";
-    let cls = "badge-local";
-
-    if (
-        lower === "partial" ||
-        lower === "warning" ||
-        lower.includes("review") ||
-        lower.includes("mismatch") ||
-        lower.includes("missing") ||
-        lower.includes("extra")
-    ) {
-        label = "Needs review";
-        cls = "badge-serious";
-    } else if (lower === "complete" || lower === "ok") {
-        label = "Complete";
-        cls = "badge-systemic";
     }
 
-    return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
-}
-function renderPageInventoryCheck(inventory) {
-    const container = document.getElementById("pageInventoryCheck");
-    if (!container) return;
+    function showNextBestFixDrilldown(ruleLabelEncoded) {
+        const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
+        const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => i.rule_label === ruleLabel);
 
-    // 1. Safely clone the raw rows so we can mutate them
-    const rawRows = inventory?.rows ?? inventory?.pages ?? inventory?.items ?? inventory?.page_rows ?? inventory?.details ?? [];
-    let allRows = Array.isArray(rawRows) ? JSON.parse(JSON.stringify(rawRows)) : [];
+        if (!fixItem) return;
 
-    // 2. Build the tool list and filter out tools that shouldn't affect inventory coverage
-    const rawTools = inventory?.tool_folders ?? inventory?.toolFolders ?? inventory?.tools ?? [];
-    let toolList = Array.isArray(rawTools) ? rawTools : String(rawTools || "").split(",").map(s => s.trim()).filter(Boolean);
+        // Grab the full multi-page array from the aggregated group
+        const affectedPages = fixItem.pages || [];
+        const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
-    // 🛠️ FILTER OUT IGNORED TOOLS
-    const IGNORED_TOOLS = ["colorblind-checker"];
-    toolList = toolList.filter(t => !IGNORED_TOOLS.includes(t));
+        // Find all raw rows that match this rule label
+        const matchingRows = GLOBAL_ROWS.filter(r =>
+            (r.rule_label === ruleLabel) ||
+            (r.ruleId === ruleLabel) ||
+            (r.rule_id === ruleLabel)
+        );
 
-    // 3. Clean up every row to ignore the filtered tools
-    allRows = allRows.map(row => {
-        let p = row.present_in ?? row.presentIn ?? row.tools_present ?? [];
-        let m = row.missing_from ?? row.missingFrom ?? row.tools_missing ?? [];
+        let displayRows = [];
 
-        let presentList = (Array.isArray(p) ? p : String(p || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
-        let missingList = (Array.isArray(m) ? m : String(m || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
-
-        let newStatus = String(row.status || "").trim().toLowerCase();
-
-        // Override status: if the ONLY thing missing was an ignored tool, mark it complete!
-        if (missingList.length === 0 && presentList.length > 0) {
-            newStatus = "complete";
+        if (matchingRows.length > 0) {
+            // Map matching raw rows
+            displayRows = matchingRows.map(r => ({
+                ...r,
+                page_display: pagesString,
+                rule_id: r.rule_id || r.ruleId || ruleLabel,
+                component: r.component || fixItem.component_display || "-",
+                pattern: r.pattern || r.selector || "-",
+                display_pattern: r.display_pattern || r.selector || "-",
+                source: r.source || "🧪",
+                fingerprint: r.fingerprint || "-",
+                message: r.message || r.description || ""
+            }));
+        } else {
+            // Fallback card if no raw row match is found
+            displayRows = [{
+                page_display: pagesString,
+                rule_id: ruleLabel,
+                component: fixItem.component_display || "-",
+                pattern: "-",
+                display_pattern: "-",
+                source: "🧪",
+                fingerprint: "-",
+                message: "Cross-page remediation candidate for this rule"
+            }];
         }
 
-        return {
-            ...row,
-            status: newStatus,
-            present_in: presentList,
-            missing_from: missingList,
-            coverage: `${presentList.length}/${toolList.length}`
-        };
-    });
-
-    const toolFolderCount = toolList.length || "—";
-
-    // 4. Recalculate the UI groups based on our freshly cleaned data
-    const reviewRows = allRows.filter(row => {
-        const status = String(row.status || "").trim().toLowerCase();
-        return !["complete", "ok"].includes(status);
-    });
-
-    const completeRows = allRows.filter(row => {
-        const status = String(row.status || "").trim().toLowerCase();
-        return ["complete", "ok"].includes(status);
-    });
-
-    const computedMismatchPages = reviewRows.length;
-    const computedCompletePages = completeRows.length;
-    const computedMissingReports = reviewRows.reduce((sum, row) => sum + (row.missing_from ? row.missing_from.length : 0), 0);
-
-    const completePages = computedCompletePages || "—";
-    const mismatchPages = computedMismatchPages || "—";
-    const missingReports = computedMissingReports || "—";
-
-    let friendlyStatus = "—";
-    if (reviewRows.length > 0) {
-        friendlyStatus = "Needs review";
-    } else if (allRows.length > 0) {
-        friendlyStatus = "Complete";
+        showDrilldown(`Fix Candidate: ${ruleLabel}`, displayRows);
     }
 
-    document.getElementById("inventoryStatus").textContent = friendlyStatus;
-    document.getElementById("inventoryTools").textContent = toolFolderCount;
-    document.getElementById("inventoryCompletePages").textContent = completePages;
-    document.getElementById("inventoryMismatchPages").textContent = mismatchPages;
-    document.getElementById("inventoryMissingReports").textContent = missingReports;
+    // -------------------------
+    // 🩺 INVENTORY & DIAGNOSTICS
+    // -------------------------
 
-    if (!allRows.length) {
-        container.innerHTML = `
+    function renderInventoryStatusBadge(status) {
+        const raw = String(status || "").trim();
+        const lower = raw.toLowerCase();
+
+        let label = raw || "Unknown";
+        let cls = "badge-local";
+
+        if (
+            lower === "partial" ||
+            lower === "warning" ||
+            lower.includes("review") ||
+            lower.includes("mismatch") ||
+            lower.includes("missing") ||
+            lower.includes("extra")
+        ) {
+            label = "Needs review";
+            cls = "badge-serious";
+        } else if (lower === "complete" || lower === "ok") {
+            label = "Complete";
+            cls = "badge-systemic";
+        }
+
+        return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
+    }
+    function renderPageInventoryCheck(inventory) {
+        const container = document.getElementById("pageInventoryCheck");
+        if (!container) return;
+
+        // 1. Safely clone the raw rows so we can mutate them
+        const rawRows = inventory?.rows ?? inventory?.pages ?? inventory?.items ?? inventory?.page_rows ?? inventory?.details ?? [];
+        let allRows = Array.isArray(rawRows) ? JSON.parse(JSON.stringify(rawRows)) : [];
+
+        // 2. Build the tool list and filter out tools that shouldn't affect inventory coverage
+        const rawTools = inventory?.tool_folders ?? inventory?.toolFolders ?? inventory?.tools ?? [];
+        let toolList = Array.isArray(rawTools) ? rawTools : String(rawTools || "").split(",").map(s => s.trim()).filter(Boolean);
+
+        // 🛠️ FILTER OUT IGNORED TOOLS
+        const IGNORED_TOOLS = ["colorblind-checker"];
+        toolList = toolList.filter(t => !IGNORED_TOOLS.includes(t));
+
+        // 3. Clean up every row to ignore the filtered tools
+        allRows = allRows.map(row => {
+            let p = row.present_in ?? row.presentIn ?? row.tools_present ?? [];
+            let m = row.missing_from ?? row.missingFrom ?? row.tools_missing ?? [];
+
+            let presentList = (Array.isArray(p) ? p : String(p || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
+            let missingList = (Array.isArray(m) ? m : String(m || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
+
+            let newStatus = String(row.status || "").trim().toLowerCase();
+
+            // Override status: if the ONLY thing missing was an ignored tool, mark it complete!
+            if (missingList.length === 0 && presentList.length > 0) {
+                newStatus = "complete";
+            }
+
+            return {
+                ...row,
+                status: newStatus,
+                present_in: presentList,
+                missing_from: missingList,
+                coverage: `${presentList.length}/${toolList.length}`
+            };
+        });
+
+        const toolFolderCount = toolList.length || "—";
+
+        // 4. Recalculate the UI groups based on our freshly cleaned data
+        const reviewRows = allRows.filter(row => {
+            const status = String(row.status || "").trim().toLowerCase();
+            return !["complete", "ok"].includes(status);
+        });
+
+        const completeRows = allRows.filter(row => {
+            const status = String(row.status || "").trim().toLowerCase();
+            return ["complete", "ok"].includes(status);
+        });
+
+        const computedMismatchPages = reviewRows.length;
+        const computedCompletePages = completeRows.length;
+        const computedMissingReports = reviewRows.reduce((sum, row) => sum + (row.missing_from ? row.missing_from.length : 0), 0);
+
+        const completePages = computedCompletePages || "—";
+        const mismatchPages = computedMismatchPages || "—";
+        const missingReports = computedMissingReports || "—";
+
+        let friendlyStatus = "—";
+        if (reviewRows.length > 0) {
+            friendlyStatus = "Needs review";
+        } else if (allRows.length > 0) {
+            friendlyStatus = "Complete";
+        }
+
+        document.getElementById("inventoryStatus").textContent = friendlyStatus;
+        document.getElementById("inventoryTools").textContent = toolFolderCount;
+        document.getElementById("inventoryCompletePages").textContent = completePages;
+        document.getElementById("inventoryMismatchPages").textContent = mismatchPages;
+        document.getElementById("inventoryMissingReports").textContent = missingReports;
+
+        if (!allRows.length) {
+            container.innerHTML = `
             <div class="inventory-summary-note inventory-warn">
                 Inventory data unavailable.
             </div>
         `;
-        return;
-    }
+            return;
+        }
 
-    if (!reviewRows.length) {
-        container.innerHTML = `
+        if (!reviewRows.length) {
+            container.innerHTML = `
             <div class="inventory-summary-note inventory-ok">
                 No pages need review. Cross-tool inventory looks complete.
             </div>
         `;
-        return;
-    }
+            return;
+        }
 
-    const summaryNote = `${reviewRows.length} page${reviewRows.length === 1 ? "" : "s"} need review.`;
+        const summaryNote = `${reviewRows.length} page${reviewRows.length === 1 ? "" : "s"} need review.`;
 
-    const tableRows = reviewRows.map(row => {
-        const presentList = row.present_in;
-        const missingList = row.missing_from;
-        const coverage = row.coverage;
+        const tableRows = reviewRows.map(row => {
+            const presentList = row.present_in;
+            const missingList = row.missing_from;
+            const coverage = row.coverage;
 
-        return `
+            return `
             <tr>
                 <td>${escapeHtml(row.page || row.page_key || row.pageKey || "")}</td>
                 <td>${renderInventoryStatusBadge(row.status)}</td>
@@ -1163,9 +1195,9 @@ function renderPageInventoryCheck(inventory) {
                 <td>${escapeHtml(missingList.length ? missingList.join(", ") : "None")}</td>
             </tr>
         `;
-    }).join("");
+        }).join("");
 
-    container.innerHTML = `
+        container.innerHTML = `
         <div class="inventory-summary-note inventory-warn">
             ${escapeHtml(summaryNote)}
         </div>
@@ -1186,41 +1218,41 @@ function renderPageInventoryCheck(inventory) {
             </table>
         </div>
     `;
-}
-
-// -------------------------
-// 📤 EXPORTS & STYLING
-// -------------------------
-
-async function exportXlsx() {
-    if (STATIC_MODE) {
-        window.location.href = STATIC_XLSX_PATH;
-        return;
     }
 
-    const folder = document.getElementById("folder").value;
+    // -------------------------
+    // 📤 EXPORTS & STYLING
+    // -------------------------
 
-    const response = await fetch("/export-xlsx", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folder })
-    });
+    async function exportXlsx() {
+        if (STATIC_MODE) {
+            window.location.href = STATIC_XLSX_PATH;
+            return;
+        }
 
-    const blob = await response.blob();
-    const url = window.URL.createObjectURL(blob);
+        const folder = document.getElementById("folder").value;
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "accessibility_analysis.xlsx";
-    a.click();
-}
+        const response = await fetch("/export-xlsx", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ folder })
+        });
 
-function ensureEngineBadgeStyles() {
-    if (document.getElementById("engineBadgeStyles")) return;
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
 
-    const style = document.createElement("style");
-    style.id = "engineBadgeStyles";
-    style.textContent = `
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "accessibility_analysis.xlsx";
+        a.click();
+    }
+
+    function ensureEngineBadgeStyles() {
+        if (document.getElementById("engineBadgeStyles")) return;
+
+        const style = document.createElement("style");
+        style.id = "engineBadgeStyles";
+        style.textContent = `
         .tool-label-with-engine {
             display: inline-flex;
             align-items: center;
@@ -1268,31 +1300,31 @@ function ensureEngineBadgeStyles() {
             line-height: 1.4;
         }
     `;
-    document.head.appendChild(style);
-}
-
-// -------------------------
-// 🚀 BOOTSTRAP
-// -------------------------
-
-document.addEventListener("DOMContentLoaded", async () => {
-    ensureEngineBadgeStyles();
-
-    if (JOB_BASE_PATH) {
-        setStaticMode(true);
-        await loadStaticAnalysis();
-        return;
+        document.head.appendChild(style);
     }
 
-    try {
-        const res = await fetch(STATIC_ANALYSIS_PATH, { method: "HEAD", cache: "no-store" });
-        if (res.ok) {
+    // -------------------------
+    // 🚀 BOOTSTRAP
+    // -------------------------
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        ensureEngineBadgeStyles();
+
+        if (JOB_BASE_PATH) {
             setStaticMode(true);
             await loadStaticAnalysis();
-        } else {
+            return;
+        }
+
+        try {
+            const res = await fetch(STATIC_ANALYSIS_PATH, { method: "HEAD", cache: "no-store" });
+            if (res.ok) {
+                setStaticMode(true);
+                await loadStaticAnalysis();
+            } else {
+                setStaticMode(false);
+            }
+        } catch (error) {
             setStaticMode(false);
         }
-    } catch (error) {
-        setStaticMode(false);
-    }
-});
+    });
