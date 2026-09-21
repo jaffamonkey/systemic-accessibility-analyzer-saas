@@ -790,6 +790,48 @@ function renderDrilldownPage() {
 // -------------------------
 
 function renderNextBestFixes(items, summary) {
+    // Severity weight map to find the highest severity in a group
+    const severityWeight = { "critical": 4, "serious": 3, "moderate": 2, "minor": 1 };
+
+    sourceRows.forEach(r => {
+        // Dynamic grouping key based on the dropdown choice
+        let ruleKey;
+        if (groupMode === "component") {
+            ruleKey = r.component || "Other Component";
+        } else if (groupMode === "severity") {
+            ruleKey = r.severity || "moderate";
+        } else if (groupMode === "source") {
+            ruleKey = r.source || "Unknown Engine";
+        } else {
+            ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+        }
+
+        const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
+        const rowSeverity = (r.severity || "moderate").toLowerCase();
+
+        if (!ruleMap[ruleKey]) {
+            ruleMap[ruleKey] = {
+                rule_label: ruleKey,
+                severity: groupMode === "severity" ? ruleKey : rowSeverity,
+                component: r.component || "Other",
+                findings: [],
+                pages: new Set()
+            };
+        } else if (groupMode !== "severity") {
+            // Upgrade group severity to the highest severity found in its findings
+            const currentWeight = severityWeight[ruleMap[ruleKey].severity] || 2;
+            const newWeight = severityWeight[rowSeverity] || 2;
+            if (newWeight > currentWeight) {
+                ruleMap[ruleKey].severity = rowSeverity;
+            }
+        }
+
+        ruleMap[ruleKey].findings.push(r);
+        if (pageName && pageName !== "Unknown page") {
+            ruleMap[ruleKey].pages.add(pageName);
+        }
+    });
+
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
     const groupMode = document.getElementById("fixGroupBy")?.value || "rule";
     const ruleMap = {};
@@ -873,9 +915,9 @@ function renderNextBestFixes(items, summary) {
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
     // Adjust column header label based on grouping view
-    const groupColumnLabel = groupMode === "source" ? "Engine / Source" : 
-                             groupMode === "severity" ? "Severity Tier" : 
-                             groupMode === "component" ? "Component Group" : "Rule / Issue Group";
+    const groupColumnLabel = groupMode === "source" ? "Engine / Source" :
+        groupMode === "severity" ? "Severity Tier" :
+            groupMode === "component" ? "Component Group" : "Rule / Issue Group";
 
     const rowsHtml = top10Fixes.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
