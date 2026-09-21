@@ -790,80 +790,53 @@ function renderDrilldownPage() {
 // -------------------------
 
 function renderNextBestFixes(items, summary) {
-    // Severity weight map to find the highest severity in a group
+    const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
+    const groupMode = document.getElementById("fixGroupBy")?.value || "rule";
+    const ruleMap = {};
+
     const severityWeight = { "critical": 4, "serious": 3, "moderate": 2, "minor": 1 };
 
     sourceRows.forEach(r => {
-        // Dynamic grouping key based on the dropdown choice
-        let ruleKey;
+        let groupKey, displayTitle;
         if (groupMode === "component") {
-            ruleKey = r.component || "Other Component";
+            groupKey = r.component || "Other Component";
+            displayTitle = groupKey;
         } else if (groupMode === "severity") {
-            ruleKey = r.severity || "moderate";
+            groupKey = r.severity || "moderate";
+            displayTitle = groupKey.toUpperCase();
         } else if (groupMode === "source") {
-            ruleKey = r.source || "Unknown Engine";
+            groupKey = r.source || "Unknown Engine";
+            displayTitle = groupKey;
         } else {
-            ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+            groupKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+            displayTitle = groupKey;
         }
 
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
         const rowSeverity = (r.severity || "moderate").toLowerCase();
 
-        if (!ruleMap[ruleKey]) {
-            ruleMap[ruleKey] = {
-                rule_label: ruleKey,
-                severity: groupMode === "severity" ? ruleKey : rowSeverity,
+        if (!ruleMap[groupKey]) {
+            ruleMap[groupKey] = {
+                group_key: groupKey,
+                display_title: displayTitle,
+                group_mode: groupMode,
+                severity: groupMode === "severity" ? groupKey : rowSeverity,
                 component: r.component || "Other",
+                source: r.source || "Unknown",
                 findings: [],
                 pages: new Set()
             };
         } else if (groupMode !== "severity") {
-            // Upgrade group severity to the highest severity found in its findings
-            const currentWeight = severityWeight[ruleMap[ruleKey].severity] || 2;
+            const currentWeight = severityWeight[ruleMap[groupKey].severity] || 2;
             const newWeight = severityWeight[rowSeverity] || 2;
             if (newWeight > currentWeight) {
-                ruleMap[ruleKey].severity = rowSeverity;
+                ruleMap[groupKey].severity = rowSeverity;
             }
         }
 
-        ruleMap[ruleKey].findings.push(r);
+        ruleMap[groupKey].findings.push(r);
         if (pageName && pageName !== "Unknown page") {
-            ruleMap[ruleKey].pages.add(pageName);
-        }
-    });
-
-    const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
-    const groupMode = document.getElementById("fixGroupBy")?.value || "rule";
-    const ruleMap = {};
-
-    sourceRows.forEach(r => {
-        // Dynamic grouping key based on the dropdown choice
-        let ruleKey;
-        if (groupMode === "component") {
-            ruleKey = r.component || "Other Component";
-        } else if (groupMode === "severity") {
-            ruleKey = r.severity || "moderate";
-        } else if (groupMode === "source") {
-            ruleKey = r.source || "Unknown Engine";
-        } else {
-            ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
-        }
-
-        const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
-
-        if (!ruleMap[ruleKey]) {
-            ruleMap[ruleKey] = {
-                rule_label: ruleKey,
-                severity: r.severity || "moderate",
-                component: r.component || "Other",
-                findings: [],
-                pages: new Set()
-            };
-        }
-
-        ruleMap[ruleKey].findings.push(r);
-        if (pageName && pageName !== "Unknown page") {
-            ruleMap[ruleKey].pages.add(pageName);
+            ruleMap[groupKey].pages.add(pageName);
         }
     });
 
@@ -874,7 +847,10 @@ function renderNextBestFixes(items, summary) {
 
         return {
             top_fix_rank: index + 1,
-            rule_label: group.rule_label,
+            group_key: group.group_key,
+            display_title: group.display_title,
+            group_mode: group.group_mode,
+            rule_label: group.display_title,
             component_display: group.component,
             severity: group.severity,
             findings_count: findingsCount,
@@ -888,7 +864,6 @@ function renderNextBestFixes(items, summary) {
     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
 
-    // Keep ALL fixes globally available for drilldowns
     window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
     const container = document.getElementById("nextBestFixes");
@@ -910,11 +885,8 @@ function renderNextBestFixes(items, summary) {
     if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
 
     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
-
-    // 🛑 Cap the displayed table rows to the top 10
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
-    // Adjust column header label based on grouping view
     const groupColumnLabel = groupMode === "source" ? "Engine / Source" :
         groupMode === "severity" ? "Severity Tier" :
             groupMode === "component" ? "Component Group" : "Rule / Issue Group";
@@ -925,10 +897,10 @@ function renderNextBestFixes(items, summary) {
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
 
         return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_label || '')}')">
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.rule_label || "Unknown")}</strong></div>
+                    <div><strong>${escapeHtml(item.display_title || "Unknown")}</strong></div>
                     <div class="muted-text">Batch remediation candidate (${groupMode})</div>
                 </td>
                 <td>${escapeHtml(item.component_display || "Other")}</td>
@@ -969,60 +941,54 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
-function showNextBestFixDrilldown(ruleLabelEncoded) {
-    const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
-        (i.rule_label === ruleLabel) ||
-        (i.ruleId === ruleLabel) ||
-        (i.rule_id === ruleLabel)
-    );
+function showNextBestFixDrilldown(encodedKey) {
+    const key = decodeURIComponent(encodedKey);
+    const item = window.GLOBAL_RULE_FIXES.find(f => f.group_key === key || f.rule_label === key);
+    const container = document.getElementById("drilldown");
+    const titleEl = document.getElementById("drilldown-title");
+    const contentEl = document.getElementById("drilldown-content");
 
-    if (!fixItem) return;
+    if (!container || !contentEl || !item) return;
 
-    const affectedPages = fixItem.pages || [];
-    const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
+    container.style.display = "block";
 
-    const matchingRows = GLOBAL_ROWS.filter(r =>
-        (r.rule_label === ruleLabel) ||
-        (r.ruleId === ruleLabel) ||
-        (r.rule_id === ruleLabel)
-    );
+    let subTitleType = "Rule Group";
+    if (item.group_mode === "component") subTitleType = "Component Group";
+    else if (item.group_mode === "severity") subTitleType = "Severity Tier";
+    else if (item.group_mode === "source") subTitleType = "Engine / Source";
 
-    let displayRows = [];
-
-    if (matchingRows.length > 0) {
-        displayRows = matchingRows.map(r => {
-            const toolKey = normalizeToolKey(r.source);
-            const resolvedPattern = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
-                ? (r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-")
-                : (r.display_pattern || r.pattern || r.selector || "-");
-
-            return {
-                ...r,
-                page_display: pagesString,
-                rule_id: r.rule_id || r.ruleId || ruleLabel,
-                component: r.component || fixItem.component_display || "-",
-                pattern: resolvedPattern,
-                display_pattern: resolvedPattern,
-                source: r.source || "🧪",
-                fingerprint: r.fingerprint || "-",
-                message: r.message || r.description || ""
-            };
-        });
-    } else {
-        displayRows = [{
-            page_display: pagesString,
-            rule_id: ruleLabel,
-            component: fixItem.component_display || "-",
-            pattern: "-",
-            display_pattern: "-",
-            source: "🧪",
-            fingerprint: "-",
-            message: "Cross-page remediation candidate for this rule"
-        }];
+    if (titleEl) {
+        titleEl.innerText = `${subTitleType}: ${item.display_title || item.rule_label}`;
     }
 
-    showDrilldown(`Fix Candidate: ${ruleLabel}`, displayRows);
+    const findingsHtml = item.findings.map(f => {
+        const pageStr = f.page || (Array.isArray(f.files) ? f.files.join(", ") : "Unknown page");
+        const ruleName = f.rule_label || f.ruleId || f.rule_id || "Unknown Rule";
+        const patternVal = f.pattern || f.selector || f.element || "-";
+        const sourceVal = f.source || "Unknown";
+        const fingerprintVal = f.fingerprint || "-";
+        const compVal = f.component || "Other";
+
+        return `
+            <div class="drilldown-finding-card" style="border:1px solid #dde3ea; padding:12px; margin-bottom:10px; border-radius:6px; background:#fff;">
+                <div style="font-weight:600; font-size:14px; margin-bottom:4px;">${escapeHtml(ruleName)}</div>
+                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Page:</strong> ${escapeHtml(pageStr)}</div>
+                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Component:</strong> ${escapeHtml(compVal)}</div>
+                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Pattern / Selector:</strong> ${escapeHtml(patternVal)}</div>
+                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Source:</strong> ${escapeHtml(sourceVal)}</div>
+                <div style="font-size:12px; color:#526070; margin-bottom:2px;"><strong>Fingerprint:</strong> ${escapeHtml(fingerprintVal)}</div>
+            </div>
+        `;
+    }).join("");
+
+    contentEl.innerHTML = `
+        <div style="margin-bottom:10px; font-size:13px; color:#526070;">
+            Showing <strong>${item.findings.length}</strong> findings across <strong>${item.affected_pages_count}</strong> pages for this ${subTitleType.toLowerCase()}.
+        </div>
+        ${findingsHtml}
+    `;
+
+    container.scrollIntoView({ behavior: 'smooth' });
 }
 
 // -------------------------
