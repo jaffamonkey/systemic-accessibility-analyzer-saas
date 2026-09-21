@@ -87,9 +87,7 @@ def _normalise_element(element):
             "bounding_box": None,
         }
 
-    html = element.get("html") or ""
-
-    # Prioritise 'selector' before 'cssSelector' / 'xpath'
+    # Prioritise 'selector' before 'cssSelector'
     selector = (
         element.get("selector")
         or element.get("cssSelector")
@@ -97,7 +95,7 @@ def _normalise_element(element):
         or ""
     )
 
-    print(f"SELECTOR: ={selector}")  # See what's *actually* arriving
+    html = element.get("html") or ""
 
     # Strip hyper-dynamic SmartMenu IDs from selectors and HTML
     selector = re.sub(r"#sm-\d+-\d+", "", selector)
@@ -107,26 +105,9 @@ def _normalise_element(element):
     # Repair SpecA11y's 200-character truncation
     html = re.sub(r"<[^>]*$", "", html).strip()
 
-    # If selector is missing or just a generic tag name, extract a precise CSS selector from HTML
-    if not selector or (selector.isalpha() and len(selector) <= 10):
-        tag_match = re.match(r"<([a-zA-Z0-9_-]+)", html)
-        if tag_match:
-            tag = tag_match.group(1).lower()
-            id_match = re.search(r'id=["\']([^"\']+)["\']', html)
-            elem_id = id_match.group(1) if id_match else ""
-            class_match = re.search(r'class=["\']([^"\']+)["\']', html)
-            classes = class_match.group(1).split() if class_match else []
-            
-            derived = tag
-            if elem_id and not re.search(r'\d+', elem_id):
-                derived += f"#{elem_id}"
-            if classes:
-                derived += "." + ".".join(classes[:3])
-            if derived:
-                selector = derived
-
     accessible_name = element.get("accessibleName")
     role = element.get("role")
+
     dom = html or ""
 
     return {
@@ -137,6 +118,7 @@ def _normalise_element(element):
         "role": role,
         "bounding_box": element.get("boundingBox"),
     }
+
 
 def _is_page_level(element):
     return not (element.get("selector") or element.get("html") or element.get("dom"))
@@ -207,14 +189,7 @@ def adapt_speca11y(file, data):
 
             element = _normalise_element(result.get("element") or {})
 
-            # Prevent rule IDs, rule names, or rule labels from leaking into the selector
-            if (
-                element["selector"] == result_rule_id
-                or element["selector"] == entry_rule_id
-                or element["selector"] == rule_name
-                or element["selector"].lower() == str(rule_name).lower()
-                or element["dom"] == result_rule_id
-            ):
+            if element["selector"] == result_rule_id or element["dom"] == result_rule_id:
                 element["selector"] = ""
                 element["dom"] = ""
                 element["html"] = ""
@@ -248,7 +223,7 @@ def adapt_speca11y(file, data):
                 "html": "" if is_page_level else element["html"],
 
                 # Pattern (mapped directly to selector for developer drilldown)
-                "pattern": selector,
+                "pattern": "" if is_page_level else element["selector"],
 
                 # Component
                 "component": "document_metadata" if is_page_level else None,
