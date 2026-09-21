@@ -97,6 +97,8 @@ def _normalise_element(element):
         or ""
     )
 
+    print(f"SELECTOR: ={selector}")  # See what's *actually* arriving
+
     # Strip hyper-dynamic SmartMenu IDs from selectors and HTML
     selector = re.sub(r"#sm-\d+-\d+", "", selector)
     html = re.sub(r'id="sm-\d+-\d+"', "", html)
@@ -284,6 +286,8 @@ def adapt_speca11y(file, data):
                 "scanned_at": scanned_at,
                 "engine_version": tool_version,
             })
+            print(f"PATTERN: ={pattern}")  # See what's *actually* arriving
+
 
     return out
 
