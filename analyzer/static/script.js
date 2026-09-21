@@ -789,6 +789,10 @@ function renderDrilldownPage() {
 // 🚀 NEXT BEST FIXES (PRIORITIZATION)
 // -------------------------
 
+// -------------------------
+// 🚀 NEXT BEST FIXES (PRIORITIZATION)
+// -------------------------
+
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
     const ruleMap = {};
@@ -834,10 +838,8 @@ function renderNextBestFixes(items, summary) {
     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
 
+    // Keep ALL fixes globally available for drilldowns
     window.GLOBAL_RULE_FIXES = aggregatedFixes;
-    if (typeof GLOBAL_RULE_FIXES !== 'undefined') {
-        GLOBAL_RULE_FIXES = aggregatedFixes;
-    }
 
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
@@ -859,7 +861,10 @@ function renderNextBestFixes(items, summary) {
 
     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
 
-    const rowsHtml = aggregatedFixes.map((item) => {
+    // 🛑 Cap the displayed table rows to the top 10
+    const top10Fixes = aggregatedFixes.slice(0, 10);
+
+    const rowsHtml = top10Fixes.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
