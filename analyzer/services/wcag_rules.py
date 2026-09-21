@@ -114,8 +114,6 @@ WCAG_RULE_MAP = {
     # WCAG 1.4.3 Contrast (Minimum)
     # -------------------
     "text_contrast_sufficient": "1.4.3",
-    "color-contrast": "1.4.3",
-    "contrast": "1.4.3",
     "text-contrast": "1.4.3",
 
     # -------------------
@@ -339,6 +337,7 @@ WCAG_RULE_MAP = {
     "identical-links-purpose": "2.4.4",
     "identical-links-context": "2.4.4",
     "color-contrast-review": "1.4.3",
+    "color-contrast": "1.4.3",
     "no-justified-text": "1.4.8",
     "line-height": "1.4.8",
     "absolute-font-size": "1.4.4",

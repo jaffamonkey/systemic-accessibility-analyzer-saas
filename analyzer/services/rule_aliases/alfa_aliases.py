@@ -39,7 +39,7 @@ ALFA_ALIASES = {
     "sia-r66": "color-contrast",
     "sia-r67": "color-contrast-enhanced",
     "sia-r68": "color-contrast",
-    "sia-r69": "color-contrast-review",
+    "sia-r69": "color-contrast",
     "sia-r71": "no-justified-text",
     "sia-r73": "line-height",
     "sia-r74": "absolute-font-size",

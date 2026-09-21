@@ -64,6 +64,7 @@ PROBLEM_TYPE_MAP = {
 
     # --- VISUALS & CONTRAST ---
     "color-contrast-review": "contrast",
+    "color-contrast": "contrast",
     "use-of-color": "use-of-color",
 
     # --- SPECIAL & FALLBACKS ---

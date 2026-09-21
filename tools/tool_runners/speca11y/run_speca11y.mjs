@@ -89,7 +89,7 @@ async function processUrl(url) {
     const rawReport = await withTimeout(
       check(page, {
         level: "AAA",
-        includePasses: true, // 1. Changed to true so we can collect passes
+        includePasses: false, // 1. Changed to true so we can collect passes
         ruleTimeout: 10000,
         versions: ["2.0", "2.1", "2.2"]
       }),
