@@ -126,6 +126,21 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
+function normalizeSeverity(f) {
+    if (!f) return "moderate";
+    const raw = f.severity || f.impact || f.level || f.severity_level || f.type || f.errorType || f.priority || "moderate";
+    const lower = String(raw).trim().toLowerCase();
+
+    // Map common engine terms
+    if (lower === "error" || lower === "violation") return "serious";
+    if (lower === "warning" || lower === "notice") return "moderate";
+
+    if (["critical", "serious", "moderate", "minor"].includes(lower)) {
+        return lower;
+    }
+    return "moderate";
+}
+
 function severityBadgeClass(severity) {
     const key = String(severity || "unknown").toLowerCase();
     if (["critical", "serious", "moderate", "minor"].includes(key)) {
@@ -693,9 +708,6 @@ function renderDrilldownPage() {
     const start = totalItems === 0 ? 0 : (DRILLDOWN_PAGE - 1) * DRILLDOWN_PAGE_SIZE;
     const end = start + DRILLDOWN_PAGE_SIZE;
     const pageItems = DRILLDOWN_FILTERED_ITEMS.slice(start, end);
-    const messageLabel = escapeHtml(i.message || i.description || i.help || i.failureSummary || "");
-    const rawHtmlLabel = escapeHtml(i.dom || i.html || i.snippet || i.element || "");
-    const severityVal = escapeHtml(i.severity || i.impact || i.level || i.severity_level || "moderate");
 
     let html = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0 14px 0;border-bottom:1px solid #eee;">
@@ -737,34 +749,36 @@ function renderDrilldownPage() {
         );
 
         const patternLabel = escapeHtml(i.display_pattern || i.pattern || "");
-        const rawHtmlLabel = i.dom ? escapeHtml(i.dom) : "";
-        const sourceLabel = escapeHtml(sourceRaw);
+        const rawHtmlLabel = escapeHtml(i.dom || i.html || i.snippet || i.element || "");
+        const messageLabel = escapeHtml(i.message || i.description || i.help || i.failureSummary || "");
+        const fingerprintLabel = escapeHtml(i.fingerprint || "");
+        const severityVal = normalizeSeverity(i);
+        const severityClass = typeof severityBadgeClass === "function" ? severityBadgeClass(severityVal) : `badge-${severityVal}`;
 
         const sourceHtml = sourceRaw && sourceRaw !== "-"
-            ? `${renderEnginePill(sourceRaw)} ${sourceLabel}`
-            : sourceLabel;
-
-        const messageLabel = escapeHtml(i.message || i.description || "");
-        const fingerprintLabel = escapeHtml(i.fingerprint || "");
-        const frameWarning = i.component === "frame"
-            ? "<br><span style='color:#e15759'>⚠️ Frame-based layout</span>"
-            : "";
+            ? `${renderEnginePill(sourceRaw)}`
+            : escapeHtml(sourceRaw);
 
         html += `
-            <div style="padding:10px;border-bottom:1px solid #eee;">
-                <b>${ruleLabel}</b><br>
-                <strong>Page:</strong> ${pageLabel}<br>
-                <strong>Component:</strong> ${componentLabel}<br>
-                ${patternLabel ? `<strong>Pattern:</strong> <span style="font-family:monospace; font-size:12px;">${patternLabel}</span><br>` : ""}
-                <strong>Source:</strong> ${sourceHtml}<br>
-                ${fingerprintLabel ? `<strong>Fingerprint:</strong> <span style="font-family:monospace; font-size:12px;">${fingerprintLabel}</span>` : ""}
-                ${frameWarning}
-                ${messageLabel ? `<div style="margin-top:6px;color:#666;font-size:12px; white-space: pre-wrap;">${messageLabel}</div>` : ""}
+            <div style="padding:16px;border-bottom:1px solid #eaeef2;background:#fff;margin-bottom:12px;border-radius:8px;border:1px solid #e1e4e8;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <b style="font-size:15px; color:#1f2328;">${ruleLabel}</b>
+                    <span class="badge ${severityClass}">${escapeHtml(severityVal)}</span>
+                </div>
+                ${messageLabel ? `<div style="margin-bottom:10px; color:#24292f; font-size:13px; background:#f6f8fa; padding:10px; border-radius:6px; line-height:1.4;">${messageLabel}</div>` : ""}
                 
+                <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:#57606a; margin-bottom:8px; line-height:1.5;">
+                    <div><strong>Page:</strong> ${pageLabel}</div>
+                    <div><strong>Component:</strong> ${componentLabel}</div>
+                    ${patternLabel ? `<div><strong>Pattern:</strong> ${patternLabel}</div>` : ""}
+                    <div><strong>Source:</strong> ${sourceHtml}</div>
+                    ${fingerprintLabel && fingerprintLabel !== '-' ? `<div><strong>Fingerprint:</strong> <span style="font-family:monospace;">${fingerprintLabel}</span></div>` : ""}
+                </div>
+
                 ${rawHtmlLabel ? `
-                <div style="margin-top:8px;">
-                    <strong>Failing HTML:</strong>
-                    <pre style="background:#f1f5f9; padding:8px; border-radius:6px; font-size:11px; overflow-x:auto;"><code>${rawHtmlLabel}</code></pre>
+                <div style="margin-top:10px;">
+                    <strong style="font-size:12px; color:#57606a; text-transform:uppercase; letter-spacing:0.5px;">Failing HTML:</strong>
+                    <pre style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 12px; border-radius:6px; font-size:12px; overflow-x:auto; color:#cf222e; font-family:monospace; margin-top:4px;"><code>${rawHtmlLabel}</code></pre>
                 </div>` : ""}
             </div>
         `;
@@ -774,20 +788,19 @@ function renderDrilldownPage() {
     const showingTo = Math.min(end, totalItems);
 
     html += `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 0 0;gap:12px;flex-wrap:wrap;">
-            <button onclick="changeDrilldownPage(-1)" ${DRILLDOWN_PAGE <= 1 ? "disabled" : ""}>Previous</button>
-            <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 0 0;gap:12px;flex-wrap:wrap;border-top:1px solid #eee;margin-top:16px;">
+            <button onclick="changeDrilldownPage(-1)" ${DRILLDOWN_PAGE <= 1 ? "disabled" : ""} style="padding:6px 14px;border:1px solid #d0d7de;background:#f6f8fa;border-radius:6px;cursor:pointer;font-weight:500;">Previous</button>
+            <div style="font-size:13px;color:#57606a;">
                 Showing ${showingFrom}-${showingTo} of ${totalItems}
                 (Page ${Math.min(DRILLDOWN_PAGE, totalPages)} of ${totalPages})
             </div>
-            <button onclick="changeDrilldownPage(1)" ${DRILLDOWN_PAGE >= totalPages ? "disabled" : ""}>Next</button>
+            <button onclick="changeDrilldownPage(1)" ${DRILLDOWN_PAGE >= totalPages ? "disabled" : ""} style="padding:6px 14px;border:1px solid #d0d7de;background:#f6f8fa;border-radius:6px;cursor:pointer;font-weight:500;">Next</button>
         </div>
     `;
 
     content.innerHTML = html || "<p>No data</p>";
     container.style.display = "block";
 }
-
 // -------------------------
 // 🚀 NEXT BEST FIXES (PRIORITIZATION)
 // -------------------------
@@ -817,7 +830,8 @@ function renderNextBestFixes(items, summary) {
 
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
         // const rowSeverity = (r.severity || "moderate").toLowerCase();
-        const rowSeverity = (r.severity || r.impact || r.level || "moderate").toLowerCase();
+        // const rowSeverity = (r.severity || r.impact || r.level || "moderate").toLowerCase();
+        const rowSeverity = normalizeSeverity(r);
 
         if (!ruleMap[groupKey]) {
             ruleMap[groupKey] = {
@@ -945,6 +959,7 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
+
 function showNextBestFixDrilldown(encodedKey) {
     const key = decodeURIComponent(encodedKey);
     const item = window.GLOBAL_RULE_FIXES.find(f => f.group_key === key || f.rule_label === key);
@@ -962,28 +977,27 @@ function showNextBestFixDrilldown(encodedKey) {
     else if (item.group_mode === "source") subTitleType = "Engine / Source";
 
     if (titleEl) {
-        titleEl.innerText = `${subTitleType}: ${item.display_title || item.rule_label}`;
+        titleEl.innerText = `Fix Candidate: ${item.display_title || item.rule_label}`;
     }
 
-    const findingsHtml = item.findings.map(f => {
+    const findingsHtml = (item.findings || []).map(f => {
         const pageStr = f.page || (Array.isArray(f.files) ? f.files.join(", ") : "Unknown page");
-        const ruleName = f.rule_label || f.ruleId || f.rule_id || "Unknown Rule";
+        const ruleName = f.rule_label || f.ruleId || f.rule_id || item.display_title || "Unknown Rule";
 
-        // Catch all possible failure message keys across different tools
-        const messageVal = f.message || f.description || f.help || f.failureSummary || "";
+        // Grab message from any potential key
+        const messageVal = f.message || f.description || f.help || f.failureSummary || f.summary || "";
 
-        // Catch all possible HTML snippet keys across different tools
-        const htmlSnippet = f.html || f.snippet || f.element || f.dom || "";
+        // Grab failing HTML from any potential key across all testing engines
+        const htmlSnippet = f.html || f.snippet || f.element || f.dom || f.outerHTML || f.nodeHtml || f.source_html || f.target || "";
 
-        const patternVal = f.pattern || f.selector || "-";
-        const sourceVal = f.source || "Unknown";
+        const patternVal = f.pattern || f.selector || item.display_title || "-";
+        const sourceVal = f.source || f.engine || "Unknown";
         const fingerprintVal = f.fingerprint || "-";
-        const compVal = f.component || "Other";
+        const compVal = f.component || f.category || "Other";
 
-        // Catch all possible severity keys and ensure proper lowercase normalization
-        const severityVal = (f.severity || f.impact || f.level || f.severity_level || "moderate").toLowerCase();
+        // Correct normalized severity
+        const severityVal = normalizeSeverity(f);
 
-        // Render the proper engine badge with its icon/image
         const sourceBadge = typeof renderEnginePill === "function"
             ? renderEnginePill(sourceVal)
             : `<span class="badge">${escapeHtml(sourceVal)}</span>`;
@@ -993,33 +1007,35 @@ function showNextBestFixDrilldown(encodedKey) {
             : `badge-${severityVal}`;
 
         return `
-            <div class="drilldown-finding-card" style="border:1px solid #dde3ea; padding:14px; margin-bottom:12px; border-radius:6px; background:#fff;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                    <div style="font-weight:600; font-size:14px; color:#1f2328;">${escapeHtml(ruleName)}</div>
-                    <div><span class="badge ${severityClass}">${escapeHtml(severityVal)}</span></div>
+            <div style="background: #ffffff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <div style="font-weight: 600; font-size: 15px; color: #1f2328;">${escapeHtml(ruleName)}</div>
+                    <span class="badge ${severityClass}">${escapeHtml(severityVal)}</span>
                 </div>
                 ${messageVal ? `
-                <div style="font-size:13px; color:#24292f; margin-bottom:8px; background:#f6f8fa; padding:8px; border-radius:4px; white-space: pre-wrap;">
+                <div style="font-size: 13px; color: #24292f; background: #f6f8fa; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; line-height: 1.4;">
                     ${escapeHtml(messageVal)}
                 </div>` : ''}
-                ${htmlSnippet ? `
-                <div style="margin-bottom:8px;">
-                    <strong style="font-size:12px; color:#526070;">Failing HTML:</strong>
-                    <pre style="font-family:monospace; font-size:12px; background:#f1f3f5; padding:6px 8px; border-radius:4px; margin-top:4px; overflow-x:auto; color:#cf222e;"><code>${escapeHtml(htmlSnippet)}</code></pre>
-                </div>` : ''}
-                <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:#526070; border-top:1px solid #eaeef2; padding-top:6px; margin-top:6px;">
+                
+                <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #57606a; margin-bottom: 8px; line-height: 1.5;">
                     <div><strong>Page:</strong> ${escapeHtml(pageStr)}</div>
                     <div><strong>Component:</strong> ${escapeHtml(compVal)}</div>
                     <div><strong>Pattern:</strong> ${escapeHtml(patternVal)}</div>
                     <div><strong>Source:</strong> ${sourceBadge}</div>
-                    ${fingerprintVal !== '-' ? `<div><strong>Fingerprint:</strong> ${escapeHtml(fingerprintVal)}</div>` : ''}
+                    ${fingerprintVal && fingerprintVal !== '-' ? `<div><strong>Fingerprint:</strong> <span style="font-family: monospace;">${escapeHtml(fingerprintVal)}</span></div>` : ''}
                 </div>
+
+                ${htmlSnippet ? `
+                <div style="margin-top: 10px;">
+                    <strong style="font-size: 12px; color: #57606a; text-transform: uppercase; letter-spacing: 0.5px;">Failing HTML:</strong>
+                    <pre style="font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 6px; overflow-x: auto; color: #cf222e; margin-top: 4px;"><code>${escapeHtml(htmlSnippet)}</code></pre>
+                </div>` : ''}
             </div>
         `;
     }).join("");
 
     contentEl.innerHTML = `
-        <div style="margin-bottom:12px; font-size:13px; color:#526070;">
+        <div style="margin-bottom: 14px; font-size: 13px; color: #57606a;">
             Showing <strong>${item.findings.length}</strong> findings across <strong>${item.affected_pages_count}</strong> pages for this ${subTitleType.toLowerCase()}.
         </div>
         ${findingsHtml}
