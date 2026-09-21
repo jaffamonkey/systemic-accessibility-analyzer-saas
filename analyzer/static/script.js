@@ -741,7 +741,7 @@ function renderDrilldownPage() {
         const rawPattern = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
             ? (i.selector || i.path || i.xpath || i.pattern || i.display_pattern)
             : (i.display_pattern || i.pattern || i.selector || "");
-        
+
         const patternLabel = escapeHtml(rawPattern);
         const rawHtmlLabel = i.dom ? escapeHtml(i.dom) : "";
         const sourceLabel = escapeHtml(sourceRaw);
@@ -794,7 +794,7 @@ function renderDrilldownPage() {
     container.style.display = "block";
 }
 
-function showNextBestFixDrilldown(ruleLabelEncoded) {
+function renderNextBestFixes(ruleLabelEncoded) {
     const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
     const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => i.rule_label === ruleLabel);
 
