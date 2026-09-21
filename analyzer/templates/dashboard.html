@@ -310,20 +310,6 @@
         </div>
 
         <div class="panel panel-wide is-interactive">
-            <div
-                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-                <div><strong>Prioritized Remediation Candidates</strong></div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <label for="fixGroupBy" style="font-size:12px; color:#526070;">Group by:</label>
-                    id="fixGroupBy" onchange="renderNextBestFixes(GLOBAL_ROWS)" style="padding:4px 8px; font-size:12px;
-                    border:1px solid #d0d7de; border-radius:6px;"
-                    <option value="rule">Rule (Default)</option>
-                    <option value="component">Component</option>
-                    <option value="severity">Severity</option>
-                    <option value="source">Engine / Source</option>
-                    </select>
-                </div>
-            </div>
             <div class="panel-header-row">
                 <div>
                     <div class="panel-head" style="margin-bottom:0;">
@@ -334,6 +320,16 @@
                         </div>
                     </div>
                     <div class="card-desc">Prioritized fixes with the widest impact across pages and components.</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+                    <label for="fixGroupBy" style="font-size:12px; color:#526070;">Group by:</label>
+                    <select id="fixGroupBy" onchange="renderNextBestFixes(GLOBAL_ROWS)"
+                        style="padding:4px 8px; font-size:12px; border:1px solid #d0d7de; border-radius:6px; background:#fff; color:#24292f;">
+                        <option value="rule">Rule (Default)</option>
+                        <option value="component">Component</option>
+                        <option value="severity">Severity</option>
+                        <option value="source">Engine / Source</option>
+                    </select>
                 </div>
                 <div class="summary-mini-cards" id="nextBestSummary">
                     <div class="summary-mini-card">
