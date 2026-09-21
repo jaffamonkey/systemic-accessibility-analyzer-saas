@@ -11,6 +11,7 @@
 let fixChart, sourceChart, componentChart, designChart, riskChart, wcagRuleChart, pageChart, toolAgreementChart, problemTypeChart;
 let GLOBAL_CLUSTERS = [];
 let GLOBAL_ROWS = [];
+let GLOBAL_RULE_FIXES = [];
 
 const palette = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f"];
 
@@ -57,7 +58,7 @@ const ENGINE_META = {
     "ibm-equal-access": { label: "IBM", badge: "🏢", className: "engine-ibm" },
     "ibm accessibility checker": { label: "IBM", badge: "🏢", className: "engine-ibm" },
     "lighthouse": { label: "Browser", badge: "💡", className: "engine-browser" },
-    "a11yhawk": { label: "A11yHawk", badge: "🦅", className: "engine-browser" }, // 👈 Added
+    "a11yhawk": { label: "A11yHawk", badge: "🦅", className: "engine-browser" },
     "uuv": { label: "UUV", badge: "🧪", className: "engine-uuv" },
     "oobee": { label: "Oobee", badge: "🧩", className: "engine-oobee" },
     "speca11y": { label: "Validator", badge: "⚖️", className: "engine-speca11y" },
@@ -75,10 +76,7 @@ const ENGINE_META = {
 // -------------------------
 
 function normalizeToolKey(source) {
-    return String(source || "")
-        .trim()
-        .toLowerCase()
-        .replace(/_/g, "-");
+    return String(source || "").trim().toLowerCase().replace(/_/g, "-");
 }
 
 function engineBadgeFor(source) {
@@ -201,7 +199,6 @@ async function loadStaticAnalysis() {
     const data = await res.json();
     applyAnalysisData(data);
 
-    // Wire up all 5 visual tool links dynamically
     updateSitePreviewLink(data.job_id);
     updateVirtualScreenreaderLink(data.job_id);
     updateTabbingOrderLink(data.job_id);
@@ -226,7 +223,6 @@ async function runAnalysis() {
     const data = await res.json();
     applyAnalysisData(data);
 
-    // Wire up all 5 visual tool links dynamically
     updateSitePreviewLink(data.job_id);
     updateVirtualScreenreaderLink(data.job_id);
     updateTabbingOrderLink(data.job_id);
@@ -254,7 +250,6 @@ function applyAnalysisData(data) {
     renderPageInventoryCheck(data.page_inventory_check || {});
     updateWCAGLevels(data.wcag_levels || {});
 
-    // Hook up interactivity for the charts that support drill-down
     markChartInteractive("problemTypeChart", true, "Click a bar to inspect matching findings");
     markChartInteractive("componentChart", true, "Click a bar to inspect matching findings");
     markChartInteractive("wcagRuleChart", true, "Click a bar to inspect matching findings");
@@ -276,18 +271,14 @@ function buildChart(id, labels, values, existing, title = "", onClickHandler = n
     if (existing) {
         existing.data.labels = labels;
         existing.data.datasets[0].data = values;
-        existing.data.datasets[0].backgroundColor =
-            labels.map((_, i) => palette[i % palette.length]);
-
+        existing.data.datasets[0].backgroundColor = labels.map((_, i) => palette[i % palette.length]);
         existing.options.plugins.title.text = title;
-
         existing.options.onClick = (evt, elements) => {
             if (!onClickHandler || !elements.length) return;
             const index = elements[0].index;
             const label = existing.data.labels[index];
             onClickHandler(label);
         };
-
         existing.update();
         return existing;
     }
@@ -303,19 +294,12 @@ function buildChart(id, labels, values, existing, title = "", onClickHandler = n
         },
         options: {
             responsive: true,
-            animation: {
-                duration: 600
-            },
+            animation: { duration: 600 },
             plugins: {
                 legend: { display: false },
-                title: {
-                    display: !!title,
-                    text: title
-                }
+                title: { display: !!title, text: title }
             },
-            scales: {
-                y: { beginAtZero: true }
-            },
+            scales: { y: { beginAtZero: true } },
             onClick: (evt, elements) => {
                 if (!onClickHandler || !elements.length) return;
                 const index = elements[0].index;
@@ -360,9 +344,7 @@ function updateCards(data) {
     setInnerTextSafe("shared_source_rate", (data.shared_source_rate || 0) + "%");
     setInnerTextSafe("top5_page_concentration", (data.top5_page_concentration || 0) + "%");
 
-    const top5 = (data.top5_pages_list && data.top5_pages_list.length)
-        ? data.top5_pages_list.join(", ")
-        : "-";
+    const top5 = (data.top5_pages_list && data.top5_pages_list.length) ? data.top5_pages_list.join(", ") : "-";
     setInnerTextSafe("top5_pages_list", top5);
 
     const conf = data.confidence_counts || {};
@@ -405,7 +387,7 @@ function renderWcagSupportPanel() {
         ["Nu HTML Checker", "Markup / ARIA", "Markup / ARIA", "Markup / ARIA", "—", "nu-html-checker"],
     ];
 
-    const html = `
+    container.innerHTML = `
         <div class="fix-table-wrap">
             <table class="fix-table">
                 <thead>
@@ -431,16 +413,12 @@ function renderWcagSupportPanel() {
             </table>
         </div>
     `;
-
-    container.innerHTML = html;
 }
 
 function renderComponentChart(data) {
     const rawLabels = Object.keys(data || {});
     const displayLabels = rawLabels.map(label =>
-        String(label || "")
-            .replace(/_/g, " ")
-            .replace(/\b\w/g, ch => ch.toUpperCase())
+        String(label || "").replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase())
     );
     const values = Object.values(data || {});
 
@@ -453,10 +431,7 @@ function renderComponentChart(data) {
         (label) => {
             const index = displayLabels.indexOf(label);
             const rawLabel = index >= 0 ? rawLabels[index] : label;
-
-            const matches = GLOBAL_ROWS.filter(
-                r => (r.component || "other") === rawLabel
-            );
+            const matches = GLOBAL_ROWS.filter(r => (r.component || "other") === rawLabel);
             showDrilldown("Component: " + label, matches);
         }
     );
@@ -510,21 +485,9 @@ function renderToolAgreementChart(data) {
     const chartData = {
         labels: displayLabels,
         datasets: [
-            {
-                label: "Cross-family agreement",
-                data: crossFamily,
-                backgroundColor: palette[0]
-            },
-            {
-                label: "Same-family only",
-                data: sameFamily,
-                backgroundColor: palette[1]
-            },
-            {
-                label: "Unique",
-                data: unique,
-                backgroundColor: palette[2]
-            }
+            { label: "Cross-family agreement", data: crossFamily, backgroundColor: palette[0] },
+            { label: "Same-family only", data: sameFamily, backgroundColor: palette[1] },
+            { label: "Unique", data: unique, backgroundColor: palette[2] }
         ]
     };
 
@@ -532,10 +495,7 @@ function renderToolAgreementChart(data) {
         responsive: true,
         indexAxis: "y",
         plugins: {
-            title: {
-                display: true,
-                text: "Tool Agreement Profile"
-            },
+            title: { display: true, text: "Tool Agreement Profile" },
             tooltip: {
                 callbacks: {
                     title: (items) => {
@@ -546,17 +506,8 @@ function renderToolAgreementChart(data) {
             }
         },
         scales: {
-            x: {
-                stacked: true,
-                beginAtZero: true,
-                title: {
-                    display: true,
-                    text: "Finding count"
-                }
-            },
-            y: {
-                stacked: true
-            }
+            x: { stacked: true, beginAtZero: true, title: { display: true, text: "Finding count" } },
+            y: { stacked: true }
         }
     };
 
@@ -567,35 +518,10 @@ function renderToolAgreementChart(data) {
         return;
     }
 
-    toolAgreementChart = new Chart(ctx, {
-        type: "bar",
-        data: chartData,
-        options: chartOptions
-    });
+    toolAgreementChart = new Chart(ctx, { type: "bar", data: chartData, options: chartOptions });
 }
 
-// function renderPageChart(data) {
-//     const labels = Object.keys(data || {});
-//     const values = Object.values(data || {});
-
-//     pageChart = buildChart(
-//         "pageChart",
-//         labels,
-//         values,
-//         pageChart,
-//         "Issues per page",
-//         (label) => {
-//             const matches = GLOBAL_ROWS.filter(r => {
-//                 const pageFiles = Array.isArray(r.files) ? r.files : [r.page];
-//                 return pageFiles.includes(label);
-//             });
-//             showDrilldown(`Page: ${label}`, matches);
-//         }
-//     );
-// }
-
 function renderPageChart(data) {
-    // Sort entries by issue count descending so highest-issue pages are prominent
     const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
     const labels = entries.map(([label]) => label);
     const values = entries.map(([, count]) => count);
@@ -611,7 +537,6 @@ function renderPageChart(data) {
             const targetLower = target.toLowerCase();
             const targetBase = targetLower.split("/").pop();
 
-            // Robust matching supporting exact paths, basenames, and case-insensitivity
             const matches = GLOBAL_ROWS.filter(r => {
                 const pageFiles = Array.isArray(r.files) && r.files.length > 0 ? r.files : [r.page];
                 return pageFiles.some(f => {
@@ -712,7 +637,6 @@ function getDrilldownSearchValue() {
     return input ? String(input.value || "").trim().toLowerCase() : "";
 }
 
-// Debounce the search input to prevent UI freezing on massive audits
 function debounceSearch() {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(applyDrilldownFilters, 250);
@@ -866,134 +790,101 @@ function renderDrilldownPage() {
 // -------------------------
 
 function renderNextBestFixes(items, summary) {
-    function renderNextBestFixes(items, summary) {
-        // Fallback or derive rule-based groups directly from GLOBAL_ROWS if available
-        const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
+    const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
+    const ruleMap = {};
 
-        const ruleMap = {};
+    sourceRows.forEach(r => {
+        const ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+        const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
 
-        sourceRows.forEach(r => {
-            const ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
-            const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
-
-            if (!ruleMap[ruleKey]) {
-                ruleMap[ruleKey] = {
-                    rule_label: ruleKey,
-                    severity: r.severity || "moderate",
-                    component: r.component || "Other",
-                    findings: [],
-                    pages: new Set()
-                };
-            }
-
-            ruleMap[ruleKey].findings.push(r);
-            if (pageName && pageName !== "Unknown page") {
-                ruleMap[ruleKey].pages.add(pageName);
-            }
-        });
-
-        // Convert map to array and calculate metrics & priority scores
-        const aggregatedFixes = Object.values(ruleMap).map((group, index) => {
-            const findingsCount = group.findings.length;
-            const affectedPagesCount = group.pages.size;
-
-            // Simple priority heuristic: findings × affected pages
-            const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
-
-            return {
-                top_fix_rank: index + 1,
-                rule_label: group.rule_label,
-                component_display: group.component,
-                severity: group.severity,
-                findings_count: findingsCount,
-                affected_pages_count: affectedPagesCount,
-                pages: Array.from(group.pages),
-                priority_score: priorityScore,
-                findings: group.findings
+        if (!ruleMap[ruleKey]) {
+            ruleMap[ruleKey] = {
+                rule_label: ruleKey,
+                severity: r.severity || "moderate",
+                component: r.component || "Other",
+                findings: [],
+                pages: new Set()
             };
-        });
-
-        // Sort by priority score descending
-        aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
-
-        // Re-assign clean ranks after sorting
-        aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
-
-        window.GLOBAL_RULE_FIXES = aggregatedFixes;
-
-        const container = document.getElementById("nextBestFixes");
-        if (!container) return;
-
-        if (!items || !items.length) {
-            container.innerHTML = "<p>No prioritized fixes yet.</p>";
-            return;
         }
 
-        // 🔥 FRONTEND SAFETY: Evaluate systemic status dynamically if missing from JSON
-        const processedItems = items.map(item => {
-            const explicitFlag = item.is_systemic ?? item.systemic ?? item.design_system_issue;
-            const isExplicit = typeof explicitFlag === "boolean" ? explicitFlag : ["true", "yes", "1", "y"].includes(String(explicitFlag).trim().toLowerCase());
+        ruleMap[ruleKey].findings.push(r);
+        if (pageName && pageName !== "Unknown page") {
+            ruleMap[ruleKey].pages.add(pageName);
+        }
+    });
 
-            const pagesList = item.pages || item.affected_pages || [];
-            const isMultiPage = Array.isArray(pagesList) && pagesList.length >= 2;
+    const aggregatedFixes = Object.values(ruleMap).map((group, index) => {
+        const findingsCount = group.findings.length;
+        const affectedPagesCount = group.pages.size;
+        const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
 
-            const isSystemicResolved = isExplicit || Boolean(item.root_cause) || isMultiPage;
+        return {
+            top_fix_rank: index + 1,
+            rule_label: group.rule_label,
+            component_display: group.component,
+            severity: group.severity,
+            findings_count: findingsCount,
+            affected_pages_count: affectedPagesCount,
+            pages: Array.from(group.pages),
+            priority_score: priorityScore,
+            findings: group.findings
+        };
+    });
 
-            return {
-                ...item,
-                _resolved_systemic: isSystemicResolved
-            };
-        });
+    aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
+    aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
 
-        // Fallback safety net for the global count
-        const computedSystemicTotal = processedItems.filter(i => i._resolved_systemic).length;
-        const systemicTotal =
-            summary.systemic_fixes ??
-            summary.total_systemic_count ??
-            summary.systemic_count ??
-            computedSystemicTotal;
+    window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
-        document.getElementById("systemicFixes").innerText = systemicTotal;
-        document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
-        document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
+    const container = document.getElementById("nextBestFixes");
+    if (!container) return;
 
-        const maxPriority = Math.max(...processedItems.map(i => i.priority_score || 0), 1);
+    if (!aggregatedFixes.length) {
+        container.innerHTML = "<p>No prioritized fixes yet.</p>";
+        return;
+    }
 
-        const rowsHtml = processedItems.map((item) => {
-            const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
-            const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
-            const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
-            const isSys = item._resolved_systemic;
+    const systemicTotal = aggregatedFixes.length;
+    document.getElementById("systemicFixes").innerText = systemicTotal;
+    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
+    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
 
-            return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}')">
+    const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
+
+    const rowsHtml = aggregatedFixes.map((item) => {
+        const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
+        const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
+        const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
+
+        return `
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_label || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.display_pattern || item.pattern || "Unknown pattern")}</strong></div>
-                    <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
+                    <div><strong>${escapeHtml(item.rule_label || "Unknown Rule")}</strong></div>
+                    <div class="muted-text">Rule-level batch remediation candidate</div>
                 </td>
-                <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
-                <td>${escapeHtml(item.issue_scope || "Unknown")}</td>
-                <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
+                <td>${escapeHtml(item.component_display || "Other")}</td>
+                <td>Rule Cluster</td>
+                <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity || "Unknown")}</span></td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
-                <td><span class="badge ${isSys ? "badge-systemic" : "badge-local"}">${isSys ? "Yes" : "No"}</span></td>
-                <td>${escapeHtml(item.owner_team || "-")}</td>
+                <td><span class="badge badge-systemic">Yes</span></td>
+                <td>-</td>
                 <td class="priority-cell">
                     <strong>${item.priority_score || 0}</strong>
                     <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
                 </td>
             </tr>
         `;
-        }).join("");
+    }).join("");
 
-        container.innerHTML = `
+    container.innerHTML = `
         <div class="fix-table-wrap">
             <table class="fix-table">
                 <thead>
                     <tr>
                         <th>Rank</th>
-                        <th>Issue Pattern</th>
+                        <th>Rule / Issue Group</th>
                         <th>Affected Component</th>
                         <th>Shared Source</th>
                         <th>Severity</th>
@@ -1008,185 +899,168 @@ function renderNextBestFixes(items, summary) {
             </table>
         </div>
     `;
+}
+
+function showNextBestFixDrilldown(ruleLabelEncoded) {
+    const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => i.rule_label === ruleLabel);
+
+    if (!fixItem) return;
+
+    const affectedPages = fixItem.pages || [];
+    const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
+
+    const matchingRows = GLOBAL_ROWS.filter(r =>
+        (r.rule_label === ruleLabel) ||
+        (r.ruleId === ruleLabel) ||
+        (r.rule_id === ruleLabel)
+    );
+
+    let displayRows = [];
+
+    if (matchingRows.length > 0) {
+        displayRows = matchingRows.map(r => ({
+            ...r,
+            page_display: pagesString,
+            rule_id: r.rule_id || r.ruleId || ruleLabel,
+            component: r.component || fixItem.component_display || "-",
+            pattern: r.pattern || r.selector || "-",
+            display_pattern: r.display_pattern || r.selector || "-",
+            source: r.source || "🧪",
+            fingerprint: r.fingerprint || "-",
+            message: r.message || r.description || ""
+        }));
+    } else {
+        displayRows = [{
+            page_display: pagesString,
+            rule_id: ruleLabel,
+            component: fixItem.component_display || "-",
+            pattern: "-",
+            display_pattern: "-",
+            source: "🧪",
+            fingerprint: "-",
+            message: "Cross-page remediation candidate for this rule"
+        }];
     }
 
-    function showNextBestFixDrilldown(ruleLabelEncoded) {
-        const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
-        const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => i.rule_label === ruleLabel);
+    showDrilldown(`Fix Candidate: ${ruleLabel}`, displayRows);
+}
 
-        if (!fixItem) return;
+// -------------------------
+// 🩺 INVENTORY & DIAGNOSTICS
+// -------------------------
 
-        // Grab the full multi-page array from the aggregated group
-        const affectedPages = fixItem.pages || [];
-        const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
+function renderInventoryStatusBadge(status) {
+    const raw = String(status || "").trim();
+    const lower = raw.toLowerCase();
 
-        // Find all raw rows that match this rule label
-        const matchingRows = GLOBAL_ROWS.filter(r =>
-            (r.rule_label === ruleLabel) ||
-            (r.ruleId === ruleLabel) ||
-            (r.rule_id === ruleLabel)
-        );
+    let label = raw || "Unknown";
+    let cls = "badge-local";
 
-        let displayRows = [];
-
-        if (matchingRows.length > 0) {
-            // Map matching raw rows
-            displayRows = matchingRows.map(r => ({
-                ...r,
-                page_display: pagesString,
-                rule_id: r.rule_id || r.ruleId || ruleLabel,
-                component: r.component || fixItem.component_display || "-",
-                pattern: r.pattern || r.selector || "-",
-                display_pattern: r.display_pattern || r.selector || "-",
-                source: r.source || "🧪",
-                fingerprint: r.fingerprint || "-",
-                message: r.message || r.description || ""
-            }));
-        } else {
-            // Fallback card if no raw row match is found
-            displayRows = [{
-                page_display: pagesString,
-                rule_id: ruleLabel,
-                component: fixItem.component_display || "-",
-                pattern: "-",
-                display_pattern: "-",
-                source: "🧪",
-                fingerprint: "-",
-                message: "Cross-page remediation candidate for this rule"
-            }];
-        }
-
-        showDrilldown(`Fix Candidate: ${ruleLabel}`, displayRows);
+    if (
+        lower === "partial" ||
+        lower === "warning" ||
+        lower.includes("review") ||
+        lower.includes("mismatch") ||
+        lower.includes("missing") ||
+        lower.includes("extra")
+    ) {
+        label = "Needs review";
+        cls = "badge-serious";
+    } else if (lower === "complete" || lower === "ok") {
+        label = "Complete";
+        cls = "badge-systemic";
     }
 
-    // -------------------------
-    // 🩺 INVENTORY & DIAGNOSTICS
-    // -------------------------
+    return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
+}
 
-    function renderInventoryStatusBadge(status) {
-        const raw = String(status || "").trim();
-        const lower = raw.toLowerCase();
+function renderPageInventoryCheck(inventory) {
+    const container = document.getElementById("pageInventoryCheck");
+    if (!container) return;
 
-        let label = raw || "Unknown";
-        let cls = "badge-local";
+    const rawRows = inventory?.rows ?? inventory?.pages ?? inventory?.items ?? inventory?.page_rows ?? inventory?.details ?? [];
+    let allRows = Array.isArray(rawRows) ? JSON.parse(JSON.stringify(rawRows)) : [];
 
-        if (
-            lower === "partial" ||
-            lower === "warning" ||
-            lower.includes("review") ||
-            lower.includes("mismatch") ||
-            lower.includes("missing") ||
-            lower.includes("extra")
-        ) {
-            label = "Needs review";
-            cls = "badge-serious";
-        } else if (lower === "complete" || lower === "ok") {
-            label = "Complete";
-            cls = "badge-systemic";
+    const rawTools = inventory?.tool_folders ?? inventory?.toolFolders ?? inventory?.tools ?? [];
+    let toolList = Array.isArray(rawTools) ? rawTools : String(rawTools || "").split(",").map(s => s.trim()).filter(Boolean);
+
+    const IGNORED_TOOLS = ["colorblind-checker"];
+    toolList = toolList.filter(t => !IGNORED_TOOLS.includes(t));
+
+    allRows = allRows.map(row => {
+        let p = row.present_in ?? row.presentIn ?? row.tools_present ?? [];
+        let m = row.missing_from ?? row.missingFrom ?? row.tools_missing ?? [];
+
+        let presentList = (Array.isArray(p) ? p : String(p || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
+        let missingList = (Array.isArray(m) ? m : String(m || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
+
+        let newStatus = String(row.status || "").trim().toLowerCase();
+
+        if (missingList.length === 0 && presentList.length > 0) {
+            newStatus = "complete";
         }
 
-        return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
+        return {
+            ...row,
+            status: newStatus,
+            present_in: presentList,
+            missing_from: missingList,
+            coverage: `${presentList.length}/${toolList.length}`
+        };
+    });
+
+    const toolFolderCount = toolList.length || "—";
+
+    const reviewRows = allRows.filter(row => {
+        const status = String(row.status || "").trim().toLowerCase();
+        return !["complete", "ok"].includes(status);
+    });
+
+    const completeRows = allRows.filter(row => {
+        const status = String(row.status || "").trim().toLowerCase();
+        return ["complete", "ok"].includes(status);
+    });
+
+    const computedMismatchPages = reviewRows.length;
+    const computedCompletePages = completeRows.length;
+    const computedMissingReports = reviewRows.reduce((sum, row) => sum + (row.missing_from ? row.missing_from.length : 0), 0);
+
+    const completePages = computedCompletePages || "—";
+    const mismatchPages = computedMismatchPages || "—";
+    const missingReports = computedMissingReports || "—";
+
+    let friendlyStatus = "—";
+    if (reviewRows.length > 0) {
+        friendlyStatus = "Needs review";
+    } else if (allRows.length > 0) {
+        friendlyStatus = "Complete";
     }
-    function renderPageInventoryCheck(inventory) {
-        const container = document.getElementById("pageInventoryCheck");
-        if (!container) return;
 
-        // 1. Safely clone the raw rows so we can mutate them
-        const rawRows = inventory?.rows ?? inventory?.pages ?? inventory?.items ?? inventory?.page_rows ?? inventory?.details ?? [];
-        let allRows = Array.isArray(rawRows) ? JSON.parse(JSON.stringify(rawRows)) : [];
+    document.getElementById("inventoryStatus").textContent = friendlyStatus;
+    document.getElementById("inventoryTools").textContent = toolFolderCount;
+    document.getElementById("inventoryCompletePages").textContent = completePages;
+    document.getElementById("inventoryMismatchPages").textContent = mismatchPages;
+    document.getElementById("inventoryMissingReports").textContent = missingReports;
 
-        // 2. Build the tool list and filter out tools that shouldn't affect inventory coverage
-        const rawTools = inventory?.tool_folders ?? inventory?.toolFolders ?? inventory?.tools ?? [];
-        let toolList = Array.isArray(rawTools) ? rawTools : String(rawTools || "").split(",").map(s => s.trim()).filter(Boolean);
+    if (!allRows.length) {
+        container.innerHTML = `<div class="inventory-summary-note inventory-warn">Inventory data unavailable.</div>`;
+        return;
+    }
 
-        // 🛠️ FILTER OUT IGNORED TOOLS
-        const IGNORED_TOOLS = ["colorblind-checker"];
-        toolList = toolList.filter(t => !IGNORED_TOOLS.includes(t));
+    if (!reviewRows.length) {
+        container.innerHTML = `<div class="inventory-summary-note inventory-ok">No pages need review. Cross-tool inventory looks complete.</div>`;
+        return;
+    }
 
-        // 3. Clean up every row to ignore the filtered tools
-        allRows = allRows.map(row => {
-            let p = row.present_in ?? row.presentIn ?? row.tools_present ?? [];
-            let m = row.missing_from ?? row.missingFrom ?? row.tools_missing ?? [];
+    const summaryNote = `${reviewRows.length} page${reviewRows.length === 1 ? "" : "s"} need review.`;
 
-            let presentList = (Array.isArray(p) ? p : String(p || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
-            let missingList = (Array.isArray(m) ? m : String(m || "").split(",")).map(s => s.trim()).filter(t => t && !IGNORED_TOOLS.includes(t));
+    const tableRows = reviewRows.map(row => {
+        const presentList = row.present_in;
+        const missingList = row.missing_from;
+        const coverage = row.coverage;
 
-            let newStatus = String(row.status || "").trim().toLowerCase();
-
-            // Override status: if the ONLY thing missing was an ignored tool, mark it complete!
-            if (missingList.length === 0 && presentList.length > 0) {
-                newStatus = "complete";
-            }
-
-            return {
-                ...row,
-                status: newStatus,
-                present_in: presentList,
-                missing_from: missingList,
-                coverage: `${presentList.length}/${toolList.length}`
-            };
-        });
-
-        const toolFolderCount = toolList.length || "—";
-
-        // 4. Recalculate the UI groups based on our freshly cleaned data
-        const reviewRows = allRows.filter(row => {
-            const status = String(row.status || "").trim().toLowerCase();
-            return !["complete", "ok"].includes(status);
-        });
-
-        const completeRows = allRows.filter(row => {
-            const status = String(row.status || "").trim().toLowerCase();
-            return ["complete", "ok"].includes(status);
-        });
-
-        const computedMismatchPages = reviewRows.length;
-        const computedCompletePages = completeRows.length;
-        const computedMissingReports = reviewRows.reduce((sum, row) => sum + (row.missing_from ? row.missing_from.length : 0), 0);
-
-        const completePages = computedCompletePages || "—";
-        const mismatchPages = computedMismatchPages || "—";
-        const missingReports = computedMissingReports || "—";
-
-        let friendlyStatus = "—";
-        if (reviewRows.length > 0) {
-            friendlyStatus = "Needs review";
-        } else if (allRows.length > 0) {
-            friendlyStatus = "Complete";
-        }
-
-        document.getElementById("inventoryStatus").textContent = friendlyStatus;
-        document.getElementById("inventoryTools").textContent = toolFolderCount;
-        document.getElementById("inventoryCompletePages").textContent = completePages;
-        document.getElementById("inventoryMismatchPages").textContent = mismatchPages;
-        document.getElementById("inventoryMissingReports").textContent = missingReports;
-
-        if (!allRows.length) {
-            container.innerHTML = `
-            <div class="inventory-summary-note inventory-warn">
-                Inventory data unavailable.
-            </div>
-        `;
-            return;
-        }
-
-        if (!reviewRows.length) {
-            container.innerHTML = `
-            <div class="inventory-summary-note inventory-ok">
-                No pages need review. Cross-tool inventory looks complete.
-            </div>
-        `;
-            return;
-        }
-
-        const summaryNote = `${reviewRows.length} page${reviewRows.length === 1 ? "" : "s"} need review.`;
-
-        const tableRows = reviewRows.map(row => {
-            const presentList = row.present_in;
-            const missingList = row.missing_from;
-            const coverage = row.coverage;
-
-            return `
+        return `
             <tr>
                 <td>${escapeHtml(row.page || row.page_key || row.pageKey || "")}</td>
                 <td>${renderInventoryStatusBadge(row.status)}</td>
@@ -1195,9 +1069,9 @@ function renderNextBestFixes(items, summary) {
                 <td>${escapeHtml(missingList.length ? missingList.join(", ") : "None")}</td>
             </tr>
         `;
-        }).join("");
+    }).join("");
 
-        container.innerHTML = `
+    container.innerHTML = `
         <div class="inventory-summary-note inventory-warn">
             ${escapeHtml(summaryNote)}
         </div>
@@ -1218,41 +1092,41 @@ function renderNextBestFixes(items, summary) {
             </table>
         </div>
     `;
+}
+
+// -------------------------
+// 📤 EXPORTS & STYLING
+// -------------------------
+
+async function exportXlsx() {
+    if (STATIC_MODE) {
+        window.location.href = STATIC_XLSX_PATH;
+        return;
     }
 
-    // -------------------------
-    // 📤 EXPORTS & STYLING
-    // -------------------------
+    const folder = document.getElementById("folder").value;
 
-    async function exportXlsx() {
-        if (STATIC_MODE) {
-            window.location.href = STATIC_XLSX_PATH;
-            return;
-        }
+    const response = await fetch("/export-xlsx", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder })
+    });
 
-        const folder = document.getElementById("folder").value;
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
 
-        const response = await fetch("/export-xlsx", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ folder })
-        });
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "accessibility_analysis.xlsx";
+    a.click();
+}
 
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
+function ensureEngineBadgeStyles() {
+    if (document.getElementById("engineBadgeStyles")) return;
 
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "accessibility_analysis.xlsx";
-        a.click();
-    }
-
-    function ensureEngineBadgeStyles() {
-        if (document.getElementById("engineBadgeStyles")) return;
-
-        const style = document.createElement("style");
-        style.id = "engineBadgeStyles";
-        style.textContent = `
+    const style = document.createElement("style");
+    style.id = "engineBadgeStyles";
+    style.textContent = `
         .tool-label-with-engine {
             display: inline-flex;
             align-items: center;
@@ -1300,31 +1174,31 @@ function renderNextBestFixes(items, summary) {
             line-height: 1.4;
         }
     `;
-        document.head.appendChild(style);
+    document.head.appendChild(style);
+}
+
+// -------------------------
+// 🚀 BOOTSTRAP
+// -------------------------
+
+document.addEventListener("DOMContentLoaded", async () => {
+    ensureEngineBadgeStyles();
+
+    if (JOB_BASE_PATH) {
+        setStaticMode(true);
+        await loadStaticAnalysis();
+        return;
     }
 
-    // -------------------------
-    // 🚀 BOOTSTRAP
-    // -------------------------
-
-    document.addEventListener("DOMContentLoaded", async () => {
-        ensureEngineBadgeStyles();
-
-        if (JOB_BASE_PATH) {
+    try {
+        const res = await fetch(STATIC_ANALYSIS_PATH, { method: "HEAD", cache: "no-store" });
+        if (res.ok) {
             setStaticMode(true);
             await loadStaticAnalysis();
-            return;
-        }
-
-        try {
-            const res = await fetch(STATIC_ANALYSIS_PATH, { method: "HEAD", cache: "no-store" });
-            if (res.ok) {
-                setStaticMode(true);
-                await loadStaticAnalysis();
-            } else {
-                setStaticMode(false);
-            }
-        } catch (error) {
+        } else {
             setStaticMode(false);
         }
-    });
+    } catch (error) {
+        setStaticMode(false);
+    }
+});
