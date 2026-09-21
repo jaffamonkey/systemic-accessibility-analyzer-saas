@@ -679,10 +679,6 @@ function changeDrilldownPage(delta) {
     renderDrilldownPage();
 }
 
-// -------------------------
-// 🔎 DRILL-DOWN TABLES (Updated Pattern/Selector Resolution)
-// -------------------------
-
 function renderDrilldownPage() {
     const container = document.getElementById("drilldown");
     const content = document.getElementById("drilldown-content");
@@ -737,12 +733,7 @@ function renderDrilldownPage() {
             (Array.isArray(i.files) && i.files.length > 0 ? i.files[0] : "Unknown page")
         );
 
-        const toolKey = normalizeToolKey(sourceRaw);
-        const rawPattern = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
-            ? (i.selector || i.path || i.xpath || i.pattern || i.display_pattern)
-            : (i.display_pattern || i.pattern || i.selector || "");
-
-        const patternLabel = escapeHtml(rawPattern);
+        const patternLabel = escapeHtml(i.display_pattern || i.pattern || "");
         const rawHtmlLabel = i.dom ? escapeHtml(i.dom) : "";
         const sourceLabel = escapeHtml(sourceRaw);
 
@@ -761,7 +752,7 @@ function renderDrilldownPage() {
                 <b>${ruleLabel}</b><br>
                 <strong>Page:</strong> ${pageLabel}<br>
                 <strong>Component:</strong> ${componentLabel}<br>
-                ${patternLabel ? `<strong>Pattern / Selector:</strong> <span style="font-family:monospace; font-size:12px;">${patternLabel}</span><br>` : ""}
+                ${patternLabel ? `<strong>Pattern:</strong> <span style="font-family:monospace; font-size:12px;">${patternLabel}</span><br>` : ""}
                 <strong>Source:</strong> ${sourceHtml}<br>
                 ${fingerprintLabel ? `<strong>Fingerprint:</strong> <span style="font-family:monospace; font-size:12px;">${fingerprintLabel}</span>` : ""}
                 ${frameWarning}
@@ -794,9 +785,137 @@ function renderDrilldownPage() {
     container.style.display = "block";
 }
 
-function renderNextBestFixes(ruleLabelEncoded) {
+// -------------------------
+// 🚀 NEXT BEST FIXES (PRIORITIZATION)
+// -------------------------
+
+function renderNextBestFixes(items, summary) {
+    const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
+    const ruleMap = {};
+
+    sourceRows.forEach(r => {
+        const ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+        const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
+
+        if (!ruleMap[ruleKey]) {
+            ruleMap[ruleKey] = {
+                rule_label: ruleKey,
+                severity: r.severity || "moderate",
+                component: r.component || "Other",
+                findings: [],
+                pages: new Set()
+            };
+        }
+
+        ruleMap[ruleKey].findings.push(r);
+        if (pageName && pageName !== "Unknown page") {
+            ruleMap[ruleKey].pages.add(pageName);
+        }
+    });
+
+    const aggregatedFixes = Object.values(ruleMap).map((group, index) => {
+        const findingsCount = group.findings.length;
+        const affectedPagesCount = group.pages.size;
+        const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
+
+        return {
+            top_fix_rank: index + 1,
+            rule_label: group.rule_label,
+            component_display: group.component,
+            severity: group.severity,
+            findings_count: findingsCount,
+            affected_pages_count: affectedPagesCount,
+            pages: Array.from(group.pages),
+            priority_score: priorityScore,
+            findings: group.findings
+        };
+    });
+
+    aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
+    aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
+
+    window.GLOBAL_RULE_FIXES = aggregatedFixes;
+    if (typeof GLOBAL_RULE_FIXES !== 'undefined') {
+        GLOBAL_RULE_FIXES = aggregatedFixes;
+    }
+
+    const container = document.getElementById("nextBestFixes");
+    if (!container) return;
+
+    if (!aggregatedFixes.length) {
+        container.innerHTML = "<p>No prioritized fixes yet.</p>";
+        return;
+    }
+
+    const systemicTotal = aggregatedFixes.length;
+    const systemicFixesEl = document.getElementById("systemicFixes");
+    if (systemicFixesEl) systemicFixesEl.innerText = systemicTotal;
+
+    const top5PagesEl = document.getElementById("top5Pages");
+    if (top5PagesEl) top5PagesEl.innerText = summary?.pages_impacted_top5 ?? summary?.top_pages_count ?? 0;
+
+    const topOwnerTeamEl = document.getElementById("topOwnerTeam");
+    if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
+
+    const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
+
+    const rowsHtml = aggregatedFixes.map((item) => {
+        const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
+        const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
+        const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
+
+        return `
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_label || '')}')">
+                <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
+                <td>
+                    <div><strong>${escapeHtml(item.rule_label || "Unknown Rule")}</strong></div>
+                    <div class="muted-text">Rule-level batch remediation candidate</div>
+                </td>
+                <td>${escapeHtml(item.component_display || "Other")}</td>
+                <td>Rule Cluster</td>
+                <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity || "Unknown")}</span></td>
+                <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
+                <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
+                <td><span class="badge badge-systemic">Yes</span></td>
+                <td>-</td>
+                <td class="priority-cell">
+                    <strong>${item.priority_score || 0}</strong>
+                    <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    container.innerHTML = `
+        <div class="fix-table-wrap">
+            <table class="fix-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Rule / Issue Group</th>
+                        <th>Affected Component</th>
+                        <th>Shared Source</th>
+                        <th>Severity</th>
+                        <th>Findings</th>
+                        <th>Pages Impacted</th>
+                        <th>Systemic</th>
+                        <th>Owner</th>
+                        <th>Priority</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        </div>
+    `;
+}
+
+function showNextBestFixDrilldown(ruleLabelEncoded) {
     const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => i.rule_label === ruleLabel);
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
+        (i.rule_label === ruleLabel) ||
+        (i.ruleId === ruleLabel) ||
+        (i.rule_id === ruleLabel)
+    );
 
     if (!fixItem) return;
 
@@ -830,51 +949,6 @@ function renderNextBestFixes(ruleLabelEncoded) {
                 message: r.message || r.description || ""
             };
         });
-    } else {
-        displayRows = [{
-            page_display: pagesString,
-            rule_id: ruleLabel,
-            component: fixItem.component_display || "-",
-            pattern: "-",
-            display_pattern: "-",
-            source: "🧪",
-            fingerprint: "-",
-            message: "Cross-page remediation candidate for this rule"
-        }];
-    }
-
-    showDrilldown(`Fix Candidate: ${ruleLabel}`, displayRows);
-}
-
-function showNextBestFixDrilldown(ruleLabelEncoded) {
-    const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => i.rule_label === ruleLabel);
-
-    if (!fixItem) return;
-
-    const affectedPages = fixItem.pages || [];
-    const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
-
-    const matchingRows = GLOBAL_ROWS.filter(r =>
-        (r.rule_label === ruleLabel) ||
-        (r.ruleId === ruleLabel) ||
-        (r.rule_id === ruleLabel)
-    );
-
-    let displayRows = [];
-
-    if (matchingRows.length > 0) {
-        displayRows = matchingRows.map(r => ({
-            ...r,
-            page_display: pagesString,
-            rule_id: r.rule_id || r.ruleId || ruleLabel,
-            component: r.component || fixItem.component_display || "-",
-            pattern: r.pattern || r.selector || "-",
-            display_pattern: r.display_pattern || r.selector || "-",
-            source: r.source || "🧪",
-            fingerprint: r.fingerprint || "-",
-            message: r.message || r.description || ""
-        }));
     } else {
         displayRows = [{
             page_display: pagesString,
