@@ -945,7 +945,7 @@ function renderDrilldownPage() {
 //     `;
 // }
 
-function renderNextBestFixes(items, summary) {
+function renderNextBestFixes(items, summary, currentPage = 1, pageSize = 10) {
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
@@ -970,14 +970,14 @@ function renderNextBestFixes(items, summary) {
         items.forEach(item => {
             const ruleText = item.rule_label || item.display_pattern || item.pattern || "Unknown Rule";
             const groupKey = groupBy === "component" ? (item.component || item.component_display || "Other") :
-                groupBy === "severity" ? String(item.severity || "moderate").toLowerCase() :
-                    groupBy === "source" ? (item.source || "Unknown") :
-                        ruleText;
+                             groupBy === "severity" ? String(item.severity || "moderate").toLowerCase() :
+                             groupBy === "source" ? (item.source || item.issue_scope || "Unknown") :
+                             ruleText;
 
             if (!groupMap[groupKey]) {
                 groupMap[groupKey] = {
                     ...item,
-                    rule_label: ruleText,
+                    rule_label: groupBy === "rule" ? ruleText : groupKey,
                     findings_count: 0,
                     affected_pages_count: 0,
                     priority_score: 0
@@ -988,39 +988,57 @@ function renderNextBestFixes(items, summary) {
             groupMap[groupKey].priority_score += (item.priority_score || 0);
         });
         displayItems = Object.values(groupMap);
-        displayItems.sort((a, b) => b.priority_score - a.priority_score);
     }
 
+    // Sorting must apply to ALL views (rule or grouped)
+    displayItems.sort((a, b) => (b.priority_score || 0) - (a.priority_score || 0));
     const maxPriority = Math.max(...displayItems.map(i => i.priority_score || 0), 1);
 
-    const rowsHtml = displayItems.map((item, index) => {
-        const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
+    // Pagination calculations (10 items per page)
+    const totalItems = displayItems.length;
+    const totalPages = Math.ceil(totalItems / pageSize) || 1;
+    const validPage = Math.max(1, Math.min(currentPage, totalPages));
+    const startIndex = (validPage - 1) * pageSize;
+    const paginatedItems = displayItems.slice(startIndex, startIndex + pageSize);
+
+    const rowsHtml = paginatedItems.map((item, index) => {
+        const priorityScore = item.priority_score || 0;
+        const priorityPct = Math.max(8, Math.round((priorityScore / maxPriority) * 100));
         const ruleLabelText = item.rule_label || item.display_pattern || item.pattern || "Unknown rule";
         const severityVal = item.severity || "moderate";
         const findingsCount = item.findings_count || 0;
         const pagesCount = item.affected_pages_count || 0;
+        const absoluteIndex = startIndex + index + 1;
 
         return `
             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_id || item.pattern || '')}', '${encodeURIComponent(ruleLabelText)}')">
-                <td><span class="rank-pill">#${item.top_fix_rank || (index + 1)}</span></td>
+                <td><span class="rank-pill">#${item.top_fix_rank || absoluteIndex}</span></td>
                 <td>
                     <div><strong>${escapeHtml(ruleLabelText)}</strong></div>
                     <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
                 </td>
                 <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
-                <td>${escapeHtml(item.issue_scope || "Unknown")}</td>
+                <td>${escapeHtml(item.source || item.issue_scope || "Unknown")}</td>
                 <td><span class="badge ${severityBadgeClass(severityVal)}">${escapeHtml(item.severity_display || severityVal)}</span></td>
                 <td>${findingsCount} <span class="muted-text">findings</span></td>
                 <td>${pagesCount} <span class="muted-text">pages</span></td>
                 <td><span class="badge ${item.is_systemic ? "badge-systemic" : "badge-local"}">${item.is_systemic ? "Yes" : "No"}</span></td>
                 <td>${escapeHtml(item.owner_team || "-")}</td>
                 <td class="priority-cell">
-                    <strong>${item.priority_score || 0}</strong>
+                    <strong>${priorityScore}</strong>
                     <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
                 </td>
             </tr>
         `;
     }).join("");
+
+    const paginationHtml = totalPages > 1 ? `
+        <div class="pagination-controls">
+            <button ${validPage === 1 ? "disabled" : ""} onclick="changeFixesPage(${validPage - 1})">Previous</button>
+            <span>Page ${validPage} of ${totalPages}</span>
+            <button ${validPage === totalPages ? "disabled" : ""} onclick="changeFixesPage(${validPage + 1})">Next</button>
+        </div>
+    ` : "";
 
     container.innerHTML = `
         <div class="fix-table-wrap">
@@ -1041,6 +1059,7 @@ function renderNextBestFixes(items, summary) {
                 </thead>
                 <tbody>${rowsHtml}</tbody>
             </table>
+            ${paginationHtml}
         </div>
     `;
 }
