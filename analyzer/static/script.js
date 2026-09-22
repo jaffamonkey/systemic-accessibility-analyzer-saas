@@ -945,6 +945,106 @@ function renderDrilldownPage() {
 //     `;
 // }
 
+function renderNextBestFixes(items, summary) {
+    const container = document.getElementById("nextBestFixes");
+    if (!container) return;
+
+    if (summary) {
+        document.getElementById("systemicFixes").innerText = summary.systemic_fixes ?? 0;
+        document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? 0;
+        document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || "-";
+    }
+
+    if (!items || !items.length) {
+        container.innerHTML = "<p>No prioritized fixes yet.</p>";
+        return;
+    }
+
+    const groupByEl = document.getElementById("fixGroupBy");
+    const groupBy = groupByEl ? groupByEl.value : "rule";
+
+    let displayItems = items;
+
+    if (groupBy && groupBy !== "rule") {
+        const groupMap = {};
+        items.forEach(item => {
+            const ruleText = item.rule_label || item.display_pattern || item.pattern || "Unknown Rule";
+            const groupKey = groupBy === "component" ? (item.component || item.component_display || "Other") :
+                groupBy === "severity" ? String(item.severity || "moderate").toLowerCase() :
+                    groupBy === "source" ? (item.source || "Unknown") :
+                        ruleText;
+
+            if (!groupMap[groupKey]) {
+                groupMap[groupKey] = {
+                    ...item,
+                    rule_label: ruleText,
+                    findings_count: 0,
+                    affected_pages_count: 0,
+                    priority_score: 0
+                };
+            }
+            groupMap[groupKey].findings_count += (item.findings_count || 1);
+            groupMap[groupKey].affected_pages_count = Math.max(groupMap[groupKey].affected_pages_count, item.affected_pages_count || 1);
+            groupMap[groupKey].priority_score += (item.priority_score || 0);
+        });
+        displayItems = Object.values(groupMap);
+        displayItems.sort((a, b) => b.priority_score - a.priority_score);
+    }
+
+    const maxPriority = Math.max(...displayItems.map(i => i.priority_score || 0), 1);
+
+    const rowsHtml = displayItems.map((item, index) => {
+        const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
+        const ruleLabelText = item.rule_label || item.display_pattern || item.pattern || "Unknown rule";
+        const severityVal = item.severity || "moderate";
+        const findingsCount = item.findings_count || 0;
+        const pagesCount = item.affected_pages_count || 0;
+
+        return `
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_id || item.pattern || '')}', '${encodeURIComponent(ruleLabelText)}')">
+                <td><span class="rank-pill">#${item.top_fix_rank || (index + 1)}</span></td>
+                <td>
+                    <div><strong>${escapeHtml(ruleLabelText)}</strong></div>
+                    <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
+                </td>
+                <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
+                <td>${escapeHtml(item.issue_scope || "Unknown")}</td>
+                <td><span class="badge ${severityBadgeClass(severityVal)}">${escapeHtml(item.severity_display || severityVal)}</span></td>
+                <td>${findingsCount} <span class="muted-text">findings</span></td>
+                <td>${pagesCount} <span class="muted-text">pages</span></td>
+                <td><span class="badge ${item.is_systemic ? "badge-systemic" : "badge-local"}">${item.is_systemic ? "Yes" : "No"}</span></td>
+                <td>${escapeHtml(item.owner_team || "-")}</td>
+                <td class="priority-cell">
+                    <strong>${item.priority_score || 0}</strong>
+                    <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    container.innerHTML = `
+        <div class="fix-table-wrap">
+            <table class="fix-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Issue Pattern</th>
+                        <th>Affected Component</th>
+                        <th>Shared Source</th>
+                        <th>Severity</th>
+                        <th>Findings</th>
+                        <th>Pages Impacted</th>
+                        <th>Systemic</th>
+                        <th>Owner</th>
+                        <th>Priority</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        </div>
+    `;
+}
+
 window._cachedFixes = window._cachedFixes || null;
 window._cachedSummary = window._cachedSummary || null;
 
@@ -1046,7 +1146,7 @@ function renderNextBestFixes(items, summary) {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
-        
+
         // Strictly use rule_label
         const ruleLabelText = item.rule_label || "Unknown rule";
         const drilldownKey = item.rule_id || item.rule_label || '';
