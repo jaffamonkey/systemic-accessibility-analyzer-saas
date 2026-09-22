@@ -128,7 +128,6 @@ function escapeHtml(value) {
 
 function severityBadgeClass(severity) {
     const key = String(severity || "unknown").toLowerCase();
-    console.log("DEBUG severityBadgeClass -> input:", severity, "| mapped key:", key);
     if (["critical", "serious", "moderate", "minor"].includes(key)) {
         return `badge-${key}`;
     }
@@ -234,13 +233,6 @@ async function runAnalysis() {
 function applyAnalysisData(data) {
     GLOBAL_CLUSTERS = data.clusters || [];
     GLOBAL_ROWS = data.rows || [];
-
-    // Drop this right inside your loop where you process rows/clusters
-    GLOBAL_CLUSTERS.forEach((cluster, idx) => {
-        if (idx < 5) {
-            console.log(`🔍 CLUSTER [${idx}] ruleId:`, cluster.ruleId, "| severity:", cluster.severity);
-        }
-    });
 
     updateCards(data);
     renderComponentChart(data.component_heatmap);
@@ -793,397 +785,124 @@ function renderDrilldownPage() {
     container.style.display = "block";
 }
 
-// function renderNextBestFixes(items, summary) {
-//     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
-
-//     // Read the group-by dropdown value (defaults to rule)
-//     const groupByEl = document.getElementById("fixGroupBy");
-//     const groupBy = groupByEl ? groupByEl.value : "rule";
-
-//     const groupMap = {};
-//     const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
-
-//     sourceRows.forEach(r => {
-//         let groupKey, displayLabel;
-//         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
-//         // 🔍 Check what raw severity value is actually on each row object
-//         console.log("DEBUG ROW SEVERITY:", r.ruleId || r.pattern, "-> raw severity:", r.severity);
-//         const rowSeverity = String(r.severity || "moderate").toLowerCase();
-
-//         if (groupBy === "component") {
-//             groupKey = r.component || "Other";
-//             displayLabel = groupKey;
-//         } else if (groupBy === "severity") {
-//             groupKey = rowSeverity;
-//             displayLabel = groupKey;
-//         } else if (groupBy === "source") {
-//             groupKey = r.source || "Unknown Source";
-//             displayLabel = groupKey;
-//         } else {
-//             groupKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
-//             displayLabel = groupKey;
-//         }
-
-//         if (!groupMap[groupKey]) {
-//             groupMap[groupKey] = {
-//                 group_key: groupKey,
-//                 rule_label: displayLabel,
-//                 severity: rowSeverity,
-//                 component: r.component || "Other",
-//                 findings: [],
-//                 pages: new Set()
-//             };
-//         } else {
-//             // Escalate severity if a higher severity finding is encountered in the group
-//             const currentWeight = sevWeight[groupMap[groupKey].severity] || 0;
-//             const newWeight = sevWeight[rowSeverity] || 0;
-//             if (newWeight > currentWeight) {
-//                 groupMap[groupKey].severity = rowSeverity;
-//             }
-//         }
-
-//         groupMap[groupKey].findings.push(r);
-//         if (pageName && pageName !== "Unknown page") {
-//             groupMap[groupKey].pages.add(pageName);
-//         }
-//     });
-
-//     const aggregatedFixes = Object.values(groupMap).map((group, index) => {
-//         const findingsCount = group.findings.length;
-//         const affectedPagesCount = group.pages.size;
-//         const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
-
-//         return {
-//             top_fix_rank: index + 1,
-//             group_key: group.group_key,
-//             rule_label: group.rule_label,
-//             component_display: group.component,
-//             severity: group.severity,
-//             severity_display: group.severity.charAt(0).toUpperCase() + group.severity.slice(1),
-//             findings_count: findingsCount,
-//             affected_pages_count: affectedPagesCount,
-//             pages: Array.from(group.pages),
-//             priority_score: priorityScore,
-//             findings: group.findings
-//         };
-//     });
-
-//     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
-//     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
-
-//     window.GLOBAL_RULE_FIXES = aggregatedFixes;
-
-//     const container = document.getElementById("nextBestFixes");
-//     if (!container) return;
-
-//     if (!aggregatedFixes.length) {
-//         container.innerHTML = "<p>No prioritized fixes yet.</p>";
-//         return;
-//     }
-
-//     const systemicTotal = aggregatedFixes.length;
-//     const systemicFixesEl = document.getElementById("systemicFixes");
-//     if (systemicFixesEl) systemicFixesEl.innerText = systemicTotal;
-
-//     const top5PagesEl = document.getElementById("top5Pages");
-//     if (top5PagesEl) top5PagesEl.innerText = summary?.pages_impacted_top5 ?? summary?.top_pages_count ?? 0;
-
-//     const topOwnerTeamEl = document.getElementById("topOwnerTeam");
-//     if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
-
-//     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
-//     const top10Fixes = aggregatedFixes.slice(0, 10);
-
-//     const rowsHtml = top10Fixes.map((item, index) => {
-//         console.log(`DEBUG item[${index}] -> severity:`, item.severity, "| severity_display:", item.severity_display);
-//         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
-//         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
-//         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
-
-//         return `
-//             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
-//                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
-//                 <td>
-//                     <div><strong>${escapeHtml(item.rule_label || "Unknown")}</strong></div>
-//                     <div class="muted-text">Batch remediation candidate</div>
-//                 </td>
-//                 <td>${escapeHtml(item.component_display || "Other")}</td>
-//                 <td>Rule Cluster</td>
-//                 <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
-//                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
-//                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
-//                 <td><span class="badge badge-systemic">Yes</span></td>
-//                 <td>-</td>
-//                 <td class="priority-cell">
-//                     <strong>${item.priority_score || 0}</strong>
-//                     <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
-//                 </td>
-//             </tr>
-//         `;
-//     }).join("");
-
-//     container.innerHTML = `
-//         <div class="fix-table-wrap">
-//             <table class="fix-table">
-//                 <thead>
-//                     <tr>
-//                         <th>Rank</th>
-//                         <th>Issue Group</th>
-//                         <th>Affected Component</th>
-//                         <th>Shared Source</th>
-//                         <th>Severity</th>
-//                         <th>Findings</th>
-//                         <th>Pages Impacted</th>
-//                         <th>Systemic</th>
-//                         <th>Owner</th>
-//                         <th>Priority</th>
-//                     </tr>
-//                 </thead>
-//                 <tbody>${rowsHtml}</tbody>
-//             </table>
-//         </div>
-//     `;
-// }
-
-function renderNextBestFixes(items, summary, currentPage = 1, pageSize = 10) {
-    const container = document.getElementById("nextBestFixes");
-    if (!container) return;
-
-    if (summary) {
-        document.getElementById("systemicFixes").innerText = summary.systemic_fixes ?? 0;
-        document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? 0;
-        document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || "-";
-    }
-
-    if (!items || !items.length) {
-        container.innerHTML = "<p>No prioritized fixes yet.</p>";
-        return;
-    }
-
-    const groupByEl = document.getElementById("fixGroupBy");
-    const groupBy = groupByEl ? groupByEl.value : "rule";
-
-    let displayItems = items;
-
-    if (groupBy && groupBy !== "rule") {
-        const groupMap = {};
-        items.forEach(item => {
-            const ruleText = item.rule_label || item.display_pattern || item.pattern || "Unknown Rule";
-            const groupKey = groupBy === "component" ? (item.component || item.component_display || "Other") :
-                groupBy === "severity" ? String(item.severity || "moderate").toLowerCase() :
-                    groupBy === "source" ? (item.source || item.issue_scope || "Unknown") :
-                        ruleText;
-
-            if (!groupMap[groupKey]) {
-                groupMap[groupKey] = {
-                    ...item,
-                    rule_label: groupBy === "rule" ? ruleText : groupKey,
-                    findings_count: 0,
-                    affected_pages_count: 0,
-                    priority_score: 0
-                };
-            }
-            groupMap[groupKey].findings_count += (item.findings_count || 1);
-            groupMap[groupKey].affected_pages_count = Math.max(groupMap[groupKey].affected_pages_count, item.affected_pages_count || 1);
-            groupMap[groupKey].priority_score += (item.priority_score || 0);
-        });
-        displayItems = Object.values(groupMap);
-    }
-
-    // Sorting must apply to ALL views (rule or grouped)
-    displayItems.sort((a, b) => (b.priority_score || 0) - (a.priority_score || 0));
-    const maxPriority = Math.max(...displayItems.map(i => i.priority_score || 0), 1);
-
-    // Pagination calculations (10 items per page)
-    const totalItems = displayItems.length;
-    const totalPages = Math.ceil(totalItems / pageSize) || 1;
-    const validPage = Math.max(1, Math.min(currentPage, totalPages));
-    const startIndex = (validPage - 1) * pageSize;
-    const paginatedItems = displayItems.slice(startIndex, startIndex + pageSize);
-
-    const rowsHtml = paginatedItems.map((item, index) => {
-        const priorityScore = item.priority_score || 0;
-        const priorityPct = Math.max(8, Math.round((priorityScore / maxPriority) * 100));
-        const ruleLabelText = item.rule_label || item.display_pattern || item.pattern || "Unknown rule";
-        const severityVal = item.severity || "moderate";
-        const findingsCount = item.findings_count || 0;
-        const pagesCount = item.affected_pages_count || 0;
-        const absoluteIndex = startIndex + index + 1;
-
-        return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_id || item.pattern || '')}', '${encodeURIComponent(ruleLabelText)}')">
-                <td><span class="rank-pill">#${item.top_fix_rank || absoluteIndex}</span></td>
-                <td>
-                    <div><strong>${escapeHtml(ruleLabelText)}</strong></div>
-                    <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
-                </td>
-                <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
-                <td>${escapeHtml(item.source || item.issue_scope || "Unknown")}</td>
-                <td><span class="badge ${severityBadgeClass(severityVal)}">${escapeHtml(item.severity_display || severityVal)}</span></td>
-                <td>${findingsCount} <span class="muted-text">findings</span></td>
-                <td>${pagesCount} <span class="muted-text">pages</span></td>
-                <td><span class="badge ${item.is_systemic ? "badge-systemic" : "badge-local"}">${item.is_systemic ? "Yes" : "No"}</span></td>
-                <td>${escapeHtml(item.owner_team || "-")}</td>
-                <td class="priority-cell">
-                    <strong>${priorityScore}</strong>
-                    <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
-                </td>
-            </tr>
-        `;
-    }).join("");
-
-    const paginationHtml = totalPages > 1 ? `
-        <div class="pagination-controls">
-            <button ${validPage === 1 ? "disabled" : ""} onclick="changeFixesPage(${validPage - 1})">Previous</button>
-            <span>Page ${validPage} of ${totalPages}</span>
-            <button ${validPage === totalPages ? "disabled" : ""} onclick="changeFixesPage(${validPage + 1})">Next</button>
-        </div>
-    ` : "";
-
-    container.innerHTML = `
-        <div class="fix-table-wrap">
-            <table class="fix-table">
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Issue Pattern</th>
-                        <th>Affected Component</th>
-                        <th>Shared Source</th>
-                        <th>Severity</th>
-                        <th>Findings</th>
-                        <th>Pages Impacted</th>
-                        <th>Systemic</th>
-                        <th>Owner</th>
-                        <th>Priority</th>
-                    </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-            </table>
-            ${paginationHtml}
-        </div>
-    `;
-}
-
-window._cachedFixes = window._cachedFixes || null;
-window._cachedSummary = window._cachedSummary || null;
-
 function renderNextBestFixes(items, summary) {
-    if (items && items.length) window._cachedFixes = items;
-    if (summary) window._cachedSummary = summary;
+    const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
+    
+    // Read the group-by dropdown value (defaults to rule)
+    const groupByEl = document.getElementById("fixGroupBy");
+    const groupBy = groupByEl ? groupByEl.value : "rule";
 
-    items = items || window._cachedFixes || [];
-    summary = summary || window._cachedSummary || {};
+    const groupMap = {};
+    const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
+
+    sourceRows.forEach(r => {
+        let groupKey, displayLabel;
+        const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
+        const rowSeverity = String(r.severity || "moderate").toLowerCase();
+
+        if (groupBy === "component") {
+            groupKey = r.component || "Other";
+            displayLabel = groupKey;
+        } else if (groupBy === "severity") {
+            groupKey = rowSeverity;
+            displayLabel = groupKey;
+        } else if (groupBy === "source") {
+            groupKey = r.source || "Unknown Source";
+            displayLabel = groupKey;
+        } else {
+            groupKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+            displayLabel = groupKey;
+        }
+
+        if (!groupMap[groupKey]) {
+            groupMap[groupKey] = {
+                group_key: groupKey,
+                rule_label: displayLabel,
+                severity: rowSeverity,
+                component: r.component || "Other",
+                findings: [],
+                pages: new Set()
+            };
+        } else {
+            // Escalate severity if a higher severity finding is encountered in the group
+            const currentWeight = sevWeight[groupMap[groupKey].severity] || 0;
+            const newWeight = sevWeight[rowSeverity] || 0;
+            if (newWeight > currentWeight) {
+                groupMap[groupKey].severity = rowSeverity;
+            }
+        }
+
+        groupMap[groupKey].findings.push(r);
+        if (pageName && pageName !== "Unknown page") {
+            groupMap[groupKey].pages.add(pageName);
+        }
+    });
+
+    const aggregatedFixes = Object.values(groupMap).map((group, index) => {
+        const findingsCount = group.findings.length;
+        const affectedPagesCount = group.pages.size;
+        const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
+
+        return {
+            top_fix_rank: index + 1,
+            group_key: group.group_key,
+            rule_label: group.rule_label,
+            component_display: group.component,
+            severity: group.severity,
+            severity_display: group.severity.charAt(0).toUpperCase() + group.severity.slice(1),
+            findings_count: findingsCount,
+            affected_pages_count: affectedPagesCount,
+            pages: Array.from(group.pages),
+            priority_score: priorityScore,
+            findings: group.findings
+        };
+    });
+
+    aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
+    aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
+
+    window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
-    const sysEl = document.getElementById("systemicFixes");
-    if (sysEl) sysEl.innerText = summary.systemic_fixes ?? 0;
-
-    const top5El = document.getElementById("top5Pages");
-    if (top5El) top5El.innerText = summary.pages_impacted_top5 ?? 0;
-
-    const topOwnerEl = document.getElementById("topOwnerTeam");
-    if (topOwnerEl) topOwnerEl.innerText = summary.top_owner_team || "-";
-
-    if (!items.length) {
+    if (!aggregatedFixes.length) {
         container.innerHTML = "<p>No prioritized fixes yet.</p>";
         return;
     }
 
-    const groupByEl = document.getElementById("fixGroupBy");
-    const groupBy = groupByEl ? groupByEl.value : "rule";
+    const systemicTotal = aggregatedFixes.length;
+    const systemicFixesEl = document.getElementById("systemicFixes");
+    if (systemicFixesEl) systemicFixesEl.innerText = systemicTotal;
 
-    let displayItems = items;
+    const top5PagesEl = document.getElementById("top5Pages");
+    if (top5PagesEl) top5PagesEl.innerText = summary?.pages_impacted_top5 ?? summary?.top_pages_count ?? 0;
 
-    if (groupBy && groupBy !== "rule") {
-        const groupMap = {};
-        const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
+    const topOwnerTeamEl = document.getElementById("topOwnerTeam");
+    if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
 
-        items.forEach(item => {
-            let groupKey, labelText;
-            const itemSeverity = String(item.severity || "moderate").toLowerCase();
+    const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
+    const top10Fixes = aggregatedFixes.slice(0, 10);
 
-            if (groupBy === "component") {
-                groupKey = item.component || item.component_display || "Other";
-                labelText = groupKey;
-            } else if (groupBy === "severity") {
-                groupKey = itemSeverity;
-                labelText = groupKey.charAt(0).toUpperCase() + groupKey.slice(1);
-            } else if (groupBy === "source") {
-                groupKey = item.source || "Unknown";
-                labelText = groupKey;
-            } else {
-                groupKey = item.rule_label || "Unknown Rule";
-                labelText = groupKey;
-            }
-
-            if (!groupMap[groupKey]) {
-                groupMap[groupKey] = {
-                    ...item,
-                    rule_label: labelText,
-                    severity: itemSeverity,
-                    findings_count: 0,
-                    pages: new Set()
-                };
-            } else {
-                const currentWeight = sevWeight[groupMap[groupKey].severity] || 0;
-                const newWeight = sevWeight[itemSeverity] || 0;
-                if (newWeight > currentWeight) {
-                    groupMap[groupKey].severity = itemSeverity;
-                }
-            }
-
-            groupMap[groupKey].findings_count += (item.findings_count || 1);
-            if (item.pages && Array.isArray(item.pages)) {
-                item.pages.forEach(p => groupMap[groupKey].pages.add(p));
-            } else if (item.page) {
-                groupMap[groupKey].pages.add(item.page);
-            }
-        });
-
-        displayItems = Object.values(groupMap).map(group => {
-            const affectedPagesCount = group.pages.size > 0 ? group.pages.size : (group.affected_pages_count || 1);
-            const priorityScore = group.findings_count * Math.max(1, affectedPagesCount);
-            return {
-                ...group,
-                affected_pages_count: affectedPagesCount,
-                pages: Array.from(group.pages),
-                priority_score: priorityScore,
-                severity_display: group.severity.charAt(0).toUpperCase() + group.severity.slice(1)
-            };
-        });
-
-        displayItems.sort((a, b) => b.priority_score - a.priority_score);
-    }
-
-    displayItems.forEach((item, idx) => item.top_fix_rank = idx + 1);
-
-    const maxPriority = Math.max(...displayItems.map(i => i.priority_score || 0), 1);
-
-    const rowsHtml = displayItems.map((item) => {
+    const rowsHtml = top10Fixes.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
 
-        // Strictly use rule_label
-        const ruleLabelText = item.rule_label || "Unknown rule";
-        const drilldownKey = item.rule_id || item.rule_label || '';
-
         return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(drilldownKey)}', '${encodeURIComponent(ruleLabelText)}')">
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(ruleLabelText)}</strong></div>
-                    <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
+                    <div><strong>${escapeHtml(item.rule_label || "Unknown")}</strong></div>
+                    <div class="muted-text">Batch remediation candidate</div>
                 </td>
-                <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
-                <td>${escapeHtml(item.issue_scope || "Unknown")}</td>
+                <td>${escapeHtml(item.component_display || "Other")}</td>
+                <td>Rule Cluster</td>
                 <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
-                <td><span class="badge ${item.is_systemic ? "badge-systemic" : "badge-local"}">${item.is_systemic ? "Yes" : "No"}</span></td>
-                <td>${escapeHtml(item.owner_team || "-")}</td>
+                <td><span class="badge badge-systemic">Yes</span></td>
+                <td>-</td>
                 <td class="priority-cell">
                     <strong>${item.priority_score || 0}</strong>
                     <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
@@ -1198,7 +917,7 @@ function renderNextBestFixes(items, summary) {
                 <thead>
                     <tr>
                         <th>Rank</th>
-                        <th>Issue Pattern</th>
+                        <th>Issue Group</th>
                         <th>Affected Component</th>
                         <th>Shared Source</th>
                         <th>Severity</th>
@@ -1217,7 +936,7 @@ function renderNextBestFixes(items, summary) {
 
 function showNextBestFixDrilldown(encodedKey) {
     const key = decodeURIComponent(encodedKey || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => 
         i.group_key === key || i.rule_label === key
     );
 
