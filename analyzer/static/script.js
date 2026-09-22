@@ -126,26 +126,6 @@ function escapeHtml(value) {
         .replace(/'/g, "&#39;");
 }
 
-function normalizeSeverity(f) {
-    if (!f) return "moderate";
-    
-    // Read the severity property directly from the row data
-    const raw = f.severity || f.impact || f.level || f.severity_level || "moderate";
-    const lower = String(raw).trim().toLowerCase();
-    
-    // Trust standard accessibility tiers if present in the data
-    if (["critical", "serious", "moderate", "minor"].includes(lower)) {
-        return lower;
-    }
-    
-    // Handle alternative naming conventions gracefully if an engine uses them
-    if (lower === "high") return "serious";
-    if (lower === "medium") return "moderate";
-    if (lower === "low") return "minor";
-    
-    return lower || "moderate";
-}
-
 function severityBadgeClass(severity) {
     const key = String(severity || "unknown").toLowerCase();
     if (["critical", "serious", "moderate", "minor"].includes(key)) {
@@ -754,40 +734,34 @@ function renderDrilldownPage() {
         );
 
         const patternLabel = escapeHtml(i.display_pattern || i.pattern || "");
-        
-        // Robustly catch HTML from any possible property name
-        const rawHtmlVal = i.dom || i.html || i.snippet || i.element || i.outerHTML || i.nodeHtml || i.source_html || i.target || "";
-        const rawHtmlLabel = escapeHtml(rawHtmlVal);
-
-        const messageLabel = escapeHtml(i.message || i.description || i.help || i.failureSummary || "");
-        const fingerprintLabel = escapeHtml(i.fingerprint || "");
-        const severityVal = normalizeSeverity(i);
-        const severityClass = typeof severityBadgeClass === "function" ? severityBadgeClass(severityVal) : `badge-${severityVal}`;
+        const rawHtmlLabel = i.dom ? escapeHtml(i.dom) : "";
+        const sourceLabel = escapeHtml(sourceRaw);
 
         const sourceHtml = sourceRaw && sourceRaw !== "-"
-            ? `${renderEnginePill(sourceRaw)}`
-            : escapeHtml(sourceRaw);
+            ? `${renderEnginePill(sourceRaw)} ${sourceLabel}`
+            : sourceLabel;
+
+        const messageLabel = escapeHtml(i.message || i.description || "");
+        const fingerprintLabel = escapeHtml(i.fingerprint || "");
+        const frameWarning = i.component === "frame"
+            ? "<br><span style='color:#e15759'>⚠️ Frame-based layout</span>"
+            : "";
 
         html += `
-            <div style="padding:16px;border-bottom:1px solid #eaeef2;background:#fff;margin-bottom:12px;border-radius:8px;border:1px solid #e1e4e8;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <b style="font-size:15px; color:#1f2328;">${ruleLabel}</b>
-                    <span class="badge ${severityClass}">${escapeHtml(severityVal)}</span>
-                </div>
-                ${messageLabel ? `<div style="margin-bottom:10px; color:#24292f; font-size:13px; background:#f6f8fa; padding:10px; border-radius:6px; line-height:1.4;">${messageLabel}</div>` : ""}
+            <div style="padding:10px;border-bottom:1px solid #eee;">
+                <b>${ruleLabel}</b><br>
+                <strong>Page:</strong> ${pageLabel}<br>
+                <strong>Component:</strong> ${componentLabel}<br>
+                ${patternLabel ? `<strong>Pattern:</strong> <span style="font-family:monospace; font-size:12px;">${patternLabel}</span><br>` : ""}
+                <strong>Source:</strong> ${sourceHtml}<br>
+                ${fingerprintLabel ? `<strong>Fingerprint:</strong> <span style="font-family:monospace; font-size:12px;">${fingerprintLabel}</span>` : ""}
+                ${frameWarning}
+                ${messageLabel ? `<div style="margin-top:6px;color:#666;font-size:12px; white-space: pre-wrap;">${messageLabel}</div>` : ""}
                 
-                <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:#57606a; margin-bottom:8px; line-height:1.5;">
-                    <div><strong>Page:</strong> ${pageLabel}</div>
-                    <div><strong>Component:</strong> ${componentLabel}</div>
-                    ${patternLabel ? `<div><strong>Pattern:</strong> ${patternLabel}</div>` : ""}
-                    <div><strong>Source:</strong> ${sourceHtml}</div>
-                    ${fingerprintLabel && fingerprintLabel !== '-' ? `<div><strong>Fingerprint:</strong> <span style="font-family:monospace;">${fingerprintLabel}</span></div>` : ""}
-                </div>
-
                 ${rawHtmlLabel ? `
-                <div style="margin-top:10px;">
-                    <strong style="font-size:12px; color:#57606a; text-transform:uppercase; letter-spacing:0.5px;">Failing HTML:</strong>
-                    <pre style="background:#f8fafc; border:1px solid #e2e8f0; padding:8px 12px; border-radius:6px; font-size:12px; overflow-x:auto; color:#cf222e; font-family:monospace; margin-top:4px;"><code>${rawHtmlLabel}</code></pre>
+                <div style="margin-top:8px;">
+                    <strong>Failing HTML:</strong>
+                    <pre style="background:#f1f5f9; padding:8px; border-radius:6px; font-size:11px; overflow-x:auto;"><code>${rawHtmlLabel}</code></pre>
                 </div>` : ""}
             </div>
         `;
@@ -797,13 +771,13 @@ function renderDrilldownPage() {
     const showingTo = Math.min(end, totalItems);
 
     html += `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 0 0;gap:12px;flex-wrap:wrap;border-top:1px solid #eee;margin-top:16px;">
-            <button onclick="changeDrilldownPage(-1)" ${DRILLDOWN_PAGE <= 1 ? "disabled" : ""} style="padding:6px 14px;border:1px solid #d0d7de;background:#f6f8fa;border-radius:6px;cursor:pointer;font-weight:500;">Previous</button>
-            <div style="font-size:13px;color:#57606a;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 0 0;gap:12px;flex-wrap:wrap;">
+            <button onclick="changeDrilldownPage(-1)" ${DRILLDOWN_PAGE <= 1 ? "disabled" : ""}>Previous</button>
+            <div>
                 Showing ${showingFrom}-${showingTo} of ${totalItems}
                 (Page ${Math.min(DRILLDOWN_PAGE, totalPages)} of ${totalPages})
             </div>
-            <button onclick="changeDrilldownPage(1)" ${DRILLDOWN_PAGE >= totalPages ? "disabled" : ""} style="padding:6px 14px;border:1px solid #d0d7de;background:#f6f8fa;border-radius:6px;cursor:pointer;font-weight:500;">Next</button>
+            <button onclick="changeDrilldownPage(1)" ${DRILLDOWN_PAGE >= totalPages ? "disabled" : ""}>Next</button>
         </div>
     `;
 
@@ -815,56 +789,31 @@ function renderDrilldownPage() {
 // 🚀 NEXT BEST FIXES (PRIORITIZATION)
 // -------------------------
 
+// -------------------------
+// 🚀 NEXT BEST FIXES (PRIORITIZATION)
+// -------------------------
+
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
-    const groupMode = document.getElementById("fixGroupBy")?.value || "rule";
     const ruleMap = {};
 
-    const severityWeight = { "critical": 4, "serious": 3, "moderate": 2, "minor": 1 };
-
     sourceRows.forEach(r => {
-        let groupKey, displayTitle;
-        if (groupMode === "component") {
-            groupKey = r.component || "Other Component";
-            displayTitle = groupKey;
-        } else if (groupMode === "severity") {
-            groupKey = r.severity || "moderate";
-            displayTitle = groupKey.toUpperCase();
-        } else if (groupMode === "source") {
-            groupKey = r.source || "Unknown Engine";
-            displayTitle = groupKey;
-        } else {
-            groupKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
-            displayTitle = groupKey;
-        }
-
+        const ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
-        // const rowSeverity = (r.severity || "moderate").toLowerCase();
-        // const rowSeverity = (r.severity || r.impact || r.level || "moderate").toLowerCase();
-        const rowSeverity = normalizeSeverity(r);
 
-        if (!ruleMap[groupKey]) {
-            ruleMap[groupKey] = {
-                group_key: groupKey,
-                display_title: displayTitle,
-                group_mode: groupMode,
-                severity: groupMode === "severity" ? groupKey : rowSeverity,
+        if (!ruleMap[ruleKey]) {
+            ruleMap[ruleKey] = {
+                rule_label: ruleKey,
+                severity: r.severity || "moderate",
                 component: r.component || "Other",
-                source: r.source || "Unknown",
                 findings: [],
                 pages: new Set()
             };
-        } else if (groupMode !== "severity") {
-            const currentWeight = severityWeight[ruleMap[groupKey].severity] || 2;
-            const newWeight = severityWeight[rowSeverity] || 2;
-            if (newWeight > currentWeight) {
-                ruleMap[groupKey].severity = rowSeverity;
-            }
         }
 
-        ruleMap[groupKey].findings.push(r);
+        ruleMap[ruleKey].findings.push(r);
         if (pageName && pageName !== "Unknown page") {
-            ruleMap[groupKey].pages.add(pageName);
+            ruleMap[ruleKey].pages.add(pageName);
         }
     });
 
@@ -875,10 +824,7 @@ function renderNextBestFixes(items, summary) {
 
         return {
             top_fix_rank: index + 1,
-            group_key: group.group_key,
-            display_title: group.display_title,
-            group_mode: group.group_mode,
-            rule_label: group.display_title,
+            rule_label: group.rule_label,
             component_display: group.component,
             severity: group.severity,
             findings_count: findingsCount,
@@ -892,6 +838,7 @@ function renderNextBestFixes(items, summary) {
     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
 
+    // Keep ALL fixes globally available for drilldowns
     window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
     const container = document.getElementById("nextBestFixes");
@@ -913,11 +860,9 @@ function renderNextBestFixes(items, summary) {
     if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
 
     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
-    const top10Fixes = aggregatedFixes.slice(0, 10);
 
-    const groupColumnLabel = groupMode === "source" ? "Engine / Source" :
-        groupMode === "severity" ? "Severity Tier" :
-            groupMode === "component" ? "Component Group" : "Rule / Issue Group";
+    // 🛑 Cap the displayed table rows to the top 10
+    const top10Fixes = aggregatedFixes.slice(0, 10);
 
     const rowsHtml = top10Fixes.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
@@ -925,11 +870,11 @@ function renderNextBestFixes(items, summary) {
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
 
         return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_label || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.display_title || "Unknown")}</strong></div>
-                    <div class="muted-text">Batch remediation candidate (${groupMode})</div>
+                    <div><strong>${escapeHtml(item.rule_label || "Unknown Rule")}</strong></div>
+                    <div class="muted-text">Rule-level batch remediation candidate</div>
                 </td>
                 <td>${escapeHtml(item.component_display || "Other")}</td>
                 <td>Rule Cluster</td>
@@ -952,7 +897,7 @@ function renderNextBestFixes(items, summary) {
                 <thead>
                     <tr>
                         <th>Rank</th>
-                        <th>${groupColumnLabel}</th>
+                        <th>Rule / Issue Group</th>
                         <th>Affected Component</th>
                         <th>Shared Source</th>
                         <th>Severity</th>
@@ -969,86 +914,60 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
-function showNextBestFixDrilldown(encodedKey) {
-    const key = decodeURIComponent(encodedKey);
-    const item = window.GLOBAL_RULE_FIXES.find(f => f.group_key === key || f.rule_label === key);
-    const container = document.getElementById("drilldown");
-    const titleEl = document.getElementById("drilldown-title");
-    const contentEl = document.getElementById("drilldown-content");
+function showNextBestFixDrilldown(ruleLabelEncoded) {
+    const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
+        (i.rule_label === ruleLabel) ||
+        (i.ruleId === ruleLabel) ||
+        (i.rule_id === ruleLabel)
+    );
 
-    if (!container || !contentEl || !item) return;
+    if (!fixItem) return;
 
-    container.style.display = "block";
-    
-    let subTitleType = "Rule Group";
-    if (item.group_mode === "component") subTitleType = "Component Group";
-    else if (item.group_mode === "severity") subTitleType = "Severity Tier";
-    else if (item.group_mode === "source") subTitleType = "Engine / Source";
+    const affectedPages = fixItem.pages || [];
+    const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
-    if (titleEl) {
-        titleEl.innerText = `Fix Candidate: ${item.display_title || item.rule_label}`;
+    const matchingRows = GLOBAL_ROWS.filter(r =>
+        (r.rule_label === ruleLabel) ||
+        (r.ruleId === ruleLabel) ||
+        (r.rule_id === ruleLabel)
+    );
+
+    let displayRows = [];
+
+    if (matchingRows.length > 0) {
+        displayRows = matchingRows.map(r => {
+            const toolKey = normalizeToolKey(r.source);
+            const resolvedPattern = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
+                ? (r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-")
+                : (r.display_pattern || r.pattern || r.selector || "-");
+
+            return {
+                ...r,
+                page_display: pagesString,
+                rule_id: r.rule_id || r.ruleId || ruleLabel,
+                component: r.component || fixItem.component_display || "-",
+                pattern: resolvedPattern,
+                display_pattern: resolvedPattern,
+                source: r.source || "🧪",
+                fingerprint: r.fingerprint || "-",
+                message: r.message || r.description || ""
+            };
+        });
+    } else {
+        displayRows = [{
+            page_display: pagesString,
+            rule_id: ruleLabel,
+            component: fixItem.component_display || "-",
+            pattern: "-",
+            display_pattern: "-",
+            source: "🧪",
+            fingerprint: "-",
+            message: "Cross-page remediation candidate for this rule"
+        }];
     }
 
-    // Inherit the correct severity from the parent group item (e.g., Critical, Serious)
-    const groupSeverity = String(item.severity || item.impact || item.level || "moderate").trim().toLowerCase();
-
-    const findingsHtml = (item.findings || []).map(f => {
-        const pageStr = f.page || (Array.isArray(f.files) ? f.files.join(", ") : "Unknown page");
-        const ruleName = f.rule_label || f.ruleId || f.rule_id || item.display_title || "Unknown Rule";
-        
-        const messageVal = f.message || f.description || f.help || f.failureSummary || f.summary || "";
-        const htmlSnippet = f.html || f.snippet || f.element || f.dom || f.outerHTML || f.nodeHtml || f.source_html || f.target || "";
-        const patternVal = f.pattern || f.selector || item.display_title || "-";
-        const sourceVal = f.source || f.engine || "Unknown";
-        const fingerprintVal = f.fingerprint || "-";
-        const compVal = f.component || f.category || "Other";
-        
-        // Use the finding's severity if present, otherwise fall back to the parent group's severity
-        const rawSev = f.severity || f.impact || f.level || f.severity_level || groupSeverity;
-        const severityVal = String(rawSev).trim().toLowerCase();
-
-        const sourceBadge = typeof renderEnginePill === "function" 
-            ? renderEnginePill(sourceVal) 
-            : `<span class="badge">${escapeHtml(sourceVal)}</span>`;
-
-        const severityClass = `badge-${severityVal}`;
-
-        return `
-            <div style="background: #ffffff; border: 1px solid #e1e4e8; border-radius: 6px; padding: 14px; margin-bottom: 12px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-weight: 600; font-size: 14px; color: #1f2328;">${escapeHtml(ruleName)}</span>
-                    <span class="badge ${severityClass}">${escapeHtml(severityVal)}</span>
-                </div>
-                ${messageVal ? `
-                <div style="font-size: 13px; color: #24292f; background: #f6f8fa; padding: 8px 10px; border-radius: 4px; margin-bottom: 8px; line-height: 1.4;">
-                    ${escapeHtml(messageVal)}
-                </div>` : ''}
-                
-                <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #57606a; margin-bottom: 8px;">
-                    <div><strong>Page:</strong> ${escapeHtml(pageStr)}</div>
-                    <div><strong>Component:</strong> ${escapeHtml(compVal)}</div>
-                    <div><strong>Pattern:</strong> ${escapeHtml(patternVal)}</div>
-                    <div><strong>Source:</strong> ${sourceBadge}</div>
-                    ${fingerprintVal && fingerprintVal !== '-' ? `<div><strong>Fingerprint:</strong> <span style="font-family: monospace;">${escapeHtml(fingerprintVal)}</span></div>` : ''}
-                </div>
-
-                ${htmlSnippet ? `
-                <div style="margin-top: 8px;">
-                    <div style="font-size: 11px; font-weight: 600; color: #57606a; margin-bottom: 4px; text-transform: uppercase;">Failing HTML</div>
-                    <pre style="font-family: monospace; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 10px; border-radius: 4px; overflow-x: auto; color: #cf222e; margin: 0;"><code>${escapeHtml(htmlSnippet)}</code></pre>
-                </div>` : ''}
-            </div>
-        `;
-    }).join("");
-
-    contentEl.innerHTML = `
-        <div style="margin-bottom: 12px; font-size: 13px; color: #57606a;">
-            Showing <strong>${item.findings.length}</strong> findings across <strong>${item.affected_pages_count}</strong> pages for this fix candidate.
-        </div>
-        ${findingsHtml}
-    `;
-    
-    container.scrollIntoView({ behavior: 'smooth' });
+    showDrilldown(`Fix Candidate: ${ruleLabel}`, displayRows);
 }
 
 // -------------------------
