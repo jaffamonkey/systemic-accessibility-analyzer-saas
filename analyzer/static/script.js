@@ -788,7 +788,7 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
-    
+
     // Read the group-by dropdown value (defaults to rule)
     const groupByEl = document.getElementById("fixGroupBy");
     const groupBy = groupByEl ? groupByEl.value : "rule";
@@ -799,6 +799,8 @@ function renderNextBestFixes(items, summary) {
     sourceRows.forEach(r => {
         let groupKey, displayLabel;
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
+        // 🔍 Check what raw severity value is actually on each row object
+        console.log("DEBUG ROW SEVERITY:", r.ruleId || r.pattern, "-> raw severity:", r.severity);
         const rowSeverity = String(r.severity || "moderate").toLowerCase();
 
         if (groupBy === "component") {
@@ -885,7 +887,7 @@ function renderNextBestFixes(items, summary) {
     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
-    const rowsHtml = top10Fixes.map((item) => {
+    const rowsHtml = top10Fixes.map((item, index) => {
         console.log(`DEBUG item[${index}] -> severity:`, item.severity, "| severity_display:", item.severity_display);
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
@@ -938,7 +940,7 @@ function renderNextBestFixes(items, summary) {
 
 function showNextBestFixDrilldown(encodedKey) {
     const key = decodeURIComponent(encodedKey || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => 
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
         i.group_key === key || i.rule_label === key
     );
 
