@@ -793,9 +793,7 @@ function renderNextBestFixes(items, summary) {
     const groupBy = groupByEl ? groupByEl.value : "rule";
 
     const groupMap = {};
-
-    // Severity hierarchy weight map for accurate worst-case resolution
-    const sevOrder = { critical: 4, serious: 3, moderate: 2, minor: 1 };
+    const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
 
     sourceRows.forEach(r => {
         let groupKey, displayLabel;
@@ -820,15 +818,21 @@ function renderNextBestFixes(items, summary) {
             groupMap[groupKey] = {
                 group_key: groupKey,
                 rule_label: displayLabel,
-                severities: [], // 👈 Collects all severities for this group
+                severity: rowSeverity,
                 component: r.component || "Other",
                 findings: [],
                 pages: new Set()
             };
+        } else {
+            // Escalate severity if a higher severity finding is encountered in the group
+            const currentWeight = sevWeight[groupMap[groupKey].severity] || 0;
+            const newWeight = sevWeight[rowSeverity] || 0;
+            if (newWeight > currentWeight) {
+                groupMap[groupKey].severity = rowSeverity;
+            }
         }
 
         groupMap[groupKey].findings.push(r);
-        groupMap[groupKey].severities.push(rowSeverity); // 👈 Pushes severity into the group array
         if (pageName && pageName !== "Unknown page") {
             groupMap[groupKey].pages.add(pageName);
         }
@@ -839,17 +843,13 @@ function renderNextBestFixes(items, summary) {
         const affectedPagesCount = group.pages.size;
         const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
 
-        // 👈 Sort collected severities by weight and pick the worst one
-        const sortedSeverities = [...group.severities].sort((a, b) => (sevOrder[b] || 0) - (sevOrder[a] || 0));
-        const resolvedSeverity = sortedSeverities[0] || "moderate";
-
         return {
             top_fix_rank: index + 1,
             group_key: group.group_key,
             rule_label: group.rule_label,
             component_display: group.component,
-            severity: resolvedSeverity,
-            severity_display: resolvedSeverity.charAt(0).toUpperCase() + resolvedSeverity.slice(1),
+            severity: group.severity,
+            severity_display: group.severity.charAt(0).toUpperCase() + group.severity.slice(1),
             findings_count: findingsCount,
             affected_pages_count: affectedPagesCount,
             pages: Array.from(group.pages),
