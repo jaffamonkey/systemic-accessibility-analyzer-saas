@@ -785,25 +785,37 @@ function renderDrilldownPage() {
     container.style.display = "block";
 }
 
-// -------------------------
-// 🚀 NEXT BEST FIXES (PRIORITIZATION)
-// -------------------------
-
-// -------------------------
-// 🚀 NEXT BEST FIXES (PRIORITIZATION)
-// -------------------------
-
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
-    const ruleMap = {};
+    
+    // Read the group-by dropdown value (defaults to rule)
+    const groupByEl = document.getElementById("fixGroupBy");
+    const groupBy = groupByEl ? groupByEl.value : "rule";
+
+    const groupMap = {};
 
     sourceRows.forEach(r => {
-        const ruleKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+        let groupKey, displayLabel;
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
 
-        if (!ruleMap[ruleKey]) {
-            ruleMap[ruleKey] = {
-                rule_label: ruleKey,
+        if (groupBy === "component") {
+            groupKey = r.component || "Other";
+            displayLabel = groupKey;
+        } else if (groupBy === "severity") {
+            groupKey = r.severity || "moderate";
+            displayLabel = groupKey;
+        } else if (groupBy === "source") {
+            groupKey = r.source || "Unknown Source";
+            displayLabel = groupKey;
+        } else {
+            groupKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+            displayLabel = groupKey;
+        }
+
+        if (!groupMap[groupKey]) {
+            groupMap[groupKey] = {
+                group_key: groupKey,
+                rule_label: displayLabel,
                 severity: r.severity || "moderate",
                 component: r.component || "Other",
                 findings: [],
@@ -811,19 +823,20 @@ function renderNextBestFixes(items, summary) {
             };
         }
 
-        ruleMap[ruleKey].findings.push(r);
+        groupMap[groupKey].findings.push(r);
         if (pageName && pageName !== "Unknown page") {
-            ruleMap[ruleKey].pages.add(pageName);
+            groupMap[groupKey].pages.add(pageName);
         }
     });
 
-    const aggregatedFixes = Object.values(ruleMap).map((group, index) => {
+    const aggregatedFixes = Object.values(groupMap).map((group, index) => {
         const findingsCount = group.findings.length;
         const affectedPagesCount = group.pages.size;
         const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
 
         return {
             top_fix_rank: index + 1,
+            group_key: group.group_key,
             rule_label: group.rule_label,
             component_display: group.component,
             severity: group.severity,
@@ -838,7 +851,6 @@ function renderNextBestFixes(items, summary) {
     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
 
-    // Keep ALL fixes globally available for drilldowns
     window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
     const container = document.getElementById("nextBestFixes");
@@ -860,8 +872,6 @@ function renderNextBestFixes(items, summary) {
     if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
 
     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
-
-    // 🛑 Cap the displayed table rows to the top 10
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
     const rowsHtml = top10Fixes.map((item) => {
@@ -870,11 +880,11 @@ function renderNextBestFixes(items, summary) {
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
 
         return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.rule_label || '')}')">
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.rule_label || "Unknown Rule")}</strong></div>
-                    <div class="muted-text">Rule-level batch remediation candidate</div>
+                    <div><strong>${escapeHtml(item.rule_label || "Unknown")}</strong></div>
+                    <div class="muted-text">Batch remediation candidate</div>
                 </td>
                 <td>${escapeHtml(item.component_display || "Other")}</td>
                 <td>Rule Cluster</td>
@@ -897,7 +907,7 @@ function renderNextBestFixes(items, summary) {
                 <thead>
                     <tr>
                         <th>Rank</th>
-                        <th>Rule / Issue Group</th>
+                        <th>Issue Group</th>
                         <th>Affected Component</th>
                         <th>Shared Source</th>
                         <th>Severity</th>
@@ -914,24 +924,17 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
-function showNextBestFixDrilldown(ruleLabelEncoded) {
-    const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
-        (i.rule_label === ruleLabel) ||
-        (i.ruleId === ruleLabel) ||
-        (i.rule_id === ruleLabel)
+function showNextBestFixDrilldown(encodedKey) {
+    const key = decodeURIComponent(encodedKey || "");
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => 
+        i.group_key === key || i.rule_label === key
     );
 
     if (!fixItem) return;
 
     const affectedPages = fixItem.pages || [];
     const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
-
-    const matchingRows = GLOBAL_ROWS.filter(r =>
-        (r.rule_label === ruleLabel) ||
-        (r.ruleId === ruleLabel) ||
-        (r.rule_id === ruleLabel)
-    );
+    const matchingRows = fixItem.findings || [];
 
     let displayRows = [];
 
@@ -942,34 +945,35 @@ function showNextBestFixDrilldown(ruleLabelEncoded) {
                 ? (r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-")
                 : (r.display_pattern || r.pattern || r.selector || "-");
 
+            const htmlVal = r.dom || r.html || r.snippet || r.element || "";
+
             return {
                 ...r,
                 page_display: pagesString,
-                rule_id: r.rule_id || r.ruleId || ruleLabel,
                 component: r.component || fixItem.component_display || "-",
                 pattern: resolvedPattern,
                 display_pattern: resolvedPattern,
                 source: r.source || "🧪",
                 fingerprint: r.fingerprint || "-",
-                message: r.message || r.description || ""
+                message: r.message || r.description || "",
+                dom: htmlVal
             };
         });
     } else {
         displayRows = [{
             page_display: pagesString,
-            rule_id: ruleLabel,
             component: fixItem.component_display || "-",
             pattern: "-",
             display_pattern: "-",
             source: "🧪",
             fingerprint: "-",
-            message: "Cross-page remediation candidate for this rule"
+            message: "Remediation candidate",
+            dom: ""
         }];
     }
 
-    showDrilldown(`Fix Candidate: ${ruleLabel}`, displayRows);
+    showDrilldown(`Fix Candidate: ${fixItem.rule_label}`, displayRows);
 }
-
 // -------------------------
 // 🩺 INVENTORY & DIAGNOSTICS
 // -------------------------
