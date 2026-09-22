@@ -789,6 +789,10 @@ function renderDrilldownPage() {
 // 🚀 NEXT BEST FIXES (PRIORITIZATION)
 // -------------------------
 
+// -------------------------
+// 🚀 NEXT BEST FIXES (PRIORITIZATION)
+// -------------------------
+
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
     const ruleMap = {};
@@ -834,6 +838,7 @@ function renderNextBestFixes(items, summary) {
     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
 
+    // Keep ALL fixes globally available for drilldowns
     window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
     const container = document.getElementById("nextBestFixes");
@@ -845,13 +850,21 @@ function renderNextBestFixes(items, summary) {
     }
 
     const systemicTotal = aggregatedFixes.length;
-    document.getElementById("systemicFixes").innerText = systemicTotal;
-    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? summary.top_pages_count ?? 0;
-    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || summary.owner_team || "-";
+    const systemicFixesEl = document.getElementById("systemicFixes");
+    if (systemicFixesEl) systemicFixesEl.innerText = systemicTotal;
+
+    const top5PagesEl = document.getElementById("top5Pages");
+    if (top5PagesEl) top5PagesEl.innerText = summary?.pages_impacted_top5 ?? summary?.top_pages_count ?? 0;
+
+    const topOwnerTeamEl = document.getElementById("topOwnerTeam");
+    if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
 
     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
 
-    const rowsHtml = aggregatedFixes.map((item) => {
+    // 🛑 Cap the displayed table rows to the top 10
+    const top10Fixes = aggregatedFixes.slice(0, 10);
+
+    const rowsHtml = top10Fixes.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
@@ -903,7 +916,11 @@ function renderNextBestFixes(items, summary) {
 
 function showNextBestFixDrilldown(ruleLabelEncoded) {
     const ruleLabel = decodeURIComponent(ruleLabelEncoded || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => i.rule_label === ruleLabel);
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
+        (i.rule_label === ruleLabel) ||
+        (i.ruleId === ruleLabel) ||
+        (i.rule_id === ruleLabel)
+    );
 
     if (!fixItem) return;
 
@@ -919,17 +936,24 @@ function showNextBestFixDrilldown(ruleLabelEncoded) {
     let displayRows = [];
 
     if (matchingRows.length > 0) {
-        displayRows = matchingRows.map(r => ({
-            ...r,
-            page_display: pagesString,
-            rule_id: r.rule_id || r.ruleId || ruleLabel,
-            component: r.component || fixItem.component_display || "-",
-            pattern: r.pattern || r.selector || "-",
-            display_pattern: r.display_pattern || r.selector || "-",
-            source: r.source || "🧪",
-            fingerprint: r.fingerprint || "-",
-            message: r.message || r.description || ""
-        }));
+        displayRows = matchingRows.map(r => {
+            const toolKey = normalizeToolKey(r.source);
+            const resolvedPattern = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
+                ? (r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-")
+                : (r.display_pattern || r.pattern || r.selector || "-");
+
+            return {
+                ...r,
+                page_display: pagesString,
+                rule_id: r.rule_id || r.ruleId || ruleLabel,
+                component: r.component || fixItem.component_display || "-",
+                pattern: resolvedPattern,
+                display_pattern: resolvedPattern,
+                source: r.source || "🧪",
+                fingerprint: r.fingerprint || "-",
+                message: r.message || r.description || ""
+            };
+        });
     } else {
         displayRows = [{
             page_display: pagesString,
