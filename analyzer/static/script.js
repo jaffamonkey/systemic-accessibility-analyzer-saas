@@ -863,7 +863,6 @@ function renderNextBestFixes(items, summary) {
 
     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
-
     window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
     const container = document.getElementById("nextBestFixes");
