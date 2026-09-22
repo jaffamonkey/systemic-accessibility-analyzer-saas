@@ -128,17 +128,22 @@ function escapeHtml(value) {
 
 function normalizeSeverity(f) {
     if (!f) return "moderate";
-    const raw = f.severity || f.impact || f.level || f.severity_level || f.type || f.errorType || f.priority || "moderate";
+    
+    // Read the severity property directly from the row data
+    const raw = f.severity || f.impact || f.level || f.severity_level || "moderate";
     const lower = String(raw).trim().toLowerCase();
-
-    // Map common engine terms
-    if (lower === "error" || lower === "violation") return "serious";
-    if (lower === "warning" || lower === "notice") return "moderate";
-
+    
+    // Trust standard accessibility tiers if present in the data
     if (["critical", "serious", "moderate", "minor"].includes(lower)) {
         return lower;
     }
-    return "moderate";
+    
+    // Handle alternative naming conventions gracefully if an engine uses them
+    if (lower === "high") return "serious";
+    if (lower === "medium") return "moderate";
+    if (lower === "low") return "minor";
+    
+    return lower || "moderate";
 }
 
 function severityBadgeClass(severity) {
