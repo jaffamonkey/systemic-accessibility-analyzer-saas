@@ -235,6 +235,13 @@ function applyAnalysisData(data) {
     GLOBAL_CLUSTERS = data.clusters || [];
     GLOBAL_ROWS = data.rows || [];
 
+    // Drop this right inside your loop where you process rows/clusters
+    GLOBAL_CLUSTERS.forEach((cluster, idx) => {
+        if (idx < 5) {
+            console.log(`🔍 CLUSTER [${idx}] ruleId:`, cluster.ruleId, "| severity:", cluster.severity);
+        }
+    });
+
     updateCards(data);
     renderComponentChart(data.component_heatmap);
     renderWcagSupportPanel();
@@ -863,6 +870,7 @@ function renderNextBestFixes(items, summary) {
 
     aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
     aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
+
     window.GLOBAL_RULE_FIXES = aggregatedFixes;
 
     const container = document.getElementById("nextBestFixes");
