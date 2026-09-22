@@ -128,6 +128,7 @@ function escapeHtml(value) {
 
 function severityBadgeClass(severity) {
     const key = String(severity || "unknown").toLowerCase();
+    console.log("DEBUG severityBadgeClass -> input:", severity, "| mapped key:", key);
     if (["critical", "serious", "moderate", "minor"].includes(key)) {
         return `badge-${key}`;
     }
@@ -885,6 +886,7 @@ function renderNextBestFixes(items, summary) {
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
     const rowsHtml = top10Fixes.map((item) => {
+        console.log(`DEBUG item[${index}] -> severity:`, item.severity, "| severity_display:", item.severity_display);
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
