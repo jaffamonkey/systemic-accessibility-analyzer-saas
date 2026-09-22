@@ -234,7 +234,7 @@ async function runAnalysis() {
 function applyAnalysisData(data) {
     GLOBAL_CLUSTERS = data.clusters || [];
     GLOBAL_ROWS = data.rows || [];
-
+    
     // Drop this right inside your loop where you process rows/clusters
     GLOBAL_CLUSTERS.forEach((cluster, idx) => {
         if (idx < 5) {
