@@ -801,10 +801,9 @@ function renderNextBestFixes(items, summary) {
         let groupKey, displayLabel;
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
         const rowSeverity = String(r.severity || "moderate").toLowerCase();
-        const rowComponent = r.component || "Other";
 
         if (groupBy === "component") {
-            groupKey = rowComponent;
+            groupKey = r.component || "Other";
             displayLabel = groupKey;
         } else if (groupBy === "severity") {
             groupKey = rowSeverity;
@@ -821,16 +820,15 @@ function renderNextBestFixes(items, summary) {
             groupMap[groupKey] = {
                 group_key: groupKey,
                 rule_label: displayLabel,
-                severities: [],
-                components: new Set(),
+                severities: [], // 👈 Collects all severities for this group
+                component: r.component || "Other",
                 findings: [],
                 pages: new Set()
             };
         }
 
         groupMap[groupKey].findings.push(r);
-        groupMap[groupKey].severities.push(rowSeverity);
-        if (rowComponent) groupMap[groupKey].components.add(rowComponent);
+        groupMap[groupKey].severities.push(rowSeverity); // 👈 Pushes severity into the group array
         if (pageName && pageName !== "Unknown page") {
             groupMap[groupKey].pages.add(pageName);
         }
@@ -841,16 +839,15 @@ function renderNextBestFixes(items, summary) {
         const affectedPagesCount = group.pages.size;
         const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
 
-        // Sort collected severities by weight and pick the worst one
+        // 👈 Sort collected severities by weight and pick the worst one
         const sortedSeverities = [...group.severities].sort((a, b) => (sevOrder[b] || 0) - (sevOrder[a] || 0));
         const resolvedSeverity = sortedSeverities[0] || "moderate";
-        const primaryComponent = Array.from(group.components)[0] || "Other";
 
         return {
             top_fix_rank: index + 1,
             group_key: group.group_key,
             rule_label: group.rule_label,
-            component_display: primaryComponent,
+            component_display: group.component,
             severity: resolvedSeverity,
             severity_display: resolvedSeverity.charAt(0).toUpperCase() + resolvedSeverity.slice(1),
             findings_count: findingsCount,
