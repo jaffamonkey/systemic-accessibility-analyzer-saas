@@ -785,22 +785,6 @@ function renderDrilldownPage() {
     container.style.display = "block";
 }
 
-function normalizeSeverity(f) {
-    if (!f) return "moderate";
-    const raw = f.severity || f.impact || f.level || f.severity_level || f.type || f.errorType || f.priority || "moderate";
-    const lower = String(raw).trim().toLowerCase();
-    
-    if (["critical", "serious", "moderate", "minor"].includes(lower)) {
-        return lower;
-    }
-    
-    if (lower === "high") return "serious";
-    if (lower === "medium") return "moderate";
-    if (lower === "low") return "minor";
-    
-    return "moderate";
-}
-
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
     const ruleMap = {};
@@ -812,7 +796,7 @@ function renderNextBestFixes(items, summary) {
         if (!ruleMap[ruleKey]) {
             ruleMap[ruleKey] = {
                 rule_label: ruleKey,
-                severity: normalizeSeverity(r),
+                severity: r.severity || "Unknown Severity",
                 component: r.component || "Other",
                 findings: [],
                 pages: new Set()
