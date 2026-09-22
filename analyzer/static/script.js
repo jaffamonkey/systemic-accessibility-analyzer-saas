@@ -927,31 +927,40 @@ function showNextBestFixDrilldown(ruleLabelEncoded) {
     const affectedPages = fixItem.pages || [];
     const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
 
-    const matchingRows = GLOBAL_ROWS.filter(r =>
-        (r.rule_label === ruleLabel) ||
-        (r.ruleId === ruleLabel) ||
-        (r.rule_id === ruleLabel)
-    );
+    // Use the pre-aggregated findings directly from the fix item, falling back to GLOBAL_ROWS if needed
+    const rawFindings = (fixItem.findings && fixItem.findings.length > 0)
+        ? fixItem.findings
+        : GLOBAL_ROWS.filter(r =>
+            (r.rule_label === ruleLabel) ||
+            (r.ruleId === ruleLabel) ||
+            (r.rule_id === ruleLabel)
+        );
 
     let displayRows = [];
 
-    if (matchingRows.length > 0) {
-        displayRows = matchingRows.map(r => {
+    if (rawFindings.length > 0) {
+        displayRows = rawFindings.map(r => {
             const toolKey = normalizeToolKey(r.source);
             const resolvedPattern = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
                 ? (r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-")
                 : (r.display_pattern || r.pattern || r.selector || "-");
 
+            const pageName = r.page || (Array.isArray(r.files) && r.files.length > 0 ? r.files[0] : pagesString);
+
             return {
                 ...r,
-                page_display: pagesString,
+                page: pageName,
+                page_display: pageName,
                 rule_id: r.rule_id || r.ruleId || ruleLabel,
                 component: r.component || fixItem.component_display || "-",
+                // Inherit the authoritative parent group severity tier
+                severity: fixItem.severity || r.severity || "moderate",
                 pattern: resolvedPattern,
                 display_pattern: resolvedPattern,
                 source: r.source || "🧪",
                 fingerprint: r.fingerprint || "-",
-                message: r.message || r.description || ""
+                message: r.message || r.description || "",
+                dom: r.dom || r.html || r.snippet || r.element || ""
             };
         });
     } else {
@@ -959,11 +968,13 @@ function showNextBestFixDrilldown(ruleLabelEncoded) {
             page_display: pagesString,
             rule_id: ruleLabel,
             component: fixItem.component_display || "-",
+            severity: fixItem.severity || "moderate",
             pattern: "-",
             display_pattern: "-",
             source: "🧪",
             fingerprint: "-",
-            message: "Cross-page remediation candidate for this rule"
+            message: "Cross-page remediation candidate for this rule",
+            dom: ""
         }];
     }
 
