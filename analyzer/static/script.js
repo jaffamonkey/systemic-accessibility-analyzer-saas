@@ -749,7 +749,11 @@ function renderDrilldownPage() {
         );
 
         const patternLabel = escapeHtml(i.display_pattern || i.pattern || "");
-        const rawHtmlLabel = escapeHtml(i.dom || i.html || i.snippet || i.element || "");
+        
+        // Robustly catch HTML from any possible property name
+        const rawHtmlVal = i.dom || i.html || i.snippet || i.element || i.outerHTML || i.nodeHtml || i.source_html || i.target || "";
+        const rawHtmlLabel = escapeHtml(rawHtmlVal);
+
         const messageLabel = escapeHtml(i.message || i.description || i.help || i.failureSummary || "");
         const fingerprintLabel = escapeHtml(i.fingerprint || "");
         const severityVal = normalizeSeverity(i);
@@ -801,6 +805,7 @@ function renderDrilldownPage() {
     content.innerHTML = html || "<p>No data</p>";
     container.style.display = "block";
 }
+
 // -------------------------
 // 🚀 NEXT BEST FIXES (PRIORITIZATION)
 // -------------------------
