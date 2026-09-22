@@ -969,7 +969,6 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
-
 function showNextBestFixDrilldown(encodedKey) {
     const key = decodeURIComponent(encodedKey);
     const item = window.GLOBAL_RULE_FIXES.find(f => f.group_key === key || f.rule_label === key);
@@ -980,7 +979,7 @@ function showNextBestFixDrilldown(encodedKey) {
     if (!container || !contentEl || !item) return;
 
     container.style.display = "block";
-
+    
     let subTitleType = "Rule Group";
     if (item.group_mode === "component") subTitleType = "Component Group";
     else if (item.group_mode === "severity") subTitleType = "Severity Tier";
@@ -990,44 +989,42 @@ function showNextBestFixDrilldown(encodedKey) {
         titleEl.innerText = `Fix Candidate: ${item.display_title || item.rule_label}`;
     }
 
+    // Inherit the correct severity from the parent group item (e.g., Critical, Serious)
+    const groupSeverity = String(item.severity || item.impact || item.level || "moderate").trim().toLowerCase();
+
     const findingsHtml = (item.findings || []).map(f => {
         const pageStr = f.page || (Array.isArray(f.files) ? f.files.join(", ") : "Unknown page");
         const ruleName = f.rule_label || f.ruleId || f.rule_id || item.display_title || "Unknown Rule";
-
-        // Grab message from any potential key
+        
         const messageVal = f.message || f.description || f.help || f.failureSummary || f.summary || "";
-
-        // Grab failing HTML from any potential key across all testing engines
         const htmlSnippet = f.html || f.snippet || f.element || f.dom || f.outerHTML || f.nodeHtml || f.source_html || f.target || "";
-
         const patternVal = f.pattern || f.selector || item.display_title || "-";
         const sourceVal = f.source || f.engine || "Unknown";
         const fingerprintVal = f.fingerprint || "-";
         const compVal = f.component || f.category || "Other";
+        
+        // Use the finding's severity if present, otherwise fall back to the parent group's severity
+        const rawSev = f.severity || f.impact || f.level || f.severity_level || groupSeverity;
+        const severityVal = String(rawSev).trim().toLowerCase();
 
-        // Correct normalized severity
-        const severityVal = normalizeSeverity(f);
-
-        const sourceBadge = typeof renderEnginePill === "function"
-            ? renderEnginePill(sourceVal)
+        const sourceBadge = typeof renderEnginePill === "function" 
+            ? renderEnginePill(sourceVal) 
             : `<span class="badge">${escapeHtml(sourceVal)}</span>`;
 
-        const severityClass = typeof severityBadgeClass === "function"
-            ? severityBadgeClass(severityVal)
-            : `badge-${severityVal}`;
+        const severityClass = `badge-${severityVal}`;
 
         return `
-            <div style="background: #ffffff; border: 1px solid #e1e4e8; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+            <div style="background: #ffffff; border: 1px solid #e1e4e8; border-radius: 6px; padding: 14px; margin-bottom: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <div style="font-weight: 600; font-size: 15px; color: #1f2328;">${escapeHtml(ruleName)}</div>
+                    <span style="font-weight: 600; font-size: 14px; color: #1f2328;">${escapeHtml(ruleName)}</span>
                     <span class="badge ${severityClass}">${escapeHtml(severityVal)}</span>
                 </div>
                 ${messageVal ? `
-                <div style="font-size: 13px; color: #24292f; background: #f6f8fa; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; line-height: 1.4;">
+                <div style="font-size: 13px; color: #24292f; background: #f6f8fa; padding: 8px 10px; border-radius: 4px; margin-bottom: 8px; line-height: 1.4;">
                     ${escapeHtml(messageVal)}
                 </div>` : ''}
                 
-                <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #57606a; margin-bottom: 8px; line-height: 1.5;">
+                <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #57606a; margin-bottom: 8px;">
                     <div><strong>Page:</strong> ${escapeHtml(pageStr)}</div>
                     <div><strong>Component:</strong> ${escapeHtml(compVal)}</div>
                     <div><strong>Pattern:</strong> ${escapeHtml(patternVal)}</div>
@@ -1036,21 +1033,21 @@ function showNextBestFixDrilldown(encodedKey) {
                 </div>
 
                 ${htmlSnippet ? `
-                <div style="margin-top: 10px;">
-                    <strong style="font-size: 12px; color: #57606a; text-transform: uppercase; letter-spacing: 0.5px;">Failing HTML:</strong>
-                    <pre style="font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 6px; overflow-x: auto; color: #cf222e; margin-top: 4px;"><code>${escapeHtml(htmlSnippet)}</code></pre>
+                <div style="margin-top: 8px;">
+                    <div style="font-size: 11px; font-weight: 600; color: #57606a; margin-bottom: 4px; text-transform: uppercase;">Failing HTML</div>
+                    <pre style="font-family: monospace; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 10px; border-radius: 4px; overflow-x: auto; color: #cf222e; margin: 0;"><code>${escapeHtml(htmlSnippet)}</code></pre>
                 </div>` : ''}
             </div>
         `;
     }).join("");
 
     contentEl.innerHTML = `
-        <div style="margin-bottom: 14px; font-size: 13px; color: #57606a;">
-            Showing <strong>${item.findings.length}</strong> findings across <strong>${item.affected_pages_count}</strong> pages for this ${subTitleType.toLowerCase()}.
+        <div style="margin-bottom: 12px; font-size: 13px; color: #57606a;">
+            Showing <strong>${item.findings.length}</strong> findings across <strong>${item.affected_pages_count}</strong> pages for this fix candidate.
         </div>
         ${findingsHtml}
     `;
-
+    
     container.scrollIntoView({ behavior: 'smooth' });
 }
 
