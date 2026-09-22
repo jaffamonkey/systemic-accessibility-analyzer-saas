@@ -970,9 +970,9 @@ function renderNextBestFixes(items, summary, currentPage = 1, pageSize = 10) {
         items.forEach(item => {
             const ruleText = item.rule_label || item.display_pattern || item.pattern || "Unknown Rule";
             const groupKey = groupBy === "component" ? (item.component || item.component_display || "Other") :
-                             groupBy === "severity" ? String(item.severity || "moderate").toLowerCase() :
-                             groupBy === "source" ? (item.source || item.issue_scope || "Unknown") :
-                             ruleText;
+                groupBy === "severity" ? String(item.severity || "moderate").toLowerCase() :
+                    groupBy === "source" ? (item.source || item.issue_scope || "Unknown") :
+                        ruleText;
 
             if (!groupMap[groupKey]) {
                 groupMap[groupKey] = {
