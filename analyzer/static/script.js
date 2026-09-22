@@ -794,15 +794,20 @@ function renderNextBestFixes(items, summary) {
 
     const groupMap = {};
 
+    // Severity hierarchy weight map for accurate worst-case resolution
+    const sevOrder = { critical: 4, serious: 3, moderate: 2, minor: 1 };
+
     sourceRows.forEach(r => {
         let groupKey, displayLabel;
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
+        const rowSeverity = String(r.severity || "moderate").toLowerCase();
+        const rowComponent = r.component || "Other";
 
         if (groupBy === "component") {
-            groupKey = r.component || "Other";
+            groupKey = rowComponent;
             displayLabel = groupKey;
         } else if (groupBy === "severity") {
-            groupKey = r.severity || "moderate";
+            groupKey = rowSeverity;
             displayLabel = groupKey;
         } else if (groupBy === "source") {
             groupKey = r.source || "Unknown Source";
@@ -816,14 +821,16 @@ function renderNextBestFixes(items, summary) {
             groupMap[groupKey] = {
                 group_key: groupKey,
                 rule_label: displayLabel,
-                severity: r.severity || "moderate",
-                component: r.component || "Other",
+                severities: [],
+                components: new Set(),
                 findings: [],
                 pages: new Set()
             };
         }
 
         groupMap[groupKey].findings.push(r);
+        groupMap[groupKey].severities.push(rowSeverity);
+        if (rowComponent) groupMap[groupKey].components.add(rowComponent);
         if (pageName && pageName !== "Unknown page") {
             groupMap[groupKey].pages.add(pageName);
         }
@@ -834,12 +841,18 @@ function renderNextBestFixes(items, summary) {
         const affectedPagesCount = group.pages.size;
         const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
 
+        // Sort collected severities by weight and pick the worst one
+        const sortedSeverities = [...group.severities].sort((a, b) => (sevOrder[b] || 0) - (sevOrder[a] || 0));
+        const resolvedSeverity = sortedSeverities[0] || "moderate";
+        const primaryComponent = Array.from(group.components)[0] || "Other";
+
         return {
             top_fix_rank: index + 1,
             group_key: group.group_key,
             rule_label: group.rule_label,
-            component_display: group.component,
-            severity: group.severity,
+            component_display: primaryComponent,
+            severity: resolvedSeverity,
+            severity_display: resolvedSeverity.charAt(0).toUpperCase() + resolvedSeverity.slice(1),
             findings_count: findingsCount,
             affected_pages_count: affectedPagesCount,
             pages: Array.from(group.pages),
@@ -888,7 +901,7 @@ function renderNextBestFixes(items, summary) {
                 </td>
                 <td>${escapeHtml(item.component_display || "Other")}</td>
                 <td>Rule Cluster</td>
-                <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity || "Unknown")}</span></td>
+                <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
                 <td><span class="badge badge-systemic">Yes</span></td>
