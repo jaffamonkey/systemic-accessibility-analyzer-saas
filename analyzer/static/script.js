@@ -945,76 +945,117 @@ function renderDrilldownPage() {
 //     `;
 // }
 
+window._cachedFixes = window._cachedFixes || null;
+window._cachedSummary = window._cachedSummary || null;
+
 function renderNextBestFixes(items, summary) {
+    if (items && items.length) window._cachedFixes = items;
+    if (summary) window._cachedSummary = summary;
+
+    items = items || window._cachedFixes || [];
+    summary = summary || window._cachedSummary || {};
+
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
-    document.getElementById("systemicFixes").innerText = summary.systemic_fixes ?? 0;
-    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? 0;
-    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || "-";
+    const sysEl = document.getElementById("systemicFixes");
+    if (sysEl) sysEl.innerText = summary.systemic_fixes ?? 0;
 
-    if (!items || !items.length) {
+    const top5El = document.getElementById("top5Pages");
+    if (top5El) top5El.innerText = summary.pages_impacted_top5 ?? 0;
+
+    const topOwnerEl = document.getElementById("topOwnerTeam");
+    if (topOwnerEl) topOwnerEl.innerText = summary.top_owner_team || "-";
+
+    if (!items.length) {
         container.innerHTML = "<p>No prioritized fixes yet.</p>";
         return;
     }
 
-    // 1. Check your UI dropdown element safely
     const groupByEl = document.getElementById("fixGroupBy");
     const groupBy = groupByEl ? groupByEl.value : "rule";
 
     let displayItems = items;
 
-    // 2. If a dropdown grouping is selected, group directly FROM the pre-computed items array
     if (groupBy && groupBy !== "rule") {
         const groupMap = {};
+        const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
 
         items.forEach(item => {
-            let groupKey;
+            let groupKey, labelText;
+            const itemSeverity = String(item.severity || "moderate").toLowerCase();
+
             if (groupBy === "component") {
                 groupKey = item.component || item.component_display || "Other";
+                labelText = groupKey;
             } else if (groupBy === "severity") {
-                groupKey = item.severity || "moderate";
+                groupKey = itemSeverity;
+                labelText = groupKey.charAt(0).toUpperCase() + groupKey.slice(1);
             } else if (groupBy === "source") {
                 groupKey = item.source || "Unknown";
+                labelText = groupKey;
             } else {
-                groupKey = item.pattern || "Unknown";
+                groupKey = item.rule_label || "Unknown Rule";
+                labelText = groupKey;
             }
 
             if (!groupMap[groupKey]) {
                 groupMap[groupKey] = {
-                    ...item, // Inherit clean pre-computed properties including severity
-                    display_pattern: groupKey,
+                    ...item,
+                    rule_label: labelText,
+                    severity: itemSeverity,
                     findings_count: 0,
-                    affected_pages_count: 0,
-                    priority_score: 0
+                    pages: new Set()
                 };
+            } else {
+                const currentWeight = sevWeight[groupMap[groupKey].severity] || 0;
+                const newWeight = sevWeight[itemSeverity] || 0;
+                if (newWeight > currentWeight) {
+                    groupMap[groupKey].severity = itemSeverity;
+                }
             }
-            
-            // Accumulate metrics safely from the pre-computed items
+
             groupMap[groupKey].findings_count += (item.findings_count || 1);
-            groupMap[groupKey].affected_pages_count = Math.max(
-                groupMap[groupKey].affected_pages_count, 
-                item.affected_pages_count || 1
-            );
-            groupMap[groupKey].priority_score += (item.priority_score || 0);
+            if (item.pages && Array.isArray(item.pages)) {
+                item.pages.forEach(p => groupMap[groupKey].pages.add(p));
+            } else if (item.page) {
+                groupMap[groupKey].pages.add(item.page);
+            }
         });
 
-        displayItems = Object.values(groupMap);
+        displayItems = Object.values(groupMap).map(group => {
+            const affectedPagesCount = group.pages.size > 0 ? group.pages.size : (group.affected_pages_count || 1);
+            const priorityScore = group.findings_count * Math.max(1, affectedPagesCount);
+            return {
+                ...group,
+                affected_pages_count: affectedPagesCount,
+                pages: Array.from(group.pages),
+                priority_score: priorityScore,
+                severity_display: group.severity.charAt(0).toUpperCase() + group.severity.slice(1)
+            };
+        });
+
         displayItems.sort((a, b) => b.priority_score - a.priority_score);
     }
 
+    displayItems.forEach((item, idx) => item.top_fix_rank = idx + 1);
+
     const maxPriority = Math.max(...displayItems.map(i => i.priority_score || 0), 1);
 
-    const rowsHtml = displayItems.map((item, index) => {
+    const rowsHtml = displayItems.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
+        
+        // Strictly use rule_label
+        const ruleLabelText = item.rule_label || "Unknown rule";
+        const drilldownKey = item.rule_id || item.rule_label || '';
 
         return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}', '${encodeURIComponent(item.display_pattern || item.pattern || 'Unknown pattern')}')">
-                <td><span class="rank-pill">#${item.top_fix_rank || (index + 1)}</span></td>
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(drilldownKey)}', '${encodeURIComponent(ruleLabelText)}')">
+                <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.display_pattern || item.pattern || "Unknown pattern")}</strong></div>
+                    <div><strong>${escapeHtml(ruleLabelText)}</strong></div>
                     <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
                 </td>
                 <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
