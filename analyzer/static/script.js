@@ -848,7 +848,7 @@ function renderNextBestFixes(items, summary) {
             groupMap[groupKey].pages.add(pageName);
         }
     });
-
+    
     const aggregatedFixes = Object.values(groupMap).map((group, index) => {
         const findingsCount = group.findings.length;
         const affectedPagesCount = group.pages.size;
