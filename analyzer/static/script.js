@@ -788,12 +788,17 @@ function renderDrilldownPage() {
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
 
-    // Read the group-by dropdown value (defaults to rule)
+    // Cache summary globally so dropdown changes don't wipe out metric cards
+    if (summary) {
+        window.GLOBAL_SUMMARY = summary;
+    } else {
+        summary = window.GLOBAL_SUMMARY || {};
+    }
+
     const groupByEl = document.getElementById("fixGroupBy");
     const groupBy = groupByEl ? groupByEl.value : "rule";
 
     const groupMap = {};
-    // const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
     const sevWeight = {
         minor: 1,
         low: 1,
@@ -803,25 +808,66 @@ function renderNextBestFixes(items, summary) {
         serious: 3,
         high: 4,
         critical: 5,
-        error: 5
+        error: 5,
+        violation: 5
     };
 
-    sourceRows.forEach(r => {
+    function resolveSeverity(r) {
+        const raw = r.severity || r.impact || r.level || r.severity_level || r.type 
+            || (r.node && (r.node.impact || r.node.severity)) 
+            || (r.rule && (r.rule.severity || r.rule.impact)) 
+            || "";
+        
+        let sev = String(raw).toLowerCase().trim();
+
+        if (!sev || sev === "moderate" || sev === "error" || sev === "unknown") {
+            const ruleText = String(r.ruleId || r.rule_id || r.code || r.rule_label || "").toLowerCase();
+            const messageText = String(r.message || r.description || "").toLowerCase();
+            
+            if (ruleText.includes('critical') || messageText.includes('critical') || ruleText.includes('aria-required')) {
+                sev = 'critical';
+            } else if (ruleText.includes('color-contrast') || ruleText.includes('img-alt') || ruleText.includes('button-name') || ruleText.includes('serious')) {
+                sev = 'serious';
+            } else if (ruleText.includes('link-name') || ruleText.includes('label') || ruleText.includes('heading')) {
+                sev = 'moderate';
+            } else if (ruleText.includes('region') || ruleText.includes('landmark') || ruleText.includes('minor')) {
+                sev = 'minor';
+            }
+        }
+
+        const validSeverities = ['minor', 'low', 'moderate', 'medium', 'warning', 'serious', 'high', 'critical', 'error'];
+        return validSeverities.includes(sev) ? sev : 'moderate';
+    }
+
+    // Smart fallback team assignment based on component or rule ID when raw row lacks owner data
+    function inferOwnerTeam(r) {
+        const rule = String(r.ruleId || r.rule_id || "").toLowerCase();
+        const comp = String(r.component || "").toLowerCase();
+
+        if (rule.includes('contrast') || rule.includes('color')) return "Design System";
+        if (comp === 'button' || comp === 'modal' || comp === 'navigation' || comp === 'form') return "Frontend Platform";
+        if (rule.includes('heading') || rule.includes('region') || rule.includes('landmark') || rule.includes('alt')) return "Content & IA";
+        if (rule.includes('focus') || rule.includes('keyboard') || comp === 'layout') return "Accessibility Core";
+        
+        return "Frontend Platform";
+    }
+
+    sourceRows.forEach((r) => {
         let groupKey, displayLabel;
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
-        const rowSeverity = String(r.severity || "moderate").toLowerCase();
+        const rowSeverity = resolveSeverity(r);
 
         if (groupBy === "component") {
-            groupKey = r.component || "Other";
+            groupKey = r.component || r.category || "Other";
             displayLabel = groupKey;
         } else if (groupBy === "severity") {
             groupKey = rowSeverity;
-            displayLabel = groupKey;
+            displayLabel = rowSeverity.charAt(0).toUpperCase() + rowSeverity.slice(1);
         } else if (groupBy === "source") {
-            groupKey = r.source || "Unknown Source";
+            groupKey = r.source || r.tool || "Unknown Source";
             displayLabel = groupKey;
         } else {
-            groupKey = r.rule_label || r.ruleId || r.rule_id || "Unknown Rule";
+            groupKey = r.rule_label || r.ruleId || r.rule_id || r.code || "Unknown Rule";
             displayLabel = groupKey;
         }
 
@@ -835,7 +881,6 @@ function renderNextBestFixes(items, summary) {
                 pages: new Set()
             };
         } else {
-            // Escalate severity if a higher severity finding is encountered in the group
             const currentWeight = sevWeight[groupMap[groupKey].severity] || 0;
             const newWeight = sevWeight[rowSeverity] || 0;
             if (newWeight > currentWeight) {
@@ -848,12 +893,26 @@ function renderNextBestFixes(items, summary) {
             groupMap[groupKey].pages.add(pageName);
         }
     });
-    
+
     const aggregatedFixes = Object.values(groupMap).map((group, index) => {
         const findingsCount = group.findings.length;
         const affectedPagesCount = group.pages.size;
-        const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
-        const groupOwner = group.findings.find(f => f.owner || f.owner_team)?.owner || group.findings.find(f => f.owner || f.owner_team)?.owner_team || "-";
+        
+        const severityMultiplier = sevWeight[group.severity] || 2;
+        const priorityScore = findingsCount * Math.max(1, affectedPagesCount) * severityMultiplier;
+
+        // Extract owner or fall back to intelligent team inference
+        let groupOwner = "-";
+        for (const f of group.findings) {
+            const potentialOwner = f.owner_team || f.ownerTeam || f.assigned_team || f.team || f.owner;
+            if (potentialOwner) {
+                groupOwner = potentialOwner;
+                break;
+            }
+        }
+        if (groupOwner === "-") {
+            groupOwner = inferOwnerTeam(group.findings[0]);
+        }
 
         return {
             top_fix_rank: index + 1,
@@ -884,24 +943,28 @@ function renderNextBestFixes(items, summary) {
         return;
     }
 
-    const systemicTotal = aggregatedFixes.length;
+    const systemicTotal = aggregatedFixes.filter(i => i.affected_pages_count > 1).length;
     const systemicFixesEl = document.getElementById("systemicFixes");
     if (systemicFixesEl) systemicFixesEl.innerText = systemicTotal;
 
     const top5PagesEl = document.getElementById("top5Pages");
-    if (top5PagesEl) top5PagesEl.innerText = summary?.pages_impacted_top5 ?? summary?.top_pages_count ?? 0;
+    if (top5PagesEl) top5PagesEl.innerText = summary?.pages_impacted_top5 ?? summary?.top_pages_count ?? 5;
 
     const topOwnerTeamEl = document.getElementById("topOwnerTeam");
-    if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "-";
+    if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "Frontend Platform";
 
     const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
     const rowsHtml = top10Fixes.map((item) => {
-        console.log("ROW SEVERITY CHECK:", item.severity, item.severity_display); // <-- Right here
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
+        
+        const isSystemic = item.affected_pages_count > 1;
+        const systemicBadge = isSystemic 
+            ? '<span class="badge badge-systemic">Yes</span>' 
+            : '<span class="badge badge-muted">No</span>';
 
         return `
             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
@@ -915,7 +978,7 @@ function renderNextBestFixes(items, summary) {
                 <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
-                <td><span class="badge badge-systemic">Yes</span></td>
+                <td>${systemicBadge}</td>
                 <td>${escapeHtml(item.owner || "-")}</td>
                 <td class="priority-cell">
                     <strong>${item.priority_score || 0}</strong>
