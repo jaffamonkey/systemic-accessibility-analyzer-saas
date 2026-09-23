@@ -217,7 +217,7 @@ def load_reports(folder: str) -> list[dict]:
 
         # 3. Enrich the extracted rows with universal BI metadata
         for result in results:
-            if tool_name == "html-sniffer":
+            if tool_name in {"html-sniffer", "html_sniffer"}:
                 result["source_detail"] = result.get("source")
                 result["source"] = "html-sniffer"
             else:
