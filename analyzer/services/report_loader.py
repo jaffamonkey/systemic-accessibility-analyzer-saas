@@ -434,3 +434,4 @@ def inspect_report_inventory(folder: str) -> dict:
         "status_label": status_label,
         "status_message": status_message,
     }
+    
