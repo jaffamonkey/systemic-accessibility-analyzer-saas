@@ -5,7 +5,11 @@ from analyzer.adapters.registry import register_adapter
 from analyzer.services.rule_aliases import HTMLCS_ALIASES
 from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, resolve_wcag_level
 
-WCAG_RE = re.compile(r"\d+\.\d+\.\d+")
+# WCAG_RE = re.compile(r"\d+\.\d+\.\d+")
+# 1. Update the regex to handle underscore separators like 1_4_3
+WCAG_RE = re.compile(r"(\d+)[._](\d+)[._](\d+)")
+
+
 STYLE_ATTR_RE = re.compile(r'\sstyle="[^"]*"', re.I)
 DATA_ATTR_RE = re.compile(r"\sdata-[\w-]+=\"[^\"]*\"", re.I)
 NOISY_ATTR_RE = re.compile(
@@ -185,9 +189,17 @@ def adapt_htmlcs(file, data):
             [parts[0], parts[1], target, context, message, cleaned_html]
         )
 
+        # wcag_match = WCAG_RE.search(rule)
         wcag_match = WCAG_RE.search(rule)
-        wcag = wcag_match.group(0) if wcag_match else None
+        if wcag_match:
+            # Normalize to standard dot-notation (e.g., "1.4.3") so resolve_wcag_level() recognizes it
+            wcag = f"{wcag_match.group(1)}.{wcag_match.group(2)}.{wcag_match.group(3)}"
+        else:
+            wcag = None
+            
         wcag_level = _wcag_level_from_rule(rule, wcag)
+        # wcag = wcag_match.group(0) if wcag_match else None
+        # wcag_level = _wcag_level_from_rule(rule, wcag)
 
         page_url = (
             entry.get("url")
