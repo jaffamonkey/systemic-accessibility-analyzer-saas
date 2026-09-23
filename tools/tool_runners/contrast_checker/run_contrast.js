@@ -37,7 +37,7 @@ function appendLog(filePath, text) {
 }
 
 function sleep(ms) {
-  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function getTopLevelMeta(reportJson, fallbackUrl) {
@@ -77,7 +77,7 @@ function runCommand(command, args, cwd) {
     cwd,
     encoding: "utf8",
     shell: false,
-    timeout: 90000, // 🔴 Force kill the binary if it hangs for 90 seconds
+    timeout: 90000, 
     killSignal: 'SIGKILL' 
   });
 
@@ -152,13 +152,11 @@ async function main() {
 
     console.log(`Checking contrast for: ${url}`);
 
-    // Clear old log if it exists and start a new one
     fs.writeFileSync(logPath, `Starting contrast check for ${url}\n`, "utf8");
 
     const { command, args } = buildToolCommand({ url, outputPath: jsonPath });
 
     try {
-      // Execute the local binary synchronously
       const result = runCommand(command, args, process.cwd());
 
       appendLog(logPath, `\n--- STDOUT ---\n${result.stdout}\n`);
@@ -167,19 +165,22 @@ async function main() {
         appendLog(logPath, `\n--- STDERR ---\n${result.stderr}\n`);
       }
 
+      // Explicitly check for spawn errors (like ETIMEDOUT) and throw them
+      if (result.error) {
+        throw result.error;
+      }
+
       const parsedJson = tryParseJsonString(result.stdout);
 
       if (parsedJson) {
         writeJson(jsonPath, parsedJson);
 
-        // FIX 1: Extract the metadata using your helper function
         const meta = getTopLevelMeta(parsedJson, url);
 
         manifest.push({
           page: slug,
           url: meta.url,
           title: meta.title,
-          // FIX 2: Provide both keys so the UI guarantees a match
           json: `${slug}.json`,
           report: `${slug}.json`,
           ok: true
@@ -210,17 +211,15 @@ async function main() {
       });
     }
 
-    // Incrementally save the manifest!
     writeJson(manifestPath, manifest);
 
-    // Optional: Add a tiny sleep to let the OS breathe between heavy binary executions
-    sleep(1000);
+    // Await the asynchronous sleep helper
+    await sleep(1000);
   }
 
   console.log(`Done. Saved manifest to ${manifestPath}`);
 }
 
-// THIS is the line that was missing! It actually runs the script.
 main().catch((err) => {
   console.error(err);
   process.exit(1);

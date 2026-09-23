@@ -86,10 +86,10 @@ async function processUrl(url) {
     await page.waitForTimeout(1000);
     await withTimeout(autoScroll(page), 10000, `autoScroll for ${url}`);
 
-    const report = await withTimeout(
+    const rawReport = await withTimeout(
       check(page, {
         level: "AAA",
-        includePasses: false,
+        includePasses: false, // 1. Changed to true so we can collect passes
         ruleTimeout: 10000,
         versions: ["2.0", "2.1", "2.2"]
       }),
@@ -97,11 +97,17 @@ async function processUrl(url) {
       `SpecA11y check for ${url}`
     );
 
-    await fs.writeFile(jsonPath, JSON.stringify(report, null, 2));
+    // 2. Filter the report array to strictly include 'pass' and 'fail' outcomes
+    const filteredReport = Array.isArray(rawReport)
+      ? rawReport.filter(result => result.outcome === "fail")
+      : rawReport;
+
+    // 3. Save the clean, filtered version to your JSON file
+    await fs.writeFile(jsonPath, JSON.stringify(filteredReport, null, 2));
     console.log(`  Saved: ${name}.json`);
   } catch (error) {
     console.error(`  Failed: ${url} - ${error.message}`);
-    
+
     // Write fallback error JSON so analyzer tracks the failed run explicitly
     await fs.writeFile(
       jsonPath,

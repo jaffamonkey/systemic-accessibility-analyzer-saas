@@ -1,6 +1,19 @@
 import re
 from analyzer.adapters.registry import register_adapter
+from analyzer.services.wcag_refs import resolve_wcag_level, resolve_rule_wcag
+from analyzer.services.rule_aliases import HTMLCS_ALIASES
 
+def _resolve_canonical_rule(rule: str | None) -> str:
+    if not rule:
+        return "unknown"
+    cleaned = str(rule).strip()
+    print(f"PA11Y_DEBUG_RULE_LOOKUP: repr={repr(cleaned)}")  # See what's *actually* arriving
+    if cleaned in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[cleaned]
+    lowered = cleaned.lower()
+    if lowered in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[lowered]
+    return cleaned
 
 def detect_pa11y(data):
     return isinstance(data, dict) and "issues" in data
@@ -8,11 +21,8 @@ def detect_pa11y(data):
 
 AXE_RULE_WCAG_MAP = {
     "area-alt": (["1.1.1"], "A"),
-    
-    # Newly mapped rules to resolve blank WCAG reporting gaps
     "aria-allowed-attr": (["4.1.2"], "A"),
     "aria-prohibited-attr": (["4.1.2"], "A"),
-    
     "button-name": (["4.1.2"], "A"),
     "bypass": (["2.4.1"], "A"),
     "html-has-lang": (["3.1.1"], "A"),
@@ -50,18 +60,38 @@ def _normalize_severity(value, default="moderate"):
 def extract_wcag_from_htmlcs(code):
     if not code:
         return None
-    match = re.search(r"(\d)_(\d)_(\d)", str(code))
+    match = re.search(r"(\d)[._](\d)[._](\d)", str(code))
     if match:
         return f"{match.group(1)}.{match.group(2)}.{match.group(3)}"
     return None
 
 
+def _htmlcs_level_from_code(code, wcag=None):
+    if wcag:
+        level = resolve_wcag_level(wcag)
+        if level:
+            return level
+        
+    s = str(code or "").upper()
+    if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
+        return "AAA"
+    if "WCAG2AA" in s or "WCAG22AA" in s or "WCAG21AA" in s:
+        return "AA"
+    if "WCAG2A" in s or "WCAG22A" in s or "WCAG21A" in s:
+        return "A"
+    return None
+
+
 def detect_issue_runner(issue, file=None, data=None):
+    code = str(issue.get("code") or "")
     issue_runner = str(issue.get("runner") or "").lower().strip()
+    
     if issue_runner in {"axe", "htmlcs"}:
         return issue_runner
 
-    code = str(issue.get("code") or "")
+    if extract_wcag_from_htmlcs(code) or str(code).strip() in HTMLCS_ALIASES:
+        return "htmlcs"
+        
     runner_extras = issue.get("runnerExtras") or {}
 
     if extract_wcag_from_htmlcs(code):
@@ -84,17 +114,6 @@ def detect_issue_runner(issue, file=None, data=None):
         return "axe"
 
     return "unknown"
-
-
-def _htmlcs_level_from_code(code):
-    s = str(code or "").upper()
-    if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
-        return "AAA"
-    if "WCAG2AA" in s or "WCAG22AA" in s or "WCAG21AA" in s:
-        return "AA"
-    if "WCAG2A" in s or "WCAG22A" in s or "WCAG21A" in s:
-        return "A"
-    return None
 
 
 def _source_from_runner(runner):
@@ -132,20 +151,27 @@ def _push(out, file, page_url, issue, runner, wcag_criteria, wcag_level, result_
     runner_extras = issue.get("runnerExtras") or {}
     selector = issue.get("selector") or ""
     html = issue.get("context") or ""
-    rule_name = (
-        runner_extras.get("help")
-        or runner_extras.get("description")
-        or issue.get("message")
-        or issue.get("code")
-    )
 
     softened = _soften_frame_tested(issue, runner, result_type, severity)
+
+    if runner == "htmlcs":
+        canonical_rule = _resolve_canonical_rule(issue.get("code"))
+        ruleId = canonical_rule
+        rule_name = canonical_rule
+    else:
+        ruleId = issue.get("code")
+        rule_name = (
+            runner_extras.get("help")
+            or runner_extras.get("description")
+            or issue.get("message")
+            or ruleId
+        )
 
     out.append({
         "file": file,
         "page_url": page_url,
         "url": page_url,
-        "ruleId": issue.get("code"),
+        "ruleId": ruleId,
         "rule_name": rule_name,
         "message": softened["message"],
         "dom": selector or html or softened["message"] or issue.get("message"),
@@ -186,11 +212,16 @@ def adapt_pa11y(file, data):
 
         if runner == "axe":
             wcag_criteria, wcag_level = AXE_RULE_WCAG_MAP.get(str(code or ""), ([], None))
+            if not wcag_criteria:
+                resolved_wcag = resolve_rule_wcag(str(code or ""))
+                if resolved_wcag:
+                    wcag_criteria = [resolved_wcag]
+                    wcag_level = resolve_wcag_level(resolved_wcag)
             severity = (issue.get("runnerExtras") or {}).get("impact") or issue.get("type")
         else:
             wcag = extract_wcag_from_htmlcs(code)
             wcag_criteria = [wcag] if wcag else []
-            wcag_level = _htmlcs_level_from_code(code)
+            wcag_level = _htmlcs_level_from_code(code, wcag)
             severity = issue.get("type")
 
         _push(

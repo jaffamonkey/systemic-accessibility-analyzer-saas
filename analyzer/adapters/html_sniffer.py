@@ -1,9 +1,15 @@
-from analyzer.adapters.registry import register_adapter
 import html
 import re
 
+from analyzer.adapters.registry import register_adapter
+from analyzer.services.rule_aliases import HTMLCS_ALIASES
+from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, resolve_wcag_level
 
-WCAG_RE = re.compile(r"\d+\.\d+\.\d+")
+# WCAG_RE = re.compile(r"\d+\.\d+\.\d+")
+# 1. Update the regex to handle underscore separators like 1_4_3
+WCAG_RE = re.compile(r"(\d+)[._](\d+)[._](\d+)")
+
+
 STYLE_ATTR_RE = re.compile(r'\sstyle="[^"]*"', re.I)
 DATA_ATTR_RE = re.compile(r"\sdata-[\w-]+=\"[^\"]*\"", re.I)
 NOISY_ATTR_RE = re.compile(
@@ -35,13 +41,37 @@ def _normalize_severity(value, default="moderate"):
     return SEVERITY_MAP.get(str(value).strip().lower(), default)
 
 
-def _wcag_level_from_rule(rule: str | None):
+def _resolve_canonical_rule(rule: str | None) -> str:
+    if not rule:
+        return "unknown"
+
+    cleaned = str(rule).strip()
+    print(f"HTMLCS_DEBUG_RULE_LOOKUP: repr={repr(cleaned)}")  # See what's *actually* arriving
+    if not cleaned:
+        return "unknown"
+
+    if cleaned in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[cleaned]
+
+    lowered = cleaned.lower()
+    if lowered in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[lowered]
+
+    return cleaned
+
+
+def _wcag_level_from_rule(rule: str | None, wcag_criterion: str | None = None):
+    if wcag_criterion:
+        level = resolve_wcag_level(wcag_criterion)
+        if level:
+            return level
+
     s = str(rule or "").upper()
-    if "WCAG2AAA" in s or "WCAG21AAA" in s or "WCAG22AAA" in s:
+    if "WCAG2AAA" in s or "WCAG22AAA" in s or "WCAG21AAA" in s:
         return "AAA"
-    if "WCAG2AA" in s or "WCAG21AA" in s or "WCAG22AA" in s:
+    if "WCAG2AA" in s or "WCAG22AA" in s or "WCAG21AA" in s:
         return "AA"
-    if "WCAG2A" in s or "WCAG21A" in s or "WCAG22A" in s:
+    if "WCAG2A" in s or "WCAG22A" in s or "WCAG21A" in s:
         return "A"
     return None
 
@@ -58,8 +88,7 @@ def _clean_html_snippet(value: str) -> str:
     text = DATA_ATTR_RE.sub("", text)
     text = NOISY_ATTR_RE.sub("", text)
 
-    text = " ".join(text.split())
-    return text
+    return " ".join(text.split())
 
 
 def _derive_selector_from_html(html_snippet: str, fallback: str = "") -> str:
@@ -124,7 +153,6 @@ def _extract_target_fields(parts):
 def adapt_htmlcs(file, data):
     out = []
 
-    # SHIM: Unwrap your sanitized Pa11y format to feed the original parser
     if isinstance(data, dict) and "issues" in data:
         page_url = data.get("pageUrl") or data.get("documentTitle")
         entries = []
@@ -154,14 +182,24 @@ def adapt_htmlcs(file, data):
         message = _clean(parts[4]) if len(parts) > 4 else ""
         html_snippet = _clean(parts[5]) if len(parts) > 5 else ""
 
+        canonical_rule = _resolve_canonical_rule(rule)
+
         cleaned_html = _clean_html_snippet(html_snippet)
         selector, dom_path, extracted_html = _extract_target_fields(
             [parts[0], parts[1], target, context, message, cleaned_html]
         )
 
+        # wcag_match = WCAG_RE.search(rule)
         wcag_match = WCAG_RE.search(rule)
-        wcag = wcag_match.group(0) if wcag_match else None
-        wcag_level = _wcag_level_from_rule(rule)
+        if wcag_match:
+            # Normalize to standard dot-notation (e.g., "1.4.3") so resolve_wcag_level() recognizes it
+            wcag = f"{wcag_match.group(1)}.{wcag_match.group(2)}.{wcag_match.group(3)}"
+        else:
+            wcag = None
+            
+        wcag_level = _wcag_level_from_rule(rule, wcag)
+        # wcag = wcag_match.group(0) if wcag_match else None
+        # wcag_level = _wcag_level_from_rule(rule, wcag)
 
         page_url = (
             entry.get("url")
@@ -177,16 +215,14 @@ def adapt_htmlcs(file, data):
             "file": file,
             "page_url": page_url,
             "url": page_url,
-            "ruleId": rule,
-            "rule_name": rule,
+            "ruleId": canonical_rule,
+            "rule_name": canonical_rule,
+            "canonical_rule": canonical_rule,
             "message": clean_message,
-            
-            # 🔥 FIX: Isolate DOM to purely HTML snippets. Do NOT fallback to Rule IDs.
             "dom": extracted_html or cleaned_html,
             "selector": selector or target,
             "pattern": selector or target,
-            "display_pattern": rule,
-            
+            "display_pattern": canonical_rule,
             "dom_path": dom_path or selector or target,
             "html": extracted_html or cleaned_html,
             "severity": _normalize_severity(severity),
@@ -209,17 +245,14 @@ def adapt_htmlcs(file, data):
 
 
 def detect_htmlcs(data):
-    # 1. Matches your new sanitized wrapper format STRICTLY for html-sniffer
     if isinstance(data, dict) and "issues" in data:
         issues = data.get("issues", [])
         if issues and isinstance(issues[0], dict):
-            # Check the custom extras you added during sanitization
             extras = issues[0].get("runnerExtras", {})
             if extras.get("originalRunner") == "html-sniffer":
                 return True
         return False
         
-    # 2. Matches legacy raw format
     return (
         isinstance(data, list)
         and len(data) > 0

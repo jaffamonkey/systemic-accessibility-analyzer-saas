@@ -63,7 +63,6 @@ def test_is_balanced_agreement_candidate():
     assert _is_balanced_agreement_candidate({"result_type": "violation"}) is True
     
     # Conditional inclusions
-    assert _is_balanced_agreement_candidate({"result_type": "potentialviolation", "source": "axe-scan"}) is True
     assert _is_balanced_agreement_candidate({"result_type": "incomplete", "source": "axe-core"}) is True
     assert _is_balanced_agreement_candidate({"result_type": "warning", "source": "html-sniffer"}) is True
     

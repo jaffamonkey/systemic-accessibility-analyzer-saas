@@ -161,14 +161,12 @@ ${bodyHtml}
 
     console.log(`IBM finished checker: ${url}`);
 
-    // If report didn't process correctly, fail safe with an error block instead of crashing writeFileSync
     if (!report) {
       throw new Error('IBM Checker returned an empty or invalid report object.');
     }
 
     const findings = extractFindings(report);
 
-    // Explicitly clamp report payload properties to your violations array
     if (report.results) {
       report.results = findings;
     } else if (report.issues) {
@@ -222,9 +220,11 @@ ${bodyHtml}
       console.warn(`IBM checker close() warning: ${err.message}`);
     }
 
-    await browser.close();
+    // FIX: Close only the context per-page, leaving the shared browser open for the loop
+    try {
+      await context.close();
+    } catch (_) {}
 
-    // The Bulletproof Fix: Silently delete IBM's stubborn default folder
     const rogueFolder = path.join(process.cwd(), 'results');
     if (fs.existsSync(rogueFolder)) {
       fs.rmSync(rogueFolder, { recursive: true, force: true });
@@ -233,7 +233,6 @@ ${bodyHtml}
 }
 
 (async () => {
-  // FIXED: Restored array index selection to pick the path string passed via CLI
   const jobDir = process.argv[2];
   if (!jobDir) {
     throw new Error('Usage: node run_ibm.js <job_dir>');
@@ -241,7 +240,6 @@ ${bodyHtml}
 
   const { urls, storageStatePath, reportsDir } = ensureJob(jobDir, 'ibm');
 
-  // Add the args array here to force your Playwright browser to drop the sandbox[cite: 6]
   const browser = await chromium.launch({
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox']

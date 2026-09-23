@@ -5,28 +5,10 @@ Parses report outputs from the SpecA11y execution engine into the standard
 Systemic Accessibility Analyzer schema.
 """
 
-from analyzer.adapters.registry import register_adapter
 import re
+from analyzer.adapters.registry import register_adapter
+from analyzer.services.wcag_refs import resolve_wcag_level, resolve_rule_wcag
 
-WCAG_LEVEL_MAP = {
-    "1.1.1": "A",
-    "1.3.1": "A",
-    "1.3.2": "A",
-    "1.4.3": "AA",
-    "1.4.4": "AA",
-    "1.4.11": "AA",
-    "1.4.12": "AA",
-    "1.4.13": "AA",
-    "2.1.1": "A",
-    "2.4.1": "A",
-    "2.4.3": "A",
-    "2.4.4": "A",
-    "2.4.7": "AA",
-    "2.5.3": "A",
-    "3.2.3": "AA",
-    "3.3.3": "AA",
-    "4.1.2": "A",
-}
 
 SEVERITY_MAP = {
     "critical": "critical",
@@ -45,6 +27,7 @@ RESULT_TYPE_MAP = {
     "review": "needs_review",
 }
 
+
 def detect_speca11y(data):
     return (
         isinstance(data, dict)
@@ -58,16 +41,21 @@ def detect_speca11y(data):
         )
     )
 
+
 def _first(value):
     if isinstance(value, list) and value:
         return value[0]
     return None
 
+
 def _wcag_level(criteria):
+    if isinstance(criteria, str):
+        criteria = [criteria]
+
     levels = [
-        WCAG_LEVEL_MAP.get(str(code).strip())
-        for code in criteria or []
-        if WCAG_LEVEL_MAP.get(str(code).strip())
+        resolve_wcag_level(str(code).strip())
+        for code in (criteria or [])
+        if resolve_wcag_level(str(code).strip())
     ]
 
     if "A" in levels:
@@ -79,11 +67,14 @@ def _wcag_level(criteria):
 
     return None
 
+
 def _normalise_severity(value):
     return SEVERITY_MAP.get(str(value or "").strip().lower(), "moderate")
 
+
 def _normalise_result_type(value):
     return RESULT_TYPE_MAP.get(str(value or "").strip().lower(), "warning")
+
 
 def _normalise_element(element):
     if not isinstance(element, dict):
@@ -96,25 +87,23 @@ def _normalise_element(element):
             "bounding_box": None,
         }
 
+    # Prioritise 'selector' before 'cssSelector'
     selector = (
-        element.get("cssSelector")
-        or element.get("selector")
+        element.get("selector")
+        or element.get("cssSelector")
         or element.get("xpath")
         or ""
     )
 
     html = element.get("html") or ""
-    
-    # 🔥 FIX 1: Strip hyper-dynamic SmartMenu IDs from selectors and HTML
-    # so they don't break the deduplication fingerprinting
-    import re
-    selector = re.sub(r'#sm-\d+-\d+', '', selector)
-    html = re.sub(r'id="sm-\d+-\d+"', '', html)
-    html = re.sub(r'aria-controls="sm-\d+-\d+"', '', html)
 
-    # 🔥 FIX 2: Repair SpecA11y's violent 200-character truncation
-    # If the HTML ends in a broken tag (like '<span clas'), chop it off cleanly
-    html = re.sub(r'<[^>]*$', '', html).strip()
+    # Strip hyper-dynamic SmartMenu IDs from selectors and HTML
+    selector = re.sub(r"#sm-\d+-\d+", "", selector)
+    html = re.sub(r'id="sm-\d+-\d+"', "", html)
+    html = re.sub(r'aria-controls="sm-\d+-\d+"', "", html)
+
+    # Repair SpecA11y's 200-character truncation
+    html = re.sub(r"<[^>]*$", "", html).strip()
 
     accessible_name = element.get("accessibleName")
     role = element.get("role")
@@ -129,8 +118,11 @@ def _normalise_element(element):
         "role": role,
         "bounding_box": element.get("boundingBox"),
     }
+
+
 def _is_page_level(element):
     return not (element.get("selector") or element.get("html") or element.get("dom"))
+
 
 def adapt_speca11y(file, data):
     out = []
@@ -158,6 +150,13 @@ def adapt_speca11y(file, data):
 
         wcag_criteria = rule.get("wcagCriteria") or []
         wcag = _first(wcag_criteria)
+
+        # Fallback lookup by rule ID if WCAG criteria array is empty in engine output
+        if not wcag:
+            wcag = resolve_rule_wcag(entry_rule_id)
+            if wcag:
+                wcag_criteria = [wcag]
+
         wcag_level = _wcag_level(wcag_criteria)
 
         wcag3 = (
@@ -180,7 +179,6 @@ def adapt_speca11y(file, data):
 
             result_type = _normalise_result_type(result.get("type"))
 
-            # Filter out execution timeouts (common in intensive layout checks)
             if (
                 result_type == "needs_review"
                 and "timed out" in message.lower()
@@ -191,7 +189,6 @@ def adapt_speca11y(file, data):
 
             element = _normalise_element(result.get("element") or {})
 
-            # Scrub the rule ID from the DOM to prevent it mimicking an element
             if element["selector"] == result_rule_id or element["dom"] == result_rule_id:
                 element["selector"] = ""
                 element["dom"] = ""
@@ -224,6 +221,9 @@ def adapt_speca11y(file, data):
                 "dom": "" if is_page_level else element["dom"],
                 "selector": "" if is_page_level else element["selector"],
                 "html": "" if is_page_level else element["html"],
+
+                # Pattern (mapped directly to selector for developer drilldown)
+                "pattern": "" if is_page_level else element["selector"],
 
                 # Component
                 "component": "document_metadata" if is_page_level else None,

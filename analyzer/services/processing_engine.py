@@ -41,13 +41,13 @@ from analyzer.services.bi_fields import (
 )
 
 # -------------------------
-# 🚨 FALLBACK WCAG MAP
+# FALLBACK WCAG MAP
 # -------------------------
 # Maps tools (IBM, UUV, Axe, Alfa, Lighthouse, A11yHawk) that occasionally drop 
 # or obscure their WCAG tags back to the correct success criteria.
 FALLBACK_WCAG_MAP = {
     # -------------------------
-    # 🏢 IBM Accessibility Checker
+    # IBM Accessibility Checker
     # -------------------------
     "element_tabbable_role_valid": "4.1.2",      # Name, Role, Value
     "element_tabbable_unobscured": "2.4.11",     # Focus Not Obscured Minimum
@@ -72,7 +72,7 @@ FALLBACK_WCAG_MAP = {
     "combobox_design_valid": "4.1.2",            # Name, Role, Value (Combobox design pattern)
 
     # -------------------------
-    # 🪓 Axe-core, Pa11y-axe, Lighthouse, & A11yHawk
+    # Axe-core, Pa11y-axe, Lighthouse, & A11yHawk
     # -------------------------
     "aria-allowed-attr": "4.1.2",                # Name, Role, Value
     "aria-valid-attr-value": "4.1.2",            # Name, Role, Value (Invalid ARIA value)
@@ -83,12 +83,12 @@ FALLBACK_WCAG_MAP = {
     "aria-hidden-focus": "4.1.2",                # Name, Role, Value (Hidden element must not be focusable)
 
     # -------------------------
-    # 🛸 UUV
+    # UUV
     # -------------------------
     "hidden-content": "1.3.1",                   # Info and Relationships
 
     # -------------------------
-    # 🐕‍🦺 Siteimprove Alfa
+    # Siteimprove Alfa
     # -------------------------
     "sia-r70": "4.1.1",                          # Parsing (No obsolete or deprecated elements)
     "sia-r18": "4.1.2",                          # Name, Role, Value (ARIA states/props allowed)
@@ -144,17 +144,21 @@ def _canonicalize_htmlsniffer_rule(raw: str) -> str:
 
 
 def _canonicalize_rule_id(source: str, raw_rule_id: str = None, rule_label: str = None, message: str = None) -> str:
-    """
-    Maps tool-specific rule IDs to our universal taxonomy. If a direct alias
-    doesn't exist, it falls back to a slugified version of the rule label or message.
-    """
     source = str(source or "").strip().lower()
     raw = str(raw_rule_id or "").strip()
 
-    # Handle HTMLCS idiosyncrasies first
+    if raw:
+        raw_lower = raw.lower()
+        # Direct lookup in alias map first (catches "1.4.3 [g18]", "1.1.1 [h30]", etc.)
+        if raw_lower in RULE_ALIAS_MAP:
+            return RULE_ALIAS_MAP[raw_lower]
+
+    # Handle structural HTMLCS idiosyncrasies if no direct alias matched
     if source in {"html-sniffer", "htmlcs", "html_codesniffer", "pa11y-htmlcs"} and raw:
         canonical = _canonicalize_htmlsniffer_rule(raw)
-        return RULE_ALIAS_MAP.get(canonical, canonical)
+        if canonical in RULE_ALIAS_MAP:
+            return RULE_ALIAS_MAP[canonical]
+        return canonical
 
     if raw:
         raw_lower = raw.lower()
@@ -401,7 +405,6 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
     
     for r in rows:
         # --- 1. PAGE IDENTIFICATION ---
-        # Capture page identifier from known file paths if explicit page name is missing
         if not r.get("page") or r.get("page") == "Unknown":
             source_path = r.get("source_file") or r.get("path")
             if source_path:
@@ -420,7 +423,6 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         if not r.get("sources"):
             r["sources"] = [source] if source else []
 
-        # Deduplicate tool families and engines
         existing_families = r.get("tool_families")
         if existing_families:
             r["tool_families"] = sorted({str(v) for v in existing_families if v})
@@ -457,7 +459,6 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         except Exception:
             pattern = ""
 
-        # Edge Case: SpecA11y often has stable rule IDs for page-level findings with no DOM selector.
         source_key = str(r.get("source") or "").strip().lower()
         if source_key == "speca11y":
             speca11y_rule_key = (
@@ -500,8 +501,6 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
                 r["wcag"] = patched_wcag
 
         # --- 5. COMPONENT & DESIGN SYSTEM DETECTION ---
-        # Note: You'll need to make sure suggest_component in metrics_engine.py
-        # also accepts user_learning_dict if it calls detect_component under the hood!
         component = suggest_component(pattern, user_learning_dict) 
         if not component:
             component = suggest_component_from_context(
@@ -513,9 +512,7 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
 
         design_system = detect_design_system(pattern)
 
-        # Log unrecognized patterns to the learning engine
         if not component:
-            # We call the logic inline now to avoid the global file trap
             if pattern and pattern != "frame" and not is_noisy_pattern(pattern):
                 if pattern not in user_learning_dict:
                     user_learning_dict[pattern] = {
@@ -542,8 +539,6 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         )
 
         r["component"] = component
-
-        # ADD THIS LINE to define the variable safely
         group = component if component else "General" 
 
         r["component_group"] = group
@@ -558,11 +553,12 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         r["wcag_level_sort"] = wcag_level_sort_value(r.get("wcag_level"))
         r["component_display"] = humanize_slug(component)
         r["component_group_display"] = humanize_slug(group)
-        r["display_pattern"] = (
-            r.get("rule_name")
-            if str(r.get("source") or "").strip().lower() == "speca11y" and r.get("rule_name")
-            else humanize_slug(pattern)
-        )
+        r["display_pattern"] = pattern
+        # r["display_pattern"] = (
+        #     r.get("rule_name")
+        #     if str(r.get("source") or "").strip().lower() == "speca11y" and r.get("rule_name")
+        #     else humanize_slug(pattern)
+        # )
         r["rule_display"] = (
             r.get("rule_name")
             or r.get("rule")
@@ -573,26 +569,6 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         r["fingerprint"] = build_fingerprint(
             r.get("dom"),
             r["normalized_target_key"] or raw_selector or pattern
-        )
-        r["owner_team"] = infer_owner_team(group, component)
-        r["design_system_issue"] = (design_system or "custom") != "custom"
-        r["issue_scope"] = infer_issue_scope(
-            design_system=design_system,
-            component=component,
-            pages=1,
-            systemic=False,
-        )
-        r["issue_scope_sort"] = issue_scope_sort_value(r["issue_scope"])
-        r["is_systemic"] = False
-        r["affected_pages_count"] = 1
-        r["issue_rank_score"] = estimate_issue_rank_score(
-            severity=severity,
-            pages=1,
-            instance_count=int(r.get("instance_count") or 1),
-            systemic=False,
-            tool_count=int(r.get("tool_count") or 1),
-            tool_family_count=int(r.get("tool_family_count") or 1),
-            tool_engine_count=int(r.get("tool_engine_count") or 1),
         )
 
         cleaned_rows.append(r)
@@ -627,7 +603,7 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
                     json=new_patterns
                 )
             except Exception:
-                pass # Fail silently so the main dashboard still generates
+                pass
 
     # --- 8. FINAL DEDUPLICATION ---
     return deduplicate_rows(cleaned_rows)

@@ -154,6 +154,12 @@ def _resolve_analysis_dir(job_id: str, jobs_base_dir: str | None = None, analysi
     base = _resolve_base_dir(jobs_base_dir)
     return Path(analysis_dir).resolve() if analysis_dir else (base / job_id / "analysis")
 
+def _file_response(file_path: Path, error_detail: str) -> FileResponse:
+    """Helper to serve local files securely or raise 404."""
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail=error_detail)
+    return FileResponse(file_path)
+
 # -------------------------
 # 🧠 CORE ANALYSIS ENDPOINTS
 # -------------------------
@@ -180,11 +186,76 @@ def _build_api_payload(folder: str) -> tuple[dict, list, list, dict]:
         "design_heatmap": metrics["design_heatmap"],
         "source_counts": metrics["source_counts"],
         "wcag_levels": metrics["wcag_levels"],
+        "distinct_wcag_criteria": metrics.get("distinct_wcag_criteria", 0),
         "accessibility_opportunity_score": metrics["accessibility_opportunity_score"],
+        "confidence_counts": metrics.get("confidence_counts", {}),
+        "issuesperpage": metrics.get("issuesperpage", {}),
+        "consensus_counts": metrics.get("consensus_counts", {}),
+        "component_risk": metrics.get("component_risk", {}),
+        "top_fixes": metrics.get("top_fixes", []),
+        "next_best_fixes": metrics.get("next_best_fixes", []),
+        "next_best_fixes_summary": metrics.get("next_best_fixes_summary", {}),
         "clusters": clusters,
         "suggested_components": get_suggested_components(),
         "emerging_patterns": get_emerging_patterns(),
-        "rows": [r for r in rows],
+        "frame_issues": metrics.get("frame_issues", 0),
+        "frame_pages": metrics.get("frame_pages", 0),
+        "frame_pages_list": metrics.get("frame_pages_list", []),
+        "problem_types": metrics.get("problem_types", {}),
+        "page_inventory_check": inventory_check,
+        "shared_source_rate": metrics.get("shared_source_rate", 0),
+        "top5_page_concentration": metrics.get("top5_page_concentration", 0),
+        "top5_pages_list": metrics.get("top5_pages_list", []),
+        "tool_family_counts": metrics.get("tool_family_counts", {}),
+        "tool_engine_counts": metrics.get("tool_engine_counts", {}),
+        "tool_agreement_profile": metrics.get("tool_agreement_profile", {}),
+        "tool_family_agreement_profile": metrics.get("tool_family_agreement_profile", {}),
+        "tool_engine_agreement_profile": metrics.get("tool_engine_agreement_profile", {}),
+        "rows": [
+            {
+                "files": r.get("files", []),
+                "page": r.get("page"),
+                "page_display": r.get("page_display") or humanize_page_key(r.get("page")),
+                "page_group": r.get("page_group"),
+                "wcag": r.get("wcag"),
+                "wcag_title": r.get("wcag_title"),
+                "ruleId": r.get("ruleId"),
+                "rule_id": r.get("rule_id"),
+                "rule_label": r.get("rule_label"),
+                "wcag_level": r.get("wcag_level"),
+                "wcag_level_sort": r.get("wcag_level_sort"),
+                "component": r.get("component"),
+                "component_group": r.get("component_group"),
+                "component_display": r.get("component_display"),
+                "design_system": r.get("design_system"),
+                "design_system_issue": r.get("design_system_issue"),
+                "issue_scope": r.get("issue_scope"),
+                "issue_scope_sort": r.get("issue_scope_sort"),
+                "severity": r.get("severity"),
+                "severity_sort": r.get("severity_sort"),
+                "message": r.get("message"),
+                "source": r.get("source"),
+                "pattern": r.get("pattern"),
+                "display_pattern": r.get("display_pattern"),
+                "pattern_parts": r.get("pattern_parts", []),
+                "owner_team": r.get("owner_team"),
+                "issue_rank_score": r.get("issue_rank_score"),
+                "tool_count": r.get("tool_count"),
+                "tool_family_count": r.get("tool_family_count"),
+                "tool_families": r.get("tool_families", []),
+                "tool_engine": r.get("tool_engine"),
+                "tool_engine_count": r.get("tool_engine_count"),
+                "tool_engines": r.get("tool_engines", []),
+                "consensus": r.get("consensus") or ("verified" if (r.get("tool_family_count") or r.get("tool_count") or 1) >= 2 else "single"),
+                # "consensus": r.get("consensus"),
+                "confidence": r.get("confidence"),
+                "dom_path": r.get("dom_path"),
+                "fingerprint": r.get("fingerprint"),
+                "selector": r.get("selector"),
+                "dom": r.get("dom"),
+            }
+            for r in rows
+        ],
     }
     return payload, rows, clusters, metrics
 
@@ -211,7 +282,6 @@ def export_xlsx_report(request: AnalyzeRequest):
 def build_analysis(request: BuildAnalysisRequest):
     """Triggers the full pipeline, saving all artifacts (JSON, HTML, XLSX) to the output dir."""
     try:
-        # Pass user_id=None so the local test doesn't crash expecting a third argument
         return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir), user_id=None)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -230,7 +300,6 @@ def run_analysis_for_job(job_id: str, request: JobRunAnalysisRequest):
         if not reports_dir.exists():
             raise HTTPException(status_code=404, detail=f"Reports directory not found for job {job_id}")
 
-        # --- NEW: Fetch the user_id associated with this specific job ---
         user_id = None
         try:
             job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
@@ -239,9 +308,7 @@ def run_analysis_for_job(job_id: str, request: JobRunAnalysisRequest):
         except Exception as e:
             print(f"Warning: Could not fetch user_id for job {job_id}: {e}")
 
-        # --- UPDATED: Pass the user_id into the pipeline ---
         result = build_analysis_outputs(reports_dir, output_dir, user_id=user_id)
-        
         result["job_id"] = job_id
         return result
     except ValueError as exc:
@@ -292,7 +359,6 @@ def dashboard_marketing(request: Request):
 def suggested_components():
     return get_suggested_components()
 
-
 # -------------------------
 # 📘 DOCUMENTATION & LOGIN
 # -------------------------
@@ -301,9 +367,9 @@ def suggested_components():
 def workbook_guide():
     return FileResponse(TEMPLATES_DIR / "workbook_guide.html")
 
-@app.get("/readme_overview.html")
+@app.get("/tools_guide.html")
 def readme_overview():
-    return FileResponse(TEMPLATES_DIR / "readme_overview.html")
+    return FileResponse(TEMPLATES_DIR / "tools_guide.html")
 
 @app.get("/dashboard_guide.html")
 def dashboard_charts_and_metrics_guide():
@@ -312,7 +378,6 @@ def dashboard_charts_and_metrics_guide():
 @app.get("/roadmap_guide.html")
 def roadmap_guide():
     return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
-
 
 # -------------------------
 # 🤖 COMPONENT LEARNING API (SUPABASE BACKED)
@@ -350,8 +415,8 @@ def update_component_learning(request: LearnComponentRequest):
             "user_id": request.user_id,
             "pattern": request.pattern,
             "component": request.component,
-            "count": 20,           # Set high enough so the heuristic engine respects it
-            "confidence": 1.0      # 1.0 indicates a manual human override
+            "count": 20,           
+            "confidence": 1.0      
         }
         
         supabase.table("component_knowledge").upsert(
@@ -371,11 +436,6 @@ def component_learning():
 def component_learning_editor():
     return FileResponse(TEMPLATES_DIR / "component_learning_editor.html")
 
-@app.get("/suggested-components")
-def suggested_components():
-    # Keep this if your frontend still needs the static list of allowed components
-    return get_suggested_components()
-
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
@@ -387,8 +447,6 @@ def login_page(request: Request):
 def get_recent_jobs_data():
     """Fetches and formats jobs from Supabase so we don't repeat code."""
     try:
-        # Added .eq("status", "completed") to filter out failures and test junk
-        # And lowered the limit to 20 for a cleaner UI
         response = supabase.table("jobs").select(
             "id, public_slug, created_at, status"
         ).eq("status", "completed").order("created_at", desc=True).limit(20).execute()
@@ -515,35 +573,43 @@ def proxy_root_assets(job_id: str, file_path: str):
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
     """Intercepts the browser's automatic favicon request."""
-    # If you put the favicon in your static folder, serve it:
     favicon_path = STATIC_DIR / "favicon.ico"
     if favicon_path.exists():
         return FileResponse(favicon_path)
-    
-    # If the file isn't there, send a "204 No Content" status.
-    # This safely tells the browser "I don't have one, stop asking" without throwing errors.
     return Response(status_code=204)
-
-from fastapi import Request
-from fastapi.responses import RedirectResponse
 
 @app.middleware("http")
 async def enforce_canonical_domain(request: Request, call_next):
-    # List all the domains you want to bounce traffic away from
+    path = request.url.path.lower()
+
+    # 1. Strict root-level or exact-extension bot triggers to prevent false positives on subroutes
+    exact_file_triggers = {".env", ".git", ".svn", ".aws", "web.config", ".sql", ".bak", "config.json", "composer.json", "xmlrpc.php", "phpmyadmin", "pma", "adminer", "cpanel", "cgi-bin"}
+    
+    path_segments = [seg for seg in path.split("/") if seg]
+    
+    # Check if a targeted sensitive file/folder is hit at the root level
+    is_bot_probe = any(
+        path.endswith(trigger) or (path_segments and path_segments[0] == trigger.strip("/"))
+        for trigger in exact_file_triggers
+    )
+    
+    # Check for broad CMS/PHP probes safely
+    if not is_bot_probe:
+        cms_probes = ["wp-", "wordpress", "wlwmanifest", "drupal", "joomla", "magento", "accessibility-checker"]
+        # Only trigger if it matches the start of a segment rather than deep inside an app route
+        is_bot_probe = any(any(seg.startswith(probe) for probe in cms_probes) for seg in path_segments)
+
+    if is_bot_probe:
+        return Response(content="Not Found", status_code=400)
+
+    # 2. Your existing canonical domain redirect logic
     aliases = [
         "www.accessibilityreview.co.uk",
-        "triumphant-hope-production-dffb.up.railway.app"
+        "triumphant-hope-production-dffb.up.railway.app",
     ]
-    
-    # Check if the incoming request hit one of the alias domains
-    if request.url.hostname in aliases:
-        
-        # Build the exact same URL, but force the clean root domain
-        target_url = request.url.replace(hostname="accessibilityreview.co.uk")
-        
-        # Return an immediate 301 Permanent Redirect
-        return RedirectResponse(url=str(target_url), status_code=301)
-    
-    # If it is already the root domain (or localhost during dev), pass it through normally
-    return await call_next(request)
 
+    if request.url.hostname in aliases:
+        target_url = request.url.replace(hostname="accessibilityreview.co.uk")
+        return RedirectResponse(url=str(target_url), status_code=301)
+
+    return await call_next(request)

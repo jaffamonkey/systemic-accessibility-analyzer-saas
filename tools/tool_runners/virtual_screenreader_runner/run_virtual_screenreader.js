@@ -4,6 +4,51 @@ const { chromium } = require('playwright');
 const { JSDOM } = require('jsdom');
 const { virtual } = require('@guidepup/virtual-screen-reader');
 const { dismissCookieBanner } = require('../common/job_utils.cjs');
+
+// NEW: Helper utility to strip verbose structural screen reader noise
+function cleanScreenReaderLog(log) {
+  if (!Array.isArray(log)) return [];
+
+  const cleaned = [];
+  let lastAdded = null;
+
+  for (let i = 0; i < log.length; i++) {
+    const phrase = String(log[i] || "").trim();
+    const lowerPhrase = phrase.toLowerCase();
+
+    // 1. ONLY remove strict structural markers and boundary closures
+    if (
+      !phrase ||
+      lowerPhrase === 'document' ||
+      lowerPhrase.startsWith('end of ') ||
+      /^(banner|contentinfo|navigation|region|main|complimentary|group|section)$/i.test(phrase) ||
+      /^(navigation|region|banner|contentinfo),/i.test(phrase)
+    ) {
+      continue;
+    }
+
+    // 2. Prevent identical adjacent rows (e.g., repeating loops or stuck nodes)
+    if (phrase === lastAdded) {
+      continue;
+    }
+
+    // 3. Keep the duplicate text block ONLY if it's not immediately duplicating the line before it
+    // If the reader said "link, Contact Us" and the next line is exactly "Contact Us", we skip the duplicate string.
+    if (
+      lastAdded &&
+      (lastAdded.startsWith('link, ') || lastAdded.startsWith('heading, ') || lastAdded.startsWith('button, ')) &&
+      lastAdded.split(', ').slice(1).join(', ').toLowerCase() === lowerPhrase
+    ) {
+      continue;
+    }
+
+    cleaned.push(phrase);
+    lastAdded = phrase;
+  }
+
+  return cleaned;
+}
+
 function readUrls(filePath) {
   return fs
     .readFileSync(filePath, 'utf8')
@@ -36,9 +81,26 @@ function shouldBlockRequest(url) {
   );
 }
 
+function runWithTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`Virtual screenreader timed out after ${ms}ms`));
+    }, ms);
+    promise
+      .then((res) => {
+        clearTimeout(timer);
+        resolve(res);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 async function getVirtualScreenReaderLinesFromHtml(html) {
   const dom = new JSDOM(html, {
-    url: "https://example.test/",
+    url: "https://example.test",
   });
 
   global.window = dom.window;
@@ -48,7 +110,6 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
   global.navigator = dom.window.navigator;
   global.CSS = dom.window.CSS || {
     escape: (value) => {
-      // Escapes special characters so invalid IDs don't trigger fatal SyntaxErrors
       return String(value).replace(/[!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~]/g, '\\$&');
     }
   };
@@ -56,39 +117,32 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
   global.MutationObserver = dom.window.MutationObserver;
 
   try {
-    console.log("virtual.detect:", await virtual.detect());
-    console.log("body child count:", document.body ? document.body.children.length : 0);
-
     await virtual.start({ container: document.body });
 
     let guard = 0;
     let lastPhrase = await virtual.lastSpokenPhrase();
-    console.log("initial lastSpokenPhrase:", lastPhrase);
+    let previousPhrase = null;
 
-    while (lastPhrase !== "end of document" && guard < 2000) {
+    while (lastPhrase !== "end of document" && guard < 300) {
       await virtual.next();
       lastPhrase = await virtual.lastSpokenPhrase();
+
+      if (lastPhrase === previousPhrase) {
+        break;
+      }
+      previousPhrase = lastPhrase;
       guard += 1;
     }
 
     const spoken = await virtual.spokenPhraseLog();
     const items = await virtual.itemTextLog();
 
-    console.log("virtual guard count:", guard);
-    console.log("spokenPhraseLog length:", Array.isArray(spoken) ? spoken.length : -1);
-    console.log("itemTextLog length:", Array.isArray(items) ? items.length : -1);
-    if (Array.isArray(spoken) && spoken.length) {
-      console.log("spoken sample:", spoken.slice(0, 10));
-    }
-    if (Array.isArray(items) && items.length) {
-      console.log("item sample:", items.slice(0, 10));
-    }
-
-    const lines = (Array.isArray(spoken) && spoken.length ? spoken : items || [])
+    const rawLines = (Array.isArray(spoken) && spoken.length ? spoken : items || [])
       .map((x) => String(x || "").trim())
       .filter(Boolean);
 
-    return lines;
+    // MODIFIED: Run the output lines through the filter function before returning
+    return cleanScreenReaderLog(rawLines);
   } finally {
     try {
       await virtual.stop();
@@ -167,18 +221,13 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
           timeout: 120000,
         });
 
-        // 1. Give the external cookie scripts a moment to download and inject the banner on a cold cache
         await page.waitForTimeout(2500);
-
-        // 2. Search for and click the accept button
         await dismissCookieBanner(page);
-
-        // 3. Give the banner's fade-out animation time to actually remove the HTML nodes before capturing
         await page.waitForTimeout(1500);
 
         const title = await page.title();
         const html = await page.content();
-        const lines = await getVirtualScreenReaderLinesFromHtml(html);
+        const lines = await runWithTimeout(getVirtualScreenReaderLinesFromHtml(html), 45000);
 
         const payload = {
           tool: 'virtual-screenreader',
@@ -186,7 +235,7 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
           title,
           page: slug,
           captured_at: new Date().toISOString(),
-          lines,
+          lines, // Contains the cleaned, filtered array
         };
 
         fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
@@ -226,7 +275,6 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
         console.error(`Virtual screenreader failed for ${url}: ${error.message || String(error)}`);
       }
 
-      // FIX: The manifest is now incrementally saved after every URL
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
     }
 

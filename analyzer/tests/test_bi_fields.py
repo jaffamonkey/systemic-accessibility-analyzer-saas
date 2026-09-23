@@ -48,7 +48,6 @@ def test_get_tool_engine_and_family():
     assert get_tool_engine(None) == "unknown"
 
     # Family mapping
-    assert get_tool_family("axe-scan") == "axe-like"
     assert get_tool_family("ibm-equal-access") == "ibm-like"
     assert get_tool_family("random-linter") == "unknown"
 

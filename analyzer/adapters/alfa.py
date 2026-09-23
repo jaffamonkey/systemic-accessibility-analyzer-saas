@@ -1,6 +1,5 @@
 from analyzer.adapters.registry import register_adapter
 
-
 ALFA_RULE_MAP = {
     "sia-r2": {
         "wcag": "1.1.1",
@@ -13,6 +12,12 @@ ALFA_RULE_MAP = {
         "wcag_level": "A",
         "rule_name": "Links with identical accessible names have equivalent purpose",
         "component_hint": "link",
+    },
+    "sia-r68": {
+        "wcag": "1.3.1",
+        "wcag_level": "A",
+        "rule_name": "Elements with a role have required children",
+        "component_hint": "aria",
     },
     "sia-r65": {
         "wcag": "2.4.7",
@@ -94,17 +99,59 @@ ALFA_RULE_MAP = {
     },
 }
 
+
 def detect_alfa(data):
-    return (
-        isinstance(data, dict)
-        and data.get("tool") == "alfa"
-        and isinstance(data.get("result"), dict)
-        and isinstance(data["result"].get("outcomes"), list)
-    )
+    if not (isinstance(data, dict) and data.get("tool") == "alfa"):
+        return False
+
+    result = data.get("result")
+    if isinstance(result, list):
+        return True
+    if isinstance(result, dict) and isinstance(result.get("outcomes"), list):
+        return True
+
+    return False
 
 
 def _rule_id_from_uri(uri):
-    return str(uri or "alfa-rule").rstrip("/").split("/")[-1]
+    if not uri:
+        return "alfa-rule"
+    rule_id = str(uri).rstrip("/").split("/")[-1]
+    if rule_id.endswith(".html"):
+        rule_id = rule_id[:-5]
+    return rule_id
+
+
+def _extract_selector(target):
+    if not isinstance(target, dict):
+        return ""
+
+    if target.get("path"):
+        return str(target["path"])
+    if target.get("pointer"):
+        return str(target["pointer"])
+
+    tag = target.get("tagName") or target.get("name") or ""
+    attributes = target.get("attributes") or []
+
+    attr_map = {}
+    if isinstance(attributes, list):
+        for attr in attributes:
+            if isinstance(attr, dict) and "name" in attr:
+                attr_map[attr["name"]] = attr.get("value", "")
+    elif isinstance(attributes, dict):
+        attr_map = attributes
+
+    elem_id = attr_map.get("id")
+    classes = attr_map.get("class", "").split() if attr_map.get("class") else []
+
+    selector = tag.lower() if tag else ""
+    if elem_id:
+        return f"{selector}#{elem_id}" if selector else f"#{elem_id}"
+    elif classes:
+        return f"{selector}.{'.'.join(classes)}" if selector else f".{'.'.join(classes)}"
+
+    return selector
 
 
 def _message_and_threshold(expectations):
@@ -142,6 +189,7 @@ def _wcag_for(rule_id, threshold=None):
 
     return wcag, wcag_level
 
+
 def _normalise_alfa_target(target):
     if isinstance(target, dict):
         return target
@@ -153,19 +201,31 @@ def _normalise_alfa_target(target):
 
     return {}
 
+
 def adapt_alfa(file, data):
     out = []
     page_url = data.get("url")
-    result = data.get("result") or {}
-    outcomes = result.get("outcomes") or []
-    alfa_version = result.get("alfaVersion")
+    result = data.get("result")
+
+    if isinstance(result, list):
+        outcomes = result
+        alfa_version = None
+    elif isinstance(result, dict):
+        outcomes = result.get("outcomes") or []
+        alfa_version = result.get("alfaVersion")
+    else:
+        outcomes = []
+        alfa_version = None
 
     for item in outcomes:
-        outcome = str(item.get("outcome") or "").lower()
+        # Check both 'type' (Alfa default in .toJSON()) and 'outcome'
+        raw_outcome = item.get("type") or item.get("outcome") or ""
+        outcome = str(raw_outcome).lower().replace("-", "")
 
-        if outcome in {"passed", "inapplicable"}:
+        # Ignore passed, inapplicable, and canttell/cant-tell
+        if outcome in {"passed", "inapplicable", "canttell"}:
             continue
-            
+
         rule = item.get("rule") or {}
         rule_uri = rule.get("uri")
         rule_id = _rule_id_from_uri(rule_uri)
@@ -175,10 +235,7 @@ def adapt_alfa(file, data):
         meta = ALFA_RULE_MAP.get(rule_id, {})
 
         target = _normalise_alfa_target(item.get("target"))
-
-        if not target and item.get("target") is not None:
-            print(f"⚠️ Unexpected Alfa target format: {type(item.get('target'))}")
-        target_id = target.get("serializationId") or target.get("internalId") or ""
+        target_selector = _extract_selector(target)
         target_type = target.get("type")
 
         rule_name = meta.get("rule_name") or rule_id
@@ -191,22 +248,6 @@ def adapt_alfa(file, data):
         if diagnostic_message and diagnostic_message not in str(row_message):
             row_message = f"{row_message} ({diagnostic_message})"
 
-        if outcome == "failed":
-            severity = "serious"
-            result_type = "violation"
-            needs_review = False
-            review_status = "confirmed"
-        elif outcome == "canttell":
-            severity = "warning"
-            result_type = "needs_review"
-            needs_review = True
-            review_status = "needs-review"
-        else:
-            severity = "minor"
-            result_type = "advisory"
-            needs_review = True
-            review_status = outcome or "unknown"
-
         out.append({
             "file": file,
             "page_url": page_url,
@@ -214,20 +255,16 @@ def adapt_alfa(file, data):
             "ruleId": rule_id,
             "rule_name": rule_name,
             "message": row_message,
-            
-            # 🔥 FIX: Alfa uses 'serializationId' which looks like '#my-id' instead of HTML
-            # We map this to pattern/selector, and leave DOM empty rather than injecting it
             "dom": "",
-            "selector": target_id,
-            "pattern": target_id,
+            "selector": target_selector,
+            "pattern": target_selector,
             "display_pattern": rule_name,
-            
             "html": "",
-            "severity": severity,
+            "severity": "serious",
             "source": "alfa",
-            "result_type": result_type,
-            "needs_review": needs_review,
-            "review_status": review_status,
+            "result_type": "violation",
+            "needs_review": False,
+            "review_status": "confirmed",
             "helpUrl": rule_uri,
             "wcag": wcag,
             "wcag_level": wcag_level,
@@ -242,4 +279,3 @@ def adapt_alfa(file, data):
 
 
 register_adapter(detect_alfa, adapt_alfa)
-

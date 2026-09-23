@@ -82,7 +82,7 @@ async function main() {
         path: path.join(reportsDir, protaFile), 
         fullPage: true,
         type: 'jpeg', 
-        quality: 90 
+        quality: 90
       });
 
       // 2. Deuteranopia (Green-blind)

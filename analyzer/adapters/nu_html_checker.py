@@ -1,5 +1,6 @@
+import json
+import re
 from analyzer.adapters.registry import register_adapter
-
 
 NU_MESSAGE_MAP = {
     "duplicate id": {
@@ -26,11 +27,12 @@ NU_MESSAGE_MAP = {
 
 
 def detect_nu_html_checker(data):
+    if not isinstance(data, dict):
+        return False
     return (
-        isinstance(data, dict)
-        and data.get("tool") == "nu-html-checker"
-        and isinstance(data.get("result"), dict)
-        and isinstance(data["result"].get("messages"), list)
+        data.get("tool") == "nu-html-checker"
+        or (isinstance(data.get("result"), dict) and ("messages" in data["result"] or "stdout" in data["result"] or "stderr" in data["result"]))
+        or isinstance(data.get("messages"), list)
     )
 
 
@@ -70,56 +72,52 @@ def _rule_from_message(message, msg_type, subtype):
     )
 
 
-def adapt_nu_html_checker(file, data):
-    out = []
-    page_url = data.get("url")
-    result = data.get("result") or {}
-    messages = result.get("messages") or []
-    version = result.get("version")
+import json
 
+def adapt_nu_html_checker(file_path: str, data: dict) -> list[dict]:
+    messages = []
+    
+    # Handle outer wrapper where Nu output is stringified under 'error'
+    if isinstance(data, dict):
+        error_val = data.get("error")
+        if isinstance(error_val, str) and error_val.startswith("{"):
+            try:
+                inner_data = json.loads(error_val)
+                messages = inner_data.get("messages", [])
+            except json.JSONDecodeError:
+                pass
+        elif "messages" in data:
+            messages = data["messages"]
+
+    rows = []
     for msg in messages:
-        msg_type = str(msg.get("type") or "").lower()
-        subtype = str(msg.get("subType") or "").lower()
-        message = msg.get("message") or "Nu HTML Checker message"
+        msg_type = msg.get("type")
+        sub_type = msg.get("subType")
+        
+        # Normalize severity and result types
+        if msg_type == "error":
+            severity = "serious"
+            result_type = "error"
+        elif msg_type == "info" and sub_type == "warning":
+            severity = "warning"
+            result_type = "warning"
+        else:
+            severity = "minor"
+            result_type = msg_type
 
-        rule_id, rule_name, wcag, wcag_level = _rule_from_message(
-            message,
-            msg_type,
-            subtype,
-        )
-
-        line = msg.get("lastLine")
-        column = msg.get("lastColumn")
-        extract = msg.get("extract") or ""
-
-        out.append({
-            "file": file,
-            "page_url": page_url,
-            "url": page_url,
-            "ruleId": rule_id,
-            "rule_name": rule_name,
-            "message": message,
-            
-            # 🔥 FIX: Isolate DOM to purely HTML snippets and route selector to pattern
-            "dom": extract,
-            "selector": "",
-            "pattern": "",
-            "display_pattern": rule_name,
-            
-            "html": extract,
-            "severity": _severity(msg_type, subtype),
+        rows.append({
             "source": "nu-html-checker",
-            "result_type": _result_type(msg_type),
-            "needs_review": msg_type != "error",
-            "line": line,
-            "column": column,
-            "target": f"line {line}, column {column}" if line or column else "",
-            "wcag": wcag,
-            "wcag_level": wcag_level,
-            "engine_version": version,
+            "url": data.get("url"),
+            "ruleId": msg.get("message"),
+            "message": msg.get("message"),
+            "severity": severity,
+            "result_type": result_type,
+            "selector": msg.get("extract"),
+            "line": msg.get("lastLine"),
+            "column": msg.get("lastColumn"),
         })
-
-    return out
+        
+    return rows
 
 
 register_adapter(detect_nu_html_checker, adapt_nu_html_checker)

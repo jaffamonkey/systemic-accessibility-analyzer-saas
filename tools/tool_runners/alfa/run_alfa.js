@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { chromium } from "playwright";
-import { Audit } from "@siteimprove/alfa-test-utils";
+import { Audit, Rules } from "@siteimprove/alfa-test-utils";
 import { Playwright } from "@siteimprove/alfa-playwright";
 import { createRequire } from "module";
 
@@ -21,45 +21,6 @@ function buildContextOptions(storageStatePath) {
   return options;
 }
 
-function toPlain(value, depth = 0) {
-  if (depth > 8) return String(value);
-
-  if (value == null) return value;
-
-  if (Array.isArray(value)) {
-    return value.map((item) => toPlain(item, depth + 1));
-  }
-
-  if (typeof value !== "object") {
-    return value;
-  }
-
-  if (typeof value.toJSON === "function") {
-    try {
-      return toPlain(value.toJSON(), depth + 1);
-    } catch {}
-  }
-
-  if (typeof value.toString === "function" && value.constructor?.name !== "Object") {
-    try {
-      const text = value.toString();
-      if (text && text !== "[object Object]") {
-        return text;
-      }
-    } catch {}
-  }
-
-  const out = {};
-  for (const key of Object.keys(value)) {
-    try {
-      out[key] = toPlain(value[key], depth + 1);
-    } catch {
-      out[key] = "[unserializable]";
-    }
-  }
-  return out;
-}
-
 async function runAlfaForUrl(context, url, reportsDir) {
   const page = await context.newPage();
   const outPath = path.join(reportsDir, `${safeSlug(url)}.json`);
@@ -69,13 +30,20 @@ async function runAlfaForUrl(context, url, reportsDir) {
 
     const documentHandle = await page.evaluateHandle(() => window.document);
     const alfaPage = await Playwright.toPage(documentHandle);
-    const alfaResult = await Audit.run(alfaPage);
+
+    // Run audit using built-in WCAG AA rule filters
+    const alfaResult = await Audit.run(alfaPage, {
+      rules: { include: Rules.aaFilter }
+    });
+
+    // Serialize result to clean JSON
+    const reportJson = alfaResult.toJSON ? alfaResult.toJSON() : alfaResult;
 
     writeJson(outPath, {
       tool: "alfa",
       url,
       scanned_at: new Date().toISOString(),
-      result: toPlain(alfaResult)
+      result: reportJson
     });
   } catch (err) {
     writeJson(outPath, {

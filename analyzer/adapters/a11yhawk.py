@@ -59,15 +59,12 @@ def adapt_a11yhawk(file, data):
     issues = result.get("issues", [])
 
     for issue in issues:
-        # 1. Use patternDetected (e.g., 'color-contrast') for rule grouping
         pattern_detected = issue.get("patternDetected") or ""
         rule_id = pattern_detected or issue.get("id") or "a11yhawk-issue"
 
-        # 2. Extract location and code context
         location = issue.get("location") or ""
         code_context = issue.get("codeContext") or ""
 
-        # Build fallback selector string so pattern is never empty / "Unknown"
         raw_selector = (
             issue.get("selector")
             or issue.get("target")
@@ -78,7 +75,6 @@ def adapt_a11yhawk(file, data):
 
         html = code_context or issue.get("html") or issue.get("snippet") or ""
 
-        # 3. Handle WCAG criteria and Level
         wcag_raw = issue.get("wcagCriteria") or issue.get("tags") or []
         wcag_criteria = _extract_wcag_criteria(wcag_raw)
         wcag_level = issue.get("wcagLevel")

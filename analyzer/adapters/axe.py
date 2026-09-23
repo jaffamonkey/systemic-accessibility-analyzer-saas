@@ -41,13 +41,8 @@ def _extract_wcag_criteria(tags):
         suffix = t[4:]
         if suffix.isdigit() and len(suffix) >= 3:
             out.append(".".join(suffix))
-    seen = set()
-    deduped = []
-    for item in out:
-        if item not in seen:
-            seen.add(item)
-            deduped.append(item)
-    return deduped
+    # Clean deduplication preserving order
+    return list(dict.fromkeys(out))
 
 
 def _wcag_level_from_tags(tags):
@@ -117,13 +112,10 @@ def _push(out, file, page_url, source, result_type, rule, node=None, **extra):
         "ruleId": rule.get("id") or "axe-rule",
         "rule_name": rule.get("help") or rule.get("description") or rule.get("id") or "axe-rule",
         "message": softened["message_override"] or _build_message(rule, node),
-        
-        # 🔥 FIX: Explicitly assign HTML to DOM and map selector directly to pattern
         "dom": html,
         "selector": selector,
         "pattern": selector,
         "display_pattern": rule.get("help") or rule.get("description") or rule.get("id") or "axe-rule",
-        
         "html": html,
         "severity": _normalize_severity(softened["severity"]),
         "source": _normalize_source(source),
@@ -151,43 +143,25 @@ def adapt_axe(file, data):
         "conformance_level": conformance_level,
     }
 
-    for rule in data.get("violations", []) or []:
-        wcag_criteria = _extract_wcag_criteria(rule.get("tags"))
-        wcag_level = _wcag_level_from_tags(rule.get("tags")) or conformance_level
-        nodes = rule.get("nodes", []) or [{}]
-        for node in nodes:
-            _push(
-                out,
-                file,
-                page_url,
-                source,
-                "violation",
-                rule,
-                node=node,
-                helpUrl=rule.get("helpUrl"),
-                wcag_criteria=wcag_criteria,
-                wcag_level=wcag_level,
-                **common,
-            )
-
-    for rule in data.get("incomplete", []) or []:
-        wcag_criteria = _extract_wcag_criteria(rule.get("tags"))
-        wcag_level = _wcag_level_from_tags(rule.get("tags")) or conformance_level
-        nodes = rule.get("nodes", []) or [{}]
-        for node in nodes:
-            _push(
-                out,
-                file,
-                page_url,
-                source,
-                "incomplete",
-                rule,
-                node=node,
-                helpUrl=rule.get("helpUrl"),
-                wcag_criteria=wcag_criteria,
-                wcag_level=wcag_level,
-                **common,
-            )
+    # Consolidated loop handles both violations and incomplete results cleanly
+    for result_type, key in [("violation", "violations"), ("incomplete", "incomplete")]:
+        for rule in data.get(key, []) or []:
+            wcag_criteria = _extract_wcag_criteria(rule.get("tags"))
+            wcag_level = _wcag_level_from_tags(rule.get("tags")) or conformance_level
+            for node in rule.get("nodes", []) or [{}]:
+                _push(
+                    out,
+                    file,
+                    page_url,
+                    source,
+                    result_type,
+                    rule,
+                    node=node,
+                    helpUrl=rule.get("helpUrl"),
+                    wcag_criteria=wcag_criteria,
+                    wcag_level=wcag_level,
+                    **common,
+                )
 
     return out
 

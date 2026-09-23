@@ -8,66 +8,100 @@ infer the correct WCAG ID when it is missing from the raw report.
 """
 
 import re
-from analyzer.services.wcag_refs import RULE_WCAG_MAP, resolve_rule_wcag
+from analyzer.services.wcag_refs import RULE_WCAG_MAP, resolve_rule_wcag, WCAG_SUCCESS_CRITERIA
+
+# Compiled regex for matching standard WCAG IDs (excluding version dates like 2026.07.13)
+WCAG_ID_REGEX = re.compile(r"\b[1-4]\.\d+\.\d+\b")
+
+# Heuristic keyword rules mapped to WCAG IDs (evaluated in order of specificity)
+HEURISTIC_RULES = [
+    # Visuals & Contrast (Strict/Enhanced first)
+    (["color-contrast-enhanced", "7:1"], "1.4.6"),
+    (["non-text-contrast", "graphics-contrast"], "1.4.11"),
+    (["color-contrast", "text_contrast_sufficient"], "1.4.3"),
+    (["style_color_misuse", "color is not used as the only visual means"], "1.4.1"),
+    (["text_spacing_valid", "text spacing", "avoid-inline-spacing"], "1.4.12"),
+    (["reflow", "320px", "horizontal scroll"], "1.4.10"),
+    (["content on hover", "hover or focus"], "1.4.13"),
+    (["orientation"], "1.3.4"),
+
+    # Input & Pointer Interactions
+    (["target-size-enhanced", "enhanced contrast", "44px"], "2.5.5"),
+    (["target-size", "touch target", "target spacing", "24px", "target_spacing_sufficient"], "2.5.8"),
+    (["pointer gestures", "multipoint"], "2.5.1"),
+    (["dragging", "drag and drop"], "2.5.7"),
+
+    # Keyboard, Focus & Obscuration
+    (["element_tabbable_unobscured", "focus-not-obscured", "obscured", "unobscured"], "2.4.11"),
+    (["element_tabbable_visible", "visible when it has keyboard focus", "style_focus_visible", "focus visible", "visible focus"], "2.4.7"),
+    (["tab order", "focus order"], "2.4.3"),
+
+    # Structure & Semantics
+    (["landmark", "banner", "listitem", "table_headers_exists", "table-has-no-headers", "table-header-cell-has-no-scope", "table header", "layout with spaces", "consecutive spaces"], "1.3.1"),
+    (["headings-not-nested-properly", "document has no headings", "heading"], "2.4.6"),
+    (["table header", "table headers"], "1.3.1"),
+    (["reading order"], "1.3.2"),
+    (["autocomplete", "input-purpose"], "1.3.5"),
+
+    # Forms, Labels & Errors
+    (["label_ref_valid", "input_label_exists"], "3.3.2"),
+    (["form-field-has-no-description", "form field"], "3.3.2"),
+    (["checkbox", "group"], "1.3.1"),
+    (["nested-interactive", "nested interactive", "aria-command-name", "button-name", "select-name", "form-field-name-missing", "command name", "accessible name"], "4.1.2"),
+    (["error identification", "page-errors"], "3.3.1"),
+    (["error suggestion"], "3.3.3"),
+    (["error prevention"], "3.3.4"),
+
+    # Navigation & Links
+    (["html_skipnav_exists", "skip_main_exists", "skip link", "bypass", "frame-title-unique"], "2.4.1"),
+    (["bookmarks-missing", "bookmark"], "2.4.5"),
+    (["link-in-text-block", "link-name", "link-annotation-missing-alt-text", "a_text_purpose", "link"], "2.4.4"),
+    (["frame", "iframe"], "2.4.1"),
+
+    # Media & Documents
+    (["image-alt", "image-alt-text-missing", "figure-missing-alt", "area_alt_exists", "area-alt", "imagemap_alt_exists", "alt text"], "1.1.1"),
+    (["document is not tagged", "document-is-not-tagged", "tagged pdf", "text_quoted_correctly"], "1.3.1"),
+    (["document-metadata-is-missing-language-property", "document-language-is-not-set", "document language", "language is not set", "html_lang_exists", "html-has-lang"], "3.1.1"),
+    (["document-metadata-is-missing-title-property", "document-has-no-title", "document-title-is-missing", "document title", "title property", "page_title_exists"], "2.4.2"),
+    (["caption_track_exists", "video-caption"], "1.2.2"),
+
+    # ARIA & Status
+    (["status message", "aria-live"], "4.1.3"),
+    (["duplicate-id-active", "element_id_unique"], "4.1.1"),
+]
+
 
 def extract_wcag_from_text(text: str | None) -> str | None:
-    """Uses regex to scrape standard WCAG IDs (e.g., '1.4.3') directly from text."""
+    """Uses regex to scrape standard WCAG IDs directly from text, excluding version dates."""
     if not text:
         return None
 
-    match = re.search(r"\b\d\.\d\.\d\b", str(text))
+    match = WCAG_ID_REGEX.search(str(text))
     if match:
-        return match.group(0)
+        wcag_id = match.group(0)
+        if wcag_id in WCAG_SUCCESS_CRITERIA:
+            return wcag_id
 
     return None
 
+
 def guess_wcag_from_message(message: str | None) -> str | None:
-    """
-    A brute-force heuristic fallback. Searches for known terminology inside
-    a tool's error message to guess the most likely WCAG criterion.
-    """
+    """A heuristic fallback searching for known terminology inside a message."""
     if not message:
         return None
 
     msg = str(message).lower()
-
-    # Contrast & Visuals
-    if "contrast" in msg: return "1.4.3"
-    if "text spacing" in msg or "spacing must be adjustable" in msg or "inline spacing" in msg: return "1.4.12"
-    if "target size" in msg or "touch target" in msg or "target spacing" in msg: return "2.5.8"
-    
-    # Structure & Semantics
-    if "heading" in msg: return "2.4.6"
-    if "table header" in msg or "table headers" in msg: return "1.3.1"
-    if "reading order" in msg: return "1.3.2"
-    
-    # Forms & Interactive Elements
-    if "label" in msg and "form" not in msg: return "3.3.2" # Note: Adjusted to prevent clashing below
-    if "form field" in msg and "description" in msg: return "3.3.2"
-    if "checkbox" in msg and "group" in msg: return "1.3.1"
-    if "command name" in msg or "accessible name" in msg: return "4.1.2"
-    if "nested interactive" in msg or "interactive controls must not be nested" in msg: return "4.1.2"
-    if "error" in msg: return "3.3.1"
-    
-    # Navigation & Links
-    if "tab order" in msg: return "2.4.3"
-    if "bookmark" in msg: return "2.4.5"
-    if "link" in msg and "purpose" in msg: return "2.4.4"
-    if "frame" in msg or "iframe" in msg: return "2.4.1"
-    
-    # Media & Documents
-    if "alt text" in msg and ("image" in msg or "figure" in msg): return "1.1.1"
-    if "document is not tagged" in msg or "tagged pdf" in msg: return "1.3.1"
-    if "document language" in msg or "language is not set" in msg: return "3.1.1"
-    if "title property" in msg or "document title" in msg: return "2.4.2"
+    for keywords, wcag_id in HEURISTIC_RULES:
+        if any(kw in msg for kw in keywords):
+            return wcag_id
 
     return None
+
 
 def ensure_wcag(row: dict) -> str | None:
     """
     The main resolution pipeline for determining a WCAG criteria.
-    Attempts strict mapping first, then falls back to heuristic string matching
-    on the combined description and help URLs.
+    Attempts strict mapping first, then falls back to heuristic string matching.
     """
     rule = str(
         row.get("ruleId")
@@ -78,17 +112,23 @@ def ensure_wcag(row: dict) -> str | None:
 
     # 1. Attempt exact rule mapping
     mapped = resolve_rule_wcag(rule)
-    if mapped: return mapped
-    if rule in RULE_WCAG_MAP: return RULE_WCAG_MAP[rule]
+    if mapped:
+        return mapped
+    if rule in RULE_WCAG_MAP:
+        return RULE_WCAG_MAP[rule]
 
-    # 2. Attempt exact rule mapping with underscores
+    # 2. Attempt exact rule mapping with underscores/hyphens normalized
     normalized_rule = rule.replace("-", "_")
     mapped = resolve_rule_wcag(normalized_rule)
-    if mapped: return mapped
+    if mapped:
+        return mapped
 
-    # 3. Attempt to extract a raw WCAG ID from the rule string itself
-    match = re.search(r"\d+\.\d+\.\d+", rule)
-    if match: return match.group(0)
+    # 3. Attempt to extract a valid raw WCAG ID from the rule string itself
+    match = WCAG_ID_REGEX.search(rule)
+    if match:
+        wcag_id = match.group(0)
+        if wcag_id in WCAG_SUCCESS_CRITERIA:
+            return wcag_id
 
     # 4. Fallback: Concatenate all available text and perform heuristic keyword mapping
     message = str(row.get("message", "") or "")
@@ -96,55 +136,15 @@ def ensure_wcag(row: dict) -> str | None:
     description = str(row.get("description", "") or "")
     combined = f"{rule} {normalized_rule} {message} {description} {help_url}".lower()
 
-    # Core Structural Issues
-    if "landmark" in combined or "banner" in combined: return "1.3.1"
-    if "listitem" in combined: return "1.3.1"
-    if "table_headers_exists" in combined or "table-has-no-headers" in combined or "table-header-cell-has-no-scope" in combined or "table header" in combined: return "1.3.1"
-    if "layout with spaces" in combined or "consecutive spaces" in combined: return "1.3.1"
-    if "checkbox" in combined and "group" in combined: return "1.3.1"
-    if "headings-not-nested-properly" in combined or "document has no headings" in combined: return "2.4.6"
-    
-    # Interaction & Focus
-    if "target-size" in combined or "target size" in combined or "target spacing" in combined: return "2.5.8"
-    if "nested-interactive" in combined or "nested interactive" in combined: return "4.1.2"
-    if "aria-command-name" in combined or "button-name" in combined or "select-name" in combined or "form-field-name-missing" in combined: return "4.1.2"
-    if "aria_eventhandler_role_valid" in combined: return "4.1.2"
-    if "element_tabbable_visible" in combined or "visible when it has keyboard focus" in combined: return "2.4.7"
-    if "duplicate-id-active" in combined: return "4.1.1"
-    
-    # Visuals & Contrast
-    if "color-contrast" in combined: return "1.4.3"
-    if "style_color_misuse" in combined or "color is not used as the only visual means" in combined: return "1.4.1"
-    if "text_spacing_valid" in combined or "text spacing" in combined or "avoid-inline-spacing" in combined: return "1.4.12"
-    
-    # Media & Links
-    if "image-alt" in combined or "image-alt-text-missing" in combined or "figure-missing-alt" in combined or ("alt text" in combined and ("image" in combined or "figure" in combined)): return "1.1.1"
-    if "area_alt_exists" in combined or "area-alt" in combined or "area alt" in combined: return "1.1.1"
-    if "imagemap_alt_exists" in combined or "imagemap alt" in combined: return "1.1.1"
-    if "caption_track_exists" in combined or "caption track" in combined or "video-caption" in combined or "video caption" in combined: return "1.2.2"
-    if "link-in-text-block" in combined or "link-name" in combined or "link-annotation-missing-alt-text" in combined: return "2.4.4"
+    for keywords, wcag_id in HEURISTIC_RULES:
+        if any(kw in combined for kw in keywords):
+            return wcag_id
 
-    # Frames & Documents
-    if "frame-title-unique" in combined: return "2.4.1"
-    if "frame-title" in combined: return "4.1.2"
-    if "html_skipnav_exists" in combined or "bypass repeated blocks" in combined: return "2.4.1"
-    if "document-is-not-tagged" in combined or "document not tagged" in combined or "tagged pdf" in combined or "text_quoted_correctly" in combined or "text quoted correctly" in combined: return "1.3.1"
-    if "document-metadata-is-missing-language-property" in combined or "document-language-is-not-set" in combined or "document language" in combined or "language is not set" in combined or "html_lang_exists" in combined or "html-has-lang" in combined or "html has lang" in combined: return "3.1.1"
-    if "document-metadata-is-missing-title-property" in combined or "document-has-no-title" in combined or "document-title-is-missing" in combined or "document title" in combined or "title property" in combined: return "2.4.2"
-    if "document-reading-order-is-incorrect" in combined or "reading order" in combined: return "1.3.2"
-    if "document-tab-order-does-not-match-structure" in combined or "tab order" in combined: return "2.4.3"
-    
-    # Forms & Errors
-    if "label_ref_valid" in combined: return "3.3.2"
-    if "form-field-has-no-description" in combined or ("form field" in combined and "description" in combined): return "3.3.2"
-    if "page-errors" in combined: return "3.3.1"
-    if "bookmarks-missing" in combined or "bookmark" in combined: return "2.4.5"
-
-    # 5. Final pass using standard string extractors
-    wcag = extract_wcag_from_text(message) or extract_wcag_from_text(help_url) or extract_wcag_from_text(description)
-    if wcag: return wcag
-
-    wcag = guess_wcag_from_message(message) or guess_wcag_from_message(description)
-    if wcag: return wcag
-
-    return None
+    # 5. Final pass using validated standard string extractors
+    return (
+        extract_wcag_from_text(message)
+        or extract_wcag_from_text(help_url)
+        or extract_wcag_from_text(description)
+        or guess_wcag_from_message(message)
+        or guess_wcag_from_message(description)
+    )

@@ -73,7 +73,6 @@ OWNER_TEAM_RULES = {
 TOOL_FAMILY_MAP = {
     "axe-core": "axe-like",
     "axe": "axe-like",
-    "axe-scan": "axe-like",
     "lighthouse": "axe-like",
     "pa11y-axe": "axe-like",
     "a11yhawk": "axe-like",
@@ -85,17 +84,13 @@ TOOL_FAMILY_MAP = {
     "oobee": "custom-like",
     "uuv": "custom-like",
     "alfa": "htmlcs-like",
-    "aslint": "custom-like",
-    "editoria11y": "custom-like",
-    "nu-html-checker": "htmlcs-like",
-    "qualweb": "custom-like",
+    "nu-html-checker": "custom-like",
     "speca11y": "speca11y-like"
 }
 
 TOOL_ENGINE_MAP = {
     "axe-core": "axe",
     "axe": "axe",
-    "axe-scan": "axe",
     "lighthouse": "axe",
     "a11yhawk": "axe",
     "htmlcs": "htmlcs",
@@ -107,15 +102,12 @@ TOOL_ENGINE_MAP = {
     "oobee": "custom",
     "uuv": "custom",
     "alfa": "alfa",
-    "aslint": "aslint",
     "speca11y": "speca11y",
     "nu-html-checker": "nuval",
-    "qualweb": "qualweb",
-}
+    }
 
 ENGINE_FAMILY_MAP = {
     "axe-core": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
-    "axe-scan": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "pa11y-axe": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
     "html-sniffer": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
     "htmlcs": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
@@ -127,8 +119,8 @@ ENGINE_FAMILY_MAP = {
     "uuv": {"label": "UUV", "badge": "🧪", "class": "engine-uuv"},
     "oobee": {"label": "Oobee", "badge": "🧩", "class": "engine-oobee"},
     "alfa": {"label": "Alfa", "badge": "🧩", "class": "engine-alfa"},
-    "nu-html-checker": {"label": "Validator", "badge": "⚖️", "class": "engine-validator"},
     "speca11y": { "label": "SpecA11y", "badge": "🧪", "class": "engine-speca11y" },
+    "nu-html-checker": {"label": "Validator", "badge": "⚖️", "class": "engine-validator"},
     "contrast-checker": {"label": "Visual", "badge": "👁️", "class": "engine-visual"},
     "tab-map": {"label": "Keyboard", "badge": "⌨️", "class": "engine-keyboard"},
     "virtual-screenreader": {"label": "AT", "badge": "🗣️", "class": "engine-at"},
@@ -318,18 +310,45 @@ def estimate_issue_rank_score(
 # 🏷️ FORMATTING & LOOKUPS
 # -------------------------
 
-def clean_page_name(page: str | None) -> str:
-    """Extracts a clean, readable path from a full URL."""
-    if not page:
-        return "unknown"
+# def clean_page_name(page: str | None) -> str:
+#     """Extracts a clean, readable path from a full URL."""
+#     if not page:
+#         return "unknown"
 
-    page = str(page).strip()
-    if page.startswith("http"):
-        parsed = urlparse(page)
-        path = parsed.path.strip("/")
-        return path.replace("_", "-") or "home"
-    return page
+#     page = str(page).strip()
+#     if page.startswith("http"):
+#         parsed = urlparse(page)
+#         path = parsed.path.strip("/")
+#         return path.replace("_", "-") or "home"
+#     return page
 
+import re
+
+def clean_page_name(url_or_path):
+    """Cleans a URL or path into a safe identifier, preserving hyphens (-) 
+    while converting slashes and dots to underscores."""
+    if not url_or_path:
+        return ""
+    
+    text = str(url_or_path).strip()
+    
+    # 1. Strip protocol if present (https://, http://)
+    text = re.sub(r"^https?://", "", text)
+    
+    # 2. Replace slashes with underscores
+    text = text.replace("/", "_")
+    
+    # 3. Replace dots (e.g., in domain names like example.com) with underscores
+    text = text.replace(".", "_")
+    
+    # 4. Remove any remaining truly illegal filename characters, but EXCLUDE hyphens (-)
+    text = re.sub(r"[^\w\-]", "", text)
+    
+    # 5. Collapse duplicate underscores into a single underscore
+    text = re.sub(r"_+", "_", text)
+    
+    # 6. Strip leading/trailing underscores
+    return text.strip("_")
 
 def derive_page_group(page: str | None) -> str:
     """Extracts the top-level directory from a page URL to group related views."""
@@ -468,8 +487,7 @@ def canonical_page_key(*candidates: str | None) -> str:
 
 
 def humanize_page_key(page: str | None) -> str:
-    """Formats a technical page key into a clean breadcrumb for the dashboard."""
-    key = canonical_page_key(page)
-    if key == 'home':
-        return 'Home'
-    return key.replace('_', ' / ').title()
+    """Pass-through function returning the page key unmodified."""
+    if not page:
+        return "Unknown"
+    return str(page).strip()

@@ -2,7 +2,7 @@ import re
 
 from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTERNS
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
-from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA
+from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, RULE_WCAG_MAP
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
 
 
@@ -64,16 +64,16 @@ def _is_balanced_agreement_candidate(r):
         return True
 
     if result_type == "potentialviolation":
-        return source in {"ibm", "axe-scan"}
+        return source in {"ibm"}
 
     if result_type == "incomplete":
         return source == "axe-core"
 
     if result_type == "warning":
-        return source in {"html-sniffer", "pa11y-htmlcs", "speca11y"}
+        return source in {"html-sniffer", "pa11y-htmlcs", "speca11y", "nu-html-checker"}
 
     if needs_review:
-        return source in {"ibm", "axe-scan", "axe-core", "html-sniffer", "pa11y-htmlcs", "speca11y"}
+        return source in {"ibm", "axe-core", "html-sniffer", "pa11y-htmlcs", "speca11y"}
 
     return False
 
@@ -141,6 +141,9 @@ def _agreement_cluster_key(r):
         or r.get("wcag")
         or "unknown-rule"
     ).strip().lower()
+
+    # component = str(r.get("component") or "other").strip().lower()
+    # wcag = str(r.get("wcag") or "").strip()
 
     return f"{page}|{rule_id}"
 
@@ -654,6 +657,7 @@ def get_suggested_components(user_learning_dict: dict = None):
 
 def _build_next_best_fixes(clusters, rows=None):
     pattern_rollup = {}
+    all_issues = rows
 
     # Build a quick lookup from pattern/rule to its page files using raw rows
     pattern_to_pages = {}
@@ -714,11 +718,6 @@ def _build_next_best_fixes(clusters, rows=None):
                     elif f:
                         stats["pages"].add(f)
 
-        # if not stats["pages"] and rows:
-        #     if pattern in pattern_to_pages:
-        #         stats["pages"].update(pattern_to_pages[pattern])
-        #     if rule_id and rule_id in pattern_to_pages:
-        #         stats["pages"].update(pattern_to_pages[rule_id])
         # 💥 FIX: ALWAYS check the raw rows to catch any pages dropped by the deduplicator!
         if rows:
             if pattern in pattern_to_pages:
@@ -726,7 +725,8 @@ def _build_next_best_fixes(clusters, rows=None):
             if rule_id and rule_id in pattern_to_pages:
                 stats["pages"].update(pattern_to_pages[rule_id])
 
-        stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic"))
+        # stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic"))
+        stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic") or c.get("is_systemic"))
         stats["priority_score"] = max(stats["priority_score"], c.get("issue_rank_score", 0))
         if (c.get("issue_scope_sort") or 99) < (stats.get("issue_scope_sort") or 99):
             stats["issue_scope"] = c.get("issue_scope") or stats.get("issue_scope")
@@ -742,7 +742,13 @@ def _build_next_best_fixes(clusters, rows=None):
             stats["root_cause"] = c.get("root_cause")
 
     ranked = []
+
+
     for stats in pattern_rollup.values():
+        # Convert set to list so it successfully serializes to JSON for the frontend
+        if isinstance(stats.get("pages"), set):
+            stats["pages"] = list(stats["pages"])
+            
         stats["affected_pages_count"] = len(stats["pages"])
         stats["top_fix_candidate"] = (
             stats["affected_pages_count"] >= 2
@@ -750,6 +756,15 @@ def _build_next_best_fixes(clusters, rows=None):
             or stats["findings_count"] >= 3
         )
         ranked.append(stats)
+    
+    # for stats in pattern_rollup.values():
+    #     stats["affected_pages_count"] = len(stats["pages"])
+    #     stats["top_fix_candidate"] = (
+    #         stats["affected_pages_count"] >= 2
+    #         or stats["is_systemic"]
+    #         or stats["findings_count"] >= 3
+    #     )
+    #     ranked.append(stats)
 
     ranked.sort(
         key=lambda item: (
@@ -779,111 +794,14 @@ def _build_next_best_fixes(clusters, rows=None):
         top_owner_team = max(owner_counts.items(), key=lambda pair: pair[1])[0]
 
     summary = {
-        "systemic_fixes": sum(1 for item in top_fixes if item.get("is_systemic")),
+        # Change 'top_fixes' here to your full, master list of issues
+        "systemic_fixes": sum(1 for item in all_issues if item.get("is_systemic")),
         "pages_impacted_top5": len(top5_pages),
         "top_owner_team": top_owner_team or "-",
         "top5_pages": top5_pages,
     }
 
     return top_fixes, summary
-    pattern_rollup = {}
-
-    for c in clusters:
-        pattern = c.get("pattern")
-        rule_id = c.get("canonical_rule_id") or c.get("ruleId")
-        component = c.get("component")
-
-        weak_values = {"", "unknown", "unknown-pattern", "other", None}
-
-        if pattern in weak_values:
-            if rule_id and str(rule_id).strip().lower() not in weak_values:
-                pattern = rule_id
-            elif component and str(component).strip().lower() not in weak_values:
-                pattern = component
-            else:
-                continue
-
-        stats = pattern_rollup.setdefault(pattern, {
-            "pattern": pattern,
-            "display_pattern": c.get("display_pattern") or pattern,
-            "component": c.get("component") or "other",
-            "component_display": c.get("component_display") or (c.get("component") or "other").replace("_", " ").title(),
-            "severity": c.get("severity") or "unknown",
-            "severity_display": str(c.get("severity") or "unknown").title(),
-            "severity_sort": c.get("severity_sort") or 99,
-            "findings_count": 0,
-            "pages": set(),
-            "is_systemic": False,
-            "issue_scope": c.get("issue_scope") or "Unknown",
-            "issue_scope_sort": c.get("issue_scope_sort") or 99,
-            "owner_team": c.get("owner_team") or "Frontend Platform",
-            "priority_score": 0,
-            "root_cause": c.get("root_cause") or "",
-        })
-
-        stats["findings_count"] += c.get("count", 0)
-        stats["pages"].update(c.get("files") or [])
-        stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic"))
-        stats["priority_score"] = max(stats["priority_score"], c.get("issue_rank_score", 0))
-        if (c.get("issue_scope_sort") or 99) < (stats.get("issue_scope_sort") or 99):
-            stats["issue_scope"] = c.get("issue_scope") or stats.get("issue_scope")
-            stats["issue_scope_sort"] = c.get("issue_scope_sort") or stats.get("issue_scope_sort")
-
-        current_sort = c.get("severity_sort") or 99
-        if current_sort < stats["severity_sort"]:
-            stats["severity_sort"] = current_sort
-            stats["severity"] = c.get("severity") or "unknown"
-            stats["severity_display"] = str(c.get("severity") or "unknown").title()
-
-        if c.get("root_cause") and not stats["root_cause"]:
-            stats["root_cause"] = c.get("root_cause")
-
-    ranked = []
-    for stats in pattern_rollup.values():
-        stats["affected_pages_count"] = len(stats["pages"])
-        stats["top_fix_candidate"] = (
-            stats["affected_pages_count"] >= 2
-            or stats["is_systemic"]
-            or stats["findings_count"] >= 3
-        )
-        ranked.append(stats)
-
-    ranked.sort(
-        key=lambda item: (
-            item["priority_score"],
-            item["affected_pages_count"],
-            item["findings_count"],
-            -item["severity_sort"],
-        ),
-        reverse=True,
-    )
-
-    for idx, item in enumerate(ranked, start=1):
-        item["top_fix_rank"] = idx
-        item["systemic_label"] = "Yes" if item["is_systemic"] else "No"
-        item["pages"] = sorted(item["pages"])
-
-    top_fixes = ranked[:10]
-    top5_pages = sorted({page for item in top_fixes[:5] for page in item["pages"]})
-
-    owner_counts = {}
-    for item in top_fixes:
-        owner = item.get("owner_team") or "Frontend Platform"
-        owner_counts[owner] = owner_counts.get(owner, 0) + item.get("findings_count", 0)
-
-    top_owner_team = None
-    if owner_counts:
-        top_owner_team = max(owner_counts.items(), key=lambda pair: pair[1])[0]
-
-    summary = {
-        "systemic_fixes": sum(1 for item in top_fixes if item.get("is_systemic")),
-        "pages_impacted_top5": len(top5_pages),
-        "top_owner_team": top_owner_team or "-",
-        "top5_pages": top5_pages,
-    }
-
-    return top_fixes, summary
-
 
 def calculate_metrics(rows, clusters):
     """
@@ -984,6 +902,17 @@ def calculate_metrics(rows, clusters):
     adi = 0
     for c in clusters:
         level = c.get("wcag_level")
+        
+        # Fallback resolution if level is missing
+        if not level:
+            wcag = c.get("wcag")
+            if wcag and wcag in WCAG_SUCCESS_CRITERIA:
+                level = WCAG_SUCCESS_CRITERIA[wcag].get("level")
+            else:
+                rule_id = c.get("canonical_rule_id") or c.get("ruleId") or c.get("rule_id")
+                mapped_wcag = RULE_WCAG_MAP.get(rule_id)
+                if mapped_wcag and mapped_wcag in WCAG_SUCCESS_CRITERIA:
+                    level = WCAG_SUCCESS_CRITERIA[mapped_wcag].get("level")
 
         wcag_weight = 1
         if level == "AA":
@@ -1046,6 +975,13 @@ def calculate_metrics(rows, clusters):
                 ref = WCAG_SUCCESS_CRITERIA.get(wcag)
                 if ref:
                     level = ref.get("level")
+            
+            # Additional fallback via rule mapping
+            if not level:
+                rule_id = r.get("canonical_rule_id") or r.get("ruleId") or r.get("rule_id")
+                mapped_wcag = RULE_WCAG_MAP.get(rule_id)
+                if mapped_wcag and mapped_wcag in WCAG_SUCCESS_CRITERIA:
+                    level = WCAG_SUCCESS_CRITERIA[mapped_wcag].get("level")
 
         if not level:
             continue
@@ -1087,18 +1023,32 @@ def calculate_metrics(rows, clusters):
         sorted(problem_types.items(), key=lambda x: x[1], reverse=True)
     )
 
+    # full_issues_per_page = {}
+    # for r in rows:
+    #     # Pull the list of files from the row
+    #     pages = r.get("files")
+        
+    #     # If 'files' is a list and not empty, iterate through it
+    #     if pages and isinstance(pages, list):
+    #         for page in pages:
+    #             full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
+    #     else:
+    #         # Fallback if no files are associated with the row
+    #         full_issues_per_page["unknown"] = full_issues_per_page.get("unknown", 0) + 1
+
     full_issues_per_page = {}
     for r in rows:
-        # Pull the list of files from the row
         pages = r.get("files")
-        
-        # If 'files' is a list and not empty, iterate through it
-        if pages and isinstance(pages, list):
+        if isinstance(pages, list) and pages:
             for page in pages:
-                full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
+                if page:
+                    full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
         else:
-            # Fallback if no files are associated with the row
-            full_issues_per_page["unknown"] = full_issues_per_page.get("unknown", 0) + 1
+            page = r.get("page")
+            if page:
+                full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
+            else:
+                full_issues_per_page["unknown"] = full_issues_per_page.get("unknown", 0) + 1
 
     sorted_page_counts = sorted(
         full_issues_per_page.items(),
@@ -1188,10 +1138,6 @@ def calculate_metrics(rows, clusters):
             "tool_engine_count": r.get("tool_engine_count"),
         })
 
-    axe_scan_rows = [r for r in rows if (r.get("source") or "").strip().lower() == "axe-scan"]
-    print("AXE-SCAN TOTAL ROWS:", len(axe_scan_rows))
-    print("AXE-SCAN RESULT TYPES:", sorted({str(r.get("result_type") or "").strip().lower() for r in axe_scan_rows}))
-    print("AXE-SCAN NEEDS REVIEW COUNT:", sum(1 for r in axe_scan_rows if r.get("needs_review")))
     print("HTML-SNIFFER RAW ROWS:", sum(1 for r in rows if (r.get("source") or "").strip().lower() == "html-sniffer"))
     print("HTML-SNIFFER STRICT ROWS:", sum(1 for r in agreement_rows if (r.get("source") or "").strip().lower() == "html-sniffer"))
 
@@ -1247,7 +1193,7 @@ def calculate_metrics(rows, clusters):
             # Caught by completely different tool families (e.g. axe + htmlcs)
             confidence_counts["high"] += 1
         elif source_count >= 2:
-            # Caught by multiple tools sharing an engine (e.g. axe-core + axe-scan)
+            # Caught by multiple tools sharing an engine (e.g. axe-core + pa11y-axe)
             confidence_counts["medium"] += 1
         else:
             # Only caught by one tool
@@ -1392,6 +1338,8 @@ def calculate_metrics(rows, clusters):
     frame_pages = len(frame_pages_set)
     frame_pages_list = list(frame_pages_set)
 
+    print("DEBUG WCAG LEVELS:", wcag_levels)
+    print("DEBUG AAA RULES IN ROWS:", len([r for r in rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
     # print("DEBUG METRICS:", {
     #     "violations": violations,
     #     "shared_source_rate": shared_source_rate,

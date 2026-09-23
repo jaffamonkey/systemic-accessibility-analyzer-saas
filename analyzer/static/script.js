@@ -11,6 +11,7 @@
 let fixChart, sourceChart, componentChart, designChart, riskChart, wcagRuleChart, pageChart, toolAgreementChart, problemTypeChart;
 let GLOBAL_CLUSTERS = [];
 let GLOBAL_ROWS = [];
+let GLOBAL_RULE_FIXES = [];
 
 const palette = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f"];
 
@@ -34,7 +35,6 @@ let STATIC_MODE = !!JOB_BASE_PATH;
 
 const TOOL_LEVELS = {
     "alfa": "AAA",
-    "axe-scan": "AAA",
     "html-sniffer": "AAA",
     "ibm": "AA",
     "lighthouse": "AA",
@@ -49,7 +49,6 @@ const TOOL_LEVELS = {
 
 const ENGINE_META = {
     "axe-core": { label: "Axe", badge: "🪓", className: "engine-axe" },
-    "axe-scan": { label: "Axe", badge: "🪓", className: "engine-axe" },
     "pa11y-axe": { label: "Axe", badge: "🪓", className: "engine-axe" },
     "html-sniffer": { label: "HTMLCS", badge: "🔍", className: "engine-htmlcs" },
     "htmlcs": { label: "HTMLCS", badge: "🔍", className: "engine-htmlcs" },
@@ -59,14 +58,13 @@ const ENGINE_META = {
     "ibm-equal-access": { label: "IBM", badge: "🏢", className: "engine-ibm" },
     "ibm accessibility checker": { label: "IBM", badge: "🏢", className: "engine-ibm" },
     "lighthouse": { label: "Browser", badge: "💡", className: "engine-browser" },
-    "a11yhawk": { label: "A11yHawk", badge: "🦅", className: "engine-browser" }, // 👈 Added
+    "a11yhawk": { label: "A11yHawk", badge: "🦅", className: "engine-browser" },
     "uuv": { label: "UUV", badge: "🧪", className: "engine-uuv" },
     "oobee": { label: "Oobee", badge: "🧩", className: "engine-oobee" },
     "speca11y": { label: "Validator", badge: "⚖️", className: "engine-speca11y" },
-    // "nu html checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
+    "nu-html-checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
     "alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "siteimprove alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
-    "nu-html-checker": { label: "Validator", badge: "⚖️", className: "engine-validator" },
     "contrast-checker": { label: "Visual", badge: "👁️", className: "engine-visual" },
     "tab-map": { label: "Keyboard", badge: "⌨️", className: "engine-keyboard" },
     "virtual-screenreader": { label: "AT", badge: "🗣️", className: "engine-at" },
@@ -78,10 +76,7 @@ const ENGINE_META = {
 // -------------------------
 
 function normalizeToolKey(source) {
-    return String(source || "")
-        .trim()
-        .toLowerCase()
-        .replace(/_/g, "-");
+    return String(source || "").trim().toLowerCase().replace(/_/g, "-");
 }
 
 function engineBadgeFor(source) {
@@ -92,6 +87,15 @@ function engineBadgeFor(source) {
 function chartToolLabel(tool) {
     const meta = engineBadgeFor(tool);
     return `${meta.badge} ${tool}`;
+}
+
+function parseBooleanFlag(val) {
+    if (typeof val === "boolean") return val;
+    if (typeof val === "string") {
+        const lower = val.trim().toLowerCase();
+        return ["true", "yes", "1", "y", "t"].includes(lower);
+    }
+    return Boolean(val);
 }
 
 function renderEnginePill(source) {
@@ -195,7 +199,6 @@ async function loadStaticAnalysis() {
     const data = await res.json();
     applyAnalysisData(data);
 
-    // Wire up all 5 visual tool links dynamically
     updateSitePreviewLink(data.job_id);
     updateVirtualScreenreaderLink(data.job_id);
     updateTabbingOrderLink(data.job_id);
@@ -220,7 +223,6 @@ async function runAnalysis() {
     const data = await res.json();
     applyAnalysisData(data);
 
-    // Wire up all 5 visual tool links dynamically
     updateSitePreviewLink(data.job_id);
     updateVirtualScreenreaderLink(data.job_id);
     updateTabbingOrderLink(data.job_id);
@@ -248,7 +250,6 @@ function applyAnalysisData(data) {
     renderPageInventoryCheck(data.page_inventory_check || {});
     updateWCAGLevels(data.wcag_levels || {});
 
-    // Hook up interactivity for the charts that support drill-down
     markChartInteractive("problemTypeChart", true, "Click a bar to inspect matching findings");
     markChartInteractive("componentChart", true, "Click a bar to inspect matching findings");
     markChartInteractive("wcagRuleChart", true, "Click a bar to inspect matching findings");
@@ -270,18 +271,14 @@ function buildChart(id, labels, values, existing, title = "", onClickHandler = n
     if (existing) {
         existing.data.labels = labels;
         existing.data.datasets[0].data = values;
-        existing.data.datasets[0].backgroundColor =
-            labels.map((_, i) => palette[i % palette.length]);
-
+        existing.data.datasets[0].backgroundColor = labels.map((_, i) => palette[i % palette.length]);
         existing.options.plugins.title.text = title;
-
         existing.options.onClick = (evt, elements) => {
             if (!onClickHandler || !elements.length) return;
             const index = elements[0].index;
             const label = existing.data.labels[index];
             onClickHandler(label);
         };
-
         existing.update();
         return existing;
     }
@@ -297,19 +294,12 @@ function buildChart(id, labels, values, existing, title = "", onClickHandler = n
         },
         options: {
             responsive: true,
-            animation: {
-                duration: 600
-            },
+            animation: { duration: 600 },
             plugins: {
                 legend: { display: false },
-                title: {
-                    display: !!title,
-                    text: title
-                }
+                title: { display: !!title, text: title }
             },
-            scales: {
-                y: { beginAtZero: true }
-            },
+            scales: { y: { beginAtZero: true } },
             onClick: (evt, elements) => {
                 if (!onClickHandler || !elements.length) return;
                 const index = elements[0].index;
@@ -354,9 +344,7 @@ function updateCards(data) {
     setInnerTextSafe("shared_source_rate", (data.shared_source_rate || 0) + "%");
     setInnerTextSafe("top5_page_concentration", (data.top5_page_concentration || 0) + "%");
 
-    const top5 = (data.top5_pages_list && data.top5_pages_list.length)
-        ? data.top5_pages_list.join(", ")
-        : "-";
+    const top5 = (data.top5_pages_list && data.top5_pages_list.length) ? data.top5_pages_list.join(", ") : "-";
     setInnerTextSafe("top5_pages_list", top5);
 
     const conf = data.confidence_counts || {};
@@ -386,21 +374,20 @@ function renderWcagSupportPanel() {
 
     const rows = [
         ["Axe-core", "A/AA/some AAA", "A/AA/some AAA", "A/AA", "—", "axe-core"],
-        ["Axe-scan", "A/AA/some AAA", "A/AA/some AAA", "A/AA", "—", "axe-scan"],
         ["UUV", "A/AA", "A/AA", "A/AA", "—", "uuv"],
         ["Lighthouse", "A/AA", "A/AA", "A/AA", "—", "lighthouse"],
-        ["a11yhawk", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "—", "a11yhawk"], // 👈 Fixed comma & key
+        ["a11yhawk", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "—", "a11yhawk"],
         ["IBM Accessibility Checker", "A/AA", "A/AA", "A/AA", "—", "ibm"],
         ["Oobee", "A/AA/some AAA", "A/AA/some AAA", "Limited", "—", "oobee"],
         ["Pa11y Axe", "A/AA/AAA", "A/AA/AAA", "A/AA", "—", "pa11y-axe"],
         ["Pa11y HTMLCS", "A/AA/AAA", "A/AA/AAA", "A/AA", "—", "pa11y-htmlcs"],
         ["HTML CodeSniffer", "A/AA/AAA", "A/AA/AAA", "No", "—", "html-sniffer"],
         ["Siteimprove Alfa", "A/AA/AAA*", "A/AA/AAA*", "No", "—", "alfa"],
-        // ["Nu HTML Checker", "Markup / ARIA", "Markup / ARIA", "No", "—", "nu-html-checker"],
-        ["SpecA11y", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "🧪 Draft outcomes", "speca11y"]
+        ["SpecA11y", "A/AA/AAA", "A/AA/AAA", "A/AA/AAA", "🧪 Draft outcomes", "speca11y"],
+        ["Nu HTML Checker", "Markup / ARIA", "Markup / ARIA", "Markup / ARIA", "—", "nu-html-checker"],
     ];
 
-    const html = `
+    container.innerHTML = `
         <div class="fix-table-wrap">
             <table class="fix-table">
                 <thead>
@@ -426,16 +413,12 @@ function renderWcagSupportPanel() {
             </table>
         </div>
     `;
-
-    container.innerHTML = html;
 }
 
 function renderComponentChart(data) {
     const rawLabels = Object.keys(data || {});
     const displayLabels = rawLabels.map(label =>
-        String(label || "")
-            .replace(/_/g, " ")
-            .replace(/\b\w/g, ch => ch.toUpperCase())
+        String(label || "").replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase())
     );
     const values = Object.values(data || {});
 
@@ -448,10 +431,7 @@ function renderComponentChart(data) {
         (label) => {
             const index = displayLabels.indexOf(label);
             const rawLabel = index >= 0 ? rawLabels[index] : label;
-
-            const matches = GLOBAL_ROWS.filter(
-                r => (r.component || "other") === rawLabel
-            );
+            const matches = GLOBAL_ROWS.filter(r => (r.component || "other") === rawLabel);
             showDrilldown("Component: " + label, matches);
         }
     );
@@ -505,21 +485,9 @@ function renderToolAgreementChart(data) {
     const chartData = {
         labels: displayLabels,
         datasets: [
-            {
-                label: "Cross-family agreement",
-                data: crossFamily,
-                backgroundColor: palette[0]
-            },
-            {
-                label: "Same-family only",
-                data: sameFamily,
-                backgroundColor: palette[1]
-            },
-            {
-                label: "Unique",
-                data: unique,
-                backgroundColor: palette[2]
-            }
+            { label: "Cross-family agreement", data: crossFamily, backgroundColor: palette[0] },
+            { label: "Same-family only", data: sameFamily, backgroundColor: palette[1] },
+            { label: "Unique", data: unique, backgroundColor: palette[2] }
         ]
     };
 
@@ -527,10 +495,7 @@ function renderToolAgreementChart(data) {
         responsive: true,
         indexAxis: "y",
         plugins: {
-            title: {
-                display: true,
-                text: "Tool Agreement Profile"
-            },
+            title: { display: true, text: "Tool Agreement Profile" },
             tooltip: {
                 callbacks: {
                     title: (items) => {
@@ -541,17 +506,8 @@ function renderToolAgreementChart(data) {
             }
         },
         scales: {
-            x: {
-                stacked: true,
-                beginAtZero: true,
-                title: {
-                    display: true,
-                    text: "Finding count"
-                }
-            },
-            y: {
-                stacked: true
-            }
+            x: { stacked: true, beginAtZero: true, title: { display: true, text: "Finding count" } },
+            y: { stacked: true }
         }
     };
 
@@ -562,16 +518,13 @@ function renderToolAgreementChart(data) {
         return;
     }
 
-    toolAgreementChart = new Chart(ctx, {
-        type: "bar",
-        data: chartData,
-        options: chartOptions
-    });
+    toolAgreementChart = new Chart(ctx, { type: "bar", data: chartData, options: chartOptions });
 }
 
 function renderPageChart(data) {
-    const labels = Object.keys(data || {});
-    const values = Object.values(data || {});
+    const entries = Object.entries(data || {}).sort((a, b) => b[1] - a[1]);
+    const labels = entries.map(([label]) => label);
+    const values = entries.map(([, count]) => count);
 
     pageChart = buildChart(
         "pageChart",
@@ -580,10 +533,21 @@ function renderPageChart(data) {
         pageChart,
         "Issues per page",
         (label) => {
+            const target = String(label || "").trim();
+            const targetLower = target.toLowerCase();
+            const targetBase = targetLower.split("/").pop();
+
             const matches = GLOBAL_ROWS.filter(r => {
-                const pageFiles = Array.isArray(r.files) ? r.files : [r.page];
-                return pageFiles.includes(label);
+                const pageFiles = Array.isArray(r.files) && r.files.length > 0 ? r.files : [r.page];
+                return pageFiles.some(f => {
+                    if (!f) return false;
+                    const fStr = String(f).trim();
+                    const fLower = fStr.toLowerCase();
+                    const fBase = fLower.split("/").pop();
+                    return fLower === targetLower || fBase === targetBase || fStr === target;
+                });
             });
+
             showDrilldown(`Page: ${label}`, matches);
         }
     );
@@ -673,7 +637,6 @@ function getDrilldownSearchValue() {
     return input ? String(input.value || "").trim().toLowerCase() : "";
 }
 
-// Debounce the search input to prevent UI freezing on massive audits
 function debounceSearch() {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(applyDrilldownFilters, 250);
@@ -822,44 +785,200 @@ function renderDrilldownPage() {
     container.style.display = "block";
 }
 
-// -------------------------
-// 🚀 NEXT BEST FIXES (PRIORITIZATION)
-// -------------------------
-
 function renderNextBestFixes(items, summary) {
+    const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
+
+    if (summary) {
+        window.GLOBAL_SUMMARY = summary;
+    } else {
+        summary = window.GLOBAL_SUMMARY || {};
+    }
+
+    const groupByEl = document.getElementById("fixGroupBy");
+    const groupBy = groupByEl ? groupByEl.value : "rule";
+
+    const groupMap = {};
+    const sevWeight = {
+        minor: 1, low: 1, moderate: 2, medium: 2, warning: 2,
+        serious: 3, high: 4, critical: 5, error: 5, violation: 5
+    };
+
+    function resolveSeverity(r) {
+        const raw = r.severity || r.impact || r.level || r.severity_level || r.type
+            || (r.node && (r.node.impact || r.node.severity))
+            || (r.rule && (r.rule.severity || r.rule.impact)) || "";
+
+        let sev = String(raw).toLowerCase().trim();
+
+        if (!sev || sev === "moderate" || sev === "error" || sev === "unknown") {
+            const ruleText = String(r.ruleId || r.rule_id || r.code || r.rule_label || "").toLowerCase();
+            const messageText = String(r.message || r.description || "").toLowerCase();
+
+            if (ruleText.includes('critical') || messageText.includes('critical') || ruleText.includes('aria-required')) {
+                sev = 'critical';
+            } else if (ruleText.includes('color-contrast') || ruleText.includes('img-alt') || ruleText.includes('button-name') || ruleText.includes('serious')) {
+                sev = 'serious';
+            } else if (ruleText.includes('link-name') || ruleText.includes('label') || ruleText.includes('heading')) {
+                sev = 'moderate';
+            } else if (ruleText.includes('region') || ruleText.includes('landmark') || ruleText.includes('minor')) {
+                sev = 'minor';
+            }
+        }
+
+        const validSeverities = ['minor', 'low', 'moderate', 'medium', 'warning', 'serious', 'high', 'critical', 'error'];
+        return validSeverities.includes(sev) ? sev : 'moderate';
+    }
+
+    function inferOwnerTeam(r) {
+        const rule = String(r.ruleId || r.rule_id || "").toLowerCase();
+        const comp = String(r.component || "").toLowerCase();
+
+        if (rule.includes('contrast') || rule.includes('color')) return "Design System";
+        if (comp === 'button' || comp === 'modal' || comp === 'navigation' || comp === 'form') return "Frontend Platform";
+        if (rule.includes('heading') || rule.includes('region') || rule.includes('landmark') || rule.includes('alt')) return "Content & IA";
+        if (rule.includes('focus') || rule.includes('keyboard') || comp === 'layout') return "Accessibility Core";
+
+        return "Frontend Platform";
+    }
+
+    sourceRows.forEach((r) => {
+        let groupKey, displayLabel;
+        const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
+        const rowSeverity = resolveSeverity(r);
+        const rowOwner = r.owner_team || r.ownerTeam || r.assigned_team || r.team || r.owner || inferOwnerTeam(r);
+
+        if (groupBy === "component") {
+            groupKey = r.component || r.category || "Other";
+            displayLabel = groupKey;
+        } else if (groupBy === "severity") {
+            groupKey = rowSeverity;
+            displayLabel = rowSeverity.charAt(0).toUpperCase() + rowSeverity.slice(1);
+        } else if (groupBy === "source") {
+            groupKey = r.source || r.tool || "Unknown Source";
+            displayLabel = groupKey;
+        } else if (groupBy === "owner") {
+            groupKey = rowOwner;
+            displayLabel = rowOwner;
+        } else {
+            groupKey = r.rule_label || r.ruleId || r.rule_id || r.code || "Unknown Rule";
+            displayLabel = groupKey;
+        }
+
+        if (!groupMap[groupKey]) {
+            groupMap[groupKey] = {
+                group_key: groupKey,
+                rule_label: displayLabel,
+                severity: rowSeverity,
+                component: r.component || "Other",
+                findings: [],
+                pages: new Set()
+            };
+        } else {
+            const currentWeight = sevWeight[groupMap[groupKey].severity] || 0;
+            const newWeight = sevWeight[rowSeverity] || 0;
+            if (newWeight > currentWeight) {
+                groupMap[groupKey].severity = rowSeverity;
+            }
+        }
+
+        groupMap[groupKey].findings.push(r);
+        if (pageName && pageName !== "Unknown page") {
+            groupMap[groupKey].pages.add(pageName);
+        }
+    });
+
+    const aggregatedFixes = Object.values(groupMap).map((group, index) => {
+        const findingsCount = group.findings.length;
+        const affectedPagesCount = group.pages.size;
+
+        const severityMultiplier = sevWeight[group.severity] || 2;
+        const priorityScore = findingsCount * Math.max(1, affectedPagesCount) * severityMultiplier;
+
+        let groupOwner = groupBy === "owner" ? group.group_key : "-";
+        if (groupOwner === "-") {
+            for (const f of group.findings) {
+                const potentialOwner = f.owner_team || f.ownerTeam || f.assigned_team || f.team || f.owner;
+                if (potentialOwner) {
+                    groupOwner = potentialOwner;
+                    break;
+                }
+            }
+            if (groupOwner === "-") {
+                groupOwner = inferOwnerTeam(group.findings[0]);
+            }
+        }
+
+        return {
+            top_fix_rank: index + 1,
+            group_key: group.group_key,
+            rule_label: group.rule_label,
+            component_display: group.component,
+            severity: group.severity,
+            severity_display: group.severity.charAt(0).toUpperCase() + group.severity.slice(1),
+            findings_count: findingsCount,
+            affected_pages_count: affectedPagesCount,
+            pages: Array.from(group.pages),
+            priority_score: priorityScore,
+            findings: group.findings,
+            owner: groupOwner
+        };
+    });
+
+    aggregatedFixes.sort((a, b) => b.priority_score - a.priority_score);
+    aggregatedFixes.forEach((item, idx) => item.top_fix_rank = idx + 1);
+
+    window.GLOBAL_RULE_FIXES = aggregatedFixes;
+
     const container = document.getElementById("nextBestFixes");
     if (!container) return;
 
-    document.getElementById("systemicFixes").innerText = summary.systemic_fixes ?? 0;
-    document.getElementById("top5Pages").innerText = summary.pages_impacted_top5 ?? 0;
-    document.getElementById("topOwnerTeam").innerText = summary.top_owner_team || "-";
-
-    if (!items || !items.length) {
+    if (!aggregatedFixes.length) {
         container.innerHTML = "<p>No prioritized fixes yet.</p>";
         return;
     }
 
-    const maxPriority = Math.max(...items.map(i => i.priority_score || 0), 1);
+    const systemicTotal = aggregatedFixes.filter(i => i.affected_pages_count > 1).length;
+    const systemicFixesEl = document.getElementById("systemicFixes");
+    if (systemicFixesEl) systemicFixesEl.innerText = systemicTotal;
 
-    const rowsHtml = items.map((item) => {
+    const top5PagesEl = document.getElementById("top5Pages");
+    if (top5PagesEl) top5PagesEl.innerText = summary?.pages_impacted_top5 ?? summary?.top_pages_count ?? 5;
+
+    const topOwnerTeamEl = document.getElementById("topOwnerTeam");
+    if (topOwnerTeamEl) topOwnerTeamEl.innerText = summary?.top_owner_team || summary?.owner_team || "Frontend Platform";
+
+    const maxPriority = Math.max(...aggregatedFixes.map(i => i.priority_score || 0), 1);
+    const top10Fixes = aggregatedFixes.slice(0, 10);
+
+    const rowsHtml = top10Fixes.map((item) => {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
 
+        const isSystemic = item.affected_pages_count > 1;
+        const systemicBadge = isSystemic
+            ? '<span class="badge badge-systemic">Yes</span>'
+            : '<span class="badge badge-muted">No</span>';
+
+        // When grouping by owner, change the second column header/label context slightly if desired
+        // const issueGroupTitle = groupBy === "owner" ? `Team Cluster (${item.findings_count} issues)` : (item.rule_label || "Unknown");
+        const issueGroupTitle = groupBy === "owner" ? (item.owner || "Unassigned") : (item.rule_label || "Unknown");
+        const issueGroupSubtitle = groupBy === "owner" ? `Team workload (${item.findings_count}${findingsLabel})` : "Batch remediation candidate";
+
         return `
-            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.pattern || '')}', '${encodeURIComponent(item.display_pattern || item.pattern || 'Unknown pattern')}')">
+            <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.display_pattern || item.pattern || "Unknown pattern")}</strong></div>
-                    <div class="muted-text">${escapeHtml(item.root_cause || "Cross-page remediation candidate")}</div>
+                    <div><strong>${escapeHtml(issueGroupTitle)}</strong></div>
+                    <div class="muted-text">${issueGroupSubtitle}</div>
                 </td>
-                <td>${escapeHtml(item.component_display || item.component || "Other")}</td>
-                <td>${escapeHtml(item.issue_scope || "Unknown")}</td>
+                <td>${escapeHtml(item.component_display || "Other")}</td>
+                <td>${groupBy === "owner" ? "Owner Group" : "Rule Cluster"}</td>
                 <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
-                <td><span class="badge ${item.is_systemic ? "badge-systemic" : "badge-local"}">${item.is_systemic ? "Yes" : "No"}</span></td>
-                <td>${escapeHtml(item.owner_team || "-")}</td>
+                <td>${systemicBadge}</td>
+                <td>${escapeHtml(item.owner || "-")}</td>
                 <td class="priority-cell">
                     <strong>${item.priority_score || 0}</strong>
                     <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
@@ -874,7 +993,7 @@ function renderNextBestFixes(items, summary) {
                 <thead>
                     <tr>
                         <th>Rank</th>
-                        <th>Issue Pattern</th>
+                        <th>${groupBy === "owner" ? "Team / Owner" : "Issue Group"}</th>
                         <th>Affected Component</th>
                         <th>Shared Source</th>
                         <th>Severity</th>
@@ -891,36 +1010,56 @@ function renderNextBestFixes(items, summary) {
     `;
 }
 
-function showNextBestFixDrilldown(patternEncoded, labelEncoded) {
-    const pattern = decodeURIComponent(patternEncoded || "");
-    const label = decodeURIComponent(labelEncoded || "") || pattern;
+function showNextBestFixDrilldown(encodedKey) {
+    const key = decodeURIComponent(encodedKey || "");
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
+        i.group_key === key || i.rule_label === key
+    );
 
-    let matches = GLOBAL_ROWS.filter(r => r.pattern === pattern);
+    if (!fixItem) return;
 
-    if (matches.length === 0) {
-        const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
-        if (cluster) {
-            matches = GLOBAL_ROWS.filter(r => r.fingerprint === cluster.fingerprint);
-        }
+    const affectedPages = fixItem.pages || [];
+    const pagesString = affectedPages.length > 0 ? affectedPages.join(", ") : "Unknown page";
+    const matchingRows = fixItem.findings || [];
+
+    let displayRows = [];
+
+    if (matchingRows.length > 0) {
+        displayRows = matchingRows.map(r => {
+            const toolKey = normalizeToolKey(r.source);
+            const resolvedPattern = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
+                ? (r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-")
+                : (r.display_pattern || r.pattern || r.selector || "-");
+
+            const htmlVal = r.dom || r.html || r.snippet || r.element || "";
+
+            return {
+                ...r,
+                page_display: pagesString,
+                component: r.component || fixItem.component_display || "-",
+                pattern: resolvedPattern,
+                display_pattern: resolvedPattern,
+                source: r.source || "🧪",
+                fingerprint: r.fingerprint || "-",
+                message: r.message || r.description || "",
+                dom: htmlVal
+            };
+        });
+    } else {
+        displayRows = [{
+            page_display: pagesString,
+            component: fixItem.component_display || "-",
+            pattern: "-",
+            display_pattern: "-",
+            source: "🧪",
+            fingerprint: "-",
+            message: "Remediation candidate",
+            dom: ""
+        }];
     }
 
-    if (matches.length === 0) {
-        const cluster = GLOBAL_CLUSTERS.find(c => c.pattern === pattern);
-        if (cluster && cluster.instances) {
-            matches = cluster.instances;
-        }
-    }
-
-    const healedMatches = matches.map(item => ({
-        ...item,
-        sources: Array.isArray(item.sources) ? item.sources : [item.source || "Unknown"],
-        page_display: (item.page && item.page !== "Unknown") ? item.page :
-            (Array.isArray(item.files) && item.files.length > 0 ? item.files[0] : "Unknown page")
-    }));
-
-    showDrilldown(`Fix Candidate: ${label}`, healedMatches);
+    showDrilldown(`Fix Candidate: ${fixItem.rule_label}`, displayRows);
 }
-
 // -------------------------
 // 🩺 INVENTORY & DIAGNOSTICS
 // -------------------------
@@ -949,23 +1088,20 @@ function renderInventoryStatusBadge(status) {
 
     return `<span class="badge ${cls}">${escapeHtml(label)}</span>`;
 }
+
 function renderPageInventoryCheck(inventory) {
     const container = document.getElementById("pageInventoryCheck");
     if (!container) return;
 
-    // 1. Safely clone the raw rows so we can mutate them
     const rawRows = inventory?.rows ?? inventory?.pages ?? inventory?.items ?? inventory?.page_rows ?? inventory?.details ?? [];
     let allRows = Array.isArray(rawRows) ? JSON.parse(JSON.stringify(rawRows)) : [];
 
-    // 2. Build the tool list and filter out tools that shouldn't affect inventory coverage
     const rawTools = inventory?.tool_folders ?? inventory?.toolFolders ?? inventory?.tools ?? [];
     let toolList = Array.isArray(rawTools) ? rawTools : String(rawTools || "").split(",").map(s => s.trim()).filter(Boolean);
 
-    // 🛠️ FILTER OUT IGNORED TOOLS
     const IGNORED_TOOLS = ["colorblind-checker"];
     toolList = toolList.filter(t => !IGNORED_TOOLS.includes(t));
 
-    // 3. Clean up every row to ignore the filtered tools
     allRows = allRows.map(row => {
         let p = row.present_in ?? row.presentIn ?? row.tools_present ?? [];
         let m = row.missing_from ?? row.missingFrom ?? row.tools_missing ?? [];
@@ -975,7 +1111,6 @@ function renderPageInventoryCheck(inventory) {
 
         let newStatus = String(row.status || "").trim().toLowerCase();
 
-        // Override status: if the ONLY thing missing was an ignored tool, mark it complete!
         if (missingList.length === 0 && presentList.length > 0) {
             newStatus = "complete";
         }
@@ -991,7 +1126,6 @@ function renderPageInventoryCheck(inventory) {
 
     const toolFolderCount = toolList.length || "—";
 
-    // 4. Recalculate the UI groups based on our freshly cleaned data
     const reviewRows = allRows.filter(row => {
         const status = String(row.status || "").trim().toLowerCase();
         return !["complete", "ok"].includes(status);
@@ -1024,20 +1158,12 @@ function renderPageInventoryCheck(inventory) {
     document.getElementById("inventoryMissingReports").textContent = missingReports;
 
     if (!allRows.length) {
-        container.innerHTML = `
-            <div class="inventory-summary-note inventory-warn">
-                Inventory data unavailable.
-            </div>
-        `;
+        container.innerHTML = `<div class="inventory-summary-note inventory-warn">Inventory data unavailable.</div>`;
         return;
     }
 
     if (!reviewRows.length) {
-        container.innerHTML = `
-            <div class="inventory-summary-note inventory-ok">
-                No pages need review. Cross-tool inventory looks complete.
-            </div>
-        `;
+        container.innerHTML = `<div class="inventory-summary-note inventory-ok">No pages need review. Cross-tool inventory looks complete.</div>`;
         return;
     }
 
@@ -1164,7 +1290,6 @@ function ensureEngineBadgeStyles() {
     `;
     document.head.appendChild(style);
 }
-
 // -------------------------
 // 🚀 BOOTSTRAP
 // -------------------------
