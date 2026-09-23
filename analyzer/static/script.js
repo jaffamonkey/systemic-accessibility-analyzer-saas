@@ -853,10 +853,6 @@ function renderNextBestFixes(items, summary) {
         const findingsCount = group.findings.length;
         const affectedPagesCount = group.pages.size;
         const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
-        // Define groupOwner here so it's in scope for the return object
-        const groupOwner = group.findings.find(f => f.owner_team || f.owner)?.owner_team 
-        || group.findings.find(f => f.owner || f.owner_team)?.owner 
-        || "-";
 
         return {
             top_fix_rank: index + 1,
@@ -869,8 +865,7 @@ function renderNextBestFixes(items, summary) {
             affected_pages_count: affectedPagesCount,
             pages: Array.from(group.pages),
             priority_score: priorityScore,
-            findings: group.findings,
-            owner: groupOwner
+            findings: group.findings
         };
     });
 
@@ -919,7 +914,7 @@ function renderNextBestFixes(items, summary) {
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
                 <td><span class="badge badge-systemic">Yes</span></td>
-                <td>${escapeHtml(item.owner_team || "-")}</td>
+                <td>-</td>
                 <td class="priority-cell">
                     <strong>${item.priority_score || 0}</strong>
                     <div class="priority-bar"><div class="priority-fill" style="width:${priorityPct}%"></div></div>
