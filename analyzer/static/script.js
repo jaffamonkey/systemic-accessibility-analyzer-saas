@@ -853,6 +853,10 @@ function renderNextBestFixes(items, summary) {
         const findingsCount = group.findings.length;
         const affectedPagesCount = group.pages.size;
         const priorityScore = findingsCount * Math.max(1, affectedPagesCount);
+        // Define groupOwner here so it's in scope for the return object
+        const groupOwner = group.findings.find(f => f.owner_team || f.owner)?.owner_team 
+        || group.findings.find(f => f.owner || f.owner_team)?.owner 
+        || "-";
 
         return {
             top_fix_rank: index + 1,
