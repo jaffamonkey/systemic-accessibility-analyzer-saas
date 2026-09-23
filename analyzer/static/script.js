@@ -788,7 +788,6 @@ function renderDrilldownPage() {
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
 
-    // Cache summary globally so dropdown changes don't wipe out metric cards
     if (summary) {
         window.GLOBAL_SUMMARY = summary;
     } else {
@@ -800,30 +799,21 @@ function renderNextBestFixes(items, summary) {
 
     const groupMap = {};
     const sevWeight = {
-        minor: 1,
-        low: 1,
-        moderate: 2,
-        medium: 2,
-        warning: 2,
-        serious: 3,
-        high: 4,
-        critical: 5,
-        error: 5,
-        violation: 5
+        minor: 1, low: 1, moderate: 2, medium: 2, warning: 2,
+        serious: 3, high: 4, critical: 5, error: 5, violation: 5
     };
 
     function resolveSeverity(r) {
-        const raw = r.severity || r.impact || r.level || r.severity_level || r.type 
-            || (r.node && (r.node.impact || r.node.severity)) 
-            || (r.rule && (r.rule.severity || r.rule.impact)) 
-            || "";
-        
+        const raw = r.severity || r.impact || r.level || r.severity_level || r.type
+            || (r.node && (r.node.impact || r.node.severity))
+            || (r.rule && (r.rule.severity || r.rule.impact)) || "";
+
         let sev = String(raw).toLowerCase().trim();
 
         if (!sev || sev === "moderate" || sev === "error" || sev === "unknown") {
             const ruleText = String(r.ruleId || r.rule_id || r.code || r.rule_label || "").toLowerCase();
             const messageText = String(r.message || r.description || "").toLowerCase();
-            
+
             if (ruleText.includes('critical') || messageText.includes('critical') || ruleText.includes('aria-required')) {
                 sev = 'critical';
             } else if (ruleText.includes('color-contrast') || ruleText.includes('img-alt') || ruleText.includes('button-name') || ruleText.includes('serious')) {
@@ -839,7 +829,6 @@ function renderNextBestFixes(items, summary) {
         return validSeverities.includes(sev) ? sev : 'moderate';
     }
 
-    // Smart fallback team assignment based on component or rule ID when raw row lacks owner data
     function inferOwnerTeam(r) {
         const rule = String(r.ruleId || r.rule_id || "").toLowerCase();
         const comp = String(r.component || "").toLowerCase();
@@ -848,7 +837,7 @@ function renderNextBestFixes(items, summary) {
         if (comp === 'button' || comp === 'modal' || comp === 'navigation' || comp === 'form') return "Frontend Platform";
         if (rule.includes('heading') || rule.includes('region') || rule.includes('landmark') || rule.includes('alt')) return "Content & IA";
         if (rule.includes('focus') || rule.includes('keyboard') || comp === 'layout') return "Accessibility Core";
-        
+
         return "Frontend Platform";
     }
 
@@ -856,6 +845,7 @@ function renderNextBestFixes(items, summary) {
         let groupKey, displayLabel;
         const pageName = r.page || (Array.isArray(r.files) ? r.files[0] : "Unknown page");
         const rowSeverity = resolveSeverity(r);
+        const rowOwner = r.owner_team || r.ownerTeam || r.assigned_team || r.team || r.owner || inferOwnerTeam(r);
 
         if (groupBy === "component") {
             groupKey = r.component || r.category || "Other";
@@ -866,6 +856,9 @@ function renderNextBestFixes(items, summary) {
         } else if (groupBy === "source") {
             groupKey = r.source || r.tool || "Unknown Source";
             displayLabel = groupKey;
+        } else if (groupBy === "owner") {
+            groupKey = rowOwner;
+            displayLabel = rowOwner;
         } else {
             groupKey = r.rule_label || r.ruleId || r.rule_id || r.code || "Unknown Rule";
             displayLabel = groupKey;
@@ -897,21 +890,22 @@ function renderNextBestFixes(items, summary) {
     const aggregatedFixes = Object.values(groupMap).map((group, index) => {
         const findingsCount = group.findings.length;
         const affectedPagesCount = group.pages.size;
-        
+
         const severityMultiplier = sevWeight[group.severity] || 2;
         const priorityScore = findingsCount * Math.max(1, affectedPagesCount) * severityMultiplier;
 
-        // Extract owner or fall back to intelligent team inference
-        let groupOwner = "-";
-        for (const f of group.findings) {
-            const potentialOwner = f.owner_team || f.ownerTeam || f.assigned_team || f.team || f.owner;
-            if (potentialOwner) {
-                groupOwner = potentialOwner;
-                break;
-            }
-        }
+        let groupOwner = groupBy === "owner" ? group.group_key : "-";
         if (groupOwner === "-") {
-            groupOwner = inferOwnerTeam(group.findings[0]);
+            for (const f of group.findings) {
+                const potentialOwner = f.owner_team || f.ownerTeam || f.assigned_team || f.team || f.owner;
+                if (potentialOwner) {
+                    groupOwner = potentialOwner;
+                    break;
+                }
+            }
+            if (groupOwner === "-") {
+                groupOwner = inferOwnerTeam(group.findings[0]);
+            }
         }
 
         return {
@@ -960,21 +954,26 @@ function renderNextBestFixes(items, summary) {
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
-        
+
         const isSystemic = item.affected_pages_count > 1;
-        const systemicBadge = isSystemic 
-            ? '<span class="badge badge-systemic">Yes</span>' 
+        const systemicBadge = isSystemic
+            ? '<span class="badge badge-systemic">Yes</span>'
             : '<span class="badge badge-muted">No</span>';
+
+        // When grouping by owner, change the second column header/label context slightly if desired
+        // const issueGroupTitle = groupBy === "owner" ? `Team Cluster (${item.findings_count} issues)` : (item.rule_label || "Unknown");
+        const issueGroupTitle = groupBy === "owner" ? (item.owner || "Unassigned") : (item.rule_label || "Unknown");
+        const issueGroupSubtitle = groupBy === "owner" ? `Team workload (${item.findings_count}${findingsLabel})` : "Batch remediation candidate";
 
         return `
             <tr onclick="showNextBestFixDrilldown('${encodeURIComponent(item.group_key || '')}')">
                 <td><span class="rank-pill">#${item.top_fix_rank || ''}</span></td>
                 <td>
-                    <div><strong>${escapeHtml(item.rule_label || "Unknown")}</strong></div>
-                    <div class="muted-text">Batch remediation candidate</div>
+                    <div><strong>${escapeHtml(issueGroupTitle)}</strong></div>
+                    <div class="muted-text">${issueGroupSubtitle}</div>
                 </td>
                 <td>${escapeHtml(item.component_display || "Other")}</td>
-                <td>Rule Cluster</td>
+                <td>${groupBy === "owner" ? "Owner Group" : "Rule Cluster"}</td>
                 <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
@@ -994,7 +993,7 @@ function renderNextBestFixes(items, summary) {
                 <thead>
                     <tr>
                         <th>Rank</th>
-                        <th>Issue Group</th>
+                        <th>${groupBy === "owner" ? "Team / Owner" : "Issue Group"}</th>
                         <th>Affected Component</th>
                         <th>Shared Source</th>
                         <th>Severity</th>
