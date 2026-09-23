@@ -787,13 +787,24 @@ function renderDrilldownPage() {
 
 function renderNextBestFixes(items, summary) {
     const sourceRows = GLOBAL_ROWS.length > 0 ? GLOBAL_ROWS : items;
-    
+
     // Read the group-by dropdown value (defaults to rule)
     const groupByEl = document.getElementById("fixGroupBy");
     const groupBy = groupByEl ? groupByEl.value : "rule";
 
     const groupMap = {};
-    const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
+    // const sevWeight = { minor: 1, moderate: 2, serious: 3, critical: 4 };
+    const sevWeight = {
+        minor: 1,
+        low: 1,
+        moderate: 2,
+        medium: 2,
+        warning: 2,
+        serious: 3,
+        high: 4,
+        critical: 5,
+        error: 5
+    };
 
     sourceRows.forEach(r => {
         let groupKey, displayLabel;
@@ -885,6 +896,7 @@ function renderNextBestFixes(items, summary) {
     const top10Fixes = aggregatedFixes.slice(0, 10);
 
     const rowsHtml = top10Fixes.map((item) => {
+        console.log("ROW SEVERITY CHECK:", item.severity, item.severity_display); // <-- Right here
         const priorityPct = Math.max(8, Math.round(((item.priority_score || 0) / maxPriority) * 100));
         const pagesLabel = item.affected_pages_count === 1 ? "page" : "pages";
         const findingsLabel = item.findings_count === 1 ? "finding" : "findings";
@@ -936,7 +948,7 @@ function renderNextBestFixes(items, summary) {
 
 function showNextBestFixDrilldown(encodedKey) {
     const key = decodeURIComponent(encodedKey || "");
-    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i => 
+    const fixItem = (window.GLOBAL_RULE_FIXES || []).find(i =>
         i.group_key === key || i.rule_label === key
     );
 

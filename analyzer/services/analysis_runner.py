@@ -154,13 +154,19 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
             elif val:
                 hidden_tags.append(str(val).lower())
                 
+        # is_aaa = (
+        #     "aaa" in wcag_tag or 
+        #     "aaa" in rule_id or 
+        #     "aaa" in hidden_tags or
+        #     rule_id in KNOWN_AAA_RULES or
+        #     any(crit in wcag_tag for crit in KNOWN_AAA_CRITERIA) or
+        #     any(crit in rule_id for crit in KNOWN_AAA_CRITERIA)
+        # )
+
         is_aaa = (
-            "aaa" in wcag_tag or 
-            "aaa" in rule_id or 
-            "aaa" in hidden_tags or
+            r.get("wcag_level") == "AAA" or
             rule_id in KNOWN_AAA_RULES or
-            any(crit in wcag_tag for crit in KNOWN_AAA_CRITERIA) or
-            any(crit in rule_id for crit in KNOWN_AAA_CRITERIA)
+            any(crit in wcag_tag for crit in KNOWN_AAA_CRITERIA)
         )
         
         if target_wcag_level in ["A", "AA"] and is_aaa:
