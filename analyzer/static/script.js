@@ -1226,7 +1226,6 @@ function ensureEngineBadgeStyles() {
     `;
     document.head.appendChild(style);
 }
-
 // -------------------------
 // 🚀 BOOTSTRAP
 // -------------------------
