@@ -543,6 +543,14 @@ function renderProblemTypeChart(data) {
 
             const matches = GLOBAL_ROWS.filter(r => {
                 const comp = (r.component || "other").toLowerCase();
+                
+                if (label === "Other") {
+                    // Gather all components explicitly mapped above
+                    const allMappedComponents = new Set(Object.values(map).flat());
+                    // Catch anything not in the map, or explicitly labeled "other"
+                    return !allMappedComponents.has(comp) || comp === "other";
+                }
+
                 return (map[label] || []).includes(comp);
             });
 
