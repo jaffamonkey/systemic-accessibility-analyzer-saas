@@ -134,6 +134,90 @@ function severityBadgeClass(severity) {
     return "badge-unknown";
 }
 
+function priorityBadgeClass(score) {
+    const val = Number(score) || 0;
+    if (val > 1000) return 'badge-high';
+    if (val >= 400) return 'badge-medium';
+    return 'badge-low';
+}
+
+function getPriorityBadge(score) {
+    let label = 'Low';
+    let tier = 'low';
+
+    if (score > 5000) {
+        label = 'High';
+        tier = 'high';
+    } else if (score >= 100) {
+        label = 'Medium';
+        tier = 'medium';
+    }
+
+    return `<span class="severityBadge badge-${tier}">${label}</span>`;
+}
+
+function resolveSeverity(r) {
+    if (!r) return 'moderate';
+    
+    // Check explicit numeric rank or severity_sort
+    const numericSev = Number(r.severity_sort || r.severity_rank || r.priority);
+    if (numericSev === 1) return 'critical';
+    if (numericSev === 2) return 'serious';
+    if (numericSev === 3) return 'moderate';
+    if (numericSev === 4) return 'minor';
+
+    // Extract property across standard, flattened, and speca11y-specific nested paths
+    const raw = r.severity || r.impact || r.level || r.severity_level || r.type || r.result
+        || r.speca11y_severity || r.speca11ySeverity
+        || (r.speca11y && (r.speca11y.severity || r.speca11y.impact || r.speca11y.level))
+        || (r.raw && (r.raw.severity || r.raw.impact))
+        || (r.finding && (r.finding.severity || r.finding.impact))
+        || (r.node && (r.node.impact || r.node.severity || r.node.level))
+        || (r.rule && (r.rule.severity || r.rule.impact || r.rule.level))
+        || (r.metadata && r.metadata.severity) || "";
+
+    let sev = String(raw).toLowerCase().trim();
+    
+    if (['blocker', 'fatal', 'emergency', 'highest'].includes(sev)) return 'critical';
+    if (['high', 'severe'].includes(sev)) return 'serious';
+    if (['medium', 'normal'].includes(sev)) return 'moderate';
+    if (['low', 'trivial'].includes(sev)) return 'minor';
+
+    const validSeverities = ['minor', 'low', 'moderate', 'medium', 'warning', 'serious', 'high', 'critical', 'error'];
+    if (validSeverities.includes(sev)) {
+        if (sev === 'high') return 'serious';
+        if (sev === 'medium') return 'moderate';
+        if (sev === 'low') return 'minor';
+        return sev;
+    }
+
+    // Comprehensive keyword and rule ID matching for edge cases
+    const ruleText = String(r.ruleId || r.rule_id || r.code || r.rule_label || r.id || "").toLowerCase();
+    const messageText = String(r.message || r.description || r.help || "").toLowerCase();
+
+    if (
+        ruleText.includes('critical') || messageText.includes('critical') || 
+        ruleText.includes('transparent-content') || ruleText.includes('css-content-visibility') ||
+        ruleText.includes('aria-allowed-attr') || ruleText.includes('aria-hidden-content') ||
+        ruleText.includes('aria-required') || ruleText.includes('accessibility-support')
+    ) {
+        return 'critical';
+    } 
+    
+    if (ruleText.includes('color-contrast') || ruleText.includes('img-alt') || ruleText.includes('button-name') || ruleText.includes('serious')) {
+        return 'serious';
+    } 
+    
+    if (ruleText.includes('link-name') || ruleText.includes('label') || ruleText.includes('heading')) {
+        return 'moderate';
+    } 
+    
+    if (ruleText.includes('region') || ruleText.includes('landmark') || ruleText.includes('minor')) {
+        return 'minor';
+    }
+
+    return 'moderate';
+}
 // -------------------------
 // 🔗 NAVIGATION UPDATERS
 // -------------------------
@@ -656,7 +740,7 @@ function applyDrilldownFilters() {
                 i.page_display, i.page, i.page_name, i.source,
                 Array.isArray(i.sources) ? i.sources.join(" ") : i.sources,
                 i.message, i.description, i.dom_path, i.selector,
-                i.xpath, i.path, i.dom, i.fingerprint
+                i.xpath, i.path, i.dom, i.fingerprint, i.severity
             ].filter(Boolean).join(" ").toLowerCase();
 
             return haystack.includes(query);
@@ -747,9 +831,12 @@ function renderDrilldownPage() {
             ? "<br><span style='color:#e15759'>⚠️ Frame-based layout</span>"
             : "";
 
+        const findingSev = resolveSeverity(i);
+        console.log("FINDINGSEV", findingSev)
+
         html += `
             <div style="padding:10px;border-bottom:1px solid #eee;">
-                <b>${ruleLabel}</b><br>
+                <b>${ruleLabel}</b> <span class="badge ${severityBadgeClass(findingSev)}">${escapeHtml(findingSev.charAt(0).toUpperCase() + findingSev.slice(1))}</span><br>
                 <strong>Page:</strong> ${pageLabel}<br>
                 <strong>Component:</strong> ${componentLabel}<br>
                 ${patternLabel ? `<strong>Pattern:</strong> <span style="font-family:monospace; font-size:12px;">${patternLabel}</span><br>` : ""}
@@ -802,32 +889,6 @@ function renderNextBestFixes(items, summary) {
         minor: 1, low: 1, moderate: 2, medium: 2, warning: 2,
         serious: 3, high: 4, critical: 5, error: 5, violation: 5
     };
-
-    function resolveSeverity(r) {
-        const raw = r.severity || r.impact || r.level || r.severity_level || r.type
-            || (r.node && (r.node.impact || r.node.severity))
-            || (r.rule && (r.rule.severity || r.rule.impact)) || "";
-
-        let sev = String(raw).toLowerCase().trim();
-
-        if (!sev || sev === "moderate" || sev === "error" || sev === "unknown") {
-            const ruleText = String(r.ruleId || r.rule_id || r.code || r.rule_label || "").toLowerCase();
-            const messageText = String(r.message || r.description || "").toLowerCase();
-
-            if (ruleText.includes('critical') || messageText.includes('critical') || ruleText.includes('aria-required')) {
-                sev = 'critical';
-            } else if (ruleText.includes('color-contrast') || ruleText.includes('img-alt') || ruleText.includes('button-name') || ruleText.includes('serious')) {
-                sev = 'serious';
-            } else if (ruleText.includes('link-name') || ruleText.includes('label') || ruleText.includes('heading')) {
-                sev = 'moderate';
-            } else if (ruleText.includes('region') || ruleText.includes('landmark') || ruleText.includes('minor')) {
-                sev = 'minor';
-            }
-        }
-
-        const validSeverities = ['minor', 'low', 'moderate', 'medium', 'warning', 'serious', 'high', 'critical', 'error'];
-        return validSeverities.includes(sev) ? sev : 'moderate';
-    }
 
     function inferOwnerTeam(r) {
         const rule = String(r.ruleId || r.rule_id || "").toLowerCase();
@@ -918,7 +979,7 @@ function renderNextBestFixes(items, summary) {
             findings_count: findingsCount,
             affected_pages_count: affectedPagesCount,
             pages: Array.from(group.pages),
-            priority_score: priorityScore,
+            priority_score: priorityScore, // <-- Keep this as the raw number
             findings: group.findings,
             owner: groupOwner
         };
@@ -972,9 +1033,7 @@ function renderNextBestFixes(items, summary) {
                     <div><strong>${escapeHtml(issueGroupTitle)}</strong></div>
                     <div class="muted-text">${issueGroupSubtitle}</div>
                 </td>
-                <td>${escapeHtml(item.component_display || "Other")}</td>
-                <td>${groupBy === "owner" ? "Owner Group" : "Rule Cluster"}</td>
-                <td><span class="badge ${severityBadgeClass(item.severity)}">${escapeHtml(item.severity_display || item.severity || "Unknown")}</span></td>
+                <td>${getPriorityBadge(item.priority_score)}</td>
                 <td>${item.findings_count || 0} <span class="muted-text">${findingsLabel}</span></td>
                 <td>${item.affected_pages_count || 0} <span class="muted-text">${pagesLabel}</span></td>
                 <td>${systemicBadge}</td>
@@ -994,9 +1053,7 @@ function renderNextBestFixes(items, summary) {
                     <tr>
                         <th>Rank</th>
                         <th>${groupBy === "owner" ? "Team / Owner" : "Issue Group"}</th>
-                        <th>Affected Component</th>
-                        <th>Shared Source</th>
-                        <th>Severity</th>
+                        <th>Ranking</th>
                         <th>Findings</th>
                         <th>Pages Impacted</th>
                         <th>Systemic</th>
@@ -1036,6 +1093,7 @@ function showNextBestFixDrilldown(encodedKey) {
             return {
                 ...r,
                 page_display: pagesString,
+                severity: resolveSeverity(r),
                 component: r.component || fixItem.component_display || "-",
                 pattern: resolvedPattern,
                 display_pattern: resolvedPattern,
@@ -1048,6 +1106,7 @@ function showNextBestFixDrilldown(encodedKey) {
     } else {
         displayRows = [{
             page_display: pagesString,
+            severity: "-",
             component: fixItem.component_display || "-",
             pattern: "-",
             display_pattern: "-",

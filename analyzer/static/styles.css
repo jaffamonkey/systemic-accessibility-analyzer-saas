@@ -13,12 +13,6 @@
   box-sizing: border-box;
 }
 
-/* Highlights your core template impact metric */
-#impact {
-    color: #4e79a7;
-    font-weight: 700;
-}
-
 .chart-legend-note {
   display: flex;
   flex-wrap: wrap;
@@ -326,11 +320,6 @@ button:hover {
   white-space: nowrap;
 }
 
-.engine-speca11y {
-    background: #fff7ed;
-    color: #9a3412;
-}
-
 .rank-pill {
   background: #eef3f9;
   color: #355070;
@@ -369,6 +358,21 @@ button:hover {
 .badge-local {
   background: #f1f3f5;
   color: #5c6773;
+}
+
+.badge-high {
+  background: #fdeaea;
+  color: #a33a3a;
+}
+
+.badge-medium {
+  background: #fff0e2;
+  color: #a35a1d;
+}
+
+.badge-low {
+  background: #eaf2ff;
+  color: #355c9a;
 }
 
 .priority-cell strong {
