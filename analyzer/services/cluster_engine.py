@@ -102,7 +102,7 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
         c["tool_family_count"] = len(c["tool_families"])
         c["pages"] = len(c["files"])
         
-        c["root_cause"] = detect_design_system_issue(c)
+        c["root_cause"] = detect_design_system_issue(c, user_learning_dict)
         c["systemic"] = c["pages"] >= 3 and c["count"] >= 2
         c["rule_label"] = format_rule_label(c)
 

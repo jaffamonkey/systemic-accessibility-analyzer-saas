@@ -146,25 +146,3 @@ def detect_root_cause(rule: str, component: str, message: str) -> str:
 
     return "Likely reusable component or template issue"
 
-
-def detect_design_system_issue(cluster: dict) -> str | None:
-    """
-    Evaluates a specific cluster's properties to determine if it is a 
-    systemic issue requiring a fix at the Design System level.
-    """
-    rule = (cluster.get("ruleId") or "").lower()
-    wcag = cluster.get("wcag")
-    component = (cluster.get("component") or "").lower()
-
-    if wcag == "1.4.3" or "color-contrast" in rule or "contrast" in rule:
-        return "Design system color palette or theme tokens"
-    if component == "button" or "button" in rule:
-        return "Design system button component"
-    if component == "form" or "label" in rule:
-        return "Design system form field component"
-    if component == "navigation":
-        return "Design system navigation component"
-    if component == "table":
-        return "Design system table component"
-
-    return None
