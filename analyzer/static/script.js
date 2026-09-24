@@ -911,6 +911,13 @@ function renderNextBestFixes(items, summary) {
         if (groupBy === "component") {
             groupKey = r.component || r.category || "Other";
             displayLabel = groupKey;
+        } else if (groupBy === "ranking" || groupBy === "priority") {
+            const weight = sevWeight[rowSeverity] || 2;
+            let rankGroup = 'Low';
+            if (weight >= 4) rankGroup = 'High';
+            else if (weight >= 2) rankGroup = 'Medium';
+            groupKey = rankGroup;
+            displayLabel = rankGroup;
         } else if (groupBy === "severity") {
             groupKey = rowSeverity;
             displayLabel = rowSeverity.charAt(0).toUpperCase() + rowSeverity.slice(1);
