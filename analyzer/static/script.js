@@ -557,9 +557,23 @@ function renderToolAgreementChart(data) {
 
     const labels = entries.map(([key]) => key);
     const displayLabels = labels.map(chartToolLabel);
+    
+    // Pull the raw counts so bars have varying lengths
     const crossFamily = entries.map(([, stats]) => stats.multi_family || 0);
     const sameFamily = entries.map(([, stats]) => stats.same_family_only || 0);
     const unique = entries.map(([, stats]) => stats.unique || 0);
+
+    // Calculate the total raw count for each tool row
+    const rowTotals = entries.map(([, stats]) => {
+        const m = stats.multi_family || 0;
+        const s = stats.same_family_only || 0;
+        const u = stats.unique || 0;
+        return m + s + u;
+    });
+
+    // Find the max bar length across all tools and add 10% breathing room
+    const maxTotal = Math.max(...rowTotals, 5);
+    const dynamicMax = Math.ceil(maxTotal * 1.1);
 
     const canvas = document.getElementById("toolAgreementChart");
     if (!canvas) return;
@@ -579,7 +593,7 @@ function renderToolAgreementChart(data) {
         responsive: true,
         indexAxis: "y",
         plugins: {
-            title: { display: true, text: "Tool Agreement Profile" },
+            title: { display: true, text: "Tool Family Agreement Profile" },
             tooltip: {
                 callbacks: {
                     title: (items) => {
@@ -590,7 +604,12 @@ function renderToolAgreementChart(data) {
             }
         },
         scales: {
-            x: { stacked: true, beginAtZero: true, title: { display: true, text: "Finding count" } },
+            x: { 
+                stacked: true, 
+                beginAtZero: true, 
+                max: dynamicMax, // Restricts the X-axis right past the longest bar!
+                title: { display: true, text: "Proportion of findings (%)" } 
+            },
             y: { stacked: true }
         }
     };
