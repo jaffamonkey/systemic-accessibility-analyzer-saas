@@ -38,15 +38,12 @@ def load_learning(user_id: str, supabase_client) -> dict:
     except Exception as e:
         print(f"❌ Failed to save component learning: {e}")
 
-        
-        
     return learning_dict
 
 def save_learning(user_id: str, user_learning_dict: dict, supabase_client) -> None:
     if not user_learning_dict:
         return
         
-    # Format everything into a single array for JSON transfer
     items_array = [{
         "pattern": pattern,
         "component": data.get("component"),

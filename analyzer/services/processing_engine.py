@@ -574,11 +574,13 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         cleaned_rows.append(r)
 
     # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
+    # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
     new_patterns = [
         {
             "pattern": p, 
-            "component": None,
-            "user_id": "86214ed6-7e4c-4e5d-96a8-d0ccfc350872"
+            "component": data.get("component"),
+            "count": data.get("count", 0),
+            "confidence": data.get("confidence", 0.0)
         }
         for p, data in user_learning_dict.items() if data.get("is_new")
     ]
@@ -593,14 +595,16 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         if supabase_url and supabase_key:
             try:
                 httpx.post(
-                    f"{supabase_url}/rest/v1/component_knowledge",
+                    f"{supabase_url}/rest/v1/rpc/bulk_upsert_component_knowledge",
                     headers={
                         "apikey": supabase_key,
                         "Authorization": f"Bearer {supabase_key}",
-                        "Content-Type": "application/json",
-                        "Prefer": "resolution=ignore-duplicates"
+                        "Content-Type": "application/json"
                     },
-                    json=new_patterns
+                    json={
+                        "p_user_id": "86214ed6-7e4c-4e5d-96a8-d0ccfc350872",
+                        "p_items": new_patterns
+                    }
                 )
             except Exception:
                 pass
