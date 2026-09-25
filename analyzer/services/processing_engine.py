@@ -393,7 +393,7 @@ def _build_normalized_target_key(row: dict, raw_selector: str, pattern: str) -> 
     return pattern or "unknown-target"
 
 
-def process_rows(rows: list, user_learning_dict: dict = None) -> list:
+def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = None) -> list:
     """
     Main processing loop. Iterates through raw violation rows to clean, 
     normalize, and enrich the dataset before generating BI dashboards.
@@ -574,7 +574,6 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         cleaned_rows.append(r)
 
     # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
-    # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
     new_patterns = [
         {
             "pattern": p, 
@@ -586,28 +585,34 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
     ]
     
     if new_patterns:
-        import os
-        import httpx
-        
-        supabase_url = os.environ.get("SUPABASE_URL")
-        supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
-        
-        if supabase_url and supabase_key:
-            try:
-                httpx.post(
-                    f"{supabase_url}/rest/v1/rpc/bulk_upsert_component_knowledge",
-                    headers={
-                        "apikey": supabase_key,
-                        "Authorization": f"Bearer {supabase_key}",
-                        "Content-Type": "application/json"
-                    },
-                    json={
-                        "p_user_id": "86214ed6-7e4c-4e5d-96a8-d0ccfc350872",
-                        "p_items": new_patterns
-                    }
-                )
-            except Exception:
-                pass
+        # Dynamically resolve the correct user_id (passed arg -> row data -> fallback)
+        target_user_id = user_id
+        if not target_user_id and rows:
+            target_user_id = rows[0].get("user_id")
+            
+        if target_user_id:
+            import os
+            import httpx
+            
+            supabase_url = os.environ.get("SUPABASE_URL")
+            supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
+            
+            if supabase_url and supabase_key:
+                try:
+                    httpx.post(
+                        f"{supabase_url}/rest/v1/rpc/bulk_upsert_component_knowledge",
+                        headers={
+                            "apikey": supabase_key,
+                            "Authorization": f"Bearer {supabase_key}",
+                            "Content-Type": "application/json"
+                        },
+                        json={
+                            "p_user_id": target_user_id,
+                            "p_items": new_patterns
+                        }
+                    )
+                except Exception as e:
+                    print(f"❌ Failed to sync new patterns: {e}")
 
     # --- 8. FINAL DEDUPLICATION ---
     return deduplicate_rows(cleaned_rows)
