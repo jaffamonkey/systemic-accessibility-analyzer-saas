@@ -11,6 +11,8 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
+from analyzer.utils import simplify_pattern, is_noise_selector
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LEARNING_FILE = BASE_DIR / "data" / "component_learning.json"
@@ -60,53 +62,48 @@ def save_learning(user_id: str, user_learning_dict: dict, supabase_client) -> No
     except Exception as e:
         print(f"❌ Failed to save component learning: {e}")
 
-def is_noisy_pattern(pattern: str) -> bool:
+import re
+
+# Utility patterns, generic tags, and layout noise to ignore entirely
+NOISE_PATTERNS = {
+    "div", "span", "p", "section", "article", "header", "footer", "main", "nav", 
+    "html", "body", "unknown", ":root", "focus-visible", "focus-not-obscured", "video"
+}
+
+def is_noisy_pattern(pattern: str | None) -> bool:
     """
-    A filter to prevent the learning engine from filling up with useless junk.
-    Blocks MS Word artifacts, 32-character hashes, raw HTML snippets, and tracking scripts.
+    Evaluates whether a simplified selector is framework noise, 
+    a generic HTML tag, or a CSS utility class that shouldn't be learned.
     """
-    if not pattern or not pattern.strip():
+    if not pattern:
+        return True
+        
+    s = pattern.strip().lower()
+
+    # 1. Check generic tags and root markers
+    if s in NOISE_PATTERNS or s.startswith("/html"):
         return True
 
-    p = pattern.lower()
-
-    # Block 32-character hashes
-    if re.match(r"^[a-f0-9]{32}$", p):
+    # 2. Check for Material UI, Base UI, or HubSpot dynamic hashes
+    if any(token in s for token in {"mui-style-", "base-ui-", "hs-web-interactives"}):
         return True
 
-    # Block raw HTML snippet artifacts (< and ="), while allowing CSS child combinators (>)
-    if "<" in p or '="' in p:
+    # 3. Catch CSS utility classes and color/position shorthand (e.g. .mt3, .red, .left-0)
+    if re.match(r"^\.([mp][tblrxy]?-\d+|\w{1,3}\d+|red|blue|green|left|right|top|bottom|next)$", s):
         return True
 
-    # Block MS Word / Office VML shape IDs and inline MSO CSS properties
-    if "mso" in p or "_x0000_" in p or "mso-" in p:
-        return True
-
-    # Block raw CSS declarations or style rules that aren't CSS selectors
-    if "font-family:" in p or "font-size:" in p or "margin:" in p or "style:" in p:
-        return True
-
-    # Block known tracking scripts and dynamic noise
-    noise_keywords = [
-        "beacon",
-        "batbeacon",
-        "tracking",
-        "analytics",
-        "nth-child",
-        "alfa-opaque-node",
-        "jvectormap",
-    ]
-    if any(k in p for k in noise_keywords):
-        return True
-
-    # Block long numeric IDs (e.g. dynamic session tokens)
-    if re.search(r"\d{6,}", p):
+    # 4. Catch elementor element hashes without a real name
+    if "elementor-element-" in s and len(s.split("-")[-1]) > 5:
         return True
 
     return False
 
 
 def update_learning(pattern: str, user_learning_dict: dict) -> None:
+    """
+    Updates the user learning dictionary with new patterns, 
+    filtering out noise and auto-guessing components when the threshold is met.
+    """
     if not pattern or pattern == "frame" or is_noisy_pattern(pattern):
         return
 
