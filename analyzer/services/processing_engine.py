@@ -585,11 +585,12 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
     ]
     
     if new_patterns:
-        # Dynamically resolve the correct user_id (passed arg -> row data -> fallback)
         target_user_id = user_id
         if not target_user_id and rows:
             target_user_id = rows[0].get("user_id")
             
+        print(f"DEBUG: Syncing {len(new_patterns)} new patterns for user_id: {target_user_id}")
+        
         if target_user_id:
             import os
             import httpx
@@ -599,7 +600,7 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
             
             if supabase_url and supabase_key:
                 try:
-                    httpx.post(
+                    response = httpx.post(
                         f"{supabase_url}/rest/v1/rpc/bulk_upsert_component_knowledge",
                         headers={
                             "apikey": supabase_key,
@@ -611,8 +612,11 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
                             "p_items": new_patterns
                         }
                     )
+                    print(f"DEBUG: Supabase RPC response status: {response.status_code} - {response.text}")
                 except Exception as e:
                     print(f"❌ Failed to sync new patterns: {e}")
+        else:
+            print("⚠️ WARNING: Could not resolve target_user_id for pattern learning sync!")
 
     # --- 8. FINAL DEDUPLICATION ---
     return deduplicate_rows(cleaned_rows)
