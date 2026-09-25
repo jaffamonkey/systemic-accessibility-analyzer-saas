@@ -11,8 +11,6 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
-from analyzer.analyzer.utils import simplify_pattern, is_noise_selector
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LEARNING_FILE = BASE_DIR / "data" / "component_learning.json"
