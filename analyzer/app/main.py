@@ -164,10 +164,20 @@ def _file_response(file_path: Path, error_detail: str) -> FileResponse:
 # 🧠 CORE ANALYSIS ENDPOINTS
 # -------------------------
 
-def _build_api_payload(folder: str) -> tuple[dict, list, list, dict]:
+def _build_api_payload(folder: str, user_id: str = None) -> tuple[dict, list, list, dict]:
     """Runs the core ETL pipeline and generates the dashboard JSON payload."""
     inventory_check = inspect_report_inventory(folder)
-    rows = process_rows(load_reports(folder))
+    
+    # 1. Load learning for this specific tenant if user_id is available
+    user_learning_dict = {}
+    if user_id:
+        try:
+            user_learning_dict = load_learning(user_id, supabase)
+        except Exception as e:
+            print(f"Failed to load user learning data: {e}")
+
+    # 2. Pass both the learning dict and user_id down into the engine
+    rows = process_rows(load_reports(folder), user_learning_dict, user_id=user_id)
 
     if not rows:
         raise HTTPException(status_code=400, detail="No violations found")
