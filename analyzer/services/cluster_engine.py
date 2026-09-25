@@ -33,9 +33,16 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
         user_learning_dict = {}
 
     for r in rows:
-        dom = r.get("dom", "")
-        selector = r.get("selector") or r.get("pattern") or ""
-        
+        for r in rows:
+    dom = r.get("dom", "")
+    selector = r.get("selector") or r.get("pattern") or ""
+    update_learning(selector, user_learning_dict)
+
+    # 🔍 Quick check: Is anything actually accumulating?
+    print(f"DEBUG: user_learning_dict currently has {len(user_learning_dict)} entries.")
+    for k, v in list(user_learning_dict.items())[:5]:
+    print(f"  - Pattern: {k} | Count: {v.get('count')}")
+
         raw_component = r.get("component") or detect_component(dom, selector, user_learning_dict)
         component = normalize_component(raw_component)
         
