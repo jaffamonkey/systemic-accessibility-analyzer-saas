@@ -190,4 +190,201 @@ WCAG_TECHNIQUES = {
         "wcag": "1.4.3",
         "level": "AA",
     },
+
+        # -------------------------------------------------------------------------
+    # ARIA Techniques (ARIA)
+    # -------------------------------------------------------------------------
+    "ARIA1": {
+        "title": "Using aria-describedby for descriptive labels",
+        "description": "Programmatically associate detailed descriptive text with user interface controls.",
+        "wcag": "1.3.1",
+        "level": "A",
+    },
+    "ARIA4": {
+        "title": "Using aria-empty roles for decorative elements",
+        "description": "Hide elements from assistive technologies when they serve only a decorative purpose.",
+        "wcag": "1.1.1",
+        "level": "A",
+    },
+    "ARIA5": {
+        "title": "Using aria-labelledby to provide names for controls",
+        "description": "Use existing visible text on the page to provide an accessible name for an interactive widget.",
+        "wcag": "4.1.2",
+        "level": "A",
+    },
+    "ARIA6": {
+        "title": "Using aria-label to provide labels",
+        "description": "Provide an invisible text label directly on an element when no visible label exists.",
+        "wcag": "4.1.2",
+        "level": "A",
+    },
+    "ARIA11": {
+        "title": "Using ARIA landmarks to identify page regions",
+        "description": "Structure layouts using roles like banner, main, navigation, and contentinfo for easy keyboard navigation.",
+        "wcag": "2.4.1",
+        "level": "A",
+    },
+    "ARIA18": {
+        "title": "Using aria-alertdialog for modal alerts",
+        "description": "Ensure crucial, disruptive notifications immediately attract assistive technology focus.",
+        "wcag": "4.1.2",
+        "level": "A",
+    },
+
+    # -------------------------------------------------------------------------
+    # Additional HTML & CSS Techniques (H / C)
+    # -------------------------------------------------------------------------
+    "H2": {
+        "title": "Combining adjacent image and text links",
+        "description": "Combine an image and its text descriptor into a single anchor tag to prevent redundant tab stops.",
+        "wcag": "2.4.4",
+        "level": "A",
+    },
+    "H57": {
+        "title": "Language attribute on html element",
+        "description": "Define the primary language of the document using the lang attribute on the opening html tag.",
+        "wcag": "3.1.1",
+        "level": "A",
+    },
+    "H69": {
+        "title": "Providing heading elements at section starts",
+        "description": "Allow screen reader users to quickly bypass content blocks using semantic heading keys.",
+        "wcag": "2.4.1",
+        "level": "A",
+    },
+    "H93": {
+        "title": "Ensuring id attributes are unique",
+        "description": "Prevent structural parsing bugs by ensuring element IDs are unique across the entire DOM tree.",
+        "wcag": "4.1.1",
+        "level": "A",
+    },
+    "C7": {
+        "title": "Using CSS to hide visibility of text content",
+        "description": "Safely provide offscreen text purely for screen readers without using display:none.",
+        "wcag": "1.3.1",
+        "level": "A",
+    },
+
+    # -------------------------------------------------------------------------
+    # Additional Official WCAG Failures (F)
+    # -------------------------------------------------------------------------
+    "F2": {
+        "title": "Failure due to hiding text and not providing alternative",
+        "description": "Hiding elements using visibility:hidden or display:none without an accessible alternative.",
+        "wcag": "1.1.1",
+        "level": "A",
+    },
+    "F3": {
+        "title": "Failure due to using CSS to break content order",
+        "description": "Positioning elements visually via CSS in a way that directly conflicts with the physical DOM tab order.",
+        "wcag": "1.3.2",
+        "level": "A",
+    },
+    "F16": {
+        "title": "Failure due to styling borders/text to look like headers",
+        "description": "Making structural headers visually bold without applying actual h1-h6 semantic tags.",
+        "wcag": "1.3.1",
+        "level": "A",
+    },
+    "F43": {
+        "title": "Failure due to using structural markup for layout visual effects",
+        "description": "Using tables, blockquotes, or headings solely for spacing, indentation, or visual formatting.",
+        "wcag": "1.3.1",
+        "level": "A",
+    },
+    "F52": {
+        "title": "Failure due to missing a visible keyboard focus indicator",
+        "description": "Disabling the browser focus outline (outline: none) without providing a custom visual focus state.",
+        "wcag": "2.4.7",
+        "level": "AA",
+    },
+    "F65": {
+        "title": "Failure due to omitting alt attribute on img",
+        "description": "Failing to add an alt attribute entirely to an img element, forcing screen readers to read the file name.",
+        "wcag": "1.1.1",
+        "level": "A",
+    },
+    "F70": {
+        "title": "Failure due to using text styling to imply links",
+        "description": "Coloring non-interactive plain text as bright blue or underlined, tricking standard users.",
+        "wcag": "1.4.1",
+        "level": "A",
+    },
+    "F77": {
+        "title": "Failure due to duplicate IDs in the DOM",
+        "description": "Reusing an identical id attribute on multiple elements on the exact same page path.",
+        "wcag": "4.1.1",
+        "level": "A",
+    },
+    "F89": {
+        "title": "Failure due to using reset buttons without clear labeling",
+        "description": "Providing standard interactive options that accidentally wipe user input data without warnings.",
+        "wcag": "3.3.2",
+        "level": "A",
+    },
+        # -------------------------------------------------------------------------
+    # WCAG 2.2 New Criteria & Specific Focus/Input Techniques
+    # -------------------------------------------------------------------------
+    "G220": {
+        "title": "Providing a visible focus indicator that is not obscured",
+        "description": "Ensure layout items, sticky banners, or fixed cookie notices do not entirely cover up focused items during keyboard traversal.",
+        "wcag": "2.4.11",
+        "level": "AA",
+    },
+    "G221": {
+        "title": "Providing an enhanced visible focus indicator",
+        "description": "Ensure the entire focused element remains completely visible and un-obscured by user interface overlays.",
+        "wcag": "2.4.12",
+        "level": "AAA",
+    },
+    "G223": {
+        "title": "Providing a highly visible focus appearance",
+        "description": "Ensure the focus indicator meets a specific minimum pixel perimeter area and a contrast ratio of at least 3:1.",
+        "wcag": "2.4.13",
+        "level": "AAA",
+    },
+    "G215": {
+        "title": "Providing a pointer alternative for dragging movements",
+        "description": "Ensure that any task requiring path-dependent dragging (like a slider or kanban board) can also be operated via single clicks or taps.",
+        "wcag": "2.5.7",
+        "level": "AA",
+    },
+    "C44": {
+        "title": "Using CSS to ensure target sizes are at least 44 by 44 CSS pixels",
+        "description": "Provide a broad, safe interactive bounding size to prevent accidental misses on touch displays.",
+        "wcag": "2.5.5",
+        "level": "AAA",
+    },
+    "G222": {
+        "title": "Ensuring interactive targets meet minimum sizing requirements",
+        "description": "Provide a minimum size of at least 24 by 24 CSS pixels, or ensure adjacent padding separates small targets.",
+        "wcag": "2.5.8",
+        "level": "AA",
+    },
+    "G219": {
+        "title": "Providing a mechanism to locate consistent help",
+        "description": "Ensure help features, contact links, or chat icons appear in the exact same relative location across multiple pages.",
+        "wcag": "3.2.6",
+        "level": "A",
+    },
+    "G218": {
+        "title": "Auto-populating redundant entry information",
+        "description": "Ensure information previously entered by the user in a multi-step checkout or form workflow is auto-populated or selectable.",
+        "wcag": "3.3.7",
+        "level": "A",
+    },
+    "G224": {
+        "title": "Providing an accessible authentication alternative",
+        "description": "Ensure login structures do not rely on cognitive function tests (like memorizing text, solving math, or resolving puzzles) without a simple password-paste option or object recognition alternative.",
+        "wcag": "3.3.8",
+        "level": "AA",
+    },
+    "G225": {
+        "title": "Enhanced accessible authentication strategies",
+        "description": "Ensure security mechanisms avoid any cognitive function tests without providing alternative mechanisms that bypass human memory retention loops entirely.",
+        "wcag": "3.3.9",
+        "level": "AAA",
+    },
+
+
 }
