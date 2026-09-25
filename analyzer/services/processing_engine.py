@@ -394,6 +394,7 @@ def _build_normalized_target_key(row: dict, raw_selector: str, pattern: str) -> 
 
 
 def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = None) -> list:
+    print(f"DEBUG: process_rows entered with user_id arg = {user_id}")
     """
     Main processing loop. Iterates through raw violation rows to clean, 
     normalize, and enrich the dataset before generating BI dashboards.

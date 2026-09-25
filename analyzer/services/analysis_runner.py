@@ -99,8 +99,6 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
 
     print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
 
-
-
     # --- 1. Pipeline Engine: Load & Process Data ---
     load_adapters()
     
@@ -153,15 +151,6 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
                 hidden_tags.extend([str(x).lower() for x in val])
             elif val:
                 hidden_tags.append(str(val).lower())
-                
-        # is_aaa = (
-        #     "aaa" in wcag_tag or 
-        #     "aaa" in rule_id or 
-        #     "aaa" in hidden_tags or
-        #     rule_id in KNOWN_AAA_RULES or
-        #     any(crit in wcag_tag for crit in KNOWN_AAA_CRITERIA) or
-        #     any(crit in rule_id for crit in KNOWN_AAA_CRITERIA)
-        # )
 
         is_aaa = (
             r.get("wcag_level") == "AAA" or
