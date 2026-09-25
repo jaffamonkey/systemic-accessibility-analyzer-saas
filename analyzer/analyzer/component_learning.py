@@ -52,6 +52,8 @@ def save_learning(user_id: str, user_learning_dict: dict, supabase_client) -> No
             "confidence": data.get("confidence", 0.0)
         })
         
+    print(f"DEBUG: Saving component learning for user_id: {user_id} ({len(user_learning_array)} items)")
+    
     try:
         supabase_client.table("component_knowledge").upsert(
             user_learning_array, 
