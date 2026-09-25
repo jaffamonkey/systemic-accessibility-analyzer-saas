@@ -1,28 +1,3 @@
-"""
-Cluster Engine
-
-This module is responsible for aggregating individual accessibility violations 
-into "Systemic Clusters". It groups issues globally across the digital estate 
-to identify repeated patterns and apply prioritization scoring.
-"""
-
-from analyzer.analyzer.fingerprint import build_fingerprint
-from analyzer.analyzer.component_detector import detect_component
-from analyzer.services.design_system import detect_design_system_issue
-from analyzer.services.rule_formatter import format_rule_label
-from analyzer.services.component_mapper import normalize_component
-from analyzer.services.bi_fields import (
-    humanize_slug,
-    humanize_page_key,
-    infer_owner_team,
-    infer_issue_scope,
-    issue_scope_sort_value,
-    severity_sort_value,
-    wcag_level_sort_value,
-    estimate_issue_rank_score,
-    get_tool_family,
-)
-
 def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
     """
     Takes a list of normalized violation rows and groups them by Rule, 
@@ -33,16 +8,13 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
         user_learning_dict = {}
 
     for r in rows:
-        for r in rows:
-    dom = r.get("dom", "")
-    selector = r.get("selector") or r.get("pattern") or ""
-    update_learning(selector, user_learning_dict)
+        dom = r.get("dom", "")
+        selector = r.get("selector") or r.get("pattern") or ""
+        
+        # 1. Update learning dictionary with this selector
+        update_learning(selector, user_learning_dict)
 
-    # 🔍 Quick check: Is anything actually accumulating?
-    print(f"DEBUG: user_learning_dict currently has {len(user_learning_dict)} entries.")
-    for k, v in list(user_learning_dict.items())[:5]:
-    print(f"  - Pattern: {k} | Count: {v.get('count')}")
-
+        # 2. Process component and normalizations for this row
         raw_component = r.get("component") or detect_component(dom, selector, user_learning_dict)
         component = normalize_component(raw_component)
         
@@ -98,6 +70,11 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
             page_display = r.get("page_display") or humanize_page_key(page)
             if page_display:
                 clusters[fp]["page_displays"].add(page_display)
+
+    # 🔍 Quick debug check (placed safely *after* all rows have been processed)
+    print(f"DEBUG: user_learning_dict currently has {len(user_learning_dict)} entries.")
+    for k, v in list(user_learning_dict.items())[:5]:
+        print(f"  - Pattern: {k} | Count: {v.get('count')}")
 
     for c in clusters.values():
         c["files"] = sorted(c["files"])
