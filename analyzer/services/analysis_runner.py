@@ -113,7 +113,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
             print(f"Failed to load user learning data: {e}")
             
     # Inject user learning dict into process_rows
-    raw_rows = process_rows(load_reports(str(reports_dir)), user_learning_dict)
+    raw_rows = process_rows(load_reports(str(reports_dir)), user_learning_dict, user_id=user_id)
     
     print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
     print("DEBUG RAW AAA ROWS FOUND:", len([r for r in raw_rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
