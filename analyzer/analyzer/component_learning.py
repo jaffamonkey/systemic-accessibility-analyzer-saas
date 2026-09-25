@@ -46,25 +46,17 @@ def save_learning(user_id: str, user_learning_dict: dict, supabase_client) -> No
     if not user_learning_dict:
         return
         
-    user_learning_array = []
-    
     for pattern, data in user_learning_dict.items():
-        user_learning_array.append({
-            "user_id": user_id,
-            "pattern": pattern,
-            "component": data.get("component"),
-            "count": data.get("count", 0),
-            "confidence": data.get("confidence", 0.0)
-        })
-        
-    try:
-        # Use the EXACT constraint name from your Supabase logs!
-        supabase_client.table("component_knowledge").upsert(
-            user_learning_array, 
-            on_conflict="component_knowledge_user_id_pattern_key"
-        ).execute()
-    except Exception as e:
-        print(f"❌ Failed to save component learning: {e}")
+        try:
+            supabase_client.rpc("upsert_component_knowledge", {
+                "p_user_id": user_id,
+                "p_pattern": pattern,
+                "p_component": data.get("component"),
+                "p_count": data.get("count", 0),
+                "p_confidence": data.get("confidence", 0.0)
+            }).execute()
+        except Exception as e:
+            print(f"❌ Failed to save pattern {pattern}: {e}")
 
 
 # Utility patterns, generic tags, and layout noise to ignore entirely

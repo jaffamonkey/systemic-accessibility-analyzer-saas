@@ -214,6 +214,8 @@ HTMLCS_ALIASES = {
     "WCAG2AA.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
     "WCAG2AAA.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
     "WCAG2AAA.Principle1.Guideline1_3.1_3_1.H48.2": "list-structure",
+    "wcag2aa.principle1.guideline1_3.1_3_1.h49": "emphasis-semantics",
+    "wcag2aa.principle2.guideline2_4.2_4_2.h25": "page-title",
 
     # -------------------------------------------------------------------------
     # Uppercase fallbacks (Pa11y / custom wrappers)
