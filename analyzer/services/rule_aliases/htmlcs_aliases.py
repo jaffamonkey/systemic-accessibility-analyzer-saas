@@ -1,242 +1,63 @@
 """
 HTMLCS Aliases
-Maps raw HTML_CodeSniffer rule strings to Canonical Rules.
+Maps raw HTML_CodeSniffer rule strings to Canonical Rules using a 
+technique-first and criterion-fallback resolution engine.
 """
 
 import re
 
-HTMLCS_ALIASES = {
-    # -------------------------------------------------------------------------
-    # WCAG Criterion + Technique Bracket Format
-    # -------------------------------------------------------------------------
-    "1.1.1 [H30]": "link-name",
-    "1.1.1 [H37]": "missing-alt",
-    "1.1.1 [H67]": "decorative-image",
-    "1.1.1 [G94]": "missing-alt",
+# Mapping of specific WCAG technique codes to canonical rules
+TECHNIQUE_MAP = {
+    # 1.1.1 Non-text Content
+    "h30": "link-name",
+    "h37": "missing-alt",
+    "h67": "decorative-image",
+    "g94": "missing-alt",
     
-    "1.3.1 [H39]": "table-header",
-    "1.3.1 [H42]": "heading-hierarchy",
-    "1.3.1 [H43]": "table-header",
-    "1.3.1 [H44]": "label",
-    "1.3.1 [H48]": "list-structure",
-    "1.3.1 [H49]": "emphasis-semantics",
-    "1.3.1 [H63]": "table-header",
-    "1.3.1 [H71]": "fieldset-legend",
-    "1.3.1 [H85]": "form-structure",
-    "1.3.1 [G141]": "heading-hierarchy",
-
- 
-    "1.4.1": "use-of-color",
-    "1.4.1 [G14]": "color-alone",
-
-    "1.4.3": "color-contrast",
-    "1.4.3 [G18]": "color-contrast",
-    "1.4.3 [G145]": "color-contrast",
-
-    "1.4.6 [G17]": "color-contrast-enhanced",
-    "1.4.6 [G18]": "color-contrast-enhanced",
-    "1.4.6 [G18]": "color-contrast-enhanced",
-
-    "1.4.10 [C32]": "reflow",
-    "1.4.10 [G206]": "reflow",
-
-    "2.1.1": "keyboard",
-    "2.1.1 [G90]": "keyboard",
-
-    "2.4.1 [G1]": "bypass-blocks",
-    "2.4.1 [G123]": "bypass-blocks",
-    "2.4.1 [H64]": "frame-title",
-
-    "2.4.2 [H25]": "page-title",
-
-    "2.4.4 [H30]": "link-name",
-
-    "3.2.2 [H32]": "on-input",
-    "3.2.5 [G200]": "change-on-request",
-    "3.2.5 [H83]": "change-on-request",
-
-    "3.3.2 [H44]": "form-label",
-
-    "4.1.1": "parsing",
-
-    "4.1.2 [H91]": "widget-name",
-    "1.3.1 [g141]": "heading-hierarchy",
-    "1.3.1-g141": "heading-hierarchy",
-
-    # Additional G141 variants and fallbacks
-    "1.3.1 (G141)": "heading-hierarchy",
-    "1.3.1 (g141)": "heading-hierarchy",
-    "1.3.1-G141": "heading-hierarchy",
-    "G141": "heading-hierarchy",
+    # 1.3.1 Info and Relationships
+    "h39": "table-header",
+    "h42": "heading-hierarchy",
+    "h43": "table-header",
+    "h44": "form-label",
+    "h48": "list-structure",
+    "h49": "emphasis-semantics",
+    "h63": "table-header",
+    "h71": "fieldset-legend",
+    "h85": "form-structure",
     "g141": "heading-hierarchy",
 
-    # -------------------------------------------------------------------------
-    # Normalised short-code mappings
-    # -------------------------------------------------------------------------
-    "htmlcs-1_1_1-h37": "missing-alt",
-    "htmlcs-h37": "missing-alt",
-    "htmlcs-1_1_1-h67": "decorative-image",
-    "htmlcs-h67": "decorative-image",
-    "htmlcs-1_3_1-h42": "heading-hierarchy",
-    "htmlcs-h42": "heading-hierarchy",
-    "htmlcs-1_3_1-h43": "table-header",
-    "htmlcs-h43": "table-header",
-    "htmlcs-1_3_1-h63": "table-header",
-    "htmlcs-h63": "table-header",
-    "htmlcs-1_3_1-h48": "list-structure",
-    "htmlcs-h48": "list-structure",
-    "htmlcs-1_3_1-h71": "fieldset-legend",
-    "htmlcs-h71": "fieldset-legend",
-    "htmlcs-1_3_1-h85": "form-structure",
-    "htmlcs-h85": "form-structure",
-    "htmlcs-1_4_3-g18": "color-contrast",
-    "htmlcs-g18": "color-contrast",
-    "htmlcs-1_4_3-g145": "color-contrast",
-    "htmlcs-g145": "color-contrast",
-    "htmlcs-1_4_6-g17": "color-contrast-enhanced",
-    "htmlcs-g17": "color-contrast-enhanced",
-    "htmlcs-2_4_1-h64": "frame-title",
-    "htmlcs-h64": "frame-title",
-    "htmlcs-2_4_2-h25": "page-title",
-    "htmlcs-h25": "page-title",
-    "htmlcs-3_3_2-h44": "form-label",
-    "htmlcs-h44": "form-label",
-    "htmlcs-4_1_2-h91": "widget-name",
-    "htmlcs-h91": "widget-name",
-    "htmlcs-1_3_1-g141": "heading-hierarchy",
-    "htmlcs-g141": "heading-hierarchy",
+    # 1.4.1 Use of Color
+    "g14": "color-alone",
 
-    # Under Normalised short-code mappings:
-    "htmlcs-1_3_1-g141": "heading-hierarchy",
-    "htmlcs-g141": "heading-hierarchy",
+    # 1.4.3 / 1.4.6 Contrast
+    "g18": "color-contrast",
+    "g145": "color-contrast",
+    "g17": "color-contrast-enhanced",
 
-    # Under Raw HTMLCS output intercepts (Structure & Info 1.3.1):
-    "wcag2a.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
-    "wcag2aa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
-    "wcag2aaa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
-    # -------------------------------------------------------------------------
-    # Raw HTMLCS output intercepts (WCAG2A / WCAG2AA / WCAG2AAA)
-    # -------------------------------------------------------------------------
-    # Non-text Content (1.1.1)
-    "wcag2a.principle1.guideline1_1.1_1_1.h37": "missing-alt",
-    "wcag2aa.principle1.guideline1_1.1_1_1.h37": "missing-alt",
-    "wcag2aaa.principle1.guideline1_1.1_1_1.h37": "missing-alt",
-    "wcag2a.principle1.guideline1_1.1_1_1.h67.2": "decorative-image",
-    "wcag2aa.principle1.guideline1_1.1_1_1.h67.2": "decorative-image",
-    "wcag2aaa.principle1.guideline1_1.1_1_1.h67.2": "decorative-image",
+    # 1.4.10 Reflow
+    "c32": "reflow",
+    "g206": "reflow",
 
-    # Structure & Info (1.3.1)
-    "wcag2a.principle1.guideline1_3.1_3_1.h42": "heading-hierarchy",
-    "wcag2aa.principle1.guideline1_3.1_3_1.h42": "heading-hierarchy",
-    "wcag2aaa.principle1.guideline1_3.1_3_1.h42": "heading-hierarchy",
-    "wcag2a.principle1.guideline1_3.1_3_1.h48": "list-structure",
-    "wcag2aa.principle1.guideline1_3.1_3_1.h48": "list-structure",
-    "wcag2aaa.principle1.guideline1_3.1_3_1.h48": "list-structure",
-    "wcag2a.principle1.guideline1_3.1_3_1.h71.samename": "fieldset-legend",
-    "wcag2aa.principle1.guideline1_3.1_3_1.h71.samename": "fieldset-legend",
-    "wcag2aaa.principle1.guideline1_3.1_3_1.h71.samename": "fieldset-legend",
-    "wcag2a.principle1.guideline1_3.1_3_1.h85.2": "form-structure",
-    "wcag2aa.principle1.guideline1_3.1_3_1.h85.2": "form-structure",
-    "wcag2aaa.principle1.guideline1_3.1_3_1.h85.2": "form-structure",
-    "wcag2a.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
-    "wcag2aa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
+    # Keyboard, Navigation & Bypass Blocks
+    "g90": "keyboard",
+    "g1": "bypass-blocks",
+    "g123": "bypass-blocks",
+    "h64": "frame-title",
+    "h25": "page-title",
+    "h59": "page-location",
 
-    # Contrast & Visuals (1.4.3 / 1.4.6 / 1.4.10)
-    "wcag2aa.principle1.guideline1_4.1_4_3.g18.fail": "color-contrast",
-    "wcag2aaa.principle1.guideline1_4.1_4_6.g17.fail": "color-contrast-enhanced",
-    "wcag2aa.principle1.guideline1_4.1_4_3.g18.bgimage": "color-contrast",
-    "wcag2aaa.principle1.guideline1_4.1_4_6.g17.bgimage": "color-contrast",
-    "wcag2aa.principle1.guideline1_4.1_4_3.g145.bgimage": "color-contrast",
-    "wcag2aaa.principle1.guideline1_4.1_4_6.g145.bgimage": "color-contrast",
-    "wcag2aa.principle1.guideline1_4.1_4_3_f24.f24.fgcolour": "color-contrast",
-    "wcag2aaa.principle1.guideline1_4.1_4_3_f24.f24.fgcolour": "color-contrast",
-    "wcag2aa.principle1.guideline1_4.1_4_3_f24.f24.bgcolour": "color-contrast",
-    "wcag2aaa.principle1.guideline1_4.1_4_3_f24.f24.bgcolour": "color-contrast",
-    "wcag2aa.principle1.guideline1_4.1_4_3.g18.abs": "color-contrast",
-    "wcag2aaa.principle1.guideline1_4.1_4_6.g17.abs": "color-contrast-enhanced",
-    "wcag2aa.principle1.guideline1_4.1_4_3.g18.alpha": "color-contrast",
-    "wcag2aa.principle1.guideline1_4.1_4_10.c32,c31,c33,c38,scr34,g206": "reflow",
-    "wcag2aaa.principle1.guideline1_4.1_4_10.c32,c31,c33,c38,scr34,g206": "reflow",
-    "wcag2aaa.principle1.guideline1_4.1_4_6.g18.fail": "color-contrast-enhanced",
-    "wcag2aaa.principle1.guideline1_4.1_4_6.g18.bgimage": "color-contrast",
-    "wcag2aaa.principle1.guideline1_4.1_4_6.g18.abs": "color-contrast-enhanced",
-    "WCAG2AAA.Principle1.Guideline1_3.1_3_1_AAA.G141": "heading-hierarchy",
+    # Forms & Change Management
+    "h32": "on-input",
+    "g200": "change-on-request",
+    "h83": "change-on-request",
 
-    # Navigable / Bypass Blocks (2.4.1 / 2.4.2 / 2.4.4)
-    "wcag2a.principle2.guideline2_4.2_4_1.g1,g123,g124.nosuchid": "bypass-blocks",
-    "wcag2aa.principle2.guideline2_4.2_4_1.g1,g123,g124.nosuchid": "bypass-blocks",
-    "wcag2aaa.principle2.guideline2_4.2_4_1.g1,g123,g124.nosuchid": "bypass-blocks",
-    "wcag2a.principle2.guideline2_4.2_4_2.h25.1": "page-title",
-    "wcag2aa.principle2.guideline2_4.2_4_2.h25.1": "page-title",
-    "wcag2aaa.principle2.guideline2_4.2_4_2.h25.1": "page-title",
-
-    # Name, Role, Value / Form & Link Names (4.1.2)
-    "wcag2a.principle4.guideline4_1.4_1_2.h91.a.nocontent": "link-name",
-    "wcag2aa.principle4.guideline4_1.4_1_2.h91.a.nocontent": "link-name",
-    "wcag2aaa.principle4.guideline4_1.4_1_2.h91.a.nocontent": "link-name",
-    "wcag2a.principle4.guideline4_1.4_1_2.h91.a.placeholder": "link-name",
-    "wcag2aa.principle4.guideline4_1.4_1_2.h91.a.placeholder": "link-name",
-    "wcag2aaa.principle4.guideline4_1.4_1_2.h91.a.placeholder": "link-name",
-    "wcag2a.principle4.guideline4_1.4_1_2.h91.inputtext.name": "form-label",
-    "wcag2aa.principle4.guideline4_1.4_1_2.h91.inputtext.name": "form-label",
-    "wcag2aaa.principle4.guideline4_1.4_1_2.h91.inputtext.name": "form-label",
-    "wcag2a.principle4.guideline4_1.4_1_2.h91.select.value": "form-label",
-    "wcag2aa.principle4.guideline4_1.4_1_2.h91.select.value": "form-label",
-    "wcag2aaa.principle4.guideline4_1.4_1_2.h91.select.value": "form-label",
-    
-    # 1.3.1 [G141] & [H48] variants with suffixes
-    "wcag2a.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
-    "wcag2aa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
-    "wcag2aaa.principle1.guideline1_3.1_3_1.g141": "heading-hierarchy",
-    "wcag2a.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
-    "wcag2aa.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
-    "wcag2aaa.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
-
-    # 2.4.8 [H59] (Page Location / Breadcrumbs)
-    "wcag2a.principle2.guideline2_4.2_4_8.h59.1": "page-location",
-    "wcag2aa.principle2.guideline2_4.2_4_8.h59.1": "page-location",
-    "wcag2aaa.principle2.guideline2_4.2_4_8.h59.1": "page-location",
-
-    # 2.5.3 [F96] (Label in Name)
-    "wcag2a.principle2.guideline2_5.2_5_3.f96": "accessible-name",
-    "wcag2aa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
-    "wcag2aaa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
-
-    # 4.1.1 [F77] (Parsing / Duplicate IDs)
-    "wcag2a.principle4.guideline4_1.4_1_1.f77": "parsing",
-    "wcag2aa.principle4.guideline4_1.4_1_1.f77": "parsing",
-    "wcag2aaa.principle4.guideline4_1.4_1_1.f77": "parsing",
-
-    # Formats appearing in your debug log:
-    "wcag2aaa.principle1.guideline1_3.1_3_1.h48.2": "list-structure",
-    "wcag2aaa.principle4.guideline4_1.4_1_1.f77": "parsing",
-    "wcag2aaa.principle2.guideline2_5.2_5_3.f96": "accessible-name",
-    "wcag2aaa.principle2.guideline2_4.2_4_8.h59.1": "page-breadcrumbs",
-    "WCAG2A.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
-    "WCAG2AA.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
-    "WCAG2AAA.Principle1.Guideline1_3.1_3_1.G141": "heading-hierarchy",
-    "WCAG2AAA.Principle1.Guideline1_3.1_3_1.H48.2": "list-structure",
-    "wcag2aa.principle1.guideline1_3.1_3_1.h49": "emphasis-semantics",
-    "wcag2aa.principle2.guideline2_4.2_4_2.h25": "page-title",
-
-    # -------------------------------------------------------------------------
-    # Uppercase fallbacks (Pa11y / custom wrappers)
-    # -------------------------------------------------------------------------
-    "WCAG2A.Principle1.Guideline1_1.1_1_1.H37": "missing-alt",
-    "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Fail": "color-contrast",
-    "WCAG2AA.Principle1.Guideline1_4.1_4_3.G145.Fail": "color-contrast",
-    "WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail": "color-contrast-enhanced",
-    "WCAG2AA.Principle4.Guideline4_1.4_1_2.H91.A.NoContent": "link-name",
-
-    # -------------------------------------------------------------------------
-    # ARIA Validity Flags
-    # -------------------------------------------------------------------------
-    "invalidrole": "aria-validity",
-    "deprecatedrole": "aria-validity",
-    "unsupportedrole": "aria-validity",
-    "abstractrole": "aria-validity",
+    # Parsing, ARIA & Names
+    "f77": "parsing",
+    "f96": "accessible-name",
+    "h91": "widget-name",
 }
 
+# Fallback defaults keyed by WCAG success criterion
 CRITERION_DEFAULTS = {
     "1.1.1": "missing-alt",
     "1.3.1": "structure-info",
@@ -248,34 +69,39 @@ CRITERION_DEFAULTS = {
     "2.4.1": "bypass-blocks",
     "2.4.2": "page-title",
     "2.4.4": "link-name",
+    "2.4.8": "page-breadcrumbs",
     "2.5.3": "accessible-name",
     "3.2.2": "on-input",
+    "3.2.5": "change-on-request",
     "3.3.2": "form-label",
     "4.1.1": "parsing",
     "4.1.2": "widget-name",
 }
 
 def resolve_canonical_rule(rule: str | None) -> str:
+    """
+    Resolves raw HTML_CodeSniffer rule identifiers to canonical rules 
+    ignoring case, version prefixes, and modifier suffixes.
+    """
     if not rule:
         return "unknown"
 
-    cleaned = str(rule).strip()
+    cleaned = str(rule).strip().lower()
     if not cleaned:
         return "unknown"
 
-    # 1. Check exact dictionary match
-    if cleaned in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[cleaned]
+    # 1. Look for recognized technique codes anywhere in the string (e.g. h37, g18, h48)
+    tokens = re.findall(r'\b([hgfc]\d+)\b', cleaned)
+    for token in tokens:
+        if token in TECHNIQUE_MAP:
+            return TECHNIQUE_MAP[token]
 
-    lowered = cleaned.lower()
-    if lowered in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[lowered]
-
-    # 2. Dynamic Fallback: Extract WCAG success criterion (e.g. 1.4.10 or 1_4_10)
-    match = re.search(r"(\d)[._](\d)[._](\d+)", lowered)
+    # 2. Fall back to matching the WCAG criterion (e.g. 1.4.3 or 1_4_3)
+    match = re.search(r'(\d)[._](\d)[._](\d+)', cleaned)
     if match:
         criterion = f"{match.group(1)}.{match.group(2)}.{match.group(3)}"
         if criterion in CRITERION_DEFAULTS:
             return CRITERION_DEFAULTS[criterion]
 
+    # Return original string if no patterns match
     return cleaned

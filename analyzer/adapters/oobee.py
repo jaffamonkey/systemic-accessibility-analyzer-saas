@@ -87,7 +87,9 @@ def adapt_oobee(file, data):
 
             for item in rule_obj.get("items") or []:
                 message = item.get("message") or description or rule_id
-                selector = item.get("xpath") or item.get("selector") or ""
+                selector = item.get("selector") or item.get("xpath") or ""
+                pattern = item.get("selector") or item.get("xpath") or ""
+                display_pattern = item.get("selector") or item.get("xpath") or ""
                 html = item.get("html") or ""
                 item_url = item.get("url") or page_url
 
@@ -102,8 +104,8 @@ def adapt_oobee(file, data):
                     # 🔥 FIX: Isolate DOM to purely HTML snippets and route selector to pattern
                     "dom": html,
                     "selector": selector,
-                    "pattern": selector,
-                    "display_pattern": description or rule_id,
+                    "pattern": pattern,
+                    "display_pattern": display_pattern,
                     
                     "html": html,
                     "severity": severity,
