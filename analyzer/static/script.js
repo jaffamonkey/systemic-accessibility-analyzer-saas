@@ -227,9 +227,41 @@ function updateSitePreviewLink(jobId) {
     if (link) link.href = JOB_BASE_PATH ? `${JOB_BASE_PATH}/site_preview.html` : "site_preview.html";
 }
 
-function updateVirtualScreenreaderLink(jobId) {
+// function updateVirtualScreenreaderLink(jobId) {
+//     const link = document.getElementById("virtualScreenreaderLink");
+//     if (link) link.href = JOB_BASE_PATH ? `${JOB_BASE_PATH}/virtual_screenreader.html` : "virtual_screenreader.html";
+// }
+
+async function updateVirtualScreenreaderLink(jobId) {
     const link = document.getElementById("virtualScreenreaderLink");
-    if (link) link.href = JOB_BASE_PATH ? `${JOB_BASE_PATH}/virtual_screenreader.html` : "virtual_screenreader.html";
+    if (!link) return;
+
+    const summaryUrl = JOB_BASE_PATH ? `${JOB_BASE_PATH}/full_job_summary.json` : "full_job_summary.json";
+
+    try {
+        const response = await fetch(summaryUrl);
+        if (!response.ok) {
+            link.style.display = "none";
+            return;
+        }
+
+        const summary = await response.json();
+        const tools = summary.tools || {};
+
+        // Check if any of the Visual Explorer tools completed successfully
+        const visualTools = ["tab-map", "virtual-screenreader", "contrast-checker", "colorblind-checker"];
+        const hasVisualExplorer = visualTools.some(tool => tools[tool] && tools[tool].status === "ok");
+
+        if (hasVisualExplorer) {
+            link.href = JOB_BASE_PATH ? `${JOB_BASE_PATH}/tab_map.html` : "tab_map.html";
+            link.style.display = ""; // Ensure it's visible
+        } else {
+            link.style.display = "none"; // Hide the button if tests weren't run
+        }
+    } catch (error) {
+        // Fallback: hide button if summary cannot be loaded
+        link.style.display = "none";
+    }
 }
 
 function updateTabbingOrderLink(jobId) {

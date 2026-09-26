@@ -341,7 +341,7 @@
           </div>
       </div>
       <div class="field" style="grid-column: 1 / -1;">
-        <label>Analysis Engines</label>
+        <label>Analysis Engines (choose at least one tool)</label>
         <div class="tools-grid">
           <!-- Core Runners -->
           <label class="tool-item"><input type="checkbox" name="tools" value="axe-core"> Axe-Core</label>
@@ -362,7 +362,9 @@
           <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html Checker</label>
         </div>
         <label>Optional Extras</label>
-        <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual Explorer</label>
+        <div class="tools-grid">
+          <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual Explorer</label>
+        </div>
       </div>
 
       <!-- The Auth Block -->
