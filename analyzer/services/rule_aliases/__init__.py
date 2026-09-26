@@ -1,7 +1,7 @@
 from .canonical_rules import CANONICAL_RULES
 from .axe_aliases import AXE_ALIASES
 from .ibm_aliases import IBM_ALIASES
-from .htmlcs_aliases import HTMLCS_ALIASES
+from .htmlcs_aliases import HTMLCS_ALIASES, resolve_canonical_rule
 from .alfa_aliases import ALFA_ALIASES
 from .uuv_aliases import UUV_ALIASES
 from .speca11y_aliases import SPECA11Y_ALIASES
