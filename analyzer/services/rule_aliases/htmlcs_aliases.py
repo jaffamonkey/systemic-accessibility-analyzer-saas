@@ -3,6 +3,8 @@ HTMLCS Aliases
 Maps raw HTML_CodeSniffer rule strings to Canonical Rules.
 """
 
+import re
+
 HTMLCS_ALIASES = {
     # -------------------------------------------------------------------------
     # WCAG Criterion + Technique Bracket Format

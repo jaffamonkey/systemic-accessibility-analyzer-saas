@@ -25,10 +25,9 @@ def load_learning(user_id: str, supabase_client) -> dict:
         return learning_dict
 
     try:
-        supabase_client.table("component_knowledge").upsert(
-            user_learning_array, 
-            on_conflict="user_id,pattern"  # Tells PostgREST to use the composite unique constraint
-        ).execute()
+        # Query the database for the user's saved component knowledge
+        response = supabase_client.table("component_knowledge").select("*").eq("user_id", user_id).execute()
+        
         for row in (response.data or []):
             learning_dict[row["pattern"]] = {
                 "count": row["count"],
@@ -36,7 +35,7 @@ def load_learning(user_id: str, supabase_client) -> dict:
                 "confidence": row["confidence"]
             }
     except Exception as e:
-        print(f"❌ Failed to save component learning: {e}")
+        print(f"❌ Failed to load component learning: {e}")
 
     return learning_dict
 
