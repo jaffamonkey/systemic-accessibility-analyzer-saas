@@ -2,7 +2,7 @@ import html
 import re
 
 from analyzer.adapters.registry import register_adapter
-from analyzer.services.rule_aliases import HTMLCS_ALIASES
+from analyzer.services.rule_aliases import TECHNIQUE_MAP
 from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, resolve_wcag_level
 from analyzer.services.rule_aliases import resolve_canonical_rule
 
