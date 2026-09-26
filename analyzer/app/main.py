@@ -97,6 +97,7 @@ class AnalyzeRequest(BaseModel):
 class BuildAnalysisRequest(BaseModel):
     reports_dir: str
     output_dir: str
+    user_id: str | None = None  # Add this
 
 class JobRunAnalysisRequest(BaseModel):
     jobs_base_dir: str | None = None
@@ -292,9 +293,8 @@ def export_xlsx_report(request: AnalyzeRequest):
 
 @app.post("/build-analysis")
 def build_analysis(request: BuildAnalysisRequest):
-    """Triggers the full pipeline, saving all artifacts (JSON, HTML, XLSX) to the output dir."""
     try:
-        return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir), user_id=None)
+        return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir), user_id=request.user_id) # Pass request.user_id here
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
