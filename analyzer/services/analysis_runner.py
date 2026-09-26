@@ -82,6 +82,19 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "data").mkdir(parents=True, exist_ok=True)
 
+    # --- Auto-resolve missing user_id from the job path ---
+    if not user_id:
+        job_id = _infer_job_id_from_reports_dir(reports_dir)
+        if job_id:
+            try:
+                res = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+                if res.data:
+                    user_id = res.data[0].get("user_id")
+            except Exception as e:
+                print(f"Warning: Could not auto-resolve user_id for job {job_id}: {e}")
+
+    print(f"DEBUG: Hooked up user_id for learning sync -> {user_id}")
+    
     job_dir = reports_dir.parent
 
     # In analysis_runner.py, ensure it checks the path handed down by the runner/worker
