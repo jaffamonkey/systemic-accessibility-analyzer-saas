@@ -43,7 +43,7 @@ from analyzer.services.bi_fields import humanize_page_key
 from analyzer.services.cluster_engine import build_clusters
 from analyzer.services.metrics_engine import calculate_metrics, get_suggested_components
 from analyzer.services.processing_engine import process_rows
-from analyzer.services.report_loader import load_reports, inspect_report_inventor
+from analyzer.services.report_loader import load_reports, inspect_report_inventory
 from analyzer.analyzer.component_learning import load_learning
 
 # Load environment variables
