@@ -420,9 +420,9 @@
         </tr>
       </tbody>
     </table>
+    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>
+    </p>
   </div>
-  <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>
-  </p>
   </div>
 
   <script>
@@ -661,12 +661,18 @@
         inspectorLink.innerText = 'Learning Inspector';
         topLinks.appendChild(inspectorLink);
 
-        const editorLink = document.createElement('a');
+
+        const privacyLink = document.createElement('a');
         editorLink.className = 'doc-link-button';
-        editorLink.href = `/component_learning_editor.html?user_id=${session.user.id}`;
-        editorLink.innerText = 'Learning Editor';
-        topLinks.appendChild(editorLink);
+        editorLink.href = `/data_privacy.html`;
+        editorLink.innerText = 'Data Privacy';
+        topLinks.appendChild(privacyLink);
       }
+      // const editorLink = document.createElement('a');
+      // editorLink.className = 'doc-link-button';
+      // editorLink.href = `/component_learning_editor.html?user_id=${session.user.id}`;
+      // editorLink.innerText = 'Learning Editor';
+      // topLinks.appendChild(editorLink);
     }
 
     // 5. Handle Logout
