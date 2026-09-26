@@ -43,7 +43,8 @@ from analyzer.services.bi_fields import humanize_page_key
 from analyzer.services.cluster_engine import build_clusters
 from analyzer.services.metrics_engine import calculate_metrics, get_suggested_components
 from analyzer.services.processing_engine import process_rows
-from analyzer.services.report_loader import load_reports, inspect_report_inventory
+from analyzer.services.report_loader import load_reports, inspect_report_inventor
+from analyzer.analyzer.component_learning import load_learning
 
 # Load environment variables
 load_dotenv()
@@ -91,6 +92,7 @@ class LearnComponentRequest(BaseModel):
 
 class AnalyzeRequest(BaseModel):
     folder: str
+    user_id: str | None = None
 
 class BuildAnalysisRequest(BaseModel):
     reports_dir: str
@@ -277,13 +279,13 @@ def landing_page(request: Request):
 @app.post("/analyze")
 def analyze(request: AnalyzeRequest):
     """Generates the raw JSON analysis payload in memory without saving to disk."""
-    payload, _, _, _ = _build_api_payload(request.folder)
+    payload, _, _, _ = _build_api_payload(request.folder, user_id=request.user_id)
     return payload
 
 @app.post("/export-xlsx")
 def export_xlsx_report(request: AnalyzeRequest):
     """Generates and returns the Excel workbook."""
-    _, rows, clusters, metrics = _build_api_payload(request.folder)
+    _, rows, clusters, metrics = _build_api_payload(request.folder, user_id=request.user_id)
     output = Path("accessibility_analysis.xlsx")
     export_xlsx(rows, clusters, metrics, output)
     return FileResponse(output, filename="accessibility_analysis.xlsx")
