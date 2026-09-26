@@ -391,6 +391,10 @@ def dashboard_charts_and_metrics_guide():
 def roadmap_guide():
     return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
 
+@app.get("/data_privacy.html")
+def roadmap_guide():
+    return FileResponse(TEMPLATES_DIR / "data_privacy.html")
+
 # -------------------------
 # 🤖 COMPONENT LEARNING API (SUPABASE BACKED)
 # -------------------------

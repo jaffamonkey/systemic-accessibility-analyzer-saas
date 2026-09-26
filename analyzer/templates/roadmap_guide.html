@@ -256,6 +256,14 @@
       opacity: 0.55;
       pointer-events: none;
     }
+
+    .footer-text {
+      color: var(--text);
+      /* Uses your existing dark grey text */
+      font-size: 1rem;
+      margin: 20px 0 20px 0;
+      line-height: 1.6;
+    }
   </style>
 </head>
 
@@ -271,6 +279,7 @@
         <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
         <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
         <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
+        <a class="doc-link-button" id="dataPrivacy" href="/data_privacy.html">Data Privacy</a>
       </div>
     </div>
 
@@ -572,6 +581,8 @@
         </p>
       </blockquote>
     </div>
+      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>
+  </p>
   </div>
 
   <script>
@@ -581,7 +592,9 @@
         ['projectGuideLink', /readme_overview\.html$/],
         ['dashboardGuideLink', /dashboard_guide\.html$/],
         ['workbookGuideLink', /workbook_guide\.html$/],
-        ['roadmapGuideLink', /roadmap_guide\.html$/]
+        ['roadmapGuideLink', /roadmap_guide\.html$/],
+        ['dataPrivacyLink', /data_privacy\.html$/],
+        ['dataPrivacyLink', /data_privacy\.html$/]
       ];
 
       currentMap.forEach(([id, regex]) => {

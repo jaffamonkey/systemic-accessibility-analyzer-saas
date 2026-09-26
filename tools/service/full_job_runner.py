@@ -30,10 +30,6 @@ DEFAULT_TOOLS = [
     "pa11y-axe",
     "pa11y-htmlcs",
     "nu-html-checker",
-    "virtual-screenreader",
-    "tab-map",
-    "contrast-checker",
-    "colorblind-checker"
 ]
 
 AUTH_TOOL_MODULES = {
@@ -94,7 +90,6 @@ def _execute_single_tool(tool: str, module: str, job_id: str, auth_service_dir: 
     print(f"🔄 Launching {tool}...")
     
     try:
-        # 🔥 Lowered timeout to 5 minutes (300 seconds) to prevent frozen cloud workers
         result = _run_command(
             [sys.executable, "-m", module, f"jobs/{job_id}"],
             cwd=auth_service_dir,
@@ -165,6 +160,12 @@ def run_full_job(
     # Automatically expand grouped tools into their specific runner variants
     TOOL_EXPANSIONS = {
         "pa11y": ["pa11y-axe", "pa11y-htmlcs"],
+        "visual-explorer": [
+            "virtual-screenreader",
+            "tab-map",
+            "contrast-checker",
+            "colorblind-checker",
+        ],
     }
 
     expanded_tools = []
@@ -173,12 +174,6 @@ def run_full_job(
 
     # Deduplicate while preserving order
     tools = list(dict.fromkeys(expanded_tools))
-
-    # Always ensure core visual/UX diagnostic tools are included
-    if "virtual-screenreader" not in tools: tools.append("virtual-screenreader")
-    if "tab-map" not in tools: tools.append("tab-map")
-    if "contrast-checker" not in tools: tools.append("contrast-checker")
-    if "colorblind-checker" not in tools: tools.append("colorblind-checker")
 
     auth_service_dir = auth_service_dir.resolve()
     analysis_repo_dir = analysis_repo_dir.resolve()
@@ -259,15 +254,9 @@ def run_full_job(
     # --- 2. TOOL EXECUTION PHASE (PARALLEL) ---
     print(f"\n⚡ Spawning {len(tools)} analysis tools concurrently...")
     
-    # Setup the execution pool. max_workers defines how many tools run at exactly the same time.
-    # We default to half of the CPU cores to prevent local machines from freezing, but ensure 
-    # at least 4 concurrent workers if the machine has fewer cores.
-    import multiprocessing
-    # max_workers = max(4, multiprocessing.cpu_count() // 2)
     max_workers = 2
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
-        # Create a dictionary of futures to keep track of which tool is running
         future_to_tool = {}
         for tool in tools:
             module = tool_modules.get(tool)
@@ -278,7 +267,6 @@ def run_full_job(
                 }
                 continue
             
-            # Submit the isolated task to the worker pool
             future = executor.submit(
                 _execute_single_tool, 
                 tool, 
@@ -289,7 +277,6 @@ def run_full_job(
             )
             future_to_tool[future] = tool
 
-        # Wait for all tools to finish and collect their results
         for future in concurrent.futures.as_completed(future_to_tool):
             tool = future_to_tool[future]
             try:

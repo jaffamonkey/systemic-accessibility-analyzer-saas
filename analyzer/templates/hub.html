@@ -276,6 +276,14 @@
       opacity: 0.55;
       pointer-events: none;
     }
+
+    .footer-text {
+      color: var(--text);
+      /* Uses your existing dark grey text */
+      font-size: 1rem;
+      margin: 20px 0 20px 0;
+      line-height: 1.6;
+    }
   </style>
 </head>
 
@@ -352,8 +360,9 @@
           <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
           <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
           <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html Checker</label>
-
         </div>
+        <label>Optional Extras</label>
+        <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual Explorer</label>
       </div>
 
       <!-- The Auth Block -->
@@ -410,6 +419,8 @@
       </tbody>
     </table>
   </div>
+  <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>
+  </p>
   </div>
 
   <script>
