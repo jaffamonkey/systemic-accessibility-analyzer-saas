@@ -1,19 +1,12 @@
 import re
 from analyzer.adapters.registry import register_adapter
 from analyzer.services.wcag_refs import resolve_wcag_level, resolve_rule_wcag
+from analyzer.services.rule_aliases import resolve_canonical_rule
+
 from analyzer.services.rule_aliases import HTMLCS_ALIASES
 
 def _resolve_canonical_rule(rule: str | None) -> str:
-    if not rule:
-        return "unknown"
-    cleaned = str(rule).strip()
-    print(f"PA11Y_DEBUG_RULE_LOOKUP: repr={repr(cleaned)}")  # See what's *actually* arriving
-    if cleaned in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[cleaned]
-    lowered = cleaned.lower()
-    if lowered in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[lowered]
-    return cleaned
+    return resolve_canonical_rule(rule)
 
 def detect_pa11y(data):
     return isinstance(data, dict) and "issues" in data

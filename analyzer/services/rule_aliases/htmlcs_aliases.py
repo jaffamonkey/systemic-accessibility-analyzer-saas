@@ -234,3 +234,46 @@ HTMLCS_ALIASES = {
     "unsupportedrole": "aria-validity",
     "abstractrole": "aria-validity",
 }
+
+CRITERION_DEFAULTS = {
+    "1.1.1": "missing-alt",
+    "1.3.1": "structure-info",
+    "1.4.1": "use-of-color",
+    "1.4.3": "color-contrast",
+    "1.4.6": "color-contrast-enhanced",
+    "1.4.10": "reflow",
+    "2.1.1": "keyboard",
+    "2.4.1": "bypass-blocks",
+    "2.4.2": "page-title",
+    "2.4.4": "link-name",
+    "2.5.3": "accessible-name",
+    "3.2.2": "on-input",
+    "3.3.2": "form-label",
+    "4.1.1": "parsing",
+    "4.1.2": "widget-name",
+}
+
+def resolve_canonical_rule(rule: str | None) -> str:
+    if not rule:
+        return "unknown"
+
+    cleaned = str(rule).strip()
+    if not cleaned:
+        return "unknown"
+
+    # 1. Check exact dictionary match
+    if cleaned in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[cleaned]
+
+    lowered = cleaned.lower()
+    if lowered in HTMLCS_ALIASES:
+        return HTMLCS_ALIASES[lowered]
+
+    # 2. Dynamic Fallback: Extract WCAG success criterion (e.g. 1.4.10 or 1_4_10)
+    match = re.search(r"(\d)[._](\d)[._](\d+)", lowered)
+    if match:
+        criterion = f"{match.group(1)}.{match.group(2)}.{match.group(3)}"
+        if criterion in CRITERION_DEFAULTS:
+            return CRITERION_DEFAULTS[criterion]
+
+    return cleaned

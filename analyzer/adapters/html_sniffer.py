@@ -4,6 +4,7 @@ import re
 from analyzer.adapters.registry import register_adapter
 from analyzer.services.rule_aliases import HTMLCS_ALIASES
 from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, resolve_wcag_level
+from analyzer.services.rule_aliases import resolve_canonical_rule
 
 # WCAG_RE = re.compile(r"\d+\.\d+\.\d+")
 # 1. Update the regex to handle underscore separators like 1_4_3
@@ -40,25 +41,8 @@ def _normalize_severity(value, default="moderate"):
         return default
     return SEVERITY_MAP.get(str(value).strip().lower(), default)
 
-
 def _resolve_canonical_rule(rule: str | None) -> str:
-    if not rule:
-        return "unknown"
-
-    cleaned = str(rule).strip()
-    print(f"HTMLCS_DEBUG_RULE_LOOKUP: repr={repr(cleaned)}")  # See what's *actually* arriving
-    if not cleaned:
-        return "unknown"
-
-    if cleaned in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[cleaned]
-
-    lowered = cleaned.lower()
-    if lowered in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[lowered]
-
-    return cleaned
-
+    return resolve_canonical_rule(rule)
 
 def _wcag_level_from_rule(rule: str | None, wcag_criterion: str | None = None):
     if wcag_criterion:

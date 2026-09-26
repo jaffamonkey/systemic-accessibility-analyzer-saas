@@ -85,7 +85,7 @@ def is_noisy_pattern(pattern: str | None) -> bool:
         return True
 
     # 3. Catch CSS utility classes and color/position shorthand (e.g. .mt3, .red, .left-0)
-    if re.match(r"^\.([mp][tblrxy]?-\d+|\w{1,3}\d+|red|blue|green|left|right|top|bottom|next)$", s):
+    if re.match(r"\.([mp][tblrxy]?-\d+|[wh]-\d+|flex|grid|text-\w+|bg-\w+|\w{1,3}\d+|red|blue|green|left|right|top|bottom|next)\b", s):
         return True
 
     # 4. Catch elementor element hashes without a real name
@@ -108,6 +108,7 @@ def update_learning(pattern: str, user_learning_dict: dict) -> None:
             "count": 0,
             "component": None,
             "confidence": 0.0,
+            "is_new": True,  # <-- Essential so Step 7 knows to sync it!
         }
 
     user_learning_dict[pattern]["count"] += 1
