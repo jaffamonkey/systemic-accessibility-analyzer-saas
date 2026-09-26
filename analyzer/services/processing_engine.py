@@ -587,9 +587,14 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
     
     if new_patterns:
         target_user_id = user_id
+        
+        # Fallback: scan through rows if user_id wasn't passed explicitly
         if not target_user_id and rows:
-            target_user_id = rows[0].get("user_id")
-            
+            for r in rows:
+                if isinstance(r, dict) and r.get("user_id"):
+                    target_user_id = r.get("user_id")
+                    break
+                    
         print(f"DEBUG: Syncing {len(new_patterns)} new patterns for user_id: {target_user_id}")
         
         if target_user_id:
