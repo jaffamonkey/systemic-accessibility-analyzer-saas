@@ -17,7 +17,7 @@ if (!fs.existsSync(SNAPSHOT_DIR)) {
     console.error(`[ERROR] Missing input list at: ${URLS_FILE}`);
     process.exit(1);
   }
-
+  
   const urls = fs.readFileSync(URLS_FILE, 'utf-8')
     .split('\n')
     .map(line => line.trim())
@@ -34,31 +34,38 @@ if (!fs.existsSync(SNAPSHOT_DIR)) {
   for (const url of urls) {
     const page = await context.newPage();
     const sanitizedTitle = url.replace(/https?:\/\//, '').replace(/[^a-zA-Z0-9]/g, '_');
-
+    
     try {
       console.log(`Scanning: ${url}`);
       await page.goto(url, { waitUntil: 'networkidle' });
 
       const pageTitle = await page.title() || url;
 
-      // Extract Semantic Accessibility Tree via DOM evaluation
+ // Extract Semantic Accessibility Tree via DOM evaluation (Bulletproofed)
       const accessibilityTree = await page.evaluate(() => {
         const ignoreTags = new Set(['script', 'style', 'link', 'meta', 'noscript']);
 
         function getNodeInfo(el) {
-          const tag = el.tagName.toLowerCase();
+          if (!el || el.nodeType !== 1) return null; // Ensure it's a valid Element node
 
-          // Skip unwanted metadata and script tags
+          const tag = (el.tagName || '').toLowerCase();
+          
           if (ignoreTags.has(tag)) {
             return null;
           }
 
-          const role = el.getAttribute('role') || tag;
-          const name = el.getAttribute('aria-label') || el.innerText?.trim().substring(0, 50) || '';
+          let name = '';
+          try {
+            name = el.getAttribute('aria-label') || (el.innerText ? el.innerText.trim().substring(0, 50) : '');
+          } catch (e) {
+            name = ''; // Fallback gracefully if innerText throws a layout exception
+          }
 
-          const children = Array.from(el.children)
+          const role = el.getAttribute('role') || tag;
+          
+          const children = el.children ? Array.from(el.children)
             .map(getNodeInfo)
-            .filter(Boolean); // Automatically filters out any null returns
+            .filter(Boolean) : [];
 
           return {
             role,
@@ -67,7 +74,8 @@ if (!fs.existsSync(SNAPSHOT_DIR)) {
             children: children.length > 0 ? children : undefined
           };
         }
-        return getNodeInfo(document.body);
+
+        return document.body ? getNodeInfo(document.body) : { role: 'document', name: 'Empty body', children: [] };
       });
 
       // Attach page-level metadata to root object
