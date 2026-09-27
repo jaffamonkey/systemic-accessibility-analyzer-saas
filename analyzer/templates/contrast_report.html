@@ -476,6 +476,7 @@
       <div class="top-links" id="topLinks">
         <a class="doc-link-button" id="dashboardLink" href="#">Dashboard</a>
         <a class="doc-link-button" id="virtualScreenreaderLink" href="#">Virtual Screenreader</a>
+        <a class="doc-link-button" id="domTreeLink" href="#">DOM Tree Explorer</a>
         <a class="doc-link-button" id="tabMapLink" href="#">Tab Map</a>
         <a class="doc-link-button" id="contrastReportLink" href="#">Contrast Report</a>
         <a class="doc-link-button" id="colorblindReportLink" href="#">Color Vision Deficiency (CVD) Report</a>
@@ -845,16 +846,13 @@
 
       const links = {
         dashboardLink: baseJobPath ? `${baseJobPath}/dashboard` : '#',
-        projectGuideLink: baseJobPath ? `${baseJobPath}/tools_guide.html` : '#',
-        workbookGuideLink: baseJobPath ? `${baseJobPath}/workbook_guide.html` : '#',
-        dashboardGuideLink: baseJobPath ? `${baseJobPath}/dashboard_guide.html` : '#',
         virtualScreenreaderLink: baseJobPath ? `${baseJobPath}/virtual_screenreader.html` : '#',
+        domTreeLink: baseJobPath ? `${baseJobPath}/dom_tree.html` : '#',
         tabMapLink: baseJobPath ? `${baseJobPath}/tab_map.html` : '#',
         contrastReportLink: baseJobPath ? `${baseJobPath}/contrast_report.html` : '#',
         colorblindReportLink: baseJobPath ? `${baseJobPath}/colorblind_report.html` : '#',
       };
 
-      // Safely apply URLs only to the buttons that exist on the current page
       Object.entries(links).forEach(([id, href]) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -865,13 +863,10 @@
         }
       });
 
-      // Highlight the active page button
       const currentMap = [
         ['dashboardLink', /\/jobs\/[^/]+\/dashboard$/],
-        ['projectGuideLink', /\/jobs\/[^/]+\/readme_overview\.html$/],
-        ['workbookGuideLink', /\/jobs\/[^/]+\/workbook_guide\.html$/],
-        ['dashboardGuideLink', /\/jobs\/[^/]+\/dashboard_guide\.html$/],
         ['virtualScreenreaderLink', /\/jobs\/[^/]+\/virtual_screenreader\.html$/],
+        ['domTreeLink', /\/jobs\/[^/]+\/dom_tree\.html$/],
         ['tabMapLink', /\/jobs\/[^/]+\/tab_map\.html$/],
         ['contrastReportLink', /\/jobs\/[^/]+\/contrast_report\.html$/],
         ['colorblindReportLink', /\/jobs\/[^/]+\/colorblind_report\.html$/],
