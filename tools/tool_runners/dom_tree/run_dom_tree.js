@@ -2,32 +2,38 @@ const { chromium } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-// File paths setup
-const URLS_FILE = path.join(__dirname, 'urls.txt');
-const STORAGE_STATE_PATH = path.join(__dirname, 'auth/storageState.json');
-const SNAPSHOT_DIR = path.join(__dirname, 'dom-tree');
+// Accept job directory from CLI argument (standard for your runner services)
+const jobDir = process.argv[2];
+if (!jobDir) {
+  console.error('[ERROR] No job directory provided.');
+  process.exit(1);
+}
 
-// Create output folder if missing
-if (!fs.existsSync(SNAPSHOT_DIR)) {
-  fs.mkdirSync(SNAPSHOT_DIR, { recursive: true });
+// Standardized job paths
+const urlsFile = path.join(jobDir, 'input', 'urls.txt');
+const reportsDir = path.join(jobDir, 'reports', 'dom-tree');
+
+// Create output reports folder if missing
+if (!fs.existsSync(reportsDir)) {
+  fs.mkdirSync(reportsDir, { recursive: true });
 }
 
 (async () => {
-  if (!fs.existsSync(URLS_FILE)) {
-    console.error(`[ERROR] Missing input list at: ${URLS_FILE}`);
+  if (!fs.existsSync(urlsFile)) {
+    console.error(`[ERROR] Missing input list at: ${urlsFile}`);
     process.exit(1);
   }
   
-  const urls = fs.readFileSync(URLS_FILE, 'utf-8')
+  const urls = fs.readFileSync(urlsFile, 'utf-8')
     .split('\n')
     .map(line => line.trim())
     .filter(line => line.length > 0);
 
   console.log(`Starting DOM accessibility tree generation for ${urls.length} URLs...`);
 
+  // Browser context launch (auth state is handled by the parent service runner if needed)
   const browser = await chromium.launch({ headless: true });
-  const contextOptions = fs.existsSync(STORAGE_STATE_PATH) ? { storageState: STORAGE_STATE_PATH } : {};
-  const context = await browser.newContext(contextOptions);
+  const context = await browser.newContext();
 
   const manifest = [];
 
@@ -61,12 +67,12 @@ if (!fs.existsSync(SNAPSHOT_DIR)) {
       accessibilityTree.title = pageTitle;
       accessibilityTree.url = url;
 
-      // Save raw JSON tree file
+      // Save raw JSON tree file inside job reports folder
       const fileName = `${sanitizedTitle}_tree.json`;
-      const jsonPath = path.join(SNAPSHOT_DIR, fileName);
+      const jsonPath = path.join(reportsDir, fileName);
       fs.writeFileSync(jsonPath, JSON.stringify(accessibilityTree, null, 2));
 
-      // Register in manifest for UI consumption
+      // Register in manifest for frontend explorers
       manifest.push({
         title: pageTitle,
         url: url,
@@ -82,12 +88,12 @@ if (!fs.existsSync(SNAPSHOT_DIR)) {
     }
   }
 
-  // Write index manifest file for frontend explorers
+  // Write index manifest file for frontend consumers
   fs.writeFileSync(
-    path.join(SNAPSHOT_DIR, 'manifest.json'),
+    path.join(reportsDir, 'manifest.json'),
     JSON.stringify(manifest, null, 2)
   );
 
   await browser.close();
-  console.log(`\nScan complete! All JSON files and manifest generated in: ${SNAPSHOT_DIR}`);
+  console.log(`\nScan complete! All JSON files and manifest generated in: ${reportsDir}`);
 })();
