@@ -205,9 +205,9 @@ async function dismissCookieBanner(page) {
   for (const selector of selectors) {
     try {
       const button = page.locator(selector).first();
-      if (await button.isVisible({ timeout: 500 })) {
-        await button.click({ timeout: 2000 });
-        await page.waitForTimeout(500);
+      if (await button.isVisible({ timeout: 1000 })) {
+        await button.click({ timeout: 3000 });
+        await page.waitForTimeout(1000);
         return true;
       }
     } catch { }
@@ -221,9 +221,9 @@ async function dismissCookieBanner(page) {
         name: new RegExp(`^${text}$`, "i")
       }).first();
 
-      if (await button.isVisible({ timeout: 500 })) {
+      if (await button.isVisible({ timeout: 1000 })) {
         await button.click({ timeout: 2000 });
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(1000);
         return true;
       }
     } catch { }
