@@ -583,6 +583,26 @@
                   data-chip="noisy" type="button">Likely noisy</button><button class="chip" data-chip="strong"
                   type="button">Strong learning</button></div>
             </div>
+            <div class="stack" style="margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px;">
+              <label>Bulk Purge Actions</label>
+              <div class="stack" style="gap: 8px;">
+                <button type="button" id="purgeUnassignedBtn"
+                  style="justify-content: flex-start; background: #fff5f5; border-color: #f4d3d3; color: #a11f1f;">
+                  🗑️ Purge Unassigned (<span id="countUnassigned">0</span>)
+                </button>
+                <button type="button" id="purgeLowConfBtn"
+                  style="justify-content: flex-start; background: #fff4ea; border-color: #f0dcc5; color: #8a4b14;">
+                  🧹 Purge Low Confidence (&lt; 0.4)
+                </button>
+                <button type="button" id="purgeNoisyBtn"
+                  style="justify-content: flex-start; background: #fff4ea; border-color: #f0dcc5; color: #8a4b14;">
+                  ⚡ Purge Likely Noisy Patterns
+                </button>
+                <button type="button" id="purgeFilteredBtn" style="justify-content: flex-start;">
+                  🎯 Purge All Currently Filtered (<span id="countFiltered">0</span>)
+                </button>
+              </div>
+            </div>
             <div class="status-note info" id="statusBox">Open a JSON file to enable safe editing and saving.</div>
             <div class="small" id="sourceInfo"></div>
           </div>
@@ -686,7 +706,21 @@
     function toEntries(obj) { return Object.entries(obj || {}).map(([key, value]) => ({ key, component: value?.component ?? null, confidence: Number(value?.confidence ?? 0), count: Number(value?.count ?? 0) })); }
     function syncEntriesFromCurrentData() { allEntries = toEntries(currentData); populateComponentFilter(); renderSummary(); applyFilters(); renderDetail(); }
     function populateComponentFilter() { const current = componentFilter.value; const components = [...new Set(allEntries.map(item => item.component).filter(Boolean))].sort(); componentFilter.innerHTML = '<option value="">All components</option>' + components.map(component => `<option value="${escapeHtml(component)}">${escapeHtml(component)}</option>`).join(''); if (components.includes(current)) componentFilter.value = current; }
-    function renderSummary() { const nullEntries = allEntries.filter(item => !item.component).length, lowConfidence = allEntries.filter(item => (item.confidence ?? 0) < 0.4).length, noisyEntries = allEntries.filter(item => isNoisyPattern(item.key)).length, distinctComponents = new Set(allEntries.map(item => item.component).filter(Boolean)).size; document.getElementById('totalEntries').textContent = allEntries.length; document.getElementById('distinctComponents').textContent = distinctComponents; document.getElementById('nullEntries').textContent = nullEntries; document.getElementById('lowConfidence').textContent = lowConfidence; document.getElementById('noisyEntries').textContent = noisyEntries; }
+    function renderSummary() {
+      const nullEntries = allEntries.filter(item => !item.component).length,
+        lowConfidence = allEntries.filter(item => (item.confidence ?? 0) < 0.4).length,
+        noisyEntries = allEntries.filter(item => isNoisyPattern(item.key)).length,
+        distinctComponents = new Set(allEntries.map(item => item.component).filter(Boolean)).size;
+
+      document.getElementById('totalEntries').textContent = allEntries.length;
+      document.getElementById('distinctComponents').textContent = distinctComponents;
+      document.getElementById('nullEntries').textContent = nullEntries;
+      document.getElementById('lowConfidence').textContent = lowConfidence;
+      document.getElementById('noisyEntries').textContent = noisyEntries;
+
+      // Update purge button counters
+      document.getElementById('countUnassigned').textContent = nullEntries;
+    }
     function matchesQuality(entry, quality) { if (!quality) return true; if (quality === 'unassigned') return !entry.component; if (quality === 'low') return (entry.confidence ?? 0) < 0.4; if (quality === 'noisy') return isNoisyPattern(entry.key); if (quality === 'strong') return (entry.confidence ?? 0) >= 0.8 && (entry.count ?? 0) >= 3; return true; }
     function sortEntries(entries, mode) { const copy = [...entries]; copy.sort((a, b) => { if (mode === 'count_desc') return (b.count ?? 0) - (a.count ?? 0) || a.key.localeCompare(b.key); if (mode === 'confidence_asc') return (a.confidence ?? 0) - (b.confidence ?? 0) || a.key.localeCompare(b.key); if (mode === 'confidence_desc') return (b.confidence ?? 0) - (a.confidence ?? 0) || a.key.localeCompare(b.key); if (mode === 'component_asc') return componentText(a.component).localeCompare(componentText(b.component)) || a.key.localeCompare(b.key); return a.key.localeCompare(b.key); }); return copy; }
     function applyFilters() { const q = searchInput.value.trim().toLowerCase(), component = componentFilter.value, quality = qualityFilter.value, minCount = Number(minCountInput.value || 0); filteredEntries = allEntries.filter(entry => { const haystack = [entry.key, entry.component].filter(Boolean).join(' ').toLowerCase(); return ((!q || haystack.includes(q)) && (!component || entry.component === component) && matchesQuality(entry, quality) && (entry.count ?? 0) >= minCount); }); filteredEntries = sortEntries(filteredEntries, sortSelect.value); currentPage = 1; renderTable(); }
@@ -729,7 +763,45 @@
       setStatus('Connected to cloud knowledge base. Editing enabled.', 'info');
     }
 
-    // You can delete the entire openLocalFile() function!
+    function purgeByPredicate(predicate, description) {
+      const keysToDelete = allEntries.filter(predicate).map(item => item.key);
+      if (keysToDelete.length === 0) {
+        setStatus(`No entries found to purge for: ${description}`, 'info');
+        return;
+      }
+
+      if (!confirm(`Are you sure you want to delete ${keysToDelete.length} entry/entries (${description})?`)) {
+        return;
+      }
+
+      keysToDelete.forEach(key => {
+        delete currentData[key];
+        if (activeKey === key) activeKey = null;
+      });
+
+      syncEntriesFromCurrentData();
+      markDirty();
+      setStatus(`Purged ${keysToDelete.length} entries (${description}). Click 'Save changes' to sync to database.`, 'warn');
+    }
+
+    // Wire these in wireEvents():
+    document.getElementById('purgeUnassignedBtn').addEventListener('click', () => {
+      purgeByPredicate(item => !item.component, 'Unassigned entries');
+    });
+
+    document.getElementById('purgeLowConfBtn').addEventListener('click', () => {
+      purgeByPredicate(item => (item.confidence ?? 0) < 0.4, 'Low confidence entries');
+    });
+
+    document.getElementById('purgeNoisyBtn').addEventListener('click', () => {
+      purgeByPredicate(item => isNoisyPattern(item.key), 'Noisy patterns');
+    });
+
+    document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
+      const visibleKeys = new Set(filteredEntries.map(e => e.key));
+      purgeByPredicate(item => visibleKeys.has(item.key), 'Currently filtered entries');
+    });
+
 
     async function saveChanges() {
       if (!isDirty) return;
@@ -737,11 +809,26 @@
 
       setStatus('Saving changes to cloud...', 'info');
 
-      // Loop through currentData and find what changed compared to originalData
+      const originalKeys = Object.keys(originalData);
+      const currentKeys = new Set(Object.keys(currentData));
+
+      // 1. Send delete requests for any entries removed (via single delete or purge)
+      for (const key of originalKeys) {
+        if (!currentKeys.has(key)) {
+          await fetch('/api/learn-component', {
+            method: 'DELETE', // Make sure your FastAPI backend has a matching DELETE route
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_id: userId,
+              pattern: key
+            })
+          });
+        }
+      }
+
+      // 2. Send upsert/update requests for remaining/modified entries
       for (const [key, value] of Object.entries(currentData)) {
         if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
-
-          // Send the individual change to the FastAPI editor route we built
           await fetch('/api/learn-component', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -757,6 +844,7 @@
       originalData = deepClone(currentData);
       clearDirty();
     }
+
     function wireEvents() {
       [searchInput, componentFilter, qualityFilter, minCountInput, sortSelect, pageSizeSelect].forEach(el => { el.addEventListener('input', applyFilters); el.addEventListener('change', applyFilters); });
       prevPageBtn.addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderTable(); });
