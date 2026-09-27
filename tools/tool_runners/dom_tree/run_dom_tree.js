@@ -2,39 +2,58 @@ const { chromium } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-// Accept job directory from CLI argument
-const jobDir = process.argv[2];
-if (!jobDir) {
-  console.error('[ERROR] No job directory provided.');
-  process.exit(1);
-}
+function ensureJob(jobDir, toolDir) {
+  const urlsPath = path.join(jobDir, 'input', 'urls.txt');
+  const storageStatePath = path.join(jobDir, 'auth', 'storage_state.json');
+  const reportsDir = path.join(jobDir, 'reports', toolDir);
 
-// File paths setup (fully aligned)
-const inputDir = path.join(jobDir, 'input');
-const urlsFile = path.join(inputDir, 'urls.txt');
-const reportsDir = path.join(jobDir, 'reports', 'dom-tree');
-const storageStatePath = path.join(jobDir, 'input', 'storageState.json'); // Optional auth state
-
-// Create output folder if missing
-if (!fs.existsSync(reportsDir)) {
   fs.mkdirSync(reportsDir, { recursive: true });
+
+  if (!fs.existsSync(urlsPath)) {
+    throw new Error(`urls.txt not found: ${urlsPath}`);
+  }
+
+  const urls = fs
+    .readFileSync(urlsPath, 'utf-8')
+    .split(/\r?\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+  return { urls, storageStatePath, reportsDir };
 }
 
 (async () => {
-  if (!fs.existsSync(urlsFile)) {
-    console.error(`[ERROR] Missing input list at: ${urlsFile}`);
+  const jobDir = process.argv[2];
+  if (!jobDir) {
+    console.error('[ERROR] No job directory provided. Usage: node run_dom_tree.js <job_dir>');
     process.exit(1);
   }
-  
-  const urls = fs.readFileSync(urlsFile, 'utf-8')
-    .split('\n')
-    .map(line => line.trim())
-    .filter(line => line.length > 0);
+
+  let urls, storageStatePath, reportsDir;
+  try {
+    const job = ensureJob(jobDir, 'dom-tree');
+    urls = job.urls;
+    storageStatePath = job.storageStatePath;
+    reportsDir = job.reportsDir;
+  } catch (err) {
+    console.error(`[ERROR] ${err.message}`);
+    process.exit(1);
+  }
+
+  const hasStorageState = storageStatePath && fs.existsSync(storageStatePath);
+  if (hasStorageState) {
+    console.log(`[INFO] Using authentication storage state: ${storageStatePath}`);
+  }
 
   console.log(`Starting DOM accessibility tree generation for ${urls.length} URLs...`);
 
   const browser = await chromium.launch({ headless: true });
-  const contextOptions = fs.existsSync(storageStatePath) ? { storageState: storageStatePath } : {};
+  const contextOptions = {
+    ignoreHTTPSErrors: true,
+  };
+  if (hasStorageState) {
+    contextOptions.storageState = storageStatePath;
+  }
   const context = await browser.newContext(contextOptions);
 
   const manifest = [];
@@ -45,7 +64,7 @@ if (!fs.existsSync(reportsDir)) {
     
     try {
       console.log(`Scanning: ${url}`);
-      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
 
       const pageTitle = await page.title() || url;
 
