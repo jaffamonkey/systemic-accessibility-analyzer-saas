@@ -558,6 +558,12 @@ def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analy
     preview_path = resolved_analysis_dir / "contrast_report.html"
     return _file_response(preview_path, f"No contrast report found for job {job_id}")
 
+@app.get("/{job_id}/dom_tree.html")
+def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
+    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
+    preview_path = resolved_analysis_dir / "dom_tree.html"
+    return _file_response(preview_path, f"No dom tree report found for job {job_id}")
+
 @app.get("/{job_id}/colorblind_report.html")
 def colorblind_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
