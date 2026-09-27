@@ -122,6 +122,7 @@ ENGINE_FAMILY_MAP = {
     "speca11y": { "label": "SpecA11y", "badge": "🧪", "class": "engine-speca11y" },
     "nu-html-checker": {"label": "Validator", "badge": "⚖️", "class": "engine-validator"},
     "contrast-checker": {"label": "Visual", "badge": "👁️", "class": "engine-visual"},
+    "dom-tree": {"label": "Visual", "badge": "👁️", "class": "engine-visual"},
     "tab-map": {"label": "Keyboard", "badge": "⌨️", "class": "engine-keyboard"},
     "virtual-screenreader": {"label": "AT", "badge": "🗣️", "class": "engine-at"},
 }

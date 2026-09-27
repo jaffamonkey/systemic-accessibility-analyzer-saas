@@ -26,7 +26,7 @@ from analyzer.services.bi_fields import (
 )
 
 # Directories and files to skip during the report discovery phase
-IGNORED_REPORT_FOLDERS = {"virtual-screenreader", "screenshots", "tab-map", "contrast-checker"}
+IGNORED_REPORT_FOLDERS = {"virtual-screenreader", "screenshots", "tab-map", "contrast-checker", "dom-tree"}
 IGNORED_REPORT_FILES = {"summary.json", "manifest.json", "index.json"}
 
 # -------------------------

@@ -66,6 +66,7 @@ const ENGINE_META = {
     "alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "siteimprove alfa": { label: "Alfa", badge: "🧩", className: "engine-alfa" },
     "contrast-checker": { label: "Visual", badge: "👁️", className: "engine-visual" },
+    "dom-tree": { label: "Visual", badge: "👁️", className: "engine-visual" },
     "tab-map": { label: "Keyboard", badge: "⌨️", className: "engine-keyboard" },
     "virtual-screenreader": { label: "AT", badge: "🗣️", className: "engine-at" },
     "avalpdf": { label: "PDF", badge: "📄", className: "engine-pdf" }
@@ -249,7 +250,7 @@ async function updateVirtualScreenreaderLink(jobId) {
         const tools = summary.tools || {};
 
         // Check if any of the Visual Explorer tools completed successfully
-        const visualTools = ["tab-map", "virtual-screenreader", "contrast-checker", "colorblind-checker"];
+        const visualTools = ["tab-map", "virtual-screenreader", "contrast-checker", "dom-tree", "colorblind-checker"];
         const hasVisualExplorer = visualTools.some(tool => tools[tool] && tools[tool].status === "ok");
 
         if (hasVisualExplorer) {

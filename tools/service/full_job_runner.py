@@ -48,6 +48,7 @@ AUTH_TOOL_MODULES = {
     "virtual-screenreader": "service.run_virtual_screenreader",
     "tab-map": "service.run_tab_map",
     "contrast-checker": "service.run_contrast_checker",
+    "dom-tree": "service.run_dom_tree",
     "colorblind-checker": "service.run_colorblind_checker",
 }
 
@@ -65,6 +66,7 @@ PUBLIC_TOOL_MODULES = {
     "virtual-screenreader": "service.run_virtual_screenreader",
     "tab-map": "service.run_tab_map",
     "contrast-checker": "service.run_contrast_checker",
+    "dom-tree": "service.run_dom_tree",
     "colorblind-checker": "service.run_colorblind_checker",
     "speca11y": "service.run_speca11y",
     "a11yhawk": "service.run_a11yhawk",
@@ -165,6 +167,7 @@ def run_full_job(
             "tab-map",
             "contrast-checker",
             "colorblind-checker",
+            "dom-tree"
         ],
     }
 

@@ -551,8 +551,8 @@
       }
 
       // Matches the Pydantic max_length=10 rule
-      if (urlArray.length > 10) {
-        statusEl.innerText = "Error: Maximum of 10 URLs allowed.";
+      if (urlArray.length > 5) {
+        statusEl.innerText = "Error: Maximum of 5 URLs allowed.";
         statusEl.style.color = "#991b1b";
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";

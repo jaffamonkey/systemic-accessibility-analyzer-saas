@@ -257,6 +257,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     _copy_optional_tree(reports_dir / "virtual-screenreader", output_dir / "virtual-screenreader")
     _copy_optional_tree(reports_dir / "tab-map", output_dir / "tab-map")
     _copy_optional_tree(reports_dir / "contrast-checker", output_dir / "contrast")
+    _copy_optional_tree(reports_dir / "dom-tree", output_dir / "dom-tree")
     _copy_optional_tree(reports_dir / "visual-preview", output_dir / "visual_review")
     _copy_optional_tree(reports_dir / "colorblind-checker", output_dir / "colorblind-checker")
 
