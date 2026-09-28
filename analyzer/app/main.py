@@ -465,6 +465,10 @@ def component_learning_editor():
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
 
+@app.get("/login.html", response_class=HTMLResponse)
+def login_page(request: Request):
+    return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
+
 # -------------------------
 # 📜 JOBS LIST (UI & API)
 # -------------------------
