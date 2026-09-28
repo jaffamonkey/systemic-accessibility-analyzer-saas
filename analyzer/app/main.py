@@ -108,7 +108,11 @@ print("REGISTERED ADAPTER COUNT:", len(ADAPTERS))
 print("REGISTERED ADAPTERS:", [a.__name__ for _, a in ADAPTERS])
 print("REGISTERED DETECTORS:", [d.__name__ for d, _ in ADAPTERS])
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(
+    docs_url=None, 
+    redoc_url=None, 
+    openapi_url="/openapi.json"  # <-- This tells FastAPI to generate the schema at this path
+)
 
 # Mount global static assets (CSS, JS) for the dashboard
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -638,22 +642,15 @@ def proxy_root_assets(job_id: str, file_path: str):
 async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
     return app.openapi()
 
-# @app.get("/docs", include_in_schema=False)
-# async def get_documentation(user = Depends(verify_lifetime_subscriber)):
-#     return get_swagger_ui_html(openapi_url="/openapi.json", title="Systemic Accessibility Analyzer - API Docs")
-
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui_html() -> HTMLResponse:
-    # 1. Fetch the standard FastAPI Swagger UI response
     swagger_response = get_swagger_ui_html(
-        openapi_url=app.openapi_url,
+        openapi_url="/openapi.json",
         title=app.title + " - API Docs",
     )
     
-    # 2. Decode the response body from bytes to a string
     html_content = swagger_response.body.decode("utf-8")
     
-    # 3. Define the custom banner script to inject
     custom_banner_script = """
     <script>
     window.addEventListener('load', function() {
@@ -670,17 +667,46 @@ async def custom_swagger_ui_html() -> HTMLResponse:
             if (swaggerEl) {
                 swaggerEl.prepend(banner);
             }
-        }, 500); // slight delay to ensure Swagger UI bundle has fully rendered
+        }, 500);
     });
     </script>
     </body>
     """
     
-    # 4. Replace the closing body tag with our script-inclusive version
     modified_html = html_content.replace("</body>", custom_banner_script)
-    
     return HTMLResponse(content=modified_html)
-
+    # Explicitly pass "/openapi.json" here
+    swagger_response = get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title=app.title + " - API Docs",
+    )
+    
+    html_content = swagger_response.body.decode("utf-8")
+    
+    custom_banner_script = """
+    <script>
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const banner = document.createElement('div');
+            banner.innerHTML = `
+                <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px; color: #334155;">
+                        <strong>Lifetime Tier Tip:</strong> Remember to authorize requests using your active token via the green <strong>Authorize</strong> button above.
+                    </span>
+                </div>
+            `;
+            const swaggerEl = document.querySelector('.swagger-ui');
+            if (swaggerEl) {
+                swaggerEl.prepend(banner);
+            }
+        }, 500);
+    });
+    </script>
+    </body>
+    """
+    
+    modified_html = html_content.replace("</body>", custom_banner_script)
+    return HTMLResponse(content=modified_html)
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
