@@ -45,6 +45,39 @@ from analyzer.services.metrics_engine import calculate_metrics, get_suggested_co
 from analyzer.services.processing_engine import process_rows
 from analyzer.services.report_loader import load_reports, inspect_report_inventory
 from analyzer.analyzer.component_learning import load_learning
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+security = HTTPBearer(auto_error=False)
+
+async def verify_lifetime_subscriber(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Validates the Supabase JWT token and ensures the user has a lifetime subscription."""
+    if not credentials:
+        raise HTTPException(
+            status_code=401, 
+            detail="Authentication required. Click the 'Authorize' button in Swagger UI and enter your Supabase session token."
+        )
+    
+    token = credentials.credentials
+    try:
+        # Verify token with Supabase Auth
+        user_response = supabase.auth.get_user(token)
+        user = user_response.user
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid session token.")
+        
+        # Check subscription tier in Supabase profiles table
+        profile = supabase.table("profiles").select("subscription_tier").eq("id", user.id).single().execute()
+        tier = profile.data.get("subscription_tier", "free") if profile.data else "free"
+        
+        if tier != "lifetime":
+            raise HTTPException(
+                status_code=403, 
+                detail="Access denied. The API Swagger documentation is exclusive to lifetime subscribers."
+            )
+        return user
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
 
 # Load environment variables
 load_dotenv()
@@ -75,7 +108,7 @@ print("REGISTERED ADAPTER COUNT:", len(ADAPTERS))
 print("REGISTERED ADAPTERS:", [a.__name__ for _, a in ADAPTERS])
 print("REGISTERED DETECTORS:", [d.__name__ for d, _ in ADAPTERS])
 
-app = FastAPI()
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 # Mount global static assets (CSS, JS) for the dashboard
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -326,7 +359,7 @@ def run_analysis_for_job(job_id: str, request: JobRunAnalysisRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-@app.get("/api/recent-jobs")
+@app.get("/api/recent-jobs", include_in_schema=False)
 def get_recent_jobs():
     """Fetches the latest public analysis runs from the cloud database."""
     try:
@@ -358,17 +391,17 @@ def delete_user_job(job_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/dashboard", response_class=HTMLResponse)
+@app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
 def dashboard_marketing(request: Request):
     """Serves the generic live dashboard template."""
     return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
 
-@app.get("/hub.html", response_class=HTMLResponse)
+@app.get("/hub.html", response_class=HTMLResponse, include_in_schema=False)
 def hub_page(request: Request):
     """Serves the hub dashboard template directly."""
     return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
 
-@app.get("/lifetime.html", response_class=HTMLResponse)
+@app.get("/lifetime.html", response_class=HTMLResponse, include_in_schema=False)
 def lifetime_page(request: Request):
     return templates.TemplateResponse(request=request, name="lifetime.html", context={"request": request})
 
@@ -384,24 +417,24 @@ def suggested_components():
 # 📘 DOCUMENTATION & LOGIN
 # -------------------------
 
-@app.get("/workbook_guide.html")
+@app.get("/workbook_guide.html", include_in_schema=False)
 def workbook_guide():
     return FileResponse(TEMPLATES_DIR / "workbook_guide.html")
 
-@app.get("/tools_guide.html")
+@app.get("/tools_guide.html", include_in_schema=False)
 def readme_overview():
     return FileResponse(TEMPLATES_DIR / "tools_guide.html")
 
-@app.get("/dashboard_guide.html")
+@app.get("/dashboard_guide.html", include_in_schema=False)
 def dashboard_charts_and_metrics_guide():
     return FileResponse(TEMPLATES_DIR / "dashboard_guide.html")
 
-@app.get("/roadmap_guide.html")
+@app.get("/roadmap_guide.html", include_in_schema=False)
 def roadmap_guide():
     return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
 
-@app.get("/data_privacy.html")
-def roadmap_guide():
+@app.get("/data_privacy.html", include_in_schema=False)
+def data_privacy():
     return FileResponse(TEMPLATES_DIR / "data_privacy.html")
 
 # -------------------------
@@ -453,19 +486,19 @@ def update_component_learning(request: LearnComponentRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     
-@app.get("/component_learning_inspector.html")
+@app.get("/component_learning_inspector.html", include_in_schema=False)
 def component_learning():
     return FileResponse(TEMPLATES_DIR / "component_learning_inspector.html")
 
-@app.get("/component_learning_editor.html")
+@app.get("/component_learning_editor.html", include_in_schema=False)
 def component_learning_editor():
     return FileResponse(TEMPLATES_DIR / "component_learning_editor.html")
 
-@app.get("/login", response_class=HTMLResponse)
+@app.get("/login", response_class=HTMLResponse, include_in_schema=False)
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
 
-@app.get("/login.html", response_class=HTMLResponse)
+@app.get("/login.html", response_class=HTMLResponse, include_in_schema=False)
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
 
@@ -504,11 +537,7 @@ def get_recent_jobs_data():
         print(f"Error fetching public jobs: {e}")
         return []
 
-@app.get("/jobslist", response_class=HTMLResponse)
-async def jobs_view_html(request: Request):
-    return templates.TemplateResponse(request=request, name="jobs_list.html", context={"request": request, "jobs": get_recent_jobs_data()})
-
-@app.get("/jobs-list")
+@app.get("/jobs-list", include_in_schema=False)
 async def jobs_data_json():
     return {"jobs": get_recent_jobs_data()}
 
@@ -572,7 +601,7 @@ def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analy
     return _file_response(preview_path, f"No contrast report found for job {job_id}")
 
 @app.get("/{job_id}/dom_tree.html")
-def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
+def dom_tree_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "dom_tree.html"
     return _file_response(preview_path, f"No dom tree report found for job {job_id}")
@@ -605,6 +634,46 @@ def proxy_root_assets(job_id: str, file_path: str):
     """Catches assets requested directly at the root."""
     return _cloud_response(job_id, file_path)
 
+@app.get("/openapi.json", include_in_schema=False)
+async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
+    return app.openapi()
+
+# @app.get("/docs", include_in_schema=False)
+# async def get_documentation(user = Depends(verify_lifetime_subscriber)):
+#     return get_swagger_ui_html(openapi_url="/openapi.json", title="Systemic Accessibility Analyzer - API Docs")
+
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui_html() -> HTMLResponse:
+    # Get standard FastAPI swagger layout
+    swagger_response = get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=app.title + " - API Docs",
+        oauth2_redirect_url=app.swagger_ui_redirect_url,
+        swagger_js_url="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js",
+        swagger_css_url="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css",
+    )
+    
+    # You can inject a custom script to prepend a token banner into the Swagger container DOM on load
+    custom_banner_script = """
+    <script>
+    window.onload = function() {
+        const ui = SwaggerUIBundle({...});
+        
+        // Create a custom token banner element
+        const banner = document.createElement('div');
+        banner.innerHTML = `
+            <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 14px; color: #334155;"><strong>Tip:</strong> Make sure to authorize using your lifetime token via the green Authorize button above.</span>
+            </div>
+        `;
+        document.querySelector('.swagger-ui').prepend(banner);
+    };
+    </script>
+    """
+    
+    # Inject or return modified HTML as needed
+    return swagger_response
+
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
@@ -614,7 +683,7 @@ async def favicon():
         return FileResponse(favicon_path)
     return Response(status_code=204)
 
-@app.middleware("http")
+@app.middleware("http", include_in_schema=False)
 async def enforce_canonical_domain(request: Request, call_next):
     path = request.url.path.lower()
 
