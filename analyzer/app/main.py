@@ -683,7 +683,7 @@ async def favicon():
         return FileResponse(favicon_path)
     return Response(status_code=204)
 
-@app.middleware("http", include_in_schema=False)
+@app.middleware("http")
 async def enforce_canonical_domain(request: Request, call_next):
     path = request.url.path.lower()
 
