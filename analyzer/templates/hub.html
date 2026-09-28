@@ -287,11 +287,11 @@
 
     <div class="doc-header prose">
       <div style="display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 16px;">
-        <button id="changePasswordBtn" class="logout-btn" style="display: none;">Change Password</button>
-        <button id="logoutBtn" class="logout-btn">Sign out</button>
+        <button id="togglePasswordBtn" class="logout-btn" style="display: none;">Change Password</button>
+        <button id="logoutBtn" class="logout-btn" style="display: none;">Sign out</button>
       </div>
 
-      <!-- Password Update Section (Hidden by default, revealed via email recovery link) -->
+      <!-- Password Update Section (Hidden by default) -->
       <div id="password-update-section"
         style="display: none; background: #fffbeb; border: 1px solid #fde68a; padding: 20px; border-radius: 10px; margin-bottom: 24px;">
         <h3 style="margin-top: 0; color: #92400e;">Set New Password</h3>
@@ -299,149 +299,148 @@
           <label for="new-password-input" style="font-weight: 600; font-size: 0.80rem;">Enter New Password</label>
           <input type="password" id="new-password-input" class="form-input" placeholder="At least 6 characters" />
         </div>
-        <p style="font-size: 0.85rem; color: #92400e; margin-bottom: 0;">Please enter your new password above, then
-          click the "Save New Password" button in the header.</p>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button id="savePasswordBtn" class="form-button"
+            style="margin-top: 0; width: auto; padding: 10px 20px; background: #d97706;">Save New Password</button>
+          <button id="cancelPasswordBtn" class="logout-btn" style="margin-top: 0; float: none;">Cancel</button>
+        </div>
       </div>
-
       <h2>Systemic Analyzer Hub</h2>
       <p>Select an audit below to view the interactive dashboard, WCAG compliance metrics, and component heatmaps.</p>
     </div>
-    <h2>Systemic Analyzer Hub</h2>
-    <p>Select an audit below to view the interactive dashboard, WCAG compliance metrics, and component heatmaps.</p>
-  </div>
 
-  <div class="doc-body prose">
+    <div class="doc-body prose">
 
-    <!-- Upgrade Banner for Free Users -->
-    <div id="upgradeBanner"
-      style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 18px 22px; border-radius: 10px; margin-bottom: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-      <div>
-        <h4 style="margin: 0 0 4px 0; color: #1e40af; font-size: 1.1rem;">Unlock Lifetime Access — £99 One-Off</h4>
-        <p style="margin: 0; color: #475569; font-size: 0.9rem;">Upgrade to get 50 URLs per job, unlock the Component
-          Learning Editor, job downloads, and unlimited jobs.</p>
+      <!-- Upgrade Banner for Free Users -->
+      <div id="upgradeBanner"
+        style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 18px 22px; border-radius: 10px; margin-bottom: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <h4 style="margin: 0 0 4px 0; color: #1e40af; font-size: 1.1rem;">Unlock Lifetime Access — £99 One-Off</h4>
+          <p style="margin: 0; color: #475569; font-size: 0.9rem;">Upgrade to get 50 URLs per job, unlock the Component
+            Learning Editor, job downloads, and unlimited jobs.</p>
+        </div>
+        <a href="https://accessibilityreview.co.uk/lifetime.html" target="_blank" class="form-button"
+          style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">View
+          Details</a>
+        <a href="https://pay.tide.co/5cc92bf2-83c2-4055-a7e2-525eef38ea42" target="_blank" class="form-button"
+          style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">Pay £99
+          via Tide</a>
       </div>
-      <a href="https://accessibilityreview.co.uk/lifetime.html" target="_blank" class="form-button"
-        style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">View
-        Details</a>
-      <a href="https://pay.tide.co/5cc92bf2-83c2-4055-a7e2-525eef38ea42" target="_blank" class="form-button"
-        style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">Pay £99
-        via Tide</a>
-    </div>
 
-    <!-- Subscriber Badge for Lifetime Users -->
-    <div id="subscriberBadge"
-      style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; margin-bottom: 24px; color: #166534; font-weight: 600; font-size: 0.95rem;">
-      ✨ Lifetime Subscriber Account — 50 URL limit, Learning Editor, and Job Downloads unlocked. Thank you for your
-      support!
-    </div>
+      <!-- Subscriber Badge for Lifetime Users -->
+      <div id="subscriberBadge"
+        style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; margin-bottom: 24px; color: #166534; font-weight: 600; font-size: 0.95rem;">
+        ✨ Lifetime Subscriber Account — 50 URL limit, Learning Editor, and Job Downloads unlocked. Thank you for your
+        support!
+      </div>
 
-    <!-- Hidden Admin Panel with Comprehensive Form -->
-    <div id="adminPanel">
-      <h3 style="margin-top: 0; color: #166534; border-bottom: 1px solid #a7d7b9; padding-bottom: 10px;">Launch New
-        Analysis</h3>
+      <!-- Hidden Admin Panel with Comprehensive Form -->
+      <div id="adminPanel">
+        <h3 style="margin-top: 0; color: #166534; border-bottom: 1px solid #a7d7b9; padding-bottom: 10px;">Launch New
+          Analysis</h3>
 
-      <form id="jobForm">
-        <div class="grid">
-          <div class="field">
-            <label for="job_name">Job Name</label>
-            <input id="job_name" name="job_name" type="text" class="form-input"
-              placeholder="e.g., Q3 Checkout Flow Audit" required />
-          </div>
-
-          <div class="field">
-            <label for="target_wcag_level">Target WCAG Level</label>
-            <select id="target_wcag_level" name="target_wcag_level">
-              <option value="A">Level A (Minimum Compliance)</option>
-              <option value="AA" selected>Level AA (Global Legal Baseline)</option>
-              <option value="AAA">Level AAA (Strict / Enhanced)</option>
-            </select>
-            <div class="hint">Automatically filters out strict errors above your target level.</div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="target_urls">URLs to test</label>
-          <textarea id="target_urls" name="target_urls"
-            placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact"></textarea>
-          <div class="hint" id="urlLimitHint">Enter one URL per line.</div>
-        </div>
-
-        <div class="field" style="grid-column: 1 / -1; margin-top: 14px;">
-          <label>Analysis Engines (choose at least one tool)</label>
-          <div class="tools-grid">
-            <label class="tool-item"><input type="checkbox" name="tools" value="axe-core"> Axe-Core</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-axe"> Pa11y (Axe)</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-htmlcs"> Pa11y (HTMLCS)</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer"> HTML
-              CodeSniffer</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Siteimprove Alfa</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk"> A11yHawk</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="oobee"> Oobee</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
-          </div>
-          <label style="margin-top: 12px; display: block;">Optional Extras</label>
-          <div class="tools-grid">
-            <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual
-              Explorer</label>
-            <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html
-              Checker</label>
-          </div>
-        </div>
-
-        <!-- The Auth Block -->
-        <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
-          <details>
-            <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
-            <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-              <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the
-                site under test requires a login.</p>
-
-              <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
-                <label for="login_entry_url">Login page URL</label>
-                <input id="login_entry_url" name="login_entry_url" type="text" class="form-input"
-                  placeholder="https://example.com/login" />
-              </div>
-
-              <div class="field" style="margin-bottom: 10px;">
-                <label for="username">Username</label>
-                <input id="username" name="username" type="text" class="form-input" placeholder="user@example.com" />
-              </div>
-
-              <div class="field">
-                <label for="password">Password</label>
-                <input id="password" name="password" type="password" class="form-input" placeholder="••••••••" />
-              </div>
+        <form id="jobForm">
+          <div class="grid">
+            <div class="field">
+              <label for="job_name">Job Name</label>
+              <input id="job_name" name="job_name" type="text" class="form-input"
+                placeholder="e.g., Q3 Checkout Flow Audit" required />
             </div>
-          </details>
-        </div>
 
-        <button id="submit_job" class="form-button">Start Audit</button>
-        <div id="formStatus"></div>
-      </form>
+            <div class="field">
+              <label for="target_wcag_level">Target WCAG Level</label>
+              <select id="target_wcag_level" name="target_wcag_level">
+                <option value="A">Level A (Minimum Compliance)</option>
+                <option value="AA" selected>Level AA (Global Legal Baseline)</option>
+                <option value="AAA">Level AAA (Strict / Enhanced)</option>
+              </select>
+              <div class="hint">Automatically filters out strict errors above your target level.</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="target_urls">URLs to test</label>
+            <textarea id="target_urls" name="target_urls"
+              placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact"></textarea>
+            <div class="hint" id="urlLimitHint">Enter one URL per line.</div>
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1; margin-top: 14px;">
+            <label>Analysis Engines (choose at least one tool)</label>
+            <div class="tools-grid">
+              <label class="tool-item"><input type="checkbox" name="tools" value="axe-core"> Axe-Core</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-axe"> Pa11y (Axe)</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-htmlcs"> Pa11y (HTMLCS)</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer"> HTML
+                CodeSniffer</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Siteimprove Alfa</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk"> A11yHawk</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="oobee"> Oobee</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
+            </div>
+            <label style="margin-top: 12px; display: block;">Optional Extras</label>
+            <div class="tools-grid">
+              <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual
+                Explorer</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html
+                Checker</label>
+            </div>
+          </div>
+
+          <!-- The Auth Block -->
+          <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
+            <details>
+              <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
+              <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
+                <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the
+                  site under test requires a login.</p>
+
+                <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
+                  <label for="login_entry_url">Login page URL</label>
+                  <input id="login_entry_url" name="login_entry_url" type="text" class="form-input"
+                    placeholder="https://example.com/login" />
+                </div>
+
+                <div class="field" style="margin-bottom: 10px;">
+                  <label for="username">Username</label>
+                  <input id="username" name="username" type="text" class="form-input" placeholder="user@example.com" />
+                </div>
+
+                <div class="field">
+                  <label for="password">Password</label>
+                  <input id="password" name="password" type="password" class="form-input" placeholder="••••••••" />
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <button id="submit_job" class="form-button">Start Audit</button>
+          <div id="formStatus"></div>
+        </form>
+      </div>
+
+      <!-- Public Jobs Table -->
+      <h3>Your Recent Audits</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Job Name</th>
+            <th>Status</th>
+            <th>Report</th>
+          </tr>
+        </thead>
+        <tbody id="jobsTableBody">
+          <tr>
+            <td colspan="4" style="text-align: center; color: #6b7280;">Loading recent audits...</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a></p>
     </div>
-
-    <!-- Public Jobs Table -->
-    <h3>Your Recent Audits</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Job Name</th>
-          <th>Status</th>
-          <th>Report</th>
-        </tr>
-      </thead>
-      <tbody id="jobsTableBody">
-        <tr>
-          <td colspan="4" style="text-align: center; color: #6b7280;">Loading recent audits...</td>
-        </tr>
-      </tbody>
-    </table>
-    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a></p>
-  </div>
   </div>
 
   <script>
@@ -453,72 +452,55 @@
 
     let isRecoveryMode = false;
 
-    // Check URL hash immediately on load for recovery mode
+    // Check URL hash immediately on load for recovery mode (arriving via email link)
     if (window.location.hash && window.location.hash.includes('type=recovery')) {
-      isRecoveryMode = true;
       document.getElementById("password-update-section").style.display = "block";
-      
-      const btn = document.getElementById("changePasswordBtn");
-      if (btn) {
-        btn.textContent = "Save New Password";
-        btn.style.display = "inline-block";
-      }
     }
 
-    // Also keep the auth state listener as a backup
+    // Also catch recovery state via auth listener
     supabaseClient.auth.onAuthStateChange(async (event, session) => {
       if (event === "PASSWORD_RECOVERY") {
-        isRecoveryMode = true;
         document.getElementById("password-update-section").style.display = "block";
-        
-        const btn = document.getElementById("changePasswordBtn");
-        if (btn) {
-          btn.textContent = "Save New Password";
-          btn.style.display = "inline-block";
-        }
       }
     });
 
-    // Unified Click Handler for changePasswordBtn
-    document.getElementById('changePasswordBtn').addEventListener('click', async () => {
-      if (isRecoveryMode) {
-        // --- RECOVERY MODE: Save the new password ---
-        const newPasswordInput = document.getElementById("new-password-input");
-        const newPassword = newPasswordInput ? newPasswordInput.value.trim() : "";
+    // Toggle open the password update form
+    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+      const section = document.getElementById("password-update-section");
+      section.style.display = section.style.display === "none" ? "block" : "none";
+    });
 
-        if (!newPassword || newPassword.length < 6) {
-          alert("Please enter a valid password (at least 6 characters).");
-          return;
-        }
+    // Cancel button hides the form
+    document.getElementById('cancelPasswordBtn').addEventListener('click', () => {
+      document.getElementById("password-update-section").style.display = "none";
+      document.getElementById("new-password-input").value = "";
+    });
 
-        const { error } = await supabaseClient.auth.updateUser({
-          password: newPassword
-        });
+    // Save the new password directly (No emails, no rate limits!)
+    document.getElementById('savePasswordBtn').addEventListener('click', async () => {
+      const newPasswordInput = document.getElementById("new-password-input");
+      const newPassword = newPasswordInput ? newPasswordInput.value.trim() : "";
 
-        if (error) {
-          alert("Error updating password: " + error.message);
-        } else {
-          alert("Password updated successfully! Welcome to your dashboard.");
-          window.location.href = '/hub.html'; // Clear recovery tokens from URL
-        }
+      if (!newPassword || newPassword.length < 6) {
+        alert("Please enter a valid password (at least 6 characters).");
+        return;
+      }
 
+      const { error } = await supabaseClient.auth.updateUser({
+        password: newPassword
+      });
+
+      if (error) {
+        alert("Error updating password: " + error.message);
       } else {
-        // --- NORMAL MODE: Send a password reset email ---
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (!session) return;
-        const email = session.user.email;
-
-        if (confirm(`Send a password reset link to your active email (${email})?`)) {
-          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin + '/hub.html',
-          });
-          if (error) alert("Error: " + error.message);
-          else alert("Password reset email sent! Check your inbox.");
-        }
+        alert("Password updated successfully!");
+        document.getElementById("password-update-section").style.display = "none";
+        newPasswordInput.value = "";
+        window.location.hash = ''; // Clear recovery tokens if present
       }
     });
 
-    // Keep your existing logout listener
+    // Logout listener
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await supabaseClient.auth.signOut();
       window.location.href = '/login.html';
