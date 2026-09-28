@@ -279,10 +279,10 @@
   <div class="doc-shell">
     <div class="top-links" id="topLinks">
       <a class="doc-link-button" href="/">Home</a>
-      <a class="doc-link-button" id="toolsGuideLink" href="/tools_guide.html">Tools Guide</a>
-      <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
+      <a class="doc-link-button" id="toolsGuideLink" href="/tools_guide.html">System Guides</a>
+      <!-- <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
       <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
-      <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
+      <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a> -->
     </div>
 
     <div class="doc-header prose">
@@ -552,6 +552,12 @@
         document.getElementById('subscriberBadge').style.display = 'block';
         document.getElementById('upgradeBanner').style.display = 'none';
         urlLimitHint.innerText = 'Enter one URL per line (Maximum 50 URLs for lifetime subscribers).';
+
+        const swaggerLink = document.createElement('a');
+        swaggerLink.className = 'doc-link-button';
+        swaggerLink.href = `/docs?user_id=${session.user.id}`;
+        swaggerLink.innerText = 'API Docs';
+        topLinks.appendChild(swaggerLink);
 
         // Add Component Learning Editor for lifetime users
         const editorLink = document.createElement('a');

@@ -644,35 +644,42 @@ async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
 
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui_html() -> HTMLResponse:
-    # Get standard FastAPI swagger layout
+    # 1. Fetch the standard FastAPI Swagger UI response
     swagger_response = get_swagger_ui_html(
         openapi_url=app.openapi_url,
         title=app.title + " - API Docs",
-        oauth2_redirect_url=app.swagger_ui_redirect_url,
-        swagger_js_url="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js",
-        swagger_css_url="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css",
     )
     
-    # You can inject a custom script to prepend a token banner into the Swagger container DOM on load
+    # 2. Decode the response body from bytes to a string
+    html_content = swagger_response.body.decode("utf-8")
+    
+    # 3. Define the custom banner script to inject
     custom_banner_script = """
     <script>
-    window.onload = function() {
-        const ui = SwaggerUIBundle({...});
-        
-        // Create a custom token banner element
-        const banner = document.createElement('div');
-        banner.innerHTML = `
-            <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 14px; color: #334155;"><strong>Tip:</strong> Make sure to authorize using your lifetime token via the green Authorize button above.</span>
-            </div>
-        `;
-        document.querySelector('.swagger-ui').prepend(banner);
-    };
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const banner = document.createElement('div');
+            banner.innerHTML = `
+                <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px; color: #334155;">
+                        <strong>Lifetime Tier Tip:</strong> Remember to authorize requests using your active token via the green <strong>Authorize</strong> button above.
+                    </span>
+                </div>
+            `;
+            const swaggerEl = document.querySelector('.swagger-ui');
+            if (swaggerEl) {
+                swaggerEl.prepend(banner);
+            }
+        }, 500); // slight delay to ensure Swagger UI bundle has fully rendered
+    });
     </script>
+    </body>
     """
     
-    # Inject or return modified HTML as needed
-    return swagger_response
+    # 4. Replace the closing body tag with our script-inclusive version
+    modified_html = html_content.replace("</body>", custom_banner_script)
+    
+    return HTMLResponse(content=modified_html)
 
 
 @app.get("/favicon.ico", include_in_schema=False)
