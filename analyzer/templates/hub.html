@@ -286,11 +286,13 @@
     </div>
 
     <div class="doc-header prose">
-      <button id="logoutBtn" class="logout-btn" style="display: none;">Sign out</button>
-      <!-- <button id="changePasswordBtn" class="logout-btn" style="display: none;">Change Password</button> -->
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 16px;">
+        <button id="changePasswordBtn" class="logout-btn" style="display: none;">Change Password</button>
+        <button id="logoutBtn" class="logout-btn">Sign out</button>
+      </div>
+
       <!-- Password Update Section (Hidden by default, revealed via email recovery link) -->
-      <!-- Password Update Section (Hidden by default) -->
-      <div id="changePasswordBtn"
+      <div id="password-update-section"
         style="display: none; background: #fffbeb; border: 1px solid #fde68a; padding: 20px; border-radius: 10px; margin-bottom: 24px;">
         <h3 style="margin-top: 0; color: #92400e;">Set New Password</h3>
         <div class="field" style="max-width: 400px; margin-bottom: 12px;">
@@ -300,9 +302,9 @@
         <p style="font-size: 0.85rem; color: #92400e; margin-bottom: 0;">Please enter your new password above, then
           click the "Save New Password" button in the header.</p>
       </div>
-      style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem;
-      margin-bottom: 8px;">
-      Practical Accessibility Ltd
+
+      <h2>Systemic Analyzer Hub</h2>
+      <p>Select an audit below to view the interactive dashboard, WCAG compliance metrics, and component heatmaps.</p>
     </div>
     <h2>Systemic Analyzer Hub</h2>
     <p>Select an audit below to view the interactive dashboard, WCAG compliance metrics, and component heatmaps.</p>
@@ -455,7 +457,7 @@
     if (window.location.hash && window.location.hash.includes('type=recovery')) {
       isRecoveryMode = true;
       document.getElementById("password-update-section").style.display = "block";
-
+      
       const btn = document.getElementById("changePasswordBtn");
       if (btn) {
         btn.textContent = "Save New Password";
@@ -468,7 +470,7 @@
       if (event === "PASSWORD_RECOVERY") {
         isRecoveryMode = true;
         document.getElementById("password-update-section").style.display = "block";
-
+        
         const btn = document.getElementById("changePasswordBtn");
         if (btn) {
           btn.textContent = "Save New Password";
