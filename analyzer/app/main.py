@@ -309,7 +309,7 @@ def _build_api_payload(folder: str, user_id: str = None) -> tuple[dict, list, li
     }
     return payload, rows, clusters, metrics
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def landing_page(request: Request):
     """Serves the marketing landing page."""
     return templates.TemplateResponse(request=request, name="index.html", context={"request": request})
@@ -644,6 +644,81 @@ async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
 
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui_html() -> HTMLResponse:
+    swagger_response = get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title=app.title + " - API Docs",
+    )
+    
+    html_content = swagger_response.body.decode("utf-8")
+    
+    custom_banner_script = """
+    <script>
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            // Helper to find Supabase session token from localStorage dynamically
+            function getSupabaseToken() {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+                        try {
+                            const data = JSON.parse(localStorage.getItem(key));
+                            if (data && data.access_token) {
+                                return data.access_token;
+                            }
+                        } catch (e) {}
+                    }
+                }
+                return 'Log in via the Hub to generate session token';
+            }
+
+            const token = getSupabaseToken();
+
+            // Create the full interactive Tailwind-styled card container
+            const cardWrapper = document.createElement('div');
+            cardWrapper.style.padding = '20px';
+            cardWrapper.style.background = '#f8fafc';
+            cardWrapper.style.borderBottom = '1px solid #e2e8f0';
+            cardWrapper.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            
+            cardWrapper.innerHTML = `
+                <div style="max-width: 800px; margin: 0 auto; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <div>
+                            <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #111827;">Active API Access Token</h3>
+                            <p style="margin: 4px 0 0 0; font-size: 13px; color: #6b7280;">Use this token to authenticate requests against your protected endpoints.</p>
+                        </div>
+                        <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 2px 8px; font-size: 11px; font-weight: 500; border-radius: 6px;">Lifetime Tier</span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <input type="password" id="swagger-active-token" readonly value="${token}" style="flex-grow: 1; padding: 8px 12px; font-size: 13px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; color: #374151;" />
+                        <button type="button" id="copy-token-btn" style="padding: 8px 16px; font-size: 13px; font-weight: 600; color: #374151; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; transition: background 0.15s;">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Insert before the main Swagger UI container
+            const swaggerEl = document.querySelector('.swagger-ui');
+            if (swaggerEl) {
+                swaggerEl.prepend(cardWrapper);
+                
+                // Bind copy action
+                document.getElementById('copy-token-btn').addEventListener('click', function() {
+                    const input = document.getElementById('swagger-active-token');
+                    navigator.clipboard.writeText(input.value);
+                    this.innerText = 'Copied!';
+                    setTimeout(() => { this.innerText = 'Copy'; }, 2000);
+                });
+            }
+        }, 500);
+    });
+    </script>
+    </body>
+    """
+    
+    modified_html = html_content.replace("</body>", custom_banner_script)
+    return HTMLResponse(content=modified_html)
     swagger_response = get_swagger_ui_html(
         openapi_url="/openapi.json",
         title=app.title + " - API Docs",
