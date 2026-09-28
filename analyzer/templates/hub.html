@@ -288,7 +288,8 @@
     <div class="doc-header prose">
       <button id="logoutBtn" class="logout-btn" style="display: none;">Sign out</button>
       <button id="changePasswordBtn" class="logout-btn" style="display: none;">Change Password</button>
-      <div style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 8px;">
+      <div
+        style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 8px;">
         Practical Accessibility Ltd</div>
       <h2>Systemic Analyzer Hub</h2>
       <p>Select an audit below to view the interactive dashboard, WCAG compliance metrics, and component heatmaps.</p>
@@ -297,28 +298,39 @@
     <div class="doc-body prose">
 
       <!-- Upgrade Banner for Free Users -->
-      <div id="upgradeBanner" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 18px 22px; border-radius: 10px; margin-bottom: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div id="upgradeBanner"
+        style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 18px 22px; border-radius: 10px; margin-bottom: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
         <div>
           <h4 style="margin: 0 0 4px 0; color: #1e40af; font-size: 1.1rem;">Unlock Lifetime Access — £99 One-Off</h4>
-          <p style="margin: 0; color: #475569; font-size: 0.9rem;">Upgrade to get 50 URLs per job, unlock the Component Learning Editor, job downloads, and unlimited jobs.</p>
+          <p style="margin: 0; color: #475569; font-size: 0.9rem;">Upgrade to get 50 URLs per job, unlock the Component
+            Learning Editor, job downloads, and unlimited jobs.</p>
         </div>
-        <a href="YOUR_TIDE_PAYMENT_LINK_HERE" target="_blank" class="form-button" style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">Pay £99 via Tide</a>
+        <a href="https://accessibilityreview.co.uk/lifetime.html" target="_blank" class="form-button"
+          style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">View
+          Details</a>
+        <a href="https://pay.tide.co/5cc92bf2-83c2-4055-a7e2-525eef38ea42" target="_blank" class="form-button"
+          style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">Pay £99
+          via Tide</a>
       </div>
 
       <!-- Subscriber Badge for Lifetime Users -->
-      <div id="subscriberBadge" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; margin-bottom: 24px; color: #166534; font-weight: 600; font-size: 0.95rem;">
-        ✨ Lifetime Subscriber Account — 50 URL limit, Learning Editor, and Job Downloads unlocked. Thank you for your support!
+      <div id="subscriberBadge"
+        style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; margin-bottom: 24px; color: #166534; font-weight: 600; font-size: 0.95rem;">
+        ✨ Lifetime Subscriber Account — 50 URL limit, Learning Editor, and Job Downloads unlocked. Thank you for your
+        support!
       </div>
 
       <!-- Hidden Admin Panel with Comprehensive Form -->
       <div id="adminPanel">
-        <h3 style="margin-top: 0; color: #166534; border-bottom: 1px solid #a7d7b9; padding-bottom: 10px;">Launch New Analysis</h3>
+        <h3 style="margin-top: 0; color: #166534; border-bottom: 1px solid #a7d7b9; padding-bottom: 10px;">Launch New
+          Analysis</h3>
 
         <form id="jobForm">
           <div class="grid">
             <div class="field">
               <label for="job_name">Job Name</label>
-              <input id="job_name" name="job_name" type="text" class="form-input" placeholder="e.g., Q3 Checkout Flow Audit" required />
+              <input id="job_name" name="job_name" type="text" class="form-input"
+                placeholder="e.g., Q3 Checkout Flow Audit" required />
             </div>
 
             <div class="field">
@@ -334,7 +346,8 @@
 
           <div class="field">
             <label for="target_urls">URLs to test</label>
-            <textarea id="target_urls" name="target_urls" placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact"></textarea>
+            <textarea id="target_urls" name="target_urls"
+              placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact"></textarea>
             <div class="hint" id="urlLimitHint">Enter one URL per line.</div>
           </div>
 
@@ -344,7 +357,8 @@
               <label class="tool-item"><input type="checkbox" name="tools" value="axe-core"> Axe-Core</label>
               <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-axe"> Pa11y (Axe)</label>
               <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-htmlcs"> Pa11y (HTMLCS)</label>
-              <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer"> HTML CodeSniffer</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer"> HTML
+                CodeSniffer</label>
               <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
               <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
               <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Siteimprove Alfa</label>
@@ -355,8 +369,10 @@
             </div>
             <label style="margin-top: 12px; display: block;">Optional Extras</label>
             <div class="tools-grid">
-              <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual Explorer</label>
-              <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html Checker</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual
+                Explorer</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html
+                Checker</label>
             </div>
           </div>
 
@@ -365,11 +381,13 @@
             <details>
               <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
               <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-                <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the site under test requires a login.</p>
+                <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the
+                  site under test requires a login.</p>
 
                 <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
                   <label for="login_entry_url">Login page URL</label>
-                  <input id="login_entry_url" name="login_entry_url" type="text" class="form-input" placeholder="https://example.com/login" />
+                  <input id="login_entry_url" name="login_entry_url" type="text" class="form-input"
+                    placeholder="https://example.com/login" />
                 </div>
 
                 <div class="field" style="margin-bottom: 10px;">

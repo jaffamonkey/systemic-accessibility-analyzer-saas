@@ -363,6 +363,15 @@ def dashboard_marketing(request: Request):
     """Serves the generic live dashboard template."""
     return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
 
+@app.get("/hub.html", response_class=HTMLResponse)
+def hub_page(request: Request):
+    """Serves the hub dashboard template directly."""
+    return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
+
+@app.get("/lifetime.html", response_class=HTMLResponse)
+def lifetime_page(request: Request):
+    return templates.TemplateResponse(request=request, name="lifetime.html", context={"request": request})
+
 # -------------------------
 # 🤖 COMPONENT LEARNING API
 # -------------------------
@@ -591,6 +600,7 @@ def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
 def proxy_root_assets(job_id: str, file_path: str):
     """Catches assets requested directly at the root."""
     return _cloud_response(job_id, file_path)
+
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
