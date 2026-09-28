@@ -775,20 +775,6 @@
       window.location.href = '/login.html';
     });
 
-    document.getElementById('changePasswordBtn').addEventListener('click', async () => {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) return;
-      const email = session.user.email;
-
-      if (confirm(`Send a password reset link to your active email (${email})?`)) {
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + '/hub.html',
-        });
-        if (error) alert("Error: " + error.message);
-        else alert("Password reset email sent! Check your inbox.");
-      }
-    });
-
     // Boot up
     checkAuth();
     setInterval(loadRecentJobs, 10000);
