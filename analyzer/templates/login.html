@@ -78,6 +78,7 @@
     .info-card {
       background: var(--panel-soft);
       border: 1px dashed #bfd3fb;
+      margin-top: 24px;
     }
 
     .info-card h3 {
@@ -160,9 +161,12 @@
         <div class="field">
           <label for="password">Password</label>
           <input type="password" id="password" class="form-input" required placeholder="••••••••">
+          <div style="text-align: right; margin-top: 4px;">
+            <a href="#" id="forgotPasswordLink" style="font-size: 0.85rem; color: var(--primary); text-decoration: none;">Forgot password?</a>
+          </div>
         </div>
 
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
           <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
           <button type="button" class="btn-submit" id="registerBtn"
             style="background: #ffffff; color: var(--primary); border: 1px solid var(--primary);">Create
@@ -178,7 +182,7 @@
         <p style="font-size: 0.9rem; color: var(--muted); margin-top: -10px;">To ensure fair usage of the analysis
           engines, the following limits apply to your account:</p>
         <ul>
-          <li><strong>5 URLs per Audit:</strong> Each job run is limited to a maximum of 5 distinct URLs.</li>
+          <li><strong>5 URLs per Audit:</strong> Each job run is limited to a maximum of 5 distinct URLs (unlimited for lifetime subscribers).</li>
           <li><strong>One Active Job:</strong> You may only have one saved audit at a time. To run a new analysis, you
             must first click "Delete" on your existing job in the Hub.</li>
           <li><strong>Public Audit Directory:</strong> All completed audits are logged in the publicly accessible audit
@@ -187,16 +191,18 @@
         </ul>
       </div>
     </div>
+  </div>
 
     <script>
-      // Initialize Supabase (Use your exact keys here!)
+      // Initialize Supabase
       const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
       const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
       async function redirectIfLoggedIn() {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session) {
-          window.location.href = '/dashboard';
+          window.location.href = '/hub.html'; // or /dashboard depending on your route mapping
         }
       }
       redirectIfLoggedIn();
@@ -206,6 +212,7 @@
       const messageEl = document.getElementById('authMessage');
       const submitBtn = document.getElementById('submitBtn');
       const registerBtn = document.getElementById('registerBtn');
+      const forgotPasswordLink = document.getElementById('forgotPasswordLink');
 
       // Handle Sign In (Existing Users)
       document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -222,7 +229,7 @@
           });
 
           if (error) throw error;
-          window.location.href = '/dashboard';
+          window.location.href = '/hub.html';
         } catch (error) {
           messageEl.innerText = error.message;
           messageEl.style.color = "#991b1b";
@@ -231,9 +238,37 @@
         }
       });
 
+      // Handle Password Reset Request
+      forgotPasswordLink.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+
+        if (!email) {
+          messageEl.innerText = "Please enter your email address above first, then click 'Forgot password?'.";
+          messageEl.style.color = "#991b1b";
+          return;
+        }
+
+        messageEl.innerText = "Sending password reset link...";
+        messageEl.style.color = "var(--muted)";
+
+        try {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + '/hub.html',
+          });
+
+          if (error) throw error;
+
+          messageEl.innerText = "Password reset link sent! Check your email inbox.";
+          messageEl.style.color = "#166534";
+        } catch (error) {
+          messageEl.innerText = error.message;
+          messageEl.style.color = "#991b1b";
+        }
+      });
+
       // Handle Sign Up (New Users)
       registerBtn.addEventListener('click', async () => {
-        // Basic validation before trying to register
         if (!emailInput.value || !passwordInput.value) {
           messageEl.innerText = "Please enter an email and password to register.";
           messageEl.style.color = "#991b1b";
@@ -252,7 +287,6 @@
 
           if (error) throw error;
 
-          // Check if Supabase silently rejected the duplicate email
           if (data.user && data.user.identities && data.user.identities.length === 0) {
             messageEl.innerText = "An account with this email already exists. Use another email, or sign in.";
             messageEl.style.color = "#991b1b";

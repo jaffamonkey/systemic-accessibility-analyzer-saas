@@ -62,7 +62,6 @@
     /* --- ADMIN PANEL & FORM STYLES --- */
     #adminPanel {
       display: none;
-      /* Hidden for public visitors! */
       background: #eef8f2;
       border: 1px solid #dcefe2;
       padding: 24px;
@@ -158,6 +157,7 @@
       cursor: pointer;
       float: right;
       font-size: 0.85rem;
+      margin-left: 8px;
     }
 
     #formStatus {
@@ -266,20 +266,8 @@
       transform: translateY(-1px);
     }
 
-    .doc-link-button.is-current {
-      background: #e8f0ff;
-      border-color: #bfd3fb;
-      color: #1d4ed8;
-    }
-
-    .doc-link-button.is-disabled {
-      opacity: 0.55;
-      pointer-events: none;
-    }
-
     .footer-text {
       color: var(--text);
-      /* Uses your existing dark grey text */
       font-size: 1rem;
       margin: 20px 0 20px 0;
       line-height: 1.6;
@@ -291,15 +279,16 @@
   <div class="doc-shell">
     <div class="top-links" id="topLinks">
       <a class="doc-link-button" href="/">Home</a>
-      <a class="doc-link-button" id="projectGuideLink" href="/tools_guide.html">Tools Guide</a>
+      <a class="doc-link-button" id="toolsGuideLink" href="/tools_guide.html">Tools Guide</a>
       <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
       <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
       <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
     </div>
+
     <div class="doc-header prose">
       <button id="logoutBtn" class="logout-btn" style="display: none;">Sign out</button>
-      <div
-        style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 8px;">
+      <button id="changePasswordBtn" class="logout-btn" style="display: none;">Change Password</button>
+      <div style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 8px;">
         Practical Accessibility Ltd</div>
       <h2>Systemic Analyzer Hub</h2>
       <p>Select an audit below to view the interactive dashboard, WCAG compliance metrics, and component heatmaps.</p>
@@ -307,18 +296,29 @@
 
     <div class="doc-body prose">
 
+      <!-- Upgrade Banner for Free Users -->
+      <div id="upgradeBanner" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 18px 22px; border-radius: 10px; margin-bottom: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <h4 style="margin: 0 0 4px 0; color: #1e40af; font-size: 1.1rem;">Unlock Lifetime Access — £99 One-Off</h4>
+          <p style="margin: 0; color: #475569; font-size: 0.9rem;">Upgrade to get 50 URLs per job, unlock the Component Learning Editor, job downloads, and unlimited jobs.</p>
+        </div>
+        <a href="YOUR_TIDE_PAYMENT_LINK_HERE" target="_blank" class="form-button" style="margin-top: 0; width: auto; padding: 10px 20px; text-decoration: none; display: inline-block;">Pay £99 via Tide</a>
+      </div>
+
+      <!-- Subscriber Badge for Lifetime Users -->
+      <div id="subscriberBadge" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; margin-bottom: 24px; color: #166534; font-weight: 600; font-size: 0.95rem;">
+        ✨ Lifetime Subscriber Account — 50 URL limit, Learning Editor, and Job Downloads unlocked. Thank you for your support!
+      </div>
+
       <!-- Hidden Admin Panel with Comprehensive Form -->
       <div id="adminPanel">
-        <h3 style="margin-top: 0; color: #166534; border-bottom: 1px solid #a7d7b9; padding-bottom: 10px;">Launch New
-          Analysis</h3>
+        <h3 style="margin-top: 0; color: #166534; border-bottom: 1px solid #a7d7b9; padding-bottom: 10px;">Launch New Analysis</h3>
 
         <form id="jobForm">
           <div class="grid">
-
             <div class="field">
               <label for="job_name">Job Name</label>
-              <input id="job_name" name="job_name" type="text" class="form-input"
-                placeholder="e.g., Q3 Checkout Flow Audit" required />
+              <input id="job_name" name="job_name" type="text" class="form-input" placeholder="e.g., Q3 Checkout Flow Audit" required />
             </div>
 
             <div class="field">
@@ -334,95 +334,81 @@
 
           <div class="field">
             <label for="target_urls">URLs to test</label>
-            <textarea id="target_urls" name="target_urls" placeholder="https://example.com/
-              https://example.com/about
-              https://example.com/contact"></textarea>
-            <div class="hint">Enter one URL per line (Maximum 5 URLs with free subscription).</div>
+            <textarea id="target_urls" name="target_urls" placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact"></textarea>
+            <div class="hint" id="urlLimitHint">Enter one URL per line.</div>
           </div>
-      </div>
-      <div class="field" style="grid-column: 1 / -1;">
-        <label>Analysis Engines (choose at least one tool)</label>
-        <div class="tools-grid">
-          <!-- Core Runners -->
-          <label class="tool-item"><input type="checkbox" name="tools" value="axe-core"> Axe-Core</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-axe"> Pa11y (Axe)</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-htmlcs"> Pa11y (HTMLCS)</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer"> HTML CodeSniffer</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
 
-          <!-- Specialized Checkers -->
-          <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Alfa</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk"> A11yHawk</label>
-
-          <!-- Behavioral / Mapping -->
-          <label class="tool-item"><input type="checkbox" name="tools" value="oobee"> Oobee</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
-        </div>
-        <label>Optional Extras</label>
-        <div class="tools-grid">
-          <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual Explorer</label>
-          <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html Checker</label>
-        </div>
-      </div>
-
-      <!-- The Auth Block -->
-      <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
-        <details>
-          <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
-          <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
-
-            <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the
-              site under test
-              requires a login.</p>
-
-            <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
-              <label for="login_entry_url">Login page URL</label>
-              <input id="login_entry_url" name="login_entry_url" type="text" class="form-input"
-                placeholder="https://example.com/login" />
-              <div class="hint" style="font-size: 0.8em; color: #666;">Direct login URL or page containing the
-                login trigger.</div>
+          <div class="field" style="grid-column: 1 / -1; margin-top: 14px;">
+            <label>Analysis Engines (choose at least one tool)</label>
+            <div class="tools-grid">
+              <label class="tool-item"><input type="checkbox" name="tools" value="axe-core"> Axe-Core</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-axe"> Pa11y (Axe)</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="pa11y-htmlcs"> Pa11y (HTMLCS)</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="html-sniffer"> HTML CodeSniffer</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="lighthouse"> Lighthouse</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="ibm"> IBM Equal Access</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="alfa"> Siteimprove Alfa</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="a11yhawk"> A11yHawk</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="oobee"> Oobee</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="speca11y"> Speca11y</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="uuv"> UUV</label>
             </div>
-
-            <div class="field" style="margin-bottom: 10px;">
-              <label for="username">Username</label>
-              <input id="username" name="username" type="text" class="form-input" placeholder="user@example.com" />
-            </div>
-
-            <div class="field">
-              <label for="password">Password</label>
-              <input id="password" name="password" type="password" class="form-input" placeholder="••••••••" />
+            <label style="margin-top: 12px; display: block;">Optional Extras</label>
+            <div class="tools-grid">
+              <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual Explorer</label>
+              <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html Checker</label>
             </div>
           </div>
-        </details>
+
+          <!-- The Auth Block -->
+          <div class="section" style="margin-top: 20px; margin-bottom: 20px;">
+            <details>
+              <summary style="cursor: pointer; font-weight: bold;">Show authentication fields (Optional)</summary>
+              <div class="grid" style="margin-top: 16px; padding: 15px; border: 1px solid #ccc; border-radius: 4px;">
+                <p style="font-size: 0.9em; color: #666; margin-top: 0; grid-column: 1 / -1;">Only fill this in if the site under test requires a login.</p>
+
+                <div class="field" style="grid-column: 1 / -1; margin-bottom: 10px;">
+                  <label for="login_entry_url">Login page URL</label>
+                  <input id="login_entry_url" name="login_entry_url" type="text" class="form-input" placeholder="https://example.com/login" />
+                </div>
+
+                <div class="field" style="margin-bottom: 10px;">
+                  <label for="username">Username</label>
+                  <input id="username" name="username" type="text" class="form-input" placeholder="user@example.com" />
+                </div>
+
+                <div class="field">
+                  <label for="password">Password</label>
+                  <input id="password" name="password" type="password" class="form-input" placeholder="••••••••" />
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <button id="submit_job" class="form-button">Start Audit</button>
+          <div id="formStatus"></div>
+        </form>
       </div>
 
-      <button id="submit_job" class="form-button">Start Audit</button>
-      <div id="formStatus"></div>
-      </form>
+      <!-- Public Jobs Table -->
+      <h3>Your Recent Audits</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Job Name</th>
+            <th>Status</th>
+            <th>Report</th>
+          </tr>
+        </thead>
+        <tbody id="jobsTableBody">
+          <tr>
+            <td colspan="4" style="text-align: center; color: #6b7280;">Loading recent audits...</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a></p>
     </div>
-
-    <!-- Public Jobs Table -->
-    <h3>Your Recent Audits</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Job Name</th>
-          <th>Status</th>
-          <th>Report</th>
-        </tr>
-      </thead>
-      <tbody id="jobsTableBody">
-        <tr>
-          <td colspan="4" style="text-align: center; color: #6b7280;">Loading recent audits...</td>
-        </tr>
-      </tbody>
-    </table>
-    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>
-    </p>
-  </div>
   </div>
 
   <script>
@@ -430,21 +416,106 @@
     const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let currentUserTier = 'free';
 
+    // 1. Check Authentication & Subscription Tier
+    async function checkAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+
+      if (!session) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Show admin panel and buttons
+      document.getElementById('adminPanel').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'block';
+      document.getElementById('changePasswordBtn').style.display = 'block';
+
+      // Fetch or auto-heal profile tier
+      try {
+        let { data: profile, error } = await supabaseClient
+          .from('profiles')
+          .select('subscription_tier')
+          .eq('id', session.user.id)
+          .single();
+
+        if (error || !profile) {
+          const { data: newProfile } = await supabaseClient
+            .from('profiles')
+            .insert({ id: session.user.id, email: session.user.email, subscription_tier: 'free' })
+            .select('subscription_tier')
+            .single();
+          profile = newProfile;
+        }
+
+        if (profile) {
+          currentUserTier = profile.subscription_tier;
+        }
+      } catch (err) {
+        console.warn('Tier check fallback to free:', err);
+        currentUserTier = 'free';
+      }
+
+      const topLinks = document.getElementById('topLinks');
+      const urlLimitHint = document.getElementById('urlLimitHint');
+
+      if (currentUserTier === 'lifetime') {
+        document.getElementById('subscriberBadge').style.display = 'block';
+        document.getElementById('upgradeBanner').style.display = 'none';
+        urlLimitHint.innerText = 'Enter one URL per line (Maximum 50 URLs for lifetime subscribers).';
+
+        // Add Component Learning Editor for lifetime users
+        const editorLink = document.createElement('a');
+        editorLink.className = 'doc-link-button';
+        editorLink.href = `/component_learning_editor.html?user_id=${session.user.id}`;
+        editorLink.innerText = 'Learning Editor';
+        topLinks.appendChild(editorLink);
+      } else {
+        document.getElementById('upgradeBanner').style.display = 'flex';
+        document.getElementById('subscriberBadge').style.display = 'none';
+        urlLimitHint.innerText = 'Enter one URL per line (Maximum 10 URLs with free tier).';
+      }
+
+      // Common top links
+      const inspectorLink = document.createElement('a');
+      inspectorLink.className = 'doc-link-button';
+      inspectorLink.href = `/component_learning_inspector.html?user_id=${session.user.id}`;
+      inspectorLink.innerText = 'Learning Inspector';
+      topLinks.appendChild(inspectorLink);
+
+      const privacyLink = document.createElement('a');
+      privacyLink.className = 'doc-link-button';
+      privacyLink.href = `/data_privacy.html`;
+      privacyLink.innerText = 'Data Privacy';
+      topLinks.appendChild(privacyLink);
+
+      loadRecentJobs();
+    }
+
+    // 2. Load Recent Jobs & Enforce Free Tier Limits
     async function loadRecentJobs() {
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) return;
+
         const tbody = document.getElementById('jobsTableBody');
+        const submitBtn = document.getElementById('submit_job');
+        const statusEl = document.getElementById('formStatus');
 
-        if (!session) {
-          tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #6b7280;">Please log in to view your audits.</td></tr>';
-          return;
-        }
-
-        // Ask our Python backend for the data, bypassing Supabase browser blocks!
         const response = await fetch(`/api/user-jobs/${session.user.id}`);
         const data = await response.json();
         const jobs = data.jobs || [];
+
+        // Free tier restriction: max 1 active job
+        if (currentUserTier === 'free' && jobs.length >= 1) {
+          submitBtn.disabled = true;
+          statusEl.innerText = "Free tier limit: You have an active audit. Delete your existing audit below to run a new one.";
+          statusEl.style.color = "#92400e";
+        } else if (currentUserTier === 'free' && jobs.length === 0) {
+          submitBtn.disabled = false;
+          statusEl.innerText = "";
+        }
 
         if (jobs.length === 0) {
           tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #6b7280;">No audits found. Launch a new analysis above!</td></tr>';
@@ -461,13 +532,14 @@
           if (job.status === 'running') statusClass = 'status-running';
           if (job.status === 'failed') statusClass = 'status-failed';
 
-          let reportLink;
-          if (job.status === 'completed') {
-            reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`;
-          } else if (job.status === 'failed') {
-            reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn" style="border-color: #fca5a5; background: #fef2f2; color: #991b1b;">View Dashboard (Partial)</a>`;
-          } else {
-            reportLink = `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
+          let reportLink = job.status === 'completed' || job.status === 'failed'
+            ? `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`
+            : `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
+
+          // Lifetime user download button
+          let downloadBtn = '';
+          if (currentUserTier === 'lifetime' && job.status === 'completed') {
+            downloadBtn = `<a href="/api/jobs/${job.id}/download" class="view-btn" style="background: #f0fdf4; border-color: #bbf7d0; color: #166534; margin-left: 6px;">Download</a>`;
           }
 
           const deleteBtn = `<button onclick="deleteJob('${job.id}')" style="background:transparent; border:none; color:#991b1b; cursor:pointer; font-size:0.85rem; margin-left:12px; font-weight: 600;">Delete</button>`;
@@ -477,7 +549,7 @@
               <td>${date}</td>
               <td>${job.id}</td> 
               <td><span class="status-pill ${statusClass}">${job.status}</span></td>
-              <td>${reportLink} ${deleteBtn}</td>
+              <td>${reportLink} ${downloadBtn} ${deleteBtn}</td>
             </tr>
           `;
         }).join('');
@@ -486,21 +558,13 @@
       }
     }
 
-    // 2b. The Delete Function
+    // 3. Delete Job Function
     window.deleteJob = async function (jobId) {
       if (!confirm("Are you sure you want to delete this audit?")) return;
 
       try {
-        // Route the request to our secure Python backend
-        const res = await fetch(`/api/jobs/${jobId}`, {
-          method: 'DELETE'
-        });
-
-        if (!res.ok) {
-          throw new Error("Backend rejected the delete request");
-        }
-
-        // Refresh the table instantly
+        const res = await fetch(`/api/jobs/${jobId}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error("Backend rejected the delete request");
         loadRecentJobs();
       } catch (error) {
         console.error('Error deleting job:', error);
@@ -508,23 +572,12 @@
       }
     };
 
-    // Wipes the slate clean the moment the button is clicked, 
-    // before HTML5 validation even kicks in!
-    document.getElementById('submit_job').addEventListener('click', () => {
-      document.getElementById('formStatus').innerText = '';
-    });
-
-    // 3. Handle Form Submission directly to FastAPI
-
-    let isSubmitting = false; // 🔴 THE IRONCLAD LOCK
+    // 4. Form Submission & Tier-based URL Validation
+    let isSubmitting = false;
 
     document.getElementById('jobForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-
-      // If already running, silently kill the extra click before it does anything
       if (isSubmitting) return;
-
-      // Lock the gate!
       isSubmitting = true;
 
       const form = e.target;
@@ -532,31 +585,30 @@
       const statusEl = document.getElementById('formStatus');
       const submitBtn = document.getElementById('submit_job');
 
-      // 🛑 DISABLE THE BUTTON IMMEDIATELY
       submitBtn.disabled = true;
       submitBtn.innerText = "Submitting...";
 
-      // 1. Transform the textarea into a proper array
       const targetUrlsStr = fd.get("target_urls")?.trim() || "";
       const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
 
-      // Validation Rules
+      // Dynamic URL limit based on tier
+      const maxAllowedUrls = currentUserTier === 'lifetime' ? 50 : 10;
+
       if (urlArray.length === 0) {
         statusEl.innerText = "Error: Please enter at least one target URL.";
         statusEl.style.color = "#991b1b";
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
-        isSubmitting = false; // 🔓 UNLOCK
+        isSubmitting = false;
         return;
       }
 
-      // Matches the Pydantic max_length=10 rule
-      if (urlArray.length > 10) {
-        statusEl.innerText = "Error: Maximum of 10 URLs allowed.";
+      if (urlArray.length > maxAllowedUrls) {
+        statusEl.innerText = `Error: Maximum of ${maxAllowedUrls} URLs allowed for your tier.`;
         statusEl.style.color = "#991b1b";
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
-        isSubmitting = false; // 🔓 UNLOCK
+        isSubmitting = false;
         return;
       }
 
@@ -566,24 +618,19 @@
         statusEl.style.color = "#991b1b";
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
-        isSubmitting = false; // 🔓 UNLOCK
+        isSubmitting = false;
         return;
       }
 
-      // 2. Handle the nested authentication logic
       const loginEntryUrl = fd.get("login_entry_url")?.trim() || null;
       const username = fd.get("username")?.trim() || null;
       const password = fd.get("password")?.trim() || null;
 
       let credentials = null;
       if (username && password) {
-        credentials = {
-          username: username,
-          password: password
-        };
+        credentials = { username, password };
       }
 
-      // 3. Build the perfect Pydantic-matching payload
       const { data: { session } } = await supabaseClient.auth.getSession();
 
       const payload = {
@@ -596,17 +643,15 @@
         credentials: credentials
       };
 
-      // Lock the UI text
       submitBtn.innerText = "Submitting to worker...";
       statusEl.innerText = "";
 
-      // Automatically detect the environment
       const isStaging = window.location.hostname.includes('staging');
       const isLocal = window.location.hostname.includes('localhost');
 
       let API_BASE = "https://systemic-accessibility-analyzer-saas-production.up.railway.app";
       if (isStaging) API_BASE = "https://systemic-accessibility-analyzer-saas-staging.up.railway.app";
-      if (isLocal) API_BASE = "http://localhost:8000"; // Or whatever your local API port is
+      if (isLocal) API_BASE = "http://localhost:8000";
 
       try {
         const res = await fetch(`${API_BASE}/jobs`, {
@@ -616,77 +661,49 @@
         });
         if (!res.ok) {
           const errorData = await res.json();
-          console.error("FastAPI Error Details:", errorData);
-          throw new Error(`Backend rejected the data: ${JSON.stringify(errorData.detail || errorData)}`);
+          throw new Error(`Backend rejected data: ${JSON.stringify(errorData.detail || errorData)}`);
         }
 
         statusEl.innerText = "Success! Job added to queue.";
         statusEl.style.color = "#166534";
         form.reset();
-
-        // Instantly refresh the table to show the new job!
         loadRecentJobs();
 
-        // 🟢 WAKE THE BUTTON BACK UP
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
-        isSubmitting = false; // 🔓 UNLOCK
-
+        isSubmitting = false;
       } catch (err) {
         statusEl.innerText = String(err);
         statusEl.style.color = "#991b1b";
-
-        // ONLY RE-ENABLE ON ERROR
         submitBtn.disabled = false;
         submitBtn.innerText = "Start Audit";
-        isSubmitting = false; // 🔓 UNLOCK
+        isSubmitting = false;
       }
     });
 
-    // 4. Check Authentication Status
-    async function checkAuth() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-
-      if (session) {
-        // Show the admin panel and logout button
-        document.getElementById('adminPanel').style.display = 'block';
-        document.getElementById('logoutBtn').style.display = 'block';
-
-        // Dynamically inject the Component Learning links for the logged-in user
-        const topLinks = document.getElementById('topLinks');
-
-        const inspectorLink = document.createElement('a');
-        inspectorLink.className = 'doc-link-button';
-        inspectorLink.href = `/component_learning_inspector.html?user_id=${session.user.id}`;
-        inspectorLink.innerText = 'Learning Inspector';
-        topLinks.appendChild(inspectorLink);
-
-
-        const privacyLink = document.createElement('a');
-        privacyLink.className = 'doc-link-button';
-        privacyLink.href = `/data_privacy.html`;
-        privacyLink.innerText = 'Data Privacy';
-        topLinks.appendChild(privacyLink);
-      }
-      // const editorLink = document.createElement('a');
-      // editorLink.className = 'doc-link-button';
-      // editorLink.href = `/component_learning_editor.html?user_id=${session.user.id}`;
-      // editorLink.innerText = 'Learning Editor';
-      // topLinks.appendChild(editorLink);
-    }
-
-    // 5. Handle Logout
+    // 5. Logout & Password Reset Handlers
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await supabaseClient.auth.signOut();
-      window.location.href = '/';
+      window.location.href = '/login.html';
     });
 
-    // Boot up!
-    loadRecentJobs();
-    checkAuth();
+    document.getElementById('changePasswordBtn').addEventListener('click', async () => {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+      const email = session.user.email;
 
-    // Auto-refresh the public table every 10 seconds to watch jobs complete
-    setInterval(loadRecentJobs, 10000); 
+      if (confirm(`Send a password reset link to your active email (${email})?`)) {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/hub.html',
+        });
+        if (error) alert("Error: " + error.message);
+        else alert("Password reset email sent! Check your inbox.");
+      }
+    });
+
+    // Boot up
+    checkAuth();
+    setInterval(loadRecentJobs, 10000);
   </script>
 </body>
 
