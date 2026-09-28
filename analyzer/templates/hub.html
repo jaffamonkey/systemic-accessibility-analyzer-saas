@@ -287,7 +287,18 @@
 
     <div class="doc-header prose">
       <button id="logoutBtn" class="logout-btn" style="display: none;">Sign out</button>
-      <button id="changePasswordBtn" class="logout-btn" style="display: none;">Change Password</button>
+      <!-- <button id="changePasswordBtn" class="logout-btn" style="display: none;">Change Password</button> -->
+      <!-- Password Update Section (Hidden by default, revealed via email recovery link) -->
+      <div id="changePasswordBtn"
+        style="display: none; background: #fffbeb; border: 1px solid #fde68a; padding: 20px; border-radius: 10px; margin-bottom: 24px;">
+        <h3 style="margin-top: 0; color: #92400e;">Set New Password</h3>
+        <div class="field" style="max-width: 400px; margin-bottom: 12px;">
+          <label for="new-password-input" style="font-weight: 600; font-size: 0.80rem;">Enter New Password</label>
+          <input type="password" id="new-password-input" class="form-input" placeholder="At least 6 characters" />
+        </div>
+        <p style="font-size: 0.85rem; color: #92400e; margin-bottom: 0;">Please enter your new password above, then
+          click the "Save New Password" button in the header.</p>
+      </div>
       <div
         style="font-weight: 700; color: #1d4ed8; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 8px;">
         Practical Accessibility Ltd</div>
@@ -435,6 +446,67 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUserTier = 'free';
+
+    let isRecoveryMode = false;
+
+    // 1. Listen for Supabase password recovery event
+    supabaseClient.auth.onAuthStateChange(async (event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        isRecoveryMode = true;
+        // Reveal the new password input box
+        document.getElementById("password-update-section").style.display = "block";
+
+        // Repurpose the existing button to save the password
+        const btn = document.getElementById("changePasswordBtn");
+        btn.textContent = "Save New Password";
+        btn.style.display = "inline-block";
+      }
+    });
+
+    // 2. Unified Click Handler for changePasswordBtn
+    document.getElementById('changePasswordBtn').addEventListener('click', async () => {
+      if (isRecoveryMode) {
+        // --- RECOVERY MODE: Save the new password ---
+        const newPasswordInput = document.getElementById("new-password-input");
+        const newPassword = newPasswordInput ? newPasswordInput.value.trim() : "";
+
+        if (!newPassword || newPassword.length < 6) {
+          alert("Please enter a valid password (at least 6 characters).");
+          return;
+        }
+
+        const { error } = await supabaseClient.auth.updateUser({
+          password: newPassword
+        });
+
+        if (error) {
+          alert("Error updating password: " + error.message);
+        } else {
+          alert("Password updated successfully! Welcome to your dashboard.");
+          window.location.href = '/hub.html'; // Clear recovery tokens from URL
+        }
+
+      } else {
+        // --- NORMAL MODE: Send a password reset email ---
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session) return;
+        const email = session.user.email;
+
+        if (confirm(`Send a password reset link to your active email (${email})?`)) {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + '/hub.html',
+          });
+          if (error) alert("Error: " + error.message);
+          else alert("Password reset email sent! Check your inbox.");
+        }
+      }
+    });
+
+    // Keep your existing logout listener
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      window.location.href = '/login.html';
+    });
 
     // 1. Check Authentication & Subscription Tier
     async function checkAuth() {
