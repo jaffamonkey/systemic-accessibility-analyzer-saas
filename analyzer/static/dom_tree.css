@@ -1,0 +1,279 @@
+:root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --primary: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafaf9;
+    }
+
+    .panel-body {
+      padding: 18px;
+      flex: 1;
+    }
+
+    .search {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search:focus {
+      border-color: var(--primary);
+    }
+
+    .page-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+
+    .page-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .page-item:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .page-item.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .page-item-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 2px;
+    }
+
+    .page-item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar button {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #334155;
+      transition: background 0.15s;
+    }
+
+    .toolbar button:hover {
+      background: #f1f5f9;
+    }
+
+    /* IDE / DevTools Tree View Styling */
+    .tree-container {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      min-height: 480px;
+      max-height: 65vh;
+      overflow: auto;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .tree-node {
+      margin-left: 18px;
+      position: relative;
+    }
+
+    .tree-node::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      height: 100%;
+    }
+
+    .tree-root {
+      margin-left: 0;
+    }
+    .tree-root::before {
+      display: none;
+    }
+
+    .tree-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      cursor: default;
+      flex-wrap: wrap;
+      transition: background 0.1s;
+    }
+
+    .tree-header:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tree-toggle {
+      color: #64748b;
+      font-size: 0.65rem;
+      width: 12px;
+      height: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tree-toggle:hover {
+      color: #fff;
+    }
+
+    /* Syntax Highlighting Tokens */
+    .token-tag { color: #38bdf8; font-weight: 600; }
+    .token-role { color: #c084fc; background: rgba(192, 132, 252, 0.1); padding: 1px 5px; border-radius: 4px; font-size: 0.78rem; }
+    .token-name { color: #fde047; font-style: italic; }
+
+    .collapsed > .tree-children {
+      display: none;
+    }
+
+    .muted { color: var(--muted); }
+    .empty { padding: 30px; text-align: center; color: var(--muted); }
+
+    /* Top Nav Links */
+    .top-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .doc-link-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #475569;
+      transition: 0.15s;
+    }
+
+    .doc-link-button:hover {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .doc-link-button.is-current {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    .doc-link-button.is-disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
