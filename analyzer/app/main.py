@@ -661,7 +661,7 @@ def proxy_root_assets(job_id: str, file_path: str):
     """Catches assets requested directly at the root."""
     return _cloud_response(job_id, file_path)
 
-@app.get("/api/jobs/{job_id}/download")
+@app.get("/jobs/{job_id}/download")
 def download_job_run(job_id: str):
     # Adjust base path to where your job folders are stored
     job_dir = Path(f"/app/tools/jobs/{job_id}")
