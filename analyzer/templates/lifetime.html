@@ -2,334 +2,356 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="static/favicon.ico" sizes="any">
-  <title>The Lifetime Founder License - Systemic Accessibility Analyzer</title>
-  <style>
-    :root {
-      --bg: #f6f8fb;
-      --panel: #ffffff;
-      --panel-soft: #f7f9fc;
-      --text: #333;
-      --muted: #6b7280;
-      --border: #e6ebf2;
-      --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-      --primary: #1d4ed8;
-    }
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="static/favicon.ico" sizes="any">
+    <title>The Lifetime Founder License - Systemic Accessibility Analyzer</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --panel: #ffffff;
+            --panel-soft: #f7f9fc;
+            --text: #333;
+            --muted: #6b7280;
+            --border: #e6ebf2;
+            --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            --primary: #1d4ed8;
+        }
 
-    * {
-      box-sizing: border-box;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    html,
-    body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      margin: 0;
-      padding: 24px;
-      background: var(--bg);
-      color: var(--text);
-    }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            margin: 0;
+            padding: 24px;
+            background: var(--bg);
+            color: var(--text);
+        }
 
-    .doc-shell {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
+        .doc-shell {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
 
-    .doc-header {
-      background: var(--panel);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
+        .doc-header {
+            background: var(--panel);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
 
-    .doc-body {
-      background: var(--panel);
-      border-radius: 14px;
-      padding: 32px;
-      box-shadow: var(--shadow);
-    }
+        .doc-body {
+            background: var(--panel);
+            border-radius: 14px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+        }
 
-    .prose {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
+        .prose {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
 
-    .prose h1,
-    .prose h2,
-    .prose h3,
-    .prose h4 {
-      margin-top: 1.5em;
-      margin-bottom: 0.55em;
-      line-height: 1.2;
-    }
+        .prose h1,
+        .prose h2,
+        .prose h3,
+        .prose h4 {
+            margin-top: 1.5em;
+            margin-bottom: 0.55em;
+            line-height: 1.2;
+        }
 
-    .prose h1 {
-      font-size: clamp(2rem, 4vw, 2.6rem);
-      margin-top: 0;
-    }
+        .prose h1 {
+            font-size: clamp(2rem, 4vw, 2.6rem);
+            margin-top: 0;
+        }
 
-    .prose h2 {
-      font-size: 1.6rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
+        .prose h2 {
+            font-size: 1.6rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
 
-    .prose h3 {
-      font-size: 1.25rem;
-    }
+        .prose h3 {
+            font-size: 1.25rem;
+        }
 
-    .prose p,
-    .prose li {
-      line-height: 1.65;
-      color: var(--text);
-    }
+        .prose p,
+        .prose li {
+            line-height: 1.65;
+            color: var(--text);
+        }
 
-    .prose ul,
-    .prose ol {
-      padding-left: 1.4rem;
-      margin: 0.6rem 0 1rem;
-    }
+        .prose ul,
+        .prose ol {
+            padding-left: 1.4rem;
+            margin: 0.6rem 0 1rem;
+        }
 
-    .prose hr {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 1.5rem 0;
-    }
+        .prose hr {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 1.5rem 0;
+        }
 
-    .prose blockquote {
-      margin: 1rem 0;
-      padding: 1rem 1.25rem;
-      border-left: 4px solid var(--primary);
-      background: #eff6ff;
-      color: #1e40af;
-      border-radius: 0 10px 10px 0;
-      font-weight: 500;
-    }
+        .prose blockquote {
+            margin: 1rem 0;
+            padding: 1rem 1.25rem;
+            border-left: 4px solid var(--primary);
+            background: #eff6ff;
+            color: #1e40af;
+            border-radius: 0 10px 10px 0;
+            font-weight: 500;
+        }
 
-    .specs-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin: 24px 0;
-    }
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
 
-    .spec-card {
-      background: var(--panel-soft);
-      border: 1px solid var(--border);
-      padding: 18px;
-      border-radius: 10px;
-    }
+        .spec-card {
+            background: var(--panel-soft);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 10px;
+        }
 
-    .spec-card h4 {
-      margin: 0 0 6px 0;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-    }
+        .spec-card h4 {
+            margin: 0 0 6px 0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.04em;
+        }
 
-    .spec-card p {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
+        .spec-card p {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
 
-    .cta-container {
-      margin: 36px 0 20px 0;
-      background: #eef8f2;
-      border: 1px solid #dcefe2;
-      padding: 24px;
-      border-radius: 12px;
-      text-align: center;
-    }
+        .cta-container {
+            margin: 36px 0 20px 0;
+            background: #eef8f2;
+            border: 1px solid #dcefe2;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+        }
 
-    .cta-button {
-      display: inline-block;
-      background: #166534;
-      color: #fff;
-      text-decoration: none;
-      padding: 14px 28px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 1.05rem;
-      margin-top: 12px;
-      transition: 0.2s ease;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
+        .cta-button {
+            display: inline-block;
+            background: #166534;
+            color: #fff;
+            text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-top: 12px;
+            transition: 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
 
-    .cta-button:hover {
-      background: #14532d;
-      transform: translateY(-1px);
-    }
+        .cta-button:hover {
+            background: #14532d;
+            transform: translateY(-1px);
+        }
 
-    @media (max-width: 640px) {
-      body {
-        padding: 14px;
-      }
+        @media (max-width: 640px) {
+            body {
+                padding: 14px;
+            }
 
-      .doc-header,
-      .doc-body {
-        padding: 18px;
-        border-radius: 12px;
-      }
-    }
+            .doc-header,
+            .doc-body {
+                padding: 18px;
+                border-radius: 12px;
+            }
+        }
 
-    .top-links {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-    }
+        .top-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
 
-    .doc-link-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      line-height: 1;
-      border: 1px solid #dbe7f5;
-      background: #f6f0ff;
-      color: #4b5563;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      transition: 0.18s ease;
-    }
+        .doc-link-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            line-height: 1;
+            border: 1px solid #dbe7f5;
+            background: #f6f0ff;
+            color: #4b5563;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: 0.18s ease;
+        }
 
-    .doc-link-button:hover {
-      background: #efe4ff;
-      border-color: #cbb7f6;
-      color: #1f2937;
-      transform: translateY(-1px);
-    }
+        .doc-link-button:hover {
+            background: #efe4ff;
+            border-color: #cbb7f6;
+            color: #1f2937;
+            transform: translateY(-1px);
+        }
 
-    .doc-link-button.is-current {
-      background: #e8f0ff;
-      border-color: #bfd3fb;
-      color: #1d4ed8;
-    }
+        .doc-link-button.is-current {
+            background: #e8f0ff;
+            border-color: #bfd3fb;
+            color: #1d4ed8;
+        }
 
-    .footer-text {
-      color: var(--text);
-      font-size: 1rem;
-      margin: 20px 0 20px 0;
-      line-height: 1.6;
-    }
-  </style>
+        .footer-text {
+            color: var(--text);
+            font-size: 1rem;
+            margin: 20px 0 20px 0;
+            line-height: 1.6;
+        }
+    </style>
 </head>
 
 <body>
-  <div class="doc-shell">
-    <div class="doc-header">
-      <h1>Launch Exclusive: The Lifetime Founder License</h1>
-      <p style="color: var(--muted); margin: 6px 0 0 0;">Lock in lifetime accessibility intelligence. Never pay a monthly subscription.</p>
-      <div class="top-links" id="topLinks">
-        <a class="doc-link-button" href="/dashboard">← Back to Hub Home</a>
-        <a class="doc-link-button" id="projectGuideLink" href="/tools_guide.html">Tools Guide</a>
-        <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
-        <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
-        <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
-        <a class="doc-link-button" id="lifetimeLink" href="/lifetime.html">Lifetime License</a>
-      </div>
-    </div>
-
-    <div class="doc-body prose">
-
-      <blockquote>Lock in lifetime accessibility intelligence. Never pay a monthly subscription.</blockquote>
-
-      <div class="specs-grid">
-        <div class="spec-card">
-          <h4>Investment Price</h4>
-          <p>£99 One-Off</p>
+    <div class="doc-shell">
+        <div class="doc-header">
+            <h1>Launch Exclusive: The Lifetime Founder License</h1>
+            <p style="color: var(--muted); margin: 6px 0 0 0;">Lock in lifetime accessibility intelligence. Never pay a
+                monthly subscription.</p>
+            <div class="top-links" id="topLinks">
+                <a class="doc-link-button" href="/dashboard">← Back to Hub Home</a>
+                <a class="doc-link-button" id="projectGuideLink" href="/tools_guide.html">Tools Guide</a>
+                <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
+                <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
+                <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
+                <a class="doc-link-button" id="lifetimeLink" href="/lifetime.html">Lifetime License</a>
+            </div>
         </div>
-        <div class="spec-card">
-          <h4>Availability</h4>
-          <p>Strictly Limited (100 Slots)</p>
+
+        <div class="doc-body prose">
+
+            <blockquote>Lock in lifetime accessibility intelligence. Never pay a monthly subscription.</blockquote>
+
+            <div class="specs-grid">
+                <div class="spec-card">
+                    <h4>Investment Price</h4>
+                    <p>£99 One-Off</p>
+                </div>
+                <div class="spec-card">
+                    <h4>Availability</h4>
+                    <p>Strictly Limited (100 Slots)</p>
+                </div>
+                <div class="spec-card">
+                    <h4>Delivery</h4>
+                    <p>Immediate + Phase 2 (Oct 2026)</p>
+                </div>
+            </div>
+
+            <h2>Why We Are Launching with a Lifetime Offer</h2>
+            <p>
+                Before opening standard recurring SaaS subscriptions, we are opening an exclusive launch window for
+                forward-thinking agencies and product teams.
+            </p>
+            <p>
+                Rather than paying monthly fees, you get lifetime access to our multi-engine accessibility platform for
+                a single one-off payment. In return, your real-world usage helps us stress-test live workflows alongside
+                our founder during this initial rollout.
+            </p>
+
+            <h2>The Commercial Reality: Stop Renting Your QA Tools</h2>
+            <p>
+                Digital accessibility compliance is no longer an optional project—under the European Accessibility Act
+                (EAA) and UK Equality Act, it is a permanent operational requirement.
+            </p>
+            <p>
+                Standard enterprise auditing tools cost thousands of pounds every single year, paralyzing engineering
+                teams under mountains of identical, page-level scanner noise.
+            </p>
+            <p>
+                The Systemic Accessibility Analyzer collapses raw data from multiple testing engines (axe-core, Pa11y,
+                IBM) into a single, deduplicated architectural roadmap. As a Lifetime Founder, you buy this capability
+                once and eliminate ongoing SaaS subscription costs forever.
+            </p>
+
+            <h2>What Is Included in Your License</h2>
+            <ul>
+                <li><strong>3 Full Team Seats:</strong> Simultaneous access for your QA leads, product managers, and
+                    frontend engineers.</li>
+                <li><strong>Unlimited Domain Scanning:</strong> Audit multiple client sites or internal web applications
+                    with zero arbitrary domain locks or scan caps.</li>
+                <li><strong>Component Learning Inspector (Phase 2):</strong> Early access to our smart engine that
+                    automatically maps design system UI patterns, clustering identical failures so you can Fix Once,
+                    Benefit Many.</li>
+                <li><strong>BI-Ready Data Exports:</strong> Download comprehensive, multi-sheet <code>.xlsx</code>
+                    workbooks designed to prove clear ROI to executives and provide legally sound proof of due
+                    diligence.</li>
+                <li><strong>Future Pipeline Integrations:</strong> Free, automatic access to upcoming native
+                    integrations (Jira, Azure DevOps, and GitHub Issues) as development milestones unlock.</li>
+                <li><strong>Direct Founder Access:</strong> A direct feedback line to our engineering team to help shape
+                    the product roadmap, plus your name or company permanently credited on our public Founder Wall.</li>
+            </ul>
+
+            <h2>Transparent Unit Economics</h2>
+            <p>
+                We believe in complete transparency. Built on a lean, serverless stack (Railway and Supabase Pro) with
+                cloud operating costs around £35/month, our platform does not carry bloated corporate overhead.
+            </p>
+            <p>
+                By backing this tier, your capital goes directly into our funding milestone: hiring a specialist
+                dashboard product designer and accelerating our Phase 2 development sprint. You get an enterprise-grade
+                accessibility utility for life; we secure the capital to scale without losing momentum.
+            </p>
+
+            <div class="cta-container">
+                <h3 style="margin-top: 0; color: #166534;">Ready to secure your founder license?</h3>
+                <p style="margin: 0 0 16px 0; color: #4b5563;">Unlock 50 URLs per job, the Component Learning Editor,
+                    and job downloads permanently.</p>
+                <a href="https://pay.tide.co/5cc92bf2-83c2-4055-a7e2-525eef38ea42" target="_blank"
+                    class="cta-button">Claim Lifetime Access (£99) via Tide</a>
+            </div>
+
         </div>
-        <div class="spec-card">
-          <h4>Delivery</h4>
-          <p>Immediate + Phase 2 (Oct 2026)</p>
-        </div>
-      </div>
-
-      <h2>Why We Are Launching with a Lifetime Offer</h2>
-      <p>
-        Before opening standard recurring SaaS subscriptions, we are opening an exclusive launch window for forward-thinking agencies and product teams.
-      </p>
-      <p>
-        Rather than paying monthly fees, you get lifetime access to our multi-engine accessibility platform for a single one-off payment. In return, your real-world usage helps us stress-test live workflows alongside our founder during this initial rollout.
-      </p>
-
-      <h2>The Commercial Reality: Stop Renting Your QA Tools</h2>
-      <p>
-        Digital accessibility compliance is no longer an optional project—under the European Accessibility Act (EAA) and UK Equality Act, it is a permanent operational requirement.
-      </p>
-      <p>
-        Standard enterprise auditing tools cost thousands of pounds every single year, paralyzing engineering teams under mountains of identical, page-level scanner noise.
-      </p>
-      <p>
-        The Systemic Accessibility Analyzer collapses raw data from multiple testing engines (axe-core, Pa11y, IBM) into a single, deduplicated architectural roadmap. As a Lifetime Founder, you buy this capability once and eliminate ongoing SaaS subscription costs forever.
-      </p>
-
-      <h2>What Is Included in Your License</h2>
-      <ul>
-        <li><strong>3 Full Team Seats:</strong> Simultaneous access for your QA leads, product managers, and frontend engineers.</li>
-        <li><strong>Unlimited Domain Scanning:</strong> Audit multiple client sites or internal web applications with zero arbitrary domain locks or scan caps.</li>
-        <li><strong>Component Learning Inspector (Phase 2):</strong> Early access to our smart engine that automatically maps design system UI patterns, clustering identical failures so you can Fix Once, Benefit Many.</li>
-        <li><strong>BI-Ready Data Exports:</strong> Download comprehensive, multi-sheet <code>.xlsx</code> workbooks designed to prove clear ROI to executives and provide legally sound proof of due diligence.</li>
-        <li><strong>Future Pipeline Integrations:</strong> Free, automatic access to upcoming native integrations (Jira, Azure DevOps, and GitHub Issues) as development milestones unlock.</li>
-        <li><strong>Direct Founder Access:</strong> A direct feedback line to our engineering team to help shape the product roadmap, plus your name or company permanently credited on our public Founder Wall.</li>
-      </ul>
-
-      <h2>Transparent Unit Economics</h2>
-      <p>
-        We believe in complete transparency. Built on a lean, serverless stack (Railway and Supabase Pro) with cloud operating costs around £35/month, our platform does not carry bloated corporate overhead.
-      </p>
-      <p>
-        By backing this tier, your capital goes directly into our funding milestone: hiring a specialist dashboard product designer and accelerating our Phase 2 development sprint. You get an enterprise-grade accessibility utility for life; we secure the capital to scale without losing momentum.
-      </p>
-
-      <div class="cta-container">
-        <h3 style="margin-top: 0; color: #166534;">Ready to secure your founder license?</h3>
-        <p style="margin: 0 0 16px 0; color: #4b5563;">Unlock 50 URLs per job, the Component Learning Editor, and job downloads permanently.</p>
-        <a href="https://pay.tide.co/5cc92bf2-83c2-4055-a7e2-525eef38ea42" target="_blank" class="cta-button">Claim Lifetime Access (£99) via Tide</a>
-      </div>
-
-    </div>
-    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a></p>
+        <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> |
+            <a id="dataPrivacyLink" href="/data_privacy.html"">Data Privacy</a></p>
   </div>
 
   <script>
     function buildTopNav() {
-      const path = window.location.pathname;
-      const currentMap = [
-        ['projectGuideLink', /tools_guide\.html$/],
-        ['dashboardGuideLink', /dashboard_guide\.html$/],
-        ['workbookGuideLink', /workbook_guide\.html$/],
-        ['roadmapGuideLink', /roadmap_guide\.html$/],
-        ['lifetimeLink', /lifetime\.html$/]
-      ];
+        const path = window.location.pathname;
+        const currentMap = [
+            ['projectGuideLink', /tools_guide\.html$/],
+            ['dashboardGuideLink', /dashboard_guide\.html$/],
+            ['workbookGuideLink', /workbook_guide\.html$/],
+            ['roadmapGuideLink', /roadmap_guide\.html$/],
+            ['lifetimeLink', /lifetime\.html$/]
+        ];
 
-      currentMap.forEach(([id, regex]) => {
-        const el = document.getElementById(id);
-        if (el && regex.test(path)) {
-          el.classList.add('is-current');
-          el.setAttribute('aria-current', 'page');
-        }
-      });
+        currentMap.forEach(([id, regex]) => {
+            const el = document.getElementById(id);
+            if (el && regex.test(path)) {
+                el.classList.add('is-current');
+                el.setAttribute('aria-current', 'page');
+            }
+        });
     }
     buildTopNav();
-  </script>
+</script>
 </body>
 
 </html>
