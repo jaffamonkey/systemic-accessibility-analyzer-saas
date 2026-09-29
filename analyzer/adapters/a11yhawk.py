@@ -17,6 +17,15 @@ def _normalize_severity(value, default="serious"):
     return SEVERITY_MAP.get(str(value).strip().lower(), default)
 
 
+def _truncate(text, max_len=1500):
+    """Safely truncate excessively large DOM snippets or messages to prevent payload bloat."""
+    if not isinstance(text, str):
+        return ""
+    if len(text) > max_len:
+        return text[:max_len] + "\n... [truncated by adapter]"
+    return text
+
+
 def _extract_wcag_criteria(tags_or_criteria):
     if not tags_or_criteria:
         return []
@@ -73,7 +82,8 @@ def adapt_a11yhawk(file, data):
             or rule_id
         )
 
-        html = code_context or issue.get("html") or issue.get("snippet") or ""
+        # 🔥 Apply truncation to prevent payload bloat
+        html = _truncate(code_context or issue.get("html") or issue.get("snippet") or "")
 
         wcag_raw = issue.get("wcagCriteria") or issue.get("tags") or []
         wcag_criteria = _extract_wcag_criteria(wcag_raw)
@@ -82,7 +92,7 @@ def adapt_a11yhawk(file, data):
             wcag_level = None
 
         rule_name = issue.get("title") or rule_id
-        message = issue.get("impact") or issue.get("userImpact") or rule_name
+        message = _truncate(issue.get("impact") or issue.get("userImpact") or rule_name, max_len=500)
 
         out.append(
             {
@@ -105,7 +115,7 @@ def adapt_a11yhawk(file, data):
                 "needs_review": False,
                 "wcag_criteria": wcag_criteria,
                 "wcag_level": wcag_level,
-                "helpUrl": issue.get("recommendation") or "",
+                "helpUrl": _truncate(issue.get("recommendation") or "", max_len=500),
             }
         )
 

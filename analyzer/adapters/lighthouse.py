@@ -19,6 +19,15 @@ def _normalize_severity(value, default="serious"):
     return SEVERITY_MAP.get(str(value).strip().lower(), default)
 
 
+def _truncate(text, max_len=1500):
+    """Safely truncate excessively large DOM snippets or explanations."""
+    if not isinstance(text, str):
+        return ""
+    if len(text) > max_len:
+        return text[:max_len] + "\n... [truncated by adapter]"
+    return text
+
+
 def _extract_wcag_criteria(tags):
     out = []
     for tag in tags or []:
@@ -62,8 +71,10 @@ def _push(out, file, page_url, audit_id, audit, item, result_type):
 
     node = (item or {}).get("node") or {}
     selector = node.get("selector") or ""
-    html = node.get("snippet") or ""
-    explanation = node.get("explanation")
+    
+    # 🔥 Apply truncation to prevent payload bloat on raw HTML and explanations
+    html = _truncate(node.get("snippet") or "")
+    explanation = _truncate(node.get("explanation") or audit.get("title") or audit_id, max_len=500)
 
     out.append({
         "file": file,
@@ -71,9 +82,8 @@ def _push(out, file, page_url, audit_id, audit, item, result_type):
         "url": page_url,
         "ruleId": audit_id,
         "rule_name": audit.get("title") or audit_id,
-        "message": explanation or audit.get("title") or audit_id,
+        "message": explanation,
         
-        # 🔥 FIX: Isolate DOM to purely HTML snippets and route selector to pattern
         "dom": html,
         "selector": selector,
         "pattern": selector,
@@ -86,7 +96,7 @@ def _push(out, file, page_url, audit_id, audit, item, result_type):
         "needs_review": result_type != "violation",
         "wcag_criteria": wcag_criteria,
         "wcag_level": wcag_level,
-        "helpUrl": audit.get("description"),
+        "helpUrl": _truncate(audit.get("description") or "", max_len=500),
         "score": audit.get("score"),
         "scoreDisplayMode": audit.get("scoreDisplayMode"),
     })
