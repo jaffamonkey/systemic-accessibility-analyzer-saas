@@ -266,6 +266,11 @@
       transform: translateY(-1px);
     }
 
+    /* Initially hidden tier-gated nav items to prevent layout shift */
+    .tier-gated {
+      display: none;
+    }
+
     .footer-text {
       color: var(--text);
       font-size: 1rem;
@@ -277,12 +282,13 @@
 
 <body>
   <div class="doc-shell">
+    <!-- Pre-rendered top links for instant load without layout shifts -->
     <div class="top-links" id="topLinks">
       <a class="doc-link-button" href="/">Home</a>
       <a class="doc-link-button" id="toolsGuideLink" href="/tools_guide.html">System Guides</a>
-      <!-- <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
-      <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
-      <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a> -->
+      <a class="doc-link-button tier-gated" id="swaggerLink" href="#">API Docs</a>
+      <a class="doc-link-button tier-gated" id="editorLink" href="#">Learning Editor</a>
+      <a class="doc-link-button tier-gated" id="inspectorLink" href="#">Learning Inspector</a>
     </div>
 
     <div class="doc-header prose">
@@ -439,7 +445,7 @@
           </tr>
         </tbody>
       </table>
-      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>  |  <a id="dataPrivacyLink" href="/data_privacy.html"">Data Privacy</a></p>
+      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>  |  <a id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a></p>
     </div>
   </div>
 
@@ -450,14 +456,12 @@
 
     let currentUserTier = 'free';
 
-    let isRecoveryMode = false;
-
-    // Check URL hash immediately on load for recovery mode (arriving via email link)
+    // Check URL hash immediately on load for recovery mode
     if (window.location.hash && window.location.hash.includes('type=recovery')) {
       document.getElementById("password-update-section").style.display = "block";
     }
 
-    // Also catch recovery state via auth listener
+    // Catch recovery state via auth listener
     supabaseClient.auth.onAuthStateChange(async (event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         document.getElementById("password-update-section").style.display = "block";
@@ -476,7 +480,7 @@
       document.getElementById("new-password-input").value = "";
     });
 
-    // Save the new password directly (No emails, no rate limits!)
+    // Save the new password directly
     document.getElementById('savePasswordBtn').addEventListener('click', async () => {
       const newPasswordInput = document.getElementById("new-password-input");
       const newPassword = newPasswordInput ? newPasswordInput.value.trim() : "";
@@ -496,7 +500,7 @@
         alert("Password updated successfully!");
         document.getElementById("password-update-section").style.display = "none";
         newPasswordInput.value = "";
-        window.location.hash = ''; // Clear recovery tokens if present
+        window.location.hash = '';
       }
     });
 
@@ -545,38 +549,33 @@
         currentUserTier = 'free';
       }
 
-      const topLinks = document.getElementById('topLinks');
       const urlLimitHint = document.getElementById('urlLimitHint');
+      const userId = session.user.id;
+
+      // Populate & reveal Learning Inspector (Common for all logged-in users)
+      const inspectorLink = document.getElementById('inspectorLink');
+      inspectorLink.href = `/component_learning_inspector.html?user_id=${userId}`;
+      inspectorLink.style.display = 'inline-flex';
 
       if (currentUserTier === 'lifetime') {
         document.getElementById('subscriberBadge').style.display = 'block';
         document.getElementById('upgradeBanner').style.display = 'none';
         urlLimitHint.innerText = 'Enter one URL per line (Maximum 50 URLs for lifetime subscribers).';
 
-        const swaggerLink = document.createElement('a');
-        swaggerLink.className = 'doc-link-button';
-        swaggerLink.href = `/docs?user_id=${session.user.id}`;
-        swaggerLink.innerText = 'API Docs';
-        topLinks.appendChild(swaggerLink);
+        // Populate & reveal API Docs
+        const swaggerLink = document.getElementById('swaggerLink');
+        swaggerLink.href = `/docs?user_id=${userId}`;
+        swaggerLink.style.display = 'inline-flex';
 
-        // Add Component Learning Editor for lifetime users
-        const editorLink = document.createElement('a');
-        editorLink.className = 'doc-link-button';
-        editorLink.href = `/component_learning_editor.html?user_id=${session.user.id}`;
-        editorLink.innerText = 'Learning Editor';
-        topLinks.appendChild(editorLink);
+        // Populate & reveal Learning Editor
+        const editorLink = document.getElementById('editorLink');
+        editorLink.href = `/component_learning_editor.html?user_id=${userId}`;
+        editorLink.style.display = 'inline-flex';
       } else {
         document.getElementById('upgradeBanner').style.display = 'flex';
         document.getElementById('subscriberBadge').style.display = 'none';
         urlLimitHint.innerText = 'Enter one URL per line (Maximum 10 URLs with free tier).';
       }
-
-      // Common top links
-      const inspectorLink = document.createElement('a');
-      inspectorLink.className = 'doc-link-button';
-      inspectorLink.href = `/component_learning_inspector.html?user_id=${session.user.id}`;
-      inspectorLink.innerText = 'Learning Inspector';
-      topLinks.appendChild(inspectorLink);
 
       loadRecentJobs();
     }
@@ -624,7 +623,6 @@
             ? `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`
             : `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
 
-          // Lifetime user download button
           let downloadBtn = '';
           if (currentUserTier === 'lifetime' && job.status === 'completed') {
             downloadBtn = `<a href="/api/jobs/${job.id}/download" class="view-btn" style="background: #f0fdf4; border-color: #bbf7d0; color: #166534; margin-left: 6px;">Download</a>`;
@@ -679,7 +677,6 @@
       const targetUrlsStr = fd.get("target_urls")?.trim() || "";
       const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
 
-      // Dynamic URL limit based on tier
       const maxAllowedUrls = currentUserTier === 'lifetime' ? 50 : 10;
 
       if (urlArray.length === 0) {
@@ -767,12 +764,6 @@
         submitBtn.innerText = "Start Audit";
         isSubmitting = false;
       }
-    });
-
-    // 5. Logout & Password Reset Handlers
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await supabaseClient.auth.signOut();
-      window.location.href = '/login.html';
     });
 
     // Boot up
