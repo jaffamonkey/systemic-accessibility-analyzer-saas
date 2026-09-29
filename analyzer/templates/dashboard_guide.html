@@ -277,9 +277,11 @@
       <div class="top-links" id="topLinks">
         <a class="doc-link-button" href="/dashboard">← Back to Hub Home</a>
         <a class="doc-link-button" id="projectGuideLink" href="/tools_guide.html">Tools Guide</a>
+        <a class="doc-link-button" id="componentGuideLink" href="/component_learning_guide.html">Component Guide</a>
         <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
         <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
         <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
+        <a class="doc-link-button" id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a>
       </div>
     </div>
     <div class="doc-body prose">
@@ -498,7 +500,8 @@
     function buildTopNav() {
       const path = window.location.pathname;
       const currentMap = [
-        ['projectGuideLink', /readme_overview\.html$/],
+        ['projectGuideLink', /tools_guide\.html$/],
+        ['componentGuideLink', /component_learning_guide\.html$/],
         ['dashboardGuideLink', /dashboard_guide\.html$/],
         ['workbookGuideLink', /workbook_guide\.html$/],
         ['roadmapGuideLink', /roadmap_guide\.html$/],

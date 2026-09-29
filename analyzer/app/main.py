@@ -433,6 +433,10 @@ def readme_overview():
 def dashboard_charts_and_metrics_guide():
     return FileResponse(TEMPLATES_DIR / "dashboard_guide.html")
 
+@app.get("/component_learning_guide.html", include_in_schema=False)
+def component_learning_guide():
+    return FileResponse(TEMPLATES_DIR / "component_learning_guide.html")
+
 @app.get("/roadmap_guide.html", include_in_schema=False)
 def roadmap_guide():
     return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
