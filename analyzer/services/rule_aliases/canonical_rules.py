@@ -350,6 +350,12 @@ CANONICAL_RULES = {
         "description": "aria-hidden='true' must not be applied to the document body.",
         "component_category": "Technical",
         "related_wcag2": ["4.1.2"]
+    },
+    "pause-stop-hide": {
+        "name": "Pause, Stop, Hide"",
+        "description": "Let users control content changes that occur in parallel with other content.",
+        "component_category": "Technical",
+        "related_wcag2": ["2.2.2"]
     }
 }
 

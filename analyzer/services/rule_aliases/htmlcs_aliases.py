@@ -61,6 +61,7 @@ TECHNIQUE_MAP = {
 CRITERION_DEFAULTS = {
     "1.1.1": "missing-alt",
     "1.3.1": "structure-info",
+    "2.2.2": "pause-stop-hide",
     "1.4.1": "use-of-color",
     "1.4.3": "color-contrast",
     "1.4.6": "color-contrast-enhanced",
