@@ -14,11 +14,12 @@ import os
 import sys
 import secrets
 import mimetypes
+import io
+import zipfile
 from pathlib import Path
 from datetime import datetime, timezone
-
 from fastapi import FastAPI, HTTPException, Request, Depends
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -555,6 +556,24 @@ async def start_new_job(request_data: dict):
     if not user_id:
         return {"error": "user_id is required to start a job"}
     
+    urls = request_data.get("urls", [])
+    
+    # 1. Retrieve user tier (replace this with your actual user DB lookup)
+    # user = get_user_by_id(user_id)
+    # user_tier = getattr(user, "tier", "free")
+    
+    # For now, let's assume you fetch or pass the tier, or check it:
+    # (If user_tier is passed in request_data or fetched from database)
+    user_tier = request_data.get("user_tier", "free") # or lookup from DB
+    max_allowed = 50 if user_tier == "lifetime" else 5
+
+    # 2. Enforce the limit server-side
+    if len(urls) > max_allowed:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Maximum of {max_allowed} URLs allowed for your tier (you provided {len(urls)})."
+        )
+
     existing_job = get_existing_user_job(user_id)
     if existing_job:
         old_job_id = existing_job["id"]
@@ -573,7 +592,7 @@ async def start_new_job(request_data: dict):
         "created_at": current_time.isoformat(),
         "updated_at": current_time.isoformat(),
         "status": "queued",
-        "urls": request_data.get("urls", []),
+        "urls": urls,
         "tools": request_data.get("tools", []),
         "login_url": request_data.get("login_url"),
         "dashboard_url": f"/dashboard/{new_job_id}",
@@ -641,6 +660,35 @@ def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
 def proxy_root_assets(job_id: str, file_path: str):
     """Catches assets requested directly at the root."""
     return _cloud_response(job_id, file_path)
+
+@app.get("/api/jobs/{job_id}/download")
+def download_job_run(job_id: str):
+    # Adjust base path to where your job folders are stored
+    job_dir = Path(f"/app/tools/jobs/{job_id}")
+    
+    if not job_dir.exists() or not job_dir.is_dir():
+        raise HTTPException(status_code=404, detail="Job directory not found or expired.")
+
+    # Create an in-memory byte buffer for the zip file
+    zip_buffer = io.BytesIO()
+    
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for file_path in job_dir.rglob("*"):
+            if file_path.is_file():
+                # Keep clean relative paths inside the zip archive
+                arcname = file_path.relative_to(job_dir.parent)
+                zip_file.write(file_path, arcname)
+
+    zip_buffer.seek(0)
+
+    # Stream the zip directly to the client without saving temp zips on disk
+    return StreamingResponse(
+        zip_buffer,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"
+        }
+    )
 
 @app.get("/openapi.json", include_in_schema=False)
 async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):

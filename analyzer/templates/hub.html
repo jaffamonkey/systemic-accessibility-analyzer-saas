@@ -406,7 +406,7 @@ https://example.com/contact"></textarea>
       const targetUrlsStr = fd.get("target_urls")?.trim() || "";
       const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
 
-      const maxAllowedUrls = currentUserTier === 'lifetime' ? 50 : 10;
+      const maxAllowedUrls = currentUserTier === 'lifetime' ? 50 : 5;
 
       if (urlArray.length === 0) {
         statusEl.innerText = "Error: Please enter at least one target URL.";
