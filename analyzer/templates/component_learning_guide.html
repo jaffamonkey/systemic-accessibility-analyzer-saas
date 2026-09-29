@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="static/favicon.ico" sizes="any">
+  <title>Systemic Accessibility Analyzer - Component Guide</title>
+  
+  <link rel="stylesheet" href="combined.css">
+</head>
+
+<body class="page-component-guide">
+  <div class="doc-shell">
+    <div class="doc-header">
+      <h1>Component Guide</h1>
+      <div class="doc-meta">Comprehensive reference of accessible UI component patterns, ARIA implementation standards, and framework design considerations.</div>
+      <div class="top-links" id="topLinks">
+        <a class="doc-link-button" href="/dashboard">← Back to Hub Home</a>
+        <a class="doc-link-button" id="projectGuideLink" href="/tools_guide.html">Tools Guide</a>
+        <a class="doc-link-button" id="componentGuideLink" href="/component_learning_guide.html">Component Guide</a>
+        <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
+        <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
+        <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
+        <a class="doc-link-button" id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a>
+      </div>
+    </div>
+
+    <div class="doc-body prose">
+
+      <h2>Core Interactive Components</h2>
+      <p class="section-desc">Fundamental building blocks for user interaction, ensuring proper keyboard operability, semantic markup, and clear focus states.</p>
+
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3>Buttons &amp; Actions</h3>
+          <p>Must use native <code>&lt;button&gt;</code> elements with clear, descriptive accessible names. Avoid styling generic divs as buttons unless explicit ARIA roles (<code>role="button"</code>), tab indexing, and keyboard event handlers (Space/Enter) are fully implemented.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Links &amp; Navigation</h3>
+          <p>Must use native <code>&lt;a href="..."&gt;</code> elements for navigation. Links change page location or jump to anchors, whereas buttons trigger in-page actions. Ensure link text clearly describes the destination.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Form Inputs &amp; Labels</h3>
+          <p>Every form control requires an explicit, associated <code>&lt;label&gt;</code> element using `for`/`id` association or explicit wrapping, combined with descriptive error messaging and aria-describedby attributes.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Checkboxes &amp; Radios</h3>
+          <p>Require robust label associations and keyboard toggle support. Custom-styled checkboxes must maintain visible focus rings and preserve native state semantics via ARIA attributes.</p>
+        </div>
+      </div>
+
+      <h2>Complex &amp; Overlay Components</h2>
+      <p class="section-desc">Advanced UI patterns requiring precise keyboard trap management, focus containment, and ARIA state management.</p>
+
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3>Modals &amp; Dialogs</h3>
+          <p>Must trap keyboard focus within the modal dialog while open, return focus to the triggering element upon closure, support Esc-key dismissal, and hide background content using <code>aria-hidden</code>.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Menus &amp; Dropdowns</h3>
+          <p>Require arrow-key navigation between menu items, ESC-key closure, and proper use of ARIA attributes like <code>aria-haspopup</code> and <code>aria-expanded</code> to convey state to screen readers.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Accordions &amp; Collapsibles</h3>
+          <p>Utilize header buttons controlling collapsible panels with explicit <code>aria-expanded</code> states and unique ID linkages via <code>aria-controls</code> for reliable screen reader announcements.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Tabs &amp; Tab Panels</h3>
+          <p>Implement roving tabindex or arrow key navigation across tab headers, with explicit <code>aria-selected</code> states linking each tab to its corresponding <code>tabpanel</code> region.</p>
+        </div>
+      </div>
+
+      <h2>Structural &amp; Informational Components</h2>
+      <p class="section-desc">Elements structuring complex data, multi-step workflows, and real-time status updates.</p>
+
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3>Tables &amp; Data Grids</h3>
+          <p>Require proper markup using <code>&lt;th&gt;</code> headers with <code>scope="col"</code> or <code>scope="row"</code>, optional captions, and explicit summaries for complex data matrices to maintain screen reader context.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Breadcrumbs</h3>
+          <p>Structured using a labelled navigation landmark (<code>aria-label="Breadcrumb"</code>) with an ordered list, clearly identifying the current page using <code>aria-current="page"</code>.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Alerts &amp; Live Regions</h3>
+          <p>Dynamic notifications that announce urgent or status changes automatically using <code>aria-live="polite"</code> or <code>aria-live="assertive"</code> without stealing keyboard focus.</p>
+        </div>
+      </div>
+
+      <h2>Framework Defaults &amp; Component Debt</h2>
+      <p class="section-desc">Understanding how modern UI framework primitives handle accessibility out-of-the-box and where component debt typically accumulates.</p>
+
+      <div class="syntax-section">
+        <h3>Supply Chain Accessibility in UI Components</h3>
+        <p>Modern frontend frameworks (such as Next.js, React, Vue, Svelte, and Astro) supply pre-built component libraries and unstyled primitives. However, default styling and headless component wrappers often introduce hidden accessibility debt if implementation guidelines are overlooked.</p>
+        
+        <hr style="margin: 1.25rem 0; border: 0; border-top: 1px solid var(--border);">
+
+        <h4>Key Component Considerations</h4>
+        <ul>
+          <li><strong>Headless UI Primitives:</strong> Libraries provide accessibility skeletons (keyboard navigation and ARIA hooks), but final visual styling and color contrast remain the developer's responsibility.</li>
+          <li><strong>Focus Ring Suppression:</strong> CSS resets (such as <code>outline: none</code>) frequently strip out visible focus rings across interactive components unless explicit custom focus styles are provided.</li>
+          <li><strong>Color Contrast Compliance:</strong> Component themes must verify that text and interactive borders meet minimum WCAG contrast requirements (4.5:1 for normal text).</li>
+          <li><strong>Screen Reader Testing:</strong> Automated scanners catch programmatic rule violations, but complex component interactions (like comboboxes and multi-selects) require manual screen reader verification.</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a>  |  <a id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a></p>
+  </div>
+
+  <script>
+    function buildTopNav() {
+      const path = window.location.pathname;
+      const currentMap = [
+        ['projectGuideLink', /tools_guide\.html$/],
+        ['componentGuideLink', /component_learning_guide\.html$/],
+        ['dashboardGuideLink', /dashboard_guide\.html$/],
+        ['workbookGuideLink', /workbook_guide\.html$/],
+        ['roadmapGuideLink', /roadmap_guide\.html$/],
+        ['dataPrivacyLink', /data_privacy\.html$/]
+      ];
+
+      currentMap.forEach(([id, regex]) => {
+        const el = document.getElementById(id);
+        if (el && regex.test(path)) {
+          el.classList.add('is-current');
+          el.setAttribute('aria-current', 'page');
+        }
+      });
+    }
+    buildTopNav();
+  </script>
+
+
+</body></html>

@@ -1,3 +1,7 @@
+/* ========================================== */
+/* Source File: colorblind_report.html */
+/* ========================================== */
+
 :root {
             --bg: #f6f8fb;
             --panel: #ffffff;
@@ -220,10 +224,13 @@
             opacity: 0.55;
             pointer-events: none;
         }
-    
 
 
-    :root {
+/* ========================================== */
+/* Source File: component_learning_editor.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f9fbff;
@@ -742,10 +749,13 @@
         grid-template-columns: 1fr;
       }
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: component_learning_inspector.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f9fbff;
@@ -1219,10 +1229,13 @@
         grid-template-columns: 1fr;
       }
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: contrast_report.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f9fbff;
@@ -1678,10 +1691,13 @@
         grid-template-columns: 1fr;
       }
     }
-  
 
 
-        .panel-head {
+/* ========================================== */
+/* Source File: dashboard.html */
+/* ========================================== */
+
+.panel-head {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
@@ -1734,10 +1750,13 @@
             outline: 2px solid rgba(78, 121, 167, 0.12);
             outline-offset: 0;
         }
-    
 
 
-    :root {
+/* ========================================== */
+/* Source File: dashboard_guide.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f7f9fc;
@@ -1996,10 +2015,13 @@
       margin: 20px 0 20px 0;
       line-height: 1.6;
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: data_privacy.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f7f9fc;
@@ -2258,10 +2280,13 @@
       margin: 20px 0 20px 0;
       line-height: 1.6;
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: dom_tree.html */
+/* ========================================== */
+
+:root {
       --bg: #f8fafc;
       --panel: #ffffff;
       --text: #0f172a;
@@ -2540,10 +2565,13 @@
         grid-template-columns: 1fr;
       }
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: hub.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f7f9fc;
@@ -2809,10 +2837,71 @@
       margin: 20px 0 20px 0;
       line-height: 1.6;
     }
-  
 
 
-        :root {
+/* ========================================== */
+/* Source File: jobs_list.html */
+/* ========================================== */
+
+:root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --panel-soft: #f7f9fc;
+      --text: #333;
+      --muted: #6b7280;
+      --border: #e6ebf2;
+      --primary: #1d4ed8;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+      background: var(--bg); 
+      color: var(--text); 
+      padding: 24px; 
+      margin: 0;
+    }
+    .doc-shell { 
+      max-width: 1400px; 
+      margin: 0 auto; 
+      background: var(--panel); 
+      border-radius: 14px; 
+      box-shadow: var(--shadow); 
+      padding: 28px; 
+    }
+    h2 { margin-top: 0; color: var(--primary); }
+    .top-links { margin-bottom: 24px; }
+    .doc-link-button { 
+      text-decoration: none; 
+      background: var(--panel-soft); 
+      color: var(--text); 
+      padding: 8px 16px; 
+      border-radius: 6px; 
+      border: 1px solid var(--border); 
+      font-size: 0.9rem; 
+      font-weight: 600; 
+    }
+    .doc-link-button:hover { background: #e8f0ff; color: var(--primary); border-color: #bfd3fb; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 16px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; color: var(--muted); background: var(--panel-soft); }
+    
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .badge-green { background: #eef8f2; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-gray { background: #f3f4f6; color: #374151; }
+    .text-sm { font-size: 0.85rem; }
+    .text-gray-500 { color: var(--muted); }
+    
+    .action-link { text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+    .action-link:hover { text-decoration: underline; }
+
+
+/* ========================================== */
+/* Source File: lifetime.html */
+/* ========================================== */
+
+:root {
             --bg: #f6f8fb;
             --panel: #ffffff;
             --panel-soft: #f7f9fc;
@@ -3030,10 +3119,13 @@
             margin: 20px 0 20px 0;
             line-height: 1.6;
         }
-    
 
 
-    :root {
+/* ========================================== */
+/* Source File: login.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f7f9fc;
@@ -3163,10 +3255,13 @@
       text-align: center;
       font-weight: 600;
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: roadmap_guide.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f7f9fc;
@@ -3423,10 +3518,13 @@
       margin: 20px 0 20px 0;
       line-height: 1.6;
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: tab_map.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --text: #1f2937;
@@ -3715,10 +3813,13 @@
       opacity: 0.55;
       pointer-events: none;
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: tools_guide.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f8fafc;
@@ -3931,10 +4032,13 @@
         grid-template-columns: 1fr;
       }
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: virtual_screenreader.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --text: #1f2937;
@@ -4137,10 +4241,13 @@
       opacity: 0.55;
       pointer-events: none;
     }
-  
 
 
-    :root {
+/* ========================================== */
+/* Source File: workbook_guide.html */
+/* ========================================== */
+
+:root {
       --bg: #f6f8fb;
       --panel: #ffffff;
       --panel-soft: #f7f9fc;
