@@ -147,7 +147,12 @@ class JobRunAnalysisRequest(BaseModel):
 # -------------------------
 
 def _cloud_response(job_id: str, relative_path: str):
-    """Downloads a file from Supabase into memory and serves it directly to the browser."""
+    # Strip out accidental route duplications if they sneak in from frontend links
+    if "api/jobs" in relative_path:
+        relative_path = relative_path.split("/")[-1]
+    elif "jobs/" in relative_path:
+        relative_path = relative_path.split("jobs/")[-1]
+
     cloud_path = f"{job_id}/{relative_path}"
     
     try:
@@ -651,16 +656,6 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
     preview_path = resolved_analysis_dir / "tab_map.html"
     return _file_response(preview_path, f"No tab map found for job {job_id}")
 
-@app.get("/jobs/{job_id}/{file_path:path}")
-def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
-    """Catches assets requested with the /jobs/ prefix."""
-    return _cloud_response(job_id, file_path)
-
-@app.get("/{job_id}/{file_path:path}")
-def proxy_root_assets(job_id: str, file_path: str):
-    """Catches assets requested directly at the root."""
-    return _cloud_response(job_id, file_path)
-
 @app.get("/jobs/{job_id}/download")
 def download_job_run(job_id: str):
     # Adjust base path to where your job folders are stored
@@ -689,6 +684,16 @@ def download_job_run(job_id: str):
             "Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"
         }
     )
+
+@app.get("/jobs/{job_id}/{file_path:path}")
+def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
+    """Catches assets requested with the /jobs/ prefix."""
+    return _cloud_response(job_id, file_path)
+
+@app.get("/{job_id}/{file_path:path}")
+def proxy_root_assets(job_id: str, file_path: str):
+    """Catches assets requested directly at the root."""
+    return _cloud_response(job_id, file_path)
 
 @app.get("/openapi.json", include_in_schema=False)
 async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
