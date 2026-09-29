@@ -147,7 +147,8 @@ class JobRunAnalysisRequest(BaseModel):
 # -------------------------
 
 def _cloud_response(job_id: str, relative_path: str):
-    # Strip out accidental route duplications if they sneak in from frontend links
+    """Downloads a file from Supabase into memory and serves it directly to the browser."""
+    # Strip accidental routing prefixes if they sneak into the path parameter
     if "api/jobs" in relative_path:
         relative_path = relative_path.split("/")[-1]
     elif "jobs/" in relative_path:
@@ -161,7 +162,7 @@ def _cloud_response(job_id: str, relative_path: str):
         return Response(content=file_bytes, media_type=content_type or "application/octet-stream")
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Cloud file not found: {cloud_path}")
-
+        
 def deep_purge_bucket_folder(bucket: str, path: str):
     """Recursively drills into Supabase 'folders' and deletes every single file."""
     try:
@@ -658,32 +659,46 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
 
 @app.get("/jobs/{job_id}/download")
 def download_job_run(job_id: str):
-    # Adjust base path to where your job folders are stored
-    job_dir = Path(f"/app/tools/jobs/{job_id}")
-    
-    if not job_dir.exists() or not job_dir.is_dir():
-        raise HTTPException(status_code=404, detail="Job directory not found or expired.")
+    """Downloads all audit files for a job from Supabase storage and streams them as a zip archive."""
+    try:
+        # List all files stored under this job's folder in Supabase
+        files = supabase.storage.from_("reports").list(job_id)
+        
+        if not files:
+            raise HTTPException(status_code=404, detail="Job directory not found or expired.")
 
-    # Create an in-memory byte buffer for the zip file
-    zip_buffer = io.BytesIO()
-    
-    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
-        for file_path in job_dir.rglob("*"):
-            if file_path.is_file():
-                # Keep clean relative paths inside the zip archive
-                arcname = file_path.relative_to(job_dir.parent)
-                zip_file.write(file_path, arcname)
+        zip_buffer = io.BytesIO()
+        
+        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            for file_info in files:
+                file_name = file_info.get("name")
+                if not file_name:
+                    continue
+                
+                cloud_path = f"{job_id}/{file_name}"
+                
+                try:
+                    # Download each file's bytes from Supabase storage into memory
+                    file_bytes = supabase.storage.from_("reports").download(cloud_path)
+                    zip_file.writestr(file_name, file_bytes)
+                except Exception as file_err:
+                    # Skip or log individual missing files gracefully
+                    continue
 
-    zip_buffer.seek(0)
+        zip_buffer.seek(0)
 
-    # Stream the zip directly to the client without saving temp zips on disk
-    return StreamingResponse(
-        zip_buffer,
-        media_type="application/zip",
-        headers={
-            "Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"
-        }
-    )
+        return StreamingResponse(
+            zip_buffer,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"
+            }
+        )
+        
+    except Exception as e:
+        if isinstance(e, HTTPException):
+            raise e
+        raise HTTPException(status_code=404, detail=f"Could not generate zip archive: {str(e)}")
 
 @app.get("/jobs/{job_id}/{file_path:path}")
 def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
