@@ -87,16 +87,6 @@ function shouldBlockRequest(url, resourceType) {
   );
 }
 
-// Inside your context setup:
-await page.route('**/*', async (route) => {
-  const request = route.request();
-  if (shouldBlockRequest(request.url(), request.resourceType())) {
-    await route.abort();
-    return;
-  }
-  await route.continue();
-});
-
 async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   const contextOptions = {
     ignoreHTTPSErrors: true,
@@ -113,8 +103,8 @@ async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   const page = await context.newPage();
 
   await page.route('**/*', async (route) => {
-    const requestUrl = route.request().url();
-    if (shouldBlockRequest(requestUrl)) {
+    const request = route.request();
+    if (shouldBlockRequest(request.url(), request.resourceType())) {
       await route.abort();
       return;
     }
