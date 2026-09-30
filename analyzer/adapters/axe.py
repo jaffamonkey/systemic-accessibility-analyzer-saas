@@ -166,19 +166,22 @@ def adapt_axe(file, data):
     page_url = data.get("url") or meta.get("url")
     source = ((data.get("testEngine") or {}).get("name")) or data.get("tool") or "axe-core"
     source_version = (data.get("testEngine") or {}).get("version")
+    
     run_tags = (((data.get("toolOptions") or {}).get("runOnly") or {}).get("values")) or meta.get("tags") or []
-    conformance_level = _wcag_level_from_tags(run_tags)
+    # Fallback to "AA" if no explicit run tags are found in the JSON payload
+    conformance_level = _wcag_level_from_tags(run_tags) or "AA"
 
     common = {
         "source_version": source_version,
         "conformance_level": conformance_level,
     }
 
-    # Consolidated loop handles both violations and incomplete results cleanly
     for result_type, key in [("violation", "violations"), ("incomplete", "incomplete")]:
         for rule in data.get(key, []) or []:
             wcag_criteria = _extract_wcag_criteria(rule.get("tags"))
+            # Ensure wcag_level falls back to the run's conformance level
             wcag_level = _wcag_level_from_tags(rule.get("tags")) or conformance_level
+            
             for node in rule.get("nodes", []) or [{}]:
                 _push(
                     out,
@@ -195,6 +198,5 @@ def adapt_axe(file, data):
                 )
 
     return out
-
 
 register_adapter(detect_axe, adapt_axe)
