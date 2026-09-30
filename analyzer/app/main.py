@@ -680,7 +680,7 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
 
 @app.get("/jobs/{job_id}/download")
 def download_job_files(job_id: str):
-    bucket_name = "your-bucket-name"  # Replace with your actual bucket name
+    bucket_name = "reports"  # Replace with your actual bucket name
     
     # Recursively fetch all nested files
     file_paths = get_all_job_files(bucket_name, job_id)
