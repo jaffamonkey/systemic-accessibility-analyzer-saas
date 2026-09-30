@@ -680,33 +680,48 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
 
 @app.get("/jobs/{job_id}/download")
 def download_job_files(job_id: str):
-    bucket_name = "reports"  # Replace with your actual bucket name
+    bucket_name = "reports"
     
-    # Recursively fetch all nested files
-    file_paths = get_all_job_files(bucket_name, job_id)
-    
-    if not file_paths:
-        raise HTTPException(status_code=404, detail="No files found for this job.")
-    
-    zip_buffer = BytesIO()
-    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
-        for file_path in file_paths:
-            try:
-                response = supabase.storage.from_(bucket_name).download(file_path)
-                if response:
-                    # Preserve relative folder structure inside the zip
-                    # e.g., 'job_123/subfolder/report.html' -> 'subfolder/report.html'
-                    arcname = os.path.relpath(file_path, job_id)
-                    zip_file.writestr(arcname, response)
-            except Exception as e:
-                print(f"Failed to download {file_path}: {e}")
-                
-    zip_buffer.seek(0)
-    return StreamingResponse(
-        zip_buffer,
-        media_type="application/zip",
-        headers={"Content-Disposition": f"attachment; filename=job_{job_id}_files.zip"}
-    )
+    try:
+        # Recursively fetch all nested files
+        file_paths = get_all_job_files(bucket_name, job_id)
+        
+        if not file_paths:
+            raise HTTPException(status_code=404, detail="No files found for this job.")
+        
+        zip_buffer = BytesIO()
+        files_added = 0
+        
+        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            for file_path in file_paths:
+                try:
+                    response = supabase.storage.from_(bucket_name).download(file_path)
+                    if response:
+                        # Safe relative path extraction using string manipulation instead of os.path
+                        arcname = file_path.removeprefix(f"{job_id}/").lstrip("/")
+                        if not arcname:
+                            arcname = os.path.basename(file_path)
+                            
+                        zip_file.writestr(arcname, response)
+                        files_added += 1
+                except Exception as file_err:
+                    print(f"Failed to download individual file {file_path}: {file_err}")
+                    
+        if files_added == 0:
+            raise HTTPException(status_code=404, detail="Found job files, but failed to download any of their contents.")
+            
+        zip_buffer.seek(0)
+        return StreamingResponse(
+            zip_buffer,
+            media_type="application/zip",
+            headers={"Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"}
+        )
+        
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        print(f"Critical error generating zip for job {job_id}: {e}")
+        raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 @app.get("/jobs/{job_id}/{file_path:path}")
 def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
