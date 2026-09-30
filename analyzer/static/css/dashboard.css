@@ -1,53 +1,53 @@
 .panel-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 12px;
-            margin-bottom: 6px;
-            flex-wrap: wrap;
-        }
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
 
-        .panel-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
+.panel-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
 
-        .panel-badge {
-            display: inline-block;
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 12px;
-            font-weight: 600;
-            line-height: 1;
-            white-space: nowrap;
-        }
+.panel-badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
 
-        .panel-badge-interactive {
-            background: #eaf2ff;
-            color: #355c9a;
-            border: 1px solid #cfe0ff;
-        }
+.panel-badge-interactive {
+    background: #eaf2ff;
+    color: #355c9a;
+    border: 1px solid #cfe0ff;
+}
 
-        .panel-badge-summary {
-            background: #f1f3f5;
-            color: #5c6773;
-            border: 1px solid #dde3ea;
-        }
+.panel-badge-summary {
+    background: #f1f3f5;
+    color: #5c6773;
+    border: 1px solid #dde3ea;
+}
 
-        .panel-hint {
-            font-size: 12px;
-            color: #6b7280;
-        }
+.panel-hint {
+    font-size: 12px;
+    color: #6b7280;
+}
 
-        .panel.is-interactive canvas,
-        .panel.is-interactive .fix-table tbody tr,
-        .panel.is-interactive #pageInventoryCheck table tbody tr {
-            cursor: pointer;
-        }
+.panel.is-interactive canvas,
+.panel.is-interactive .fix-table tbody tr,
+.panel.is-interactive #pageInventoryCheck table tbody tr {
+    cursor: pointer;
+}
 
-        .panel.is-interactive:hover {
-            outline: 2px solid rgba(78, 121, 167, 0.12);
-            outline-offset: 0;
-        }
+.panel.is-interactive:hover {
+    outline: 2px solid rgba(78, 121, 167, 0.12);
+    outline-offset: 0;
+}

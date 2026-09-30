@@ -141,8 +141,8 @@ button:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.cards > *,
-.grid > * {
+.cards>*,
+.grid>* {
   min-width: 0;
 }
 

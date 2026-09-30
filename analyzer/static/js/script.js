@@ -112,7 +112,6 @@ function renderEnginePill(source) {
 function renderToolNameWithEngine(toolName, sourceKey = toolName) {
     return `
         <span class="tool-label-with-engine">
-            ${renderEnginePill(sourceKey)}
             <strong>${escapeHtml(toolName)}</strong>
         </span>
     `;
@@ -159,7 +158,7 @@ function getPriorityBadge(score) {
 
 function resolveSeverity(r) {
     if (!r) return 'moderate';
-    
+
     // Check explicit numeric rank or severity_sort
     const numericSev = Number(r.severity_sort || r.severity_rank || r.priority);
     if (numericSev === 1) return 'critical';
@@ -178,7 +177,7 @@ function resolveSeverity(r) {
         || (r.metadata && r.metadata.severity) || "";
 
     let sev = String(raw).toLowerCase().trim();
-    
+
     if (['blocker', 'fatal', 'emergency', 'highest'].includes(sev)) return 'critical';
     if (['high', 'severe'].includes(sev)) return 'serious';
     if (['medium', 'normal'].includes(sev)) return 'moderate';
@@ -197,22 +196,22 @@ function resolveSeverity(r) {
     const messageText = String(r.message || r.description || r.help || "").toLowerCase();
 
     if (
-        ruleText.includes('critical') || messageText.includes('critical') || 
+        ruleText.includes('critical') || messageText.includes('critical') ||
         ruleText.includes('transparent-content') || ruleText.includes('css-content-visibility') ||
         ruleText.includes('aria-allowed-attr') || ruleText.includes('aria-hidden-content') ||
         ruleText.includes('aria-required') || ruleText.includes('accessibility-support')
     ) {
         return 'critical';
-    } 
-    
+    }
+
     if (ruleText.includes('color-contrast') || ruleText.includes('img-alt') || ruleText.includes('button-name') || ruleText.includes('serious')) {
         return 'serious';
-    } 
-    
+    }
+
     if (ruleText.includes('link-name') || ruleText.includes('label') || ruleText.includes('heading')) {
         return 'moderate';
-    } 
-    
+    }
+
     if (ruleText.includes('region') || ruleText.includes('landmark') || ruleText.includes('minor')) {
         return 'minor';
     }
@@ -576,7 +575,7 @@ function renderProblemTypeChart(data) {
 
             const matches = GLOBAL_ROWS.filter(r => {
                 const comp = (r.component || "other").toLowerCase();
-                
+
                 if (label === "Other") {
                     // Gather all components explicitly mapped above
                     const allMappedComponents = new Set(Object.values(map).flat());
@@ -598,7 +597,7 @@ function renderToolAgreementChart(data) {
 
     const labels = entries.map(([key]) => key);
     const displayLabels = labels.map(chartToolLabel);
-    
+
     // Pull the raw counts so bars have varying lengths
     const crossFamily = entries.map(([, stats]) => stats.multi_family || 0);
     const sameFamily = entries.map(([, stats]) => stats.same_family_only || 0);
@@ -645,11 +644,11 @@ function renderToolAgreementChart(data) {
             }
         },
         scales: {
-            x: { 
-                stacked: true, 
-                beginAtZero: true, 
+            x: {
+                stacked: true,
+                beginAtZero: true,
                 max: dynamicMax, // Restricts the X-axis right past the longest bar!
-                title: { display: true, text: "Proportion of findings (%)" } 
+                title: { display: true, text: "Proportion of findings (%)" }
             },
             y: { stacked: true }
         }

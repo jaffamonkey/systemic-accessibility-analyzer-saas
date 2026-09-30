@@ -15,11 +15,6 @@
                 monthly subscription.</p>
             <div class="top-links" id="topLinks">
                 <a class="doc-link-button" href="/dashboard">← Back to Hub Home</a>
-                <a class="doc-link-button" id="projectGuideLink" href="/tools_guide.html">Tools Guide</a>
-                <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
-                <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
-                <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
-                <a class="doc-link-button" id="lifetimeLink" href="/lifetime.html">Lifetime License</a>
             </div>
         </div>
 
@@ -108,28 +103,5 @@
         <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> |
             <a id="dataPrivacyLink" href="/data_privacy.html" "="">Data Privacy</a></p>
   </div>
-
-  <script>
-    function buildTopNav() {
-        const path = window.location.pathname;
-        const currentMap = [
-            ['projectGuideLink', /tools_guide\.html$/],
-            ['dashboardGuideLink', /dashboard_guide\.html$/],
-            ['workbookGuideLink', /workbook_guide\.html$/],
-            ['roadmapGuideLink', /roadmap_guide\.html$/],
-            ['lifetimeLink', /lifetime\.html$/]
-        ];
-
-        currentMap.forEach(([id, regex]) => {
-            const el = document.getElementById(id);
-            if (el && regex.test(path)) {
-                el.classList.add('is-current');
-                el.setAttribute('aria-current', 'page');
-            }
-        });
-    }
-    buildTopNav();
-</script>
-
 
 </body></html>

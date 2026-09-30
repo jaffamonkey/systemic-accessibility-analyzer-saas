@@ -63,8 +63,13 @@ function extractFindings(report) {
   });
 }
 
-function shouldBlockRequest(url) {
+function shouldBlockRequest(url, resourceType) {
   const u = String(url || '').toLowerCase();
+
+  // Drop heavy static assets that IBM doesn't render or analyze
+  if (['image', 'media', 'font', 'stylesheet'].includes(resourceType)) {
+    return true;
+  }
 
   return (
     u.includes('doubleclick.net') ||
@@ -76,12 +81,21 @@ function shouldBlockRequest(url) {
     u.includes('google-analytics.com') ||
     u.includes('googletagmanager.com') ||
     u.includes('socket.io') ||
-    u.includes('googlesyndication') ||
     u.includes('adsbygoogle') ||
     u.includes('googlefc') ||
     u.includes('pagead')
   );
 }
+
+// Inside your context setup:
+await page.route('**/*', async (route) => {
+  const request = route.request();
+  if (shouldBlockRequest(request.url(), request.resourceType())) {
+    await route.abort();
+    return;
+  }
+  await route.continue();
+});
 
 async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   const contextOptions = {
@@ -223,7 +237,7 @@ ${bodyHtml}
     // FIX: Close only the context per-page, leaving the shared browser open for the loop
     try {
       await context.close();
-    } catch (_) {}
+    } catch (_) { }
 
     const rogueFolder = path.join(process.cwd(), 'results');
     if (fs.existsSync(rogueFolder)) {

@@ -1,9 +1,12 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="static/images/favicon.ico" sizes="any">
   <title>Systemic Accessibility Analyzer</title>
-  
+
   <link rel="stylesheet" href="static/css/data_privacy.css">
 </head>
 
@@ -25,7 +28,8 @@
 
       <p>
         We collect the following types of data from our clients:
-      </p><ul>
+      </p>
+      <ul>
         <li> Contact information (name, email address, telephone number)</li>
         <li> Details of the website or service being audited</li>
         <li> Payment details (only for the purpose of processing a one-off payment, and not for any other purpose)</li>
@@ -37,7 +41,8 @@
 
       <p>
         We use the data we collect for the following purposes:
-      </p><ul>
+      </p>
+      <ul>
         <li> To provide our auditing services and deliver reports to clients</li>
         <li> To manage our business operations, including communication and payment processing</li>
         <li> To improve our services and website functionality</li>
@@ -49,7 +54,8 @@
 
       <p>
         We store all data on our secure servers, and take the following measures to protect it:
-      </p><ul>
+      </p>
+      <ul>
         <li> Data is encrypted using [ specify encryption method, e.g., SSL]</li>
         <li> Access to data is restricted to authorized personnel only</li>
         <li> We regularly review and update our security measures to ensure they are up-to-date and effective</li>
@@ -61,7 +67,8 @@
 
       <p>
         You have the following rights:
-      </p><ul>
+      </p>
+      <ul>
         <li> The right to access your data</li>
         <li> The right to correct or update your data</li>
         <li> The right to request deletion of your data</li>
@@ -107,31 +114,14 @@
         By using our services, you agree to be bound by this policy.
       </p>
     </div>
-    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> <a id="dataPrivacyLink" href="/data_privacy.html" "="">Data Privacy</a>
+    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> <a
+        id="dataPrivacyLink" href="/data_privacy.html" "="">Data Privacy</a>
     </p>
   </div>
 
-  <script>
-    function buildTopNav() {
-      const path = window.location.pathname;
-      const currentMap = [
-        ['projectGuideLink', /tools_guide\.html$/],
-        ['dashboardGuideLink', /dashboard_guide\.html$/],
-        ['workbookGuideLink', /workbook_guide\.html$/],
-        ['roadmapGuideLink', /roadmap_guide\.html$/],
-        ['dataPrivacyLink', /data_privacy\.html$/]
-      ];
-
-      currentMap.forEach(([id, regex]) => {
-        const el = document.getElementById(id);
-        if (el && regex.test(path)) {
-          el.classList.add('is-current');
-          el.setAttribute('aria-current', 'page');
-        }
-      });
-    }
-    buildTopNav();
-  </script>
+<script src=" static/js/guides.js"></script>
 
 
-</body></html>
+</body>
+
+</html>

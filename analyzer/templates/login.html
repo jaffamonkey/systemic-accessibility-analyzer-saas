@@ -1,4 +1,7 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="static/images/favicon.ico" sizes="any">
@@ -7,7 +10,7 @@
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  
+
   <link rel="stylesheet" href="static/css/login.css">
 </head>
 
@@ -27,13 +30,15 @@
           <label for="password">Password</label>
           <input type="password" id="password" class="form-input" required="" placeholder="••••••••">
           <div style="text-align: right; margin-top: 4px;">
-            <a href="#" id="forgotPasswordLink" style="font-size: 0.85rem; color: var(--primary); text-decoration: none;">Forgot password?</a>
+            <a href="#" id="forgotPasswordLink"
+              style="font-size: 0.85rem; color: var(--primary); text-decoration: none;">Forgot password?</a>
           </div>
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 16px;">
           <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
-          <button type="button" class="btn-submit" id="registerBtn" style="background: #ffffff; color: var(--primary); border: 1px solid var(--primary);">Create
+          <button type="button" class="btn-submit" id="registerBtn"
+            style="background: #ffffff; color: var(--primary); border: 1px solid var(--primary);">Create
             Account</button>
         </div>
 
@@ -46,127 +51,20 @@
         <p style="font-size: 0.9rem; color: var(--muted); margin-top: -10px;">To ensure fair usage of the analysis
           engines, the following limits apply to the free tier account:</p>
         <ul>
-          <li><strong>10 URLs per Audit:</strong> Each job run is limited to a maximum of 10 distinct URLs (unlimited
+          <li><strong>10 URLs per Audit:</strong> Each job run is limited to a maximum of 5 distinct URLs (unlimited
             for lifetime subscribers).</li>
           <li><strong>One Active Job:</strong> You may only have one saved audit at a time. To run a new analysis, you
             must first click "Delete" on your existing job in the Hub.</li>
         </ul>
       </div>
-      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> | <a id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a></p>
+      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> | <a
+          id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a></p>
     </div>
   </div>
 
-  <script>
-    // Initialize Supabase
-    const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    async function redirectIfLoggedIn() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        window.location.href = '/hub.html'; // or /dashboard depending on your route mapping
-      }
-    }
-    redirectIfLoggedIn();
-
-    const emailInput = document.getElementById('email');
-    const passwordInput = document.getElementById('password');
-    const messageEl = document.getElementById('authMessage');
-    const submitBtn = document.getElementById('submitBtn');
-    const registerBtn = document.getElementById('registerBtn');
-    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
-
-    // Handle Sign In (Existing Users)
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      submitBtn.disabled = true;
-      submitBtn.innerText = "Signing in...";
-      messageEl.innerText = "";
-
-      try {
-        const { error } = await supabaseClient.auth.signInWithPassword({
-          email: emailInput.value,
-          password: passwordInput.value,
-        });
-
-        if (error) throw error;
-        window.location.href = '/hub.html';
-      } catch (error) {
-        messageEl.innerText = error.message;
-        messageEl.style.color = "#991b1b";
-        submitBtn.disabled = false;
-        submitBtn.innerText = "Sign In";
-      }
-    });
-
-    // Handle Password Reset Request
-    forgotPasswordLink.addEventListener('click', async (e) => {
-      e.preventDefault();
-      const email = emailInput.value.trim();
-
-      if (!email) {
-        messageEl.innerText = "Please enter your email address above first, then click 'Forgot password?'.";
-        messageEl.style.color = "#991b1b";
-        return;
-      }
-
-      messageEl.innerText = "Sending password reset link...";
-      messageEl.style.color = "var(--muted)";
-
-      try {
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + '/hub.html',
-        });
-
-        if (error) throw error;
-
-        messageEl.innerText = "Password reset link sent! Check your email inbox.";
-        messageEl.style.color = "#166534";
-      } catch (error) {
-        messageEl.innerText = error.message;
-        messageEl.style.color = "#991b1b";
-      }
-    });
-
-    // Handle Sign Up (New Users)
-    registerBtn.addEventListener('click', async () => {
-      if (!emailInput.value || !passwordInput.value) {
-        messageEl.innerText = "Please enter an email and password to register.";
-        messageEl.style.color = "#991b1b";
-        return;
-      }
-
-      registerBtn.disabled = true;
-      registerBtn.innerText = "Registering...";
-      messageEl.innerText = "";
-
-      try {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email: emailInput.value,
-          password: passwordInput.value,
-        });
-
-        if (error) throw error;
-
-        if (data.user && data.user.identities && data.user.identities.length === 0) {
-          messageEl.innerText = "An account with this email already exists. Use another email, or sign in.";
-          messageEl.style.color = "#991b1b";
-          return;
-        }
-
-        messageEl.innerText = "Success! Account created. Please check your email for confirmation link.";
-        messageEl.style.color = "#166534";
-      } catch (error) {
-        messageEl.innerText = error.message;
-        messageEl.style.color = "#991b1b";
-      } finally {
-        registerBtn.disabled = false;
-        registerBtn.innerText = "Create Account";
-      }
-    });
-  </script>
+  <script src="static/js/login.js"></script>
 
 
-</body></html>
+</body>
+
+</html>
