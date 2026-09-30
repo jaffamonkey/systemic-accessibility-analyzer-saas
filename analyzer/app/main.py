@@ -16,6 +16,7 @@ import secrets
 import mimetypes
 import io
 import zipfile
+from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Request, Depends
