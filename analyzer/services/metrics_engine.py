@@ -826,10 +826,6 @@ def calculate_metrics(rows, clusters):
     scoring, heatmaps, and tool-consensus profiles. Highlights systemic 
     patterns across pages to prioritize "Fix Once, Benefit Many" remediations.
     """
-    def calculate_metrics(rows, clusters):
-    """
-    Calculates dashboard metrics and prioritizes accessibility issues.
-    """
     print("\n" + "="*50)
     print("💥 HELLO FROM THE NEW METRICS ENGINE! 💥")
     print("="*50 + "\n")
