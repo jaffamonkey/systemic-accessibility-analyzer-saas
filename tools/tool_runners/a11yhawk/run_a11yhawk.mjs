@@ -32,24 +32,6 @@ async function runOneUrl(url, reportsDir) {
 
     fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf8');
 
-    // 2. Optional auxiliary reports (HTML, Markdown, Screenshots)
-    try {
-      if (report.markdown) {
-        fs.writeFileSync(path.join(reportsDir, `${base}.md`), report.markdown, 'utf8');
-      }
-      if (typeof renderHtmlReport === 'function' && report.structured) {
-        fs.writeFileSync(path.join(reportsDir, `${base}.html`), renderHtmlReport(report), 'utf8');
-      }
-      if (report.screenshot) {
-        fs.writeFileSync(path.join(reportsDir, `${base}.jpg`), report.screenshot);
-      }
-      if (report.screenshot) {
-        fs.writeFileSync(path.join(reportsDir, `${base}-annotated.jpg`), report.annotatedScreenshot);
-      }
-    } catch (artifactErr) {
-      console.warn(`[${base}] Warning: Failed to save extra report artifacts:`, artifactErr.message);
-    }
-
     console.log(
       `[${base}] Completed | Score: ${report.structured?.overallScore}/100 | Issues: ${report.structured?.issues?.length || 0}`
     );

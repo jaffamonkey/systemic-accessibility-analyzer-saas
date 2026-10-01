@@ -442,7 +442,7 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
         r["tool_engine_count"] = max(1, len(r["tool_engines"])) if r["tool_engines"] else 1
         r["tool_count"] = max(1, int(r.get("tool_count") or len(r["sources"]) or 1))
 
-        # --- 3. DOM SELECTOR EXTRACTION ---
+        # --- 3. DOM SELECTOR & PATTERN RESOLUTION ---
         raw_selector = (
             r.get("selector")
             or r.get("dom")
@@ -457,10 +457,17 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
         r["selector"] = raw_selector
         r["dom_path"] = raw_selector or _coerce_selector_value(r.get("dom"))
 
+        # Preserve any pattern the adapter already thoughtfully generated (e.g., pattern_detected or rule_id)
+        adapter_provided_pattern = r.get("pattern")
+
         try:
-            pattern = simplify_pattern(raw_selector)
+            selector_pattern = simplify_pattern(raw_selector) if raw_selector else ""
         except Exception:
-            pattern = ""
+            selector_pattern = ""
+
+        # Use the selector-based pattern if available, otherwise fall back to what the adapter provided
+        pattern = selector_pattern or adapter_provided_pattern or ""
+        r["pattern"] = pattern
 
         source_key = str(r.get("source") or "").strip().lower()
         if source_key == "speca11y":
@@ -473,6 +480,7 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
             speca11y_pattern = _slugify_rule_text(speca11y_rule_key)
             if speca11y_pattern:
                 pattern = speca11y_pattern
+                r["pattern"] = pattern
 
         if not pattern or pattern in ["html", "body", "document"]:
             continue
