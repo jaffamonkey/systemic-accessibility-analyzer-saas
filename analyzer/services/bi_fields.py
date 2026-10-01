@@ -66,16 +66,15 @@ OWNER_TEAM_RULES = {
     "selectable_list": "Design System"
 }
 
-# -------------------------
 # 🛠️ TOOL & ENGINE CLASSIFICATION
 # -------------------------
 
 TOOL_FAMILY_MAP = {
     "axe-core": "axe-like",
     "axe": "axe-like",
-    "lighthouse": "axe-like",
+    "lighthouse": "lighthouse-like",
     "pa11y-axe": "axe-like",
-    "a11yhawk": "axe-like",
+    "a11yhawk": "lighthouse-like",  # Aligned with Lighthouse backend
     "pa11y-htmlcs": "htmlcs-like",
     "htmlcs": "htmlcs-like",
     "html-sniffer": "htmlcs-like",
@@ -91,8 +90,8 @@ TOOL_FAMILY_MAP = {
 TOOL_ENGINE_MAP = {
     "axe-core": "axe",
     "axe": "axe",
-    "lighthouse": "axe",
-    "a11yhawk": "axe",
+    "lighthouse": "lighthouse",
+    "a11yhawk": "lighthouse",      # Updated to reflect Lighthouse engine
     "htmlcs": "htmlcs",
     "html-sniffer": "htmlcs",
     "pa11y-axe": "axe",
@@ -104,7 +103,7 @@ TOOL_ENGINE_MAP = {
     "alfa": "alfa",
     "speca11y": "speca11y",
     "nu-html-checker": "nuval",
-    }
+}
 
 ENGINE_FAMILY_MAP = {
     "axe-core": {"label": "Axe", "badge": "🪓", "class": "engine-axe"},
@@ -114,12 +113,12 @@ ENGINE_FAMILY_MAP = {
     "pa11y-htmlcs": {"label": "HTMLCS", "badge": "🔍", "class": "engine-htmlcs"},
     "ibm": {"label": "IBM", "badge": "🏢", "class": "engine-ibm"},
     "ibm-equal-access": {"label": "IBM", "badge": "🏢", "class": "engine-ibm"},
-    "lighthouse": {"label": "Browser", "badge": "💡", "class": "engine-browser"},
-    "a11yhawk": {"label": "A11yHawk", "badge": "🦅", "class": "engine-hawk"},
+    "lighthouse": {"label": "Lighthouse", "badge": "💡", "class": "engine-lighthouse"},
+    "a11yhawk": {"label": "A11yHawk", "badge": "🦅", "class": "engine-hawk"}, # Keeps the hawk badge while linking engine intent
     "uuv": {"label": "UUV", "badge": "🧪", "class": "engine-uuv"},
     "oobee": {"label": "Oobee", "badge": "🧩", "class": "engine-oobee"},
     "alfa": {"label": "Alfa", "badge": "🧩", "class": "engine-alfa"},
-    "speca11y": { "label": "SpecA11y", "badge": "🧪", "class": "engine-speca11y" },
+    "speca11y": {"label": "SpecA11y", "badge": "🧪", "class": "engine-speca11y"},
     "nu-html-checker": {"label": "Validator", "badge": "⚖️", "class": "engine-validator"},
     "contrast-checker": {"label": "Visual", "badge": "👁️", "class": "engine-visual"},
     "dom-tree": {"label": "Visual", "badge": "👁️", "class": "engine-visual"},
