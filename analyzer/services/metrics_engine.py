@@ -657,6 +657,15 @@ def get_suggested_components(user_learning_dict: dict = None):
 
 def _build_next_best_fixes(clusters, rows=None):
     pattern_rollup = {}
+    
+    # Filter out nu-html-checker from raw rows lookup if present
+    if rows:
+        rows = [
+            r for r in rows 
+            if "nu-html-checker" not in str(r.get("source") or "").lower()
+            and "html-checker" not in str(r.get("source") or "").lower()
+        ]
+
     all_issues = rows
 
     # Build a quick lookup from pattern/rule to its page files using raw rows
@@ -670,9 +679,15 @@ def _build_next_best_fixes(clusters, rows=None):
                     pattern_to_pages.setdefault(p, set()).update(file_list)
 
     for c in clusters:
+        # Skip if the cluster source or sources contain nu-html-checker
+        cluster_sources = c.get("sources") or ([c.get("source")] if c.get("source") else [])
+        if any("nu-html-checker" in str(s).lower() or "html-checker" in str(s).lower() for s in cluster_sources):
+            continue
+
         pattern = c.get("pattern")
         rule_id = c.get("canonical_rule_id") or c.get("ruleId")
         component = c.get("component")
+        
 
         weak_values = {"", "unknown", "unknown-pattern", "other", None}
 
