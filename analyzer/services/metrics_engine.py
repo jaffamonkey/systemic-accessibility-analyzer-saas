@@ -826,9 +826,38 @@ def calculate_metrics(rows, clusters):
     scoring, heatmaps, and tool-consensus profiles. Highlights systemic 
     patterns across pages to prioritize "Fix Once, Benefit Many" remediations.
     """
+    def calculate_metrics(rows, clusters):
+    """
+    Calculates dashboard metrics and prioritizes accessibility issues.
+    """
     print("\n" + "="*50)
     print("💥 HELLO FROM THE NEW METRICS ENGINE! 💥")
     print("="*50 + "\n")
+    
+    # --- 🔍 DIAGNOSTIC: ANALYZING TOOL OVERLAP (Moved to top) ---
+    print("="*40)
+    print("🔍 DIAGNOSTIC: ANALYZING TOOL OVERLAP")
+    print("="*40)
+    
+    page_tool_map = {}
+    for r in rows:
+        p = str(r.get("page") or "unknown").strip().lower()
+        src = str(r.get("source") or "unknown").strip().lower()
+        page_tool_map.setdefault(p, set()).add(src)
+        
+    for p, srcs in list(page_tool_map.items())[:5]:
+        print(f"  - Page '{p}': {list(srcs)}")
+
+    tool_rule_counts = {}
+    for r in rows:
+        src = str(r.get("source") or "unknown").strip().lower()
+        rid = str(r.get("canonical_rule_id") or r.get("ruleId") or "unknown").strip().lower()
+        tool_rule_counts.setdefault(src, set()).add(rid)
+        
+    print("\nUnique canonical rules found per tool:")
+    for src, rids in tool_rule_counts.items():
+        print(f"  - {src}: {len(rids)} unique rules")
+    print("="*40 + "\n")
     
     violations = len(rows)
     unique_pages = set()
@@ -1078,34 +1107,6 @@ def calculate_metrics(rows, clusters):
 
     agreement_cluster_rows = collapse_to_agreement_clusters(agreement_rows)
     balanced_agreement_cluster_rows = collapse_to_agreement_clusters(balanced_agreement_rows)
-
-    # --- 🔍 DEBUG: TOOL OVERLAP DIAGNOSTICS ---
-    print("\n" + "="*40)
-    print("🔍 DIAGNOSTIC: ANALYZING TOOL OVERLAP")
-    print("="*40)
-    
-    # Check how many distinct tools report on the same page regardless of rule
-    page_tool_map = {}
-    for r in rows:
-        p = str(r.get("page") or "unknown").strip().lower()
-        src = str(r.get("source") or "unknown").strip().lower()
-        page_tool_map.setdefault(p, set()).add(src)
-        
-    print("Tools reporting per page:")
-    for p, srcs in list(page_tool_map.items())[:5]:
-        print(f"  - Page '{p}': {list(srcs)}")
-
-    # Check how many unique rule IDs each tool produces
-    tool_rule_counts = {}
-    for r in rows:
-        src = str(r.get("source") or "unknown").strip().lower()
-        rid = str(r.get("canonical_rule_id") or r.get("ruleId") or "unknown").strip().lower()
-        tool_rule_counts.setdefault(src, set()).add(rid)
-        
-    print("\nUnique canonical rules found per tool:")
-    for src, rids in tool_rule_counts.items():
-        print(f"  - {src}: {len(rids)} unique rules")
-    print("="*40 + "\n")
 
     chart_agreement_rows = collapse_agreement_rows_for_chart(agreement_cluster_rows)
     chart_balanced_agreement_rows = collapse_agreement_rows_for_chart(balanced_agreement_cluster_rows)
