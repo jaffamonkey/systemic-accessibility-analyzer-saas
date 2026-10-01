@@ -111,26 +111,6 @@ def collapse_agreement_rows_for_chart(rows):
 
     return list(collapsed.values())
 
-# def _agreement_cluster_key(r):
-#     page = str(r.get("page") or "unknown").strip().lower()
-
-#     rule_id = str(
-#         r.get("canonical_rule_id")
-#         or r.get("rule_id")
-#         or r.get("ruleId")
-#         or r.get("wcag")
-#         or "unknown-rule"
-#     ).strip().lower()
-
-#     component = str(r.get("component") or "other").strip().lower()
-#     wcag = str(r.get("wcag") or "").strip()
-
-#     # Looser than strict dedupe on purpose:
-#     # enough to merge equivalent findings across tools on the same page,
-#     # but still separated by rule/component/WCAG.
-#     # return f"{page}|{rule_id}|{component}|{wcag}"
-#     return f"{page}|{rule_id}"
-
 def _agreement_cluster_key(r):
     page = str(r.get("page") or "unknown").strip().lower()
 
