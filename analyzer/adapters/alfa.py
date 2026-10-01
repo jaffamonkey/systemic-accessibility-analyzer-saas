@@ -115,7 +115,6 @@ ALFA_RULE_MAP = {
 def detect_alfa(data):
     if not isinstance(data, dict):
         return False
-    # Check if 'tool' is alfa, or if it has alfa-specific result structures
     if data.get("tool") == "alfa" or data.get("alfaVersion"):
         return True
     result = data.get("result", {})
@@ -131,6 +130,7 @@ def _rule_id_from_uri(uri):
     if rule_id.endswith(".html"):
         rule_id = rule_id[:-5]
     return rule_id
+
 
 def _build_head_index(node, in_head=False, index=None):
     if index is None:
@@ -150,6 +150,18 @@ def _build_head_index(node, in_head=False, index=None):
     return index
 
 
+def _extract_attributes_map(target):
+    attributes = target.get("attributes") or []
+    attr_map = {}
+    if isinstance(attributes, list):
+        for attr in attributes:
+            if isinstance(attr, dict) and "name" in attr:
+                attr_map[attr["name"]] = attr.get("value", "")
+    elif isinstance(attributes, dict):
+        attr_map = attributes
+    return attr_map
+
+
 def _extract_selector(target):
     if not isinstance(target, dict):
         return ""
@@ -161,30 +173,50 @@ def _extract_selector(target):
 
     tag = target.get("tagName") or target.get("name") or ""
     
-    # Fallback for root document elements (like sia-r4 missing lang on html)
     if not tag and target.get("type") in {"document", "element"}:
         tag = "html"
 
-    attributes = target.get("attributes") or []
-
-    attr_map = {}
-    if isinstance(attributes, list):
-        for attr in attributes:
-            if isinstance(attr, dict) and "name" in attr:
-                attr_map[attr["name"]] = attr.get("value", "")
-    elif isinstance(attributes, dict):
-        attr_map = attributes
-
+    attr_map = _extract_attributes_map(target)
     elem_id = attr_map.get("id")
     classes = attr_map.get("class", "").split() if attr_map.get("class") else []
+    aria_label = attr_map.get("aria-label")
+    name_attr = attr_map.get("name")
 
     selector = tag.lower() if tag else ""
     if elem_id:
         return f"{selector}#{elem_id}" if selector else f"#{elem_id}"
     elif classes:
         return f"{selector}.{'.'.join(classes)}" if selector else f".{'.'.join(classes)}"
+    elif aria_label:
+        return f'{selector}[aria-label="{aria_label}"]' if selector else f'[aria-label="{aria_label}"]'
+    elif name_attr:
+        return f'{selector}[name="{name_attr}"]' if selector else f'[name="{name_attr}"]'
 
     return selector
+
+
+def _extract_html_snippet(target):
+    if not isinstance(target, dict):
+        return ""
+    tag = target.get("tagName") or target.get("name") or target.get("type") or "element"
+    if tag in {"document", "root"}:
+        return "#document"
+    
+    attr_map = _extract_attributes_map(target)
+    attr_parts = [f'{k}="{v}"' for k, v in attr_map.items()]
+    attr_str = " " + " ".join(attr_parts) if attr_parts else ""
+            
+    text_content = target.get("text") or target.get("value") or ""
+    if text_content and len(text_content) > 30:
+        text_content = text_content[:27] + "..."
+        
+    tag_lower = tag.lower()
+    if tag_lower in {"img", "input", "br", "hr", "meta", "link"}:
+        return f"<{tag_lower}{attr_str}>"
+    elif text_content:
+        return f"<{tag_lower}{attr_str}>{text_content}</{tag_lower}>"
+    else:
+        return f"<{tag_lower}{attr_str}></{tag_lower}>"
 
 
 def _message_and_threshold(expectations):
@@ -253,7 +285,6 @@ def adapt_alfa(file, data):
         alfa_version = None
 
     for item in outcomes:
-        # Check both 'type' (Alfa default in .toJSON()) and 'outcome'
         raw_outcome = item.get("type") or item.get("outcome") or ""
         outcome = str(raw_outcome).lower().replace("-", "")
         target = _normalise_alfa_target(item.get("target"))
@@ -262,7 +293,6 @@ def adapt_alfa(file, data):
         if tid and head_index.get(tid, False):
             continue
 
-        # Ignore passed, inapplicable, and canttell/cant-tell
         if outcome in {"passed", "inapplicable", "canttell"}:
             continue
 
@@ -277,6 +307,10 @@ def adapt_alfa(file, data):
         target = _normalise_alfa_target(item.get("target"))
         target_selector = _extract_selector(target)
         target_type = target.get("type")
+        target_role = target.get("role")
+        accessible_name = target.get("accessibleName") or target.get("name")
+        bounds = target.get("bounds") or target.get("box")
+        html_snippet = _extract_html_snippet(target)
 
         rule_name = meta.get("rule_name") or rule_id
 
@@ -295,11 +329,11 @@ def adapt_alfa(file, data):
             "ruleId": rule_id,
             "rule_name": rule_name,
             "message": row_message,
-            "dom": "",
+            "dom": html_snippet,
             "selector": target_selector,
             "pattern": target_selector,
             "display_pattern": rule_name,
-            "html": "",
+            "html": html_snippet,
             "severity": "serious",
             "source": "alfa",
             "result_type": "violation",
@@ -311,6 +345,9 @@ def adapt_alfa(file, data):
             "alfa_outcome": outcome,
             "alfa_threshold": threshold,
             "target_type": target_type,
+            "target_role": target_role,
+            "accessible_name": accessible_name,
+            "bounds": bounds,
             "component_hint": meta.get("component_hint"),
             "engine_version": alfa_version,
         })
