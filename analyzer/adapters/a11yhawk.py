@@ -69,17 +69,19 @@ def adapt_a11yhawk(file, data):
 
     for issue in issues:
         pattern_detected = issue.get("patternDetected") or ""
-        rule_id = pattern_detected or issue.get("id") or "a11yhawk-issue"
+        
+        # 🔧 FIX 1: Prioritize official rule ID, using patternDetected only as a fallback
+        rule_id = issue.get("id") or pattern_detected or "a11yhawk-issue"
 
         location = issue.get("location") or ""
         code_context = issue.get("codeContext") or ""
 
+        # 🔧 FIX 2: Isolate raw_selector strictly to element indicators without rule slugs
         raw_selector = (
             issue.get("selector")
             or issue.get("target")
             or (location if location and location != "[unknown element]" else "")
-            or pattern_detected
-            or rule_id
+            or ""
         )
 
         # 🔥 Apply truncation to prevent payload bloat
@@ -94,6 +96,9 @@ def adapt_a11yhawk(file, data):
         rule_name = issue.get("title") or rule_id
         message = _truncate(issue.get("impact") or issue.get("userImpact") or rule_name, max_len=500)
 
+        # 🔧 FIX 3: Ensure pattern defaults to the element selector/target first
+        pattern = raw_selector or rule_id
+
         out.append(
             {
                 "file": file,
@@ -104,7 +109,7 @@ def adapt_a11yhawk(file, data):
                 "message": message,
                 "dom": html,
                 "selector": raw_selector,
-                "pattern": pattern_detected or raw_selector,
+                "pattern": pattern,
                 "display_pattern": rule_name,
                 "html": html,
                 "severity": _normalize_severity(
