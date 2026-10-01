@@ -1,3 +1,4 @@
+import re
 from analyzer.adapters.registry import register_adapter
 
 SEVERITY_MAP = {
@@ -24,6 +25,17 @@ def _truncate(text, max_len=1500):
     if len(text) > max_len:
         return text[:max_len] + "\n... [truncated by adapter]"
     return text
+
+
+def _clean_rule_id(rule_id):
+    """Strip out tool-specific prefixes (like lh-) and trailing instance numbers (like -1)."""
+    if not rule_id:
+        return "a11yhawk-issue"
+    cleaned = str(rule_id).strip()
+    if cleaned.lower().startswith("lh-"):
+        cleaned = cleaned[3:]
+    cleaned = re.sub(r'-\d+$', '', cleaned)
+    return cleaned
 
 
 def _extract_wcag_criteria(tags_or_criteria):
@@ -69,22 +81,22 @@ def adapt_a11yhawk(file, data):
 
     for issue in issues:
         pattern_detected = issue.get("patternDetected") or ""
+        raw_id = issue.get("id") or ""
         
-        # 🔧 FIX 1: Prioritize official rule ID, using patternDetected only as a fallback
-        rule_id = issue.get("id") or pattern_detected or "a11yhawk-issue"
+        # 🎯 Prioritize the clean patternDetected slug if available, else clean the lighthouse ID
+        rule_id = pattern_detected or _clean_rule_id(raw_id)
 
         location = issue.get("location") or ""
         code_context = issue.get("codeContext") or ""
 
-        # 🔧 FIX 2: Isolate raw_selector strictly to element indicators without rule slugs
-        raw_selector = (
-            issue.get("selector")
-            or issue.get("target")
-            or (location if location and location != "[unknown element]" else "")
-            or ""
-        )
+        # Extract selector, ignoring placeholders like [unknown element]
+        raw_selector = issue.get("selector") or issue.get("target") or ""
+        if not raw_selector and location and location != "[unknown element]":
+            raw_selector = location
 
-        # 🔥 Apply truncation to prevent payload bloat
+        if str(raw_selector).strip().lower() in ("unknown", "[unknown element]", "none", ""):
+            raw_selector = ""
+
         html = _truncate(code_context or issue.get("html") or issue.get("snippet") or "")
 
         wcag_raw = issue.get("wcagCriteria") or issue.get("tags") or []
@@ -96,8 +108,8 @@ def adapt_a11yhawk(file, data):
         rule_name = issue.get("title") or rule_id
         message = _truncate(issue.get("impact") or issue.get("userImpact") or rule_name, max_len=500)
 
-        # 🔧 FIX 3: Ensure pattern defaults to the element selector/target first
-        pattern = raw_selector or rule_id
+        # 🎯 Ensure pattern cleanly falls back to rule_id/pattern_detected instead of "unknown"
+        pattern = raw_selector or pattern_detected or rule_id
 
         out.append(
             {
