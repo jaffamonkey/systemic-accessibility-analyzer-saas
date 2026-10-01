@@ -7,6 +7,12 @@ ALFA_RULE_MAP = {
         "rule_name": "Image has accessible name",
         "component_hint": "image",
     },
+    "sia-r4": {
+        "wcag": "3.1.1",
+        "wcag_level": "A",
+        "rule_name": "HTML has lang attribute",
+        "component_hint": "document",
+    },
     "sia-r41": {
         "wcag": "2.4.4",
         "wcag_level": "A",
@@ -155,6 +161,11 @@ def _extract_selector(target):
         return str(target["pointer"])
 
     tag = target.get("tagName") or target.get("name") or ""
+    
+    # Fallback for root document elements (like sia-r4 missing lang on html)
+    if not tag and target.get("type") in {"document", "element"}:
+        tag = "html"
+
     attributes = target.get("attributes") or []
 
     attr_map = {}
@@ -248,7 +259,7 @@ def adapt_alfa(file, data):
         outcome = str(raw_outcome).lower().replace("-", "")
         target = _normalise_alfa_target(item.get("target"))
         tid = target.get("internalId") or target.get("serializationId")
-        
+
         if tid and head_index.get(tid, False):
             continue
 

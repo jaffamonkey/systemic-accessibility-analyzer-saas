@@ -16,7 +16,7 @@ async function runOneUrl(url, reportsDir) {
     const report = await scan(url, {
       wcagVersion: '2.2',
       wcagLevel: 'AAA',
-      annotatedScreenshot: true,
+      annotatedScreenshot: false,
       onProgress: (e) => console.log(`  [${base}] [${e.stage}] ${e.message}`),
     });
 

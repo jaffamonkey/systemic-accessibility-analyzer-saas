@@ -13,6 +13,7 @@ ALFA_ALIASES = {
     "sia-r5": "html-xml-lang-match",
     "sia-r85": "meta-refresh",
     "sia-r86": "meta-viewport",
+    "sia-r4": "document",
 
     # -------------------------------------------------------------------------
     # Images & Media
