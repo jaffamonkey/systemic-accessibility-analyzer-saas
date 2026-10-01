@@ -13,6 +13,12 @@ ALFA_RULE_MAP = {
         "rule_name": "Links with identical accessible names have equivalent purpose",
         "component_hint": "link",
     },
+    "sia-r11": {
+        "wcag": "2.4.4",
+        "wcag_level": "A",
+        "rule_name": "Link has accessible name",
+        "component_hint": "link",
+    },
     "sia-r68": {
         "wcag": "1.3.1",
         "wcag_level": "A",
@@ -121,6 +127,23 @@ def _rule_id_from_uri(uri):
         rule_id = rule_id[:-5]
     return rule_id
 
+def _build_head_index(node, in_head=False, index=None):
+    if index is None:
+        index = {}
+    if not isinstance(node, dict):
+        return index
+    
+    node_id = node.get("internalId") or node.get("serializationId")
+    name = node.get("name", "")
+    current_in_head = in_head or (name.lower() == "head")
+    
+    if node_id:
+        index[node_id] = current_in_head
+        
+    for child in node.get("children", []) or []:
+        _build_head_index(child, current_in_head, index)
+    return index
+
 
 def _extract_selector(target):
     if not isinstance(target, dict):
@@ -206,6 +229,8 @@ def adapt_alfa(file, data):
     out = []
     page_url = data.get("url")
     result = data.get("result")
+    doc = data.get("result", {}).get("page", {}).get("document", {})
+    head_index = _build_head_index(doc)
 
     if isinstance(result, list):
         outcomes = result
@@ -221,6 +246,11 @@ def adapt_alfa(file, data):
         # Check both 'type' (Alfa default in .toJSON()) and 'outcome'
         raw_outcome = item.get("type") or item.get("outcome") or ""
         outcome = str(raw_outcome).lower().replace("-", "")
+        target = _normalise_alfa_target(item.get("target"))
+        tid = target.get("internalId") or target.get("serializationId")
+        
+        if tid and head_index.get(tid, False):
+            continue
 
         # Ignore passed, inapplicable, and canttell/cant-tell
         if outcome in {"passed", "inapplicable", "canttell"}:
