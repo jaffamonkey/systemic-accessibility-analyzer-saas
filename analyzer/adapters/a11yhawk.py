@@ -109,7 +109,10 @@ def adapt_a11yhawk(file, data):
         message = _truncate(issue.get("impact") or issue.get("userImpact") or rule_name, max_len=500)
 
         # 🎯 Ensure pattern cleanly falls back to rule_id/pattern_detected instead of "unknown"
-        pattern = raw_selector or pattern_detected or rule_id
+        # pattern = raw_selector or pattern_detected or rule_id
+        
+        # Fallback to "document" or empty string if no selector exists
+        pattern = raw_selector or ("document" if "lang" in rule_id or "meta" in rule_id else rule_id)
 
         out.append(
             {

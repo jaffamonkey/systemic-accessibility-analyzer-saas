@@ -113,15 +113,14 @@ ALFA_RULE_MAP = {
 
 
 def detect_alfa(data):
-    if not (isinstance(data, dict) and data.get("tool") == "alfa"):
+    if not isinstance(data, dict):
         return False
-
-    result = data.get("result")
-    if isinstance(result, list):
+    # Check if 'tool' is alfa, or if it has alfa-specific result structures
+    if data.get("tool") == "alfa" or data.get("alfaVersion"):
         return True
-    if isinstance(result, dict) and isinstance(result.get("outcomes"), list):
+    result = data.get("result", {})
+    if isinstance(result, dict) and ("outcomes" in result or "page" in result):
         return True
-
     return False
 
 
