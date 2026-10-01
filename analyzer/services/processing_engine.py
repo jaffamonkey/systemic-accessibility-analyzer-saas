@@ -407,6 +407,16 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
     cleaned_rows = []
     
     for r in rows:
+        if not isinstance(r, dict):
+            continue
+
+        # --- 0. GRACEFUL ERROR PAYLOAD GUARD ---
+        if "error" in r and r.get("error"):
+            tool_name = r.get("tool", "unknown")
+            target_url = r.get("url", "unknown")
+            print(f"⚠️ Skipping tool error record for [{tool_name}] on {target_url}: {r['error']}")
+            continue
+            
         # --- 1. PAGE IDENTIFICATION ---
         if not r.get("page") or r.get("page") == "Unknown":
             source_path = r.get("source_file") or r.get("path")
@@ -585,6 +595,7 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
         cleaned_rows.append(r)
 
     # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
+# --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
     new_patterns = [
         {
             "pattern": p, 
@@ -592,7 +603,8 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
             "count": data.get("count", 0),
             "confidence": data.get("confidence", 0.0)
         }
-        for p, data in user_learning_dict.items() if data.get("is_new")
+        for p, data in user_learning_dict.items() 
+        if data.get("is_new") and p not in _SYNCED_SESSION_PATTERNS
     ]
     
     if new_patterns:
@@ -608,63 +620,35 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
         print(f"DEBUG: Syncing {len(new_patterns)} new patterns for user_id: {target_user_id}")
         
         if target_user_id:
+            # Mark them as synced for this session immediately so duplicates are ignored
+            for item in new_patterns:
+                _SYNCED_SESSION_PATTERNS.add(item["pattern"])
+                
             import os
             import httpx
-
-            # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
-            new_patterns = [
-                {
-                    "pattern": p, 
-                    "component": data.get("component"),
-                    "count": data.get("count", 0),
-                    "confidence": data.get("confidence", 0.0)
-                }
-                for p, data in user_learning_dict.items() 
-                if data.get("is_new") and p not in _SYNCED_SESSION_PATTERNS
-            ]
             
-            if new_patterns:
-                target_user_id = user_id
-                
-                # Fallback: scan through rows if user_id wasn't passed explicitly
-                if not target_user_id and rows:
-                    for r in rows:
-                        if isinstance(r, dict) and r.get("user_id"):
-                            target_user_id = r.get("user_id")
-                            break
-                            
-                print(f"DEBUG: Syncing {len(new_patterns)} new patterns for user_id: {target_user_id}")
-                
-                if target_user_id:
-                    # Mark them as synced for this session immediately so duplicates are ignored
-                    for item in new_patterns:
-                        _SYNCED_SESSION_PATTERNS.add(item["pattern"])
-                        
-                    import os
-                    import httpx
-                    
-                    supabase_url = os.environ.get("SUPABASE_URL")
-                    supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
-                    
-                    if supabase_url and supabase_key:
-                        try:
-                            response = httpx.post(
-                                f"{supabase_url}/rest/v1/rpc/bulk_upsert_component_knowledge",
-                                headers={
-                                    "apikey": supabase_key,
-                                    "Authorization": f"Bearer {supabase_key}",
-                                    "Content-Type": "application/json"
-                                },
-                                json={
-                                    "p_user_id": target_user_id,
-                                    "p_items": new_patterns
-                                }
-                            )
-                            print(f"DEBUG: Supabase RPC response status: {response.status_code} - {response.text}")
-                        except Exception as e:
-                            print(f"❌ Failed to sync new patterns: {e}")
-                else:
-                    print("⚠️ WARNING: Could not resolve target_user_id for pattern learning sync!")
+            supabase_url = os.environ.get("SUPABASE_URL")
+            supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
+            
+            if supabase_url and supabase_key:
+                try:
+                    response = httpx.post(
+                        f"{supabase_url}/rest/v1/rpc/bulk_upsert_component_knowledge",
+                        headers={
+                            "apikey": supabase_key,
+                            "Authorization": f"Bearer {supabase_key}",
+                            "Content-Type": "application/json"
+                        },
+                        json={
+                            "p_user_id": target_user_id,
+                            "p_items": new_patterns
+                        }
+                    )
+                    print(f"DEBUG: Supabase RPC response status: {response.status_code} - {response.text}")
+                except Exception as e:
+                    print(f"❌ Failed to sync new patterns: {e}")
+        else:
+            print("⚠️ WARNING: Could not resolve target_user_id for pattern learning sync!")
 
     # --- 8. FINAL DEDUPLICATION ---
     return deduplicate_rows(cleaned_rows)
