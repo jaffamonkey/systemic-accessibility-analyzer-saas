@@ -223,11 +223,6 @@ def load_reports(folder: str) -> list[dict]:
             else:
                 result["source"] = result.get("source") or tool_name
                 
-            # MARKER: Exclude nu-html-checker from aggregate stats and scoring
-            if tool_name == "nu-html-checker":
-                result["exclude_from_stats"] = True
-                result["is_supplementary"] = True
-
             result["tool_family"] = result.get("tool_family") or get_tool_family(result["source"])
             result["tool_engine"] = result.get("tool_engine") or get_tool_engine(result["source"])
             

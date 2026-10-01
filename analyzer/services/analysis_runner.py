@@ -184,28 +184,34 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
             r["wcag_level"] = "AAA"
             
         rows.append(r)
-          
+
     for r in rows:
         if not r.get("files"):
             page = r.get("page") or r.get("page_key")
             if page:
                 r["files"] = [page]
     
-    # --- 2. Build Clusters & Calculate Metrics ---
-    # Inject user learning dict into clusters
-    clusters = build_clusters(rows, user_learning_dict)
-    metrics = calculate_metrics(rows, clusters)
+    # --- 2. Separate Stat-Affecting Rows vs Export-Only Rows ---
+    # Keep all rows (including nu-html-checker) for the Excel spreadsheet and raw payload
+    export_rows = rows 
+    
+    # Filter out nu-html-checker from stats, clusters, and core metrics
+    stat_rows = [r for r in rows if r.get("source") != "nu-html-checker"]
 
-    # --- 3. Construct Final Data Payload ---
+    # --- 3. Build Clusters & Calculate Metrics using ONLY stat_rows ---
+    clusters = build_clusters(stat_rows, user_learning_dict)
+    metrics = calculate_metrics(stat_rows, clusters)
+
+    # --- 4. Construct Final Data Payload ---
     payload = {
-        "violations": len(rows),
+        "violations": len(stat_rows),  # Total violation count ignores nu-html-checker
         "pages": metrics.get("pages_count", 0),
         "pages_list": metrics.get("pages", []),
         "clusters": clusters,
-        # Inject user learning dict into components
         "suggested_components": get_suggested_components(user_learning_dict),
         "emerging_patterns": get_emerging_patterns(user_learning_dict),
         "page_inventory_check": inspect_report_inventory(str(reports_dir)),
+        # Use export_rows here so the full dataset is available in analysis.json if needed
         "rows": [ 
             { 
                 "page": r.get("page") or r.get("page_key") or "Unknown",
@@ -220,7 +226,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
                 "fingerprint": r.get("fingerprint"),
                 "files": r.get("files") if isinstance(r.get("files"), list) else [r.get("page") or "Unknown"],
                 "wcag": r.get("wcag") or r.get("ruleId"), 
-            } for r in rows 
+            } for r in export_rows 
         ],
     }
     
@@ -231,7 +237,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     job_id = _infer_job_id_from_reports_dir(reports_dir)
     payload["job_id"] = job_id
 
-    # --- 4. Export JSON Data ---
+    # --- 5. Export JSON Data ---
     analysis_json = output_dir / "data" / "analysis.json"
     try:
         with analysis_json.open("w", encoding="utf-8") as f:
@@ -239,12 +245,12 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     except Exception as e:
         print(f"ERROR: Failed to write analysis JSON: {e}")
 
-    # --- 5. Export Excel Workbook ---
+    # --- 6. Export Excel Workbook (Pass export_rows so the sheet is included) ---
     workbook_path = output_dir / "accessibility_analysis.xlsx"
     if 'export_xlsx' in globals() and export_xlsx: 
-        export_xlsx(rows, clusters, metrics, workbook_path)
+        export_xlsx(export_rows, clusters, metrics, workbook_path)
 
-    # --- 6. Deploy Static Dashboard & Assets ---
+    # --- 7. Deploy Static Dashboard & Assets ---
     dashboard_template_dir = ROOT / "templates"
     static_templates_dir = ROOT / "static"
     
@@ -261,11 +267,11 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     _copy_optional_tree(reports_dir / "visual-preview", output_dir / "visual_review")
     _copy_optional_tree(reports_dir / "colorblind-checker", output_dir / "colorblind-checker")
 
-    # --- 7. Supabase: Save Component Learning ---
+    # --- 8. Supabase: Save Component Learning ---
     if user_id:
         save_learning(user_id, user_learning_dict, supabase)
 
-    # --- 8. Final Status Return ---
+    # --- 9. Final Status Return ---
     status = {
         "job_id": job_id,
         "reports_dir": str(reports_dir),
