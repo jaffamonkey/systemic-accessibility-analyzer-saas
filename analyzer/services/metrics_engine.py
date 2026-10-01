@@ -829,31 +829,7 @@ def calculate_metrics(rows, clusters):
     print("\n" + "="*50)
     print("💥 HELLO FROM THE NEW METRICS ENGINE! 💥")
     print("="*50 + "\n")
-    
-    # --- 🔍 DIAGNOSTIC: ANALYZING TOOL OVERLAP (Moved to top) ---
-    print("="*40)
-    print("🔍 DIAGNOSTIC: ANALYZING TOOL OVERLAP")
-    print("="*40)
-    
-    page_tool_map = {}
-    for r in rows:
-        p = str(r.get("page") or "unknown").strip().lower()
-        src = str(r.get("source") or "unknown").strip().lower()
-        page_tool_map.setdefault(p, set()).add(src)
-        
-    for p, srcs in list(page_tool_map.items())[:5]:
-        print(f"  - Page '{p}': {list(srcs)}")
 
-    tool_rule_counts = {}
-    for r in rows:
-        src = str(r.get("source") or "unknown").strip().lower()
-        rid = str(r.get("canonical_rule_id") or r.get("ruleId") or "unknown").strip().lower()
-        tool_rule_counts.setdefault(src, set()).add(rid)
-        
-    print("\nUnique canonical rules found per tool:")
-    for src, rids in tool_rule_counts.items():
-        print(f"  - {src}: {len(rids)} unique rules")
-    print("="*40 + "\n")
     
     violations = len(rows)
     unique_pages = set()
