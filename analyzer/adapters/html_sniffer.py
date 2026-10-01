@@ -6,10 +6,7 @@ from analyzer.services.rule_aliases import TECHNIQUE_MAP
 from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, resolve_wcag_level
 from analyzer.services.rule_aliases import resolve_canonical_rule
 
-# WCAG_RE = re.compile(r"\d+\.\d+\.\d+")
-# 1. Update the regex to handle underscore separators like 1_4_3
 WCAG_RE = re.compile(r"(\d+)[._](\d+)[._](\d+)")
-
 
 STYLE_ATTR_RE = re.compile(r'\sstyle="[^"]*"', re.I)
 DATA_ATTR_RE = re.compile(r"\sdata-[\w-]+=\"[^\"]*\"", re.I)
@@ -89,6 +86,9 @@ def _derive_selector_from_html(html_snippet: str, fallback: str = "") -> str:
 
     id_match = re.search(r'\sid="([^"]+)"', attrs, re.I)
     class_match = re.search(r'\sclass="([^"]+)"', attrs, re.I)
+    name_match = re.search(r'\sname="([^"]+)"', attrs, re.I)
+    type_match = re.search(r'\stype="([^"]+)"', attrs, re.I)
+    aria_label_match = re.search(r'\saria-label="([^"]+)"', attrs, re.I)
 
     selector = tag
     if id_match:
@@ -99,6 +99,17 @@ def _derive_selector_from_html(html_snippet: str, fallback: str = "") -> str:
         if classes:
             selector += "".join(f".{c}" for c in classes[:4])
 
+    # Fall back to helpful attributes if ID and class are missing
+    if not id_match and not class_match:
+        if name_match:
+            selector += f'[name="{name_match.group(1).strip()}"]'
+        if type_match:
+            selector += f'[type="{type_match.group(1).strip()}"]'
+        if aria_label_match:
+            label = aria_label_match.group(1).strip()
+            if len(label) < 25:
+                selector += f'[aria-label="{label}"]'
+
     return selector or _clean(fallback)
 
 
@@ -108,6 +119,7 @@ def _extract_target_fields(parts):
     html_snippet = next((p for p in reversed(candidates) if "<" in p and ">" in p), "")
     html_snippet = _clean_html_snippet(html_snippet)
 
+    # Restrict selector candidate tokens to structural indicators, avoiding bare tag names
     selector_candidate = next(
         (
             p for p in candidates
@@ -115,9 +127,7 @@ def _extract_target_fields(parts):
                 token in p.lower()
                 for token in (
                     "#", ".", ">", "[", "/",
-                    "xpath", "html", "body",
-                    "form", "button", "input", "select",
-                    "textarea", "img", "iframe", "label", "a"
+                    "xpath", "html", "body", "form"
                 )
             )
         ),
@@ -173,17 +183,13 @@ def adapt_htmlcs(file, data):
             [parts[0], parts[1], target, context, message, cleaned_html]
         )
 
-        # wcag_match = WCAG_RE.search(rule)
         wcag_match = WCAG_RE.search(rule)
         if wcag_match:
-            # Normalize to standard dot-notation (e.g., "1.4.3") so resolve_wcag_level() recognizes it
             wcag = f"{wcag_match.group(1)}.{wcag_match.group(2)}.{wcag_match.group(3)}"
         else:
             wcag = None
             
         wcag_level = _wcag_level_from_rule(rule, wcag)
-        # wcag = wcag_match.group(0) if wcag_match else None
-        # wcag_level = _wcag_level_from_rule(rule, wcag)
 
         page_url = (
             entry.get("url")
