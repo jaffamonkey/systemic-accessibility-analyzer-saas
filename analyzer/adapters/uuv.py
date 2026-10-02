@@ -32,7 +32,6 @@ RULE_WCAG_MAP = {
     "label": (["3.3.2", "4.1.2"], "A"),
     "landmark-one-main": (["1.3.1"], "A"),
     
-    # Newly mapped rules to resolve blank WCAG reporting gaps
     "hidden-content": (["Best Practice"], None),
     "http-error-status": (["Best Practice"], None),
 }
@@ -303,7 +302,10 @@ def adapt_uuv(file, data):
             target = node.get("target") or []
             selector = target[0] if isinstance(target, list) and target else ""
             html = node.get("html") or ""
-            message = node.get("failureSummary") or violation.get("help") or violation.get("description") or rule_id
+            failure_summary = node.get("failureSummary") or ""
+            
+            # Prioritize rule help/description for clean, descriptive messages
+            message = violation.get("help") or violation.get("description") or failure_summary or rule_id
 
             _push(
                 out,
@@ -321,6 +323,7 @@ def adapt_uuv(file, data):
                 rule_name=rule_name,
                 helpUrl=violation.get("helpUrl"),
                 nodeCount=violation.get("nodeCount"),
+                failure_summary=failure_summary,
                 **common_meta,
             )
 
@@ -360,7 +363,9 @@ def adapt_uuv(file, data):
             target = node.get("target") or []
             selector = target[0] if isinstance(target, list) and target else ""
             html = node.get("html") or ""
-            message = node.get("failureSummary") or incomplete.get("help") or incomplete.get("description") or rule_id
+            failure_summary = node.get("failureSummary") or ""
+            
+            message = incomplete.get("help") or incomplete.get("description") or failure_summary or rule_id
 
             _push(
                 out,
@@ -379,6 +384,7 @@ def adapt_uuv(file, data):
                 helpUrl=incomplete.get("helpUrl"),
                 nodeCount=incomplete.get("nodeCount"),
                 axe_status="incomplete",
+                failure_summary=failure_summary,
                 **common_meta,
             )
             
@@ -420,4 +426,4 @@ def adapt_uuv(file, data):
     return out
 
 
-register_adapter(detect_uuv, adapt_uuv)
+register_agent = register_adapter(detect_uuv, adapt_uuv)
