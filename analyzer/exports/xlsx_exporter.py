@@ -1163,7 +1163,7 @@ def export_xlsx(rows, clusters, metrics, output_path):
         for r in nu_html_rows:
             nu_table_rows.append([
                 r.get("url") or r.get("page_url"),
-                r.get("type"),
+                r.get("result_type"),
                 r.get("lastLine") or r.get("line"),
                 r.get("message"),
                 r.get("selector") or r.get("dom"),
