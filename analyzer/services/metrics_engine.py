@@ -880,10 +880,10 @@ def calculate_metrics(rows, clusters):
         
         # Map raw component/pattern to your high-level design system group
         component = detect_design_system(raw_component) or raw_component
-        rule = c.get("wcag")
 
         if cause or c.get("systemic"):
-            key = f"{component} | {rule}"
+            # Group strictly by component category to clean up the X-axis
+            key = component
             design_heatmap[key] = (
                 design_heatmap.get(key, 0)
                 + c.get("count", 0)
@@ -893,6 +893,7 @@ def calculate_metrics(rows, clusters):
             systemic_violations += c.get("count", 0)
 
     design_system_impact = 0
+    
     if rows:
         design_system_impact = round(
             (systemic_violations / len(rows)) * 100
