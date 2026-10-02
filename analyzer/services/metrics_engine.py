@@ -4,7 +4,7 @@ from analyzer.analyzer.component_config import COMPONENT_GROUPS, COMPONENT_PATTE
 from analyzer.analyzer.define_taxonomy import PROBLEM_TYPE_MAP
 from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, RULE_WCAG_MAP
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
-
+from analyzer.analyzer.component_detector import detect_design_system
 
 def is_dynamic_id(p):
     return bool(re.match(r"#?[a-f0-9\-]{8,}", p))
@@ -876,7 +876,10 @@ def calculate_metrics(rows, clusters):
 
     for c in clusters:
         cause = c.get("root_cause")
-        component = c.get("component") or "other"
+        raw_component = c.get("component") or "other"
+        
+        # Map raw component/pattern to your high-level design system group
+        component = detect_design_system(raw_component) or raw_component
         rule = c.get("wcag")
 
         if cause or c.get("systemic"):
