@@ -1,12 +1,15 @@
-<!DOCTYPE html><html><head>
+<!DOCTYPE html>
+<html>
+
+<head>
     <meta charset="utf-8">
     <title>Systemic Accessibility Analyzer</title>
     <link rel="icon" href="static/images/favicon.ico" sizes="any">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="static/css/styles.css" type="text/css">
     <script type="text/javascript" src="static/js/script.js"></script>
-    
-  <link rel="stylesheet" href="static/css/dashboard.css">
+
+    <link rel="stylesheet" href="static/css/dashboard.css">
 </head>
 
 <body>
@@ -142,7 +145,19 @@
             <div class="chart-wrap-tall"><canvas id="toolAgreementChart"></canvas></div>
         </div>
 
-        <div class="panel">
+        <div class="panel is-interactive">
+            <div class="panel-head">
+                <h3>Design Heatmap</h3>
+                <div class="panel-meta">
+                    <span class="panel-badge panel-badge-interactive">Interactive</span>
+                    <span class="panel-hint">Click a bar to inspect findings</span>
+                </div>
+            </div>
+            <div class="card-desc">High-level grouping of recurring accessibility design issues.</div>
+            <div class="chart-wrap-tall"><canvas id="designChart"></canvas></div>
+        </div>
+
+        <!-- <div class="panel">
             <div class="panel-head">
                 <h3>Accessibility Standards Coverage</h3>
                 <div class="panel-meta">
@@ -158,7 +173,7 @@
                 evolving WCAG 3 (Silver) draft and are provided for exploratory analysis rather than conformance
                 testing.
             </div>
-        </div>
+        </div> -->
 
         <div class="panel is-interactive">
             <div class="panel-head">
@@ -171,7 +186,17 @@
             <div class="card-desc">High-level grouping of recurring accessibility issue areas.</div>
             <div class="chart-wrap-tall"><canvas id="problemTypeChart"></canvas></div>
         </div>
-
+        <div class="panel is-interactive">
+            <div class="panel-head">
+                <h3>Design Heatmap</h3>
+                <div class="panel-meta">
+                    <span class="panel-badge panel-badge-interactive">Interactive</span>
+                    <span class="panel-hint">Click a bar to inspect findings</span>
+                </div>
+            </div>
+            <div class="card-desc">High-level grouping of recurring accessibility design issues.</div>
+            <div class="chart-wrap-tall"><canvas id="designChart"></canvas></div>
+        </div>
         <div class="panel is-interactive">
             <div class="panel-head">
                 <h3>Component Heatmap</h3>
@@ -267,7 +292,8 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
                     <label for="fixGroupBy" style="font-size:12px; color:#526070;">Group by:</label>
-                    <select id="fixGroupBy" onchange="renderNextBestFixes()" style="padding:4px 8px; font-size:12px; border:1px solid #d0d7de; border-radius:6px; background:#fff; color:#24292f;">
+                    <select id="fixGroupBy" onchange="renderNextBestFixes()"
+                        style="padding:4px 8px; font-size:12px; border:1px solid #d0d7de; border-radius:6px; background:#fff; color:#24292f;">
                         <option value="rule">Rule (Default)</option>
                         <option value="component">Component</option>
                         <!-- <option value="ranking">Ranking</option> -->
@@ -309,4 +335,6 @@
 
 
 
-</body></html>
+</body>
+
+</html>

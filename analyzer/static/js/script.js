@@ -371,7 +371,7 @@ function applyAnalysisData(data) {
     markChartInteractive("wcagRuleChart", true, "Click a bar to inspect matching findings");
     markChartInteractive("pageChart", true, "Click a bar to inspect matching findings");
     markChartInteractive("toolAgreementChart", false);
-    markChartInteractive("designChart", false);
+    markChartInteractive("designChart", true, "Click a bar to inspect matching findings");
 }
 
 // -------------------------
@@ -697,10 +697,20 @@ function renderPageChart(data) {
 }
 
 function renderDesignChart(data) {
+    const safeData = data || {};
+    const labels = Object.keys(safeData);
+    const values = Object.values(safeData);
+
+    // Gracefully handle empty states if no shared source issues are found
+    if (labels.length === 0) {
+        // Optional: clear the canvas or display a subtle "No data" state
+        return;
+    }
+
     designChart = buildChart(
         "designChart",
-        Object.keys(data || {}),
-        Object.values(data || {}),
+        labels,
+        values,
         designChart,
         "Shared Source Issues"
     );
