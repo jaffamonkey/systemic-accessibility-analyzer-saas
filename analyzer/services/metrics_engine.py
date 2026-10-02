@@ -882,7 +882,7 @@ def calculate_metrics(rows, clusters):
         component = detect_design_system(raw_component) or raw_component
 
         if cause or c.get("systemic"):
-            # Group strictly by component category to clean up the X-axis
+            # Use ONLY the component category as the key to clean up the X-axis
             key = component
             design_heatmap[key] = (
                 design_heatmap.get(key, 0)
