@@ -550,7 +550,7 @@ def _build_next_best_fixes(clusters, rows):
     if rows:
         for r in rows:
             pats = [r.get("pattern"), r.get("ruleId"), r.get("rule_id")]
-            file_list = r.get("files") or ([r.get("page")] if r.get("page"] else [])
+            file_list = r.get("files") or ([r.get("page")] if r.get("page") else [])
             if isinstance(file_list, str):
                 file_list = [file_list]
             for p in pats:
