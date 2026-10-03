@@ -714,12 +714,6 @@ def _build_next_best_fixes(clusters, rows):
                         stats["pages"].update(f)
                     elif f:
                         stats["pages"].add(f)
-        
-        # Fallback if cluster instances are missing
-        design_heatmap_rows.setdefault(key, [])
-        if not c.get("instances") and rows:
-            matching_rows = [r for r in rows if detect_design_system(r.get("component")) == category]
-            design_heatmap_rows[key].extend(matching_rows)
 
         # 💥 FIX: ALWAYS check the raw rows to catch any pages dropped by the deduplicator!
         if rows:
