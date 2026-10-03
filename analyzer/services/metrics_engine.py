@@ -798,7 +798,7 @@ def _build_next_best_fixes(clusters, rows):
         "top5_pages": top5_pages,
     }
 
-    return next_best_fixes, next_best_fixes_summary
+    return top_fixes, summary
 
 def calculate_metrics(rows, clusters):
     """
