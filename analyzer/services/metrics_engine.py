@@ -635,7 +635,9 @@ def get_suggested_components(user_learning_dict: dict = None):
 
     return results
 
-def _build_next_best_fixes(clusters, rows=None):
+def _build_next_best_fixes(clusters, rows):
+    # Initialize the dictionary here so it's in scope
+    design_heatmap_rows = {}
     pattern_rollup = {}
     
     # Filter out nu-html-checker from raw rows lookup if present
@@ -802,7 +804,7 @@ def _build_next_best_fixes(clusters, rows=None):
         "top5_pages": top5_pages,
     }
 
-    return top_fixes, summary
+    return next_best_fixes, next_best_fixes_summary, design_heatmap_rows, top_fixes, summary
 
 def calculate_metrics(rows, clusters):
     """
