@@ -369,7 +369,6 @@ function applyAnalysisData(data) {
     updateCards(data);
     renderComponentChart(data.component_heatmap);
     renderWcagSupportPanel();
-    renderDesignChart(data.design_heatmap);
     renderDesignChart(data.design_heatmap, data.design_heatmap_rows);
     renderWCAGRuleChart(GLOBAL_CLUSTERS);
     renderPageChart(data.issuesperpage);
