@@ -872,34 +872,30 @@ def calculate_metrics(rows, clusters):
     )
 
     design_heatmap = {}
+    design_heatmap_rows = {}  # <--- Companion lookup for the click handler
     systemic_violations = 0
 
     for c in clusters:
         raw_component = c.get("component") or "other"
-        # Map raw component/pattern to your high-level design system group
         category = detect_design_system(raw_component) or raw_component
         
         key = category
         count_val = c.get("count", 0)
         
-        # Accumulate counts directly as a flat integer for the graph
+        # 1. Flat counts for the chart
         design_heatmap[key] = design_heatmap.get(key, 0) + count_val
         
-        # Track systemic violations separately
+        # 2. Row/instance collection for the click-to-inspect drawer
+        if key not in design_heatmap_rows:
+            design_heatmap_rows[key] = []
+        design_heatmap_rows[key].extend(c.get("instances", []))
+        
         if c.get("systemic"):
             systemic_violations += count_val
 
-    # Optional: Sort it by count descending to keep it consistent with your other heatmaps
     design_heatmap = dict(
         sorted(design_heatmap.items(), key=lambda x: x[1], reverse=True)
     )
-
-    # Calculate overall design system impact percentage
-    design_system_impact = 0
-    if rows:
-        design_system_impact = round(
-            (systemic_violations / len(rows)) * 100
-        )
 
     adi = 0
     for c in clusters:
@@ -1383,4 +1379,6 @@ def calculate_metrics(rows, clusters):
         "frame_pages_list": frame_pages_list,
         "problem_types": problem_types,
         "shared_pattern_impact": shared_pattern_impact,
+        "design_heatmap": design_heatmap,
+        "design_heatmap_rows": design_heatmap_rows,
     }

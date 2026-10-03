@@ -72,6 +72,22 @@ const ENGINE_META = {
     "avalpdf": { label: "PDF", badge: "📄", className: "engine-pdf" }
 };
 
+const DESIGN_SYSTEM_MAPPINGS = {
+    interactive: ["button", "btn", "cta", "trigger", "toggle", "menu", "dropdown", "modal", "dialog"],
+    forms: ["input", "select", "textarea", "checkbox", "radio", "fieldset", "legend", "form"],
+    navigation: ["breadcrumb", "pagination", "tabs", "navbar", "sidebar", "nav"],
+    landmarks: ["header", "nav", "main", "footer", "aside", "section", "article"],
+    feedback: ["alert", "error", "success", "warning", "hint", "tooltip", "status"]
+};
+
+function getMatchingRowsForCategory(categoryKey, allRows) {
+    const keywords = DESIGN_SYSTEM_MAPPINGS[categoryKey] || [categoryKey];
+    return allRows.filter(r => {
+        const comp = (r.component || "other").toLowerCase();
+        return keywords.some(k => comp.includes(k));
+    });
+}
+
 // -------------------------
 // 🎨 UI HELPERS & FORMATTERS
 // -------------------------
@@ -354,6 +370,7 @@ function applyAnalysisData(data) {
     renderComponentChart(data.component_heatmap);
     renderWcagSupportPanel();
     renderDesignChart(data.design_heatmap);
+    renderDesignChart(data.design_heatmap, data.design_heatmap_rows);
     renderWCAGRuleChart(GLOBAL_CLUSTERS);
     renderPageChart(data.issuesperpage);
     renderProblemTypeChart(data.problem_types);
@@ -553,15 +570,14 @@ function renderComponentChart(data) {
     );
 }
 
-
-function renderDesignChart(data) {
+function renderDesignChart(data, heatmapRows) {
     const rawLabels = Object.keys(data || {});
     const displayLabels = rawLabels.map(label =>
         String(label || "").replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase())
     );
     const values = Object.values(data || {});
 
-    // Gracefully handle empty states if no shared source issues are found
+    // Gracefully handle empty states if no data is found
     if (rawLabels.length === 0) {
         return;
     }
@@ -576,11 +592,8 @@ function renderDesignChart(data) {
             const index = displayLabels.indexOf(label);
             const rawLabel = index >= 0 ? rawLabels[index] : label;
 
-            // Filter GLOBAL_ROWS matching the selected design system category
-            const matches = GLOBAL_ROWS.filter(r => {
-                const comp = (r.component || "other").toLowerCase();
-                return comp === rawLabel || comp.includes(rawLabel);
-            });
+            // Pull the exact pre-clustered rows straight from the backend dictionary!
+            const matches = heatmapRows[rawLabel] || [];
 
             showDrilldown("Design Category: " + label, matches);
         }
