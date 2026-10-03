@@ -571,7 +571,7 @@ function renderDesignChart(data) {
         displayLabels,
         values,
         designChart,
-        "Shared Source Issues",
+        "Design Category Heatmap",
         (label) => {
             const index = displayLabels.indexOf(label);
             const rawLabel = index >= 0 ? rawLabels[index] : label;
