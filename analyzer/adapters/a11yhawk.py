@@ -83,13 +83,12 @@ def adapt_a11yhawk(file, data):
         pattern_detected = issue.get("patternDetected") or ""
         raw_id = issue.get("id") or ""
         
-        # 🎯 Prioritize the clean patternDetected slug if available, else clean the lighthouse ID
         rule_id = pattern_detected or _clean_rule_id(raw_id)
 
         location = issue.get("location") or ""
         code_context = issue.get("codeContext") or ""
 
-        # Extract selector, ignoring placeholders like [unknown element]
+        # Extract selector, ignoring placeholders
         raw_selector = issue.get("selector") or issue.get("target") or ""
         if not raw_selector and location and location != "[unknown element]":
             raw_selector = location
@@ -108,11 +107,15 @@ def adapt_a11yhawk(file, data):
         rule_name = issue.get("title") or rule_id
         message = _truncate(issue.get("impact") or issue.get("userImpact") or rule_name, max_len=500)
 
-        # 🎯 Ensure pattern cleanly falls back to rule_id/pattern_detected instead of "unknown"
-        # pattern = raw_selector or pattern_detected or rule_id
-        
-        # Fallback to "document" or empty string if no selector exists
-        pattern = raw_selector or ("document" if "lang" in rule_id or "meta" in rule_id else rule_id)
+        # 🎯 Intelligent pattern fallback for page-level or structural rules lacking DOM selectors
+        if raw_selector:
+            pattern = raw_selector
+        elif any(k in rule_id.lower() for k in ["lang", "title", "meta", "document"]):
+            pattern = "html"
+        elif "tabindex" in rule_id.lower():
+            pattern = "document-tabindex"
+        else:
+            pattern = rule_id
 
         out.append(
             {
