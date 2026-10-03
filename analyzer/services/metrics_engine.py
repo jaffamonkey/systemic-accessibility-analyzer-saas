@@ -872,7 +872,7 @@ def calculate_metrics(rows, clusters):
     )
 
     design_heatmap = {}
-    design_heatmap_rows = {}  # <--- Companion lookup for the click handler
+    design_heatmap_rows = {}
     systemic_violations = 0
 
     for c in clusters:
@@ -896,6 +896,13 @@ def calculate_metrics(rows, clusters):
     design_heatmap = dict(
         sorted(design_heatmap.items(), key=lambda x: x[1], reverse=True)
     )
+
+    # Calculate overall design system impact percentage
+    design_system_impact = 0
+    if rows:
+        design_system_impact = round(
+            (systemic_violations / len(rows)) * 100
+        )
 
     adi = 0
     for c in clusters:
