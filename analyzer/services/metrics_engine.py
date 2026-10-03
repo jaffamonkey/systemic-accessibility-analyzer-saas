@@ -804,7 +804,7 @@ def _build_next_best_fixes(clusters, rows):
         "top5_pages": top5_pages,
     }
 
-    return next_best_fixes, next_best_fixes_summary, design_heatmap_rows, top_fixes, summary
+    return next_best_fixes, next_best_fixes_summary
 
 def calculate_metrics(rows, clusters):
     """
@@ -879,9 +879,10 @@ def calculate_metrics(rows, clusters):
         sorted(component_risk.items(), key=lambda x: x[1], reverse=True)
     )
 
-    design_heatmap = {}
+design_heatmap = {}
     design_heatmap_rows = {}
     systemic_violations = 0
+    fallback_processed_keys = set()  # Track keys that already ran the row fallback
 
     for c in clusters:
         raw_component = c.get("component") or "other"
@@ -893,10 +894,20 @@ def calculate_metrics(rows, clusters):
         # 1. Flat counts for the chart
         design_heatmap[key] = design_heatmap.get(key, 0) + count_val
         
-        # 2. Row/instance collection for the click-to-inspect drawer
+        # 2. Row/instance collection
         if key not in design_heatmap_rows:
             design_heatmap_rows[key] = []
-        design_heatmap_rows[key].extend(c.get("instances", []))
+            
+        if c.get("instances"):
+            design_heatmap_rows[key].extend(c.get("instances", []))
+        elif rows and key not in fallback_processed_keys:
+            # Only run the global row scan once per category key to avoid duplicates
+            matching_rows = [
+                r for r in rows 
+                if (detect_design_system(r.get("component")) or r.get("component") or "other") == category
+            ]
+            design_heatmap_rows[key].extend(matching_rows)
+            fallback_processed_keys.add(key)
         
         if c.get("systemic"):
             systemic_violations += count_val
