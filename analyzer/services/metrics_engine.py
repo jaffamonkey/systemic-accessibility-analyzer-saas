@@ -879,7 +879,7 @@ def calculate_metrics(rows, clusters):
         sorted(component_risk.items(), key=lambda x: x[1], reverse=True)
     )
 
-design_heatmap = {}
+    design_heatmap = {}
     design_heatmap_rows = {}
     systemic_violations = 0
     fallback_processed_keys = set()  # Track keys that already ran the row fallback
