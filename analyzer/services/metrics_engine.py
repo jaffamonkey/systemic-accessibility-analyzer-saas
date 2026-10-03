@@ -875,26 +875,31 @@ def calculate_metrics(rows, clusters):
     systemic_violations = 0
 
     for c in clusters:
-        cause = c.get("root_cause")
         raw_component = c.get("component") or "other"
-        
         # Map raw component/pattern to your high-level design system group
-        component = detect_design_system(raw_component) or raw_component
-
-        if cause or c.get("systemic"):
-            # Use ONLY the component category as the key to clean up the X-axis
-            key = component
-            design_heatmap[key] = (
-                design_heatmap.get(key, 0)
-                + c.get("count", 0)
-            )
-
+        category = detect_design_system(raw_component) or raw_component
+        
+        key = category
+        count_val = c.get("count", 0)
+        
+        # Initialize the structure if it doesn't exist
+        if key not in design_heatmap:
+            design_heatmap[key] = {
+                "count": 0,
+                "rows": []
+            }
+            
+        # Accumulate counts and instances uniformly
+        design_heatmap[key]["count"] += count_val
+        design_heatmap[key]["rows"].extend(c.get("instances", []))
+        
+        # Track systemic violations separately
         if c.get("systemic"):
-            systemic_violations += c.get("count", 0)
+            systemic_violations += count_val
 
+    # Calculate overall design system impact percentage
     design_system_impact = 0
-    
-    if rows:
+    if rows:  # Assuming rows represents your total baseline dataset
         design_system_impact = round(
             (systemic_violations / len(rows)) * 100
         )
