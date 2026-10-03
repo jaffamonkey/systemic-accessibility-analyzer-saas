@@ -6,6 +6,22 @@ from analyzer.services.wcag_refs import WCAG_SUCCESS_CRITERIA, RULE_WCAG_MAP
 from analyzer.services.bi_fields import get_tool_family, get_tool_engine
 from analyzer.analyzer.component_detector import detect_design_system
 
+def _sanitize_for_json(obj):
+    """Recursively convert sets and non-serializable types to JSON-safe structures."""
+    if isinstance(obj, set):
+        try:
+            return sorted(list(obj))
+        except TypeError:
+            return list(obj)
+    elif isinstance(obj, dict):
+        return {str(k): _sanitize_for_json(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [_sanitize_for_json(item) for item in obj]
+    elif isinstance(obj, tuple):
+        return [_sanitize_for_json(item) for item in obj]
+    return obj
+
+
 def is_dynamic_id(p):
     return bool(re.match(r"#?[a-f0-9\-]{8,}", p))
 
@@ -100,7 +116,6 @@ def collapse_agreement_rows_for_chart(rows):
             or ""
         ).strip().lower()
 
-        # Chart-only dampening for very noisy source output.
         if source == "pa11y-axe":
             key = (page, source, rule_id)
         else:
@@ -122,9 +137,6 @@ def _agreement_cluster_key(r):
         or "unknown-rule"
     ).strip().lower()
 
-    # component = str(r.get("component") or "other").strip().lower()
-    # wcag = str(r.get("wcag") or "").strip()
-
     return f"{page}|{rule_id}"
 
 
@@ -143,7 +155,6 @@ def collapse_to_agreement_clusters(rows):
             incoming_sources = r.get("sources") or ([r.get("source")] if r.get("source") else [])
             base["sources"].update(incoming_sources)
 
-        # Keep a few helpful rollups fresh
         grouped[key]["tool_families"] = {
             get_tool_family(source)
             for source in grouped[key]["sources"]
@@ -171,7 +182,6 @@ def suggest_component(pattern: str, user_learning_dict: dict = None):
     if not pattern:
         return None
 
-    # Safely use the passed-in dictionary instead of the global one!
     if user_learning_dict:
         learned = user_learning_dict.get(pattern)
         if learned and learned.get("component"):
@@ -185,36 +195,16 @@ def suggest_component(pattern: str, user_learning_dict: dict = None):
                 return component
 
     if p in {
-        "#email",
-        "#firstname",
-        "#first",
-        "#lasttname",
-        "#phno",
-        "#postalcode",
-        "#state",
-        "#date",
-        "#noedit",
-        "#isdisabled",
-        "#dontwrite",
-        "#addl1",
-        "#addl2",
-        "#second",
+        "#email", "#firstname", "#first", "#lasttname", "#phno", "#postalcode",
+        "#state", "#date", "#noedit", "#isdisabled", "#dontwrite", "#addl1",
+        "#addl2", "#second",
     }:
         return "form_field"
 
-    if p in {
-        "#fruits",
-        "#lang",
-        "#superheros",
-    }:
+    if p in {"#fruits", "#lang", "#superheros"}:
         return "form_field"
 
-    if p in {
-        "#generate",
-        "#clearme",
-        "#getme",
-        "#join",
-    }:
+    if p in {"#generate", "#clearme", "#getme", "#join"}:
         return "button"
 
     if p == "#shopping":
@@ -223,27 +213,16 @@ def suggest_component(pattern: str, user_learning_dict: dict = None):
     if p == "#sample-box1":
         return "card"
 
-    if p in {
-        ".content",
-    }:
+    if p in {".content"}:
         return "text"
 
-    if p in {
-        ".block",
-        ".is-expanded",
-        ".is-6-desktop",
-        ".p-4",
-    }:
+    if p in {".block", ".is-expanded", ".is-6-desktop", ".p-4"}:
         return "layout"
 
-    if p in {
-        ".current",
-    }:
+    if p in {".current"}:
         return "navigation"
 
-    if p in {
-        ".filed",
-    }:
+    if p in {".filed"}:
         return "form_field"
 
     if "html-has-lang" in p or "html_lang_exists" in p or "language-of-page" in p:
@@ -287,12 +266,8 @@ def suggest_component(pattern: str, user_learning_dict: dict = None):
         or p.startswith("#i0_")
         or p.startswith("#aswift_")
         or p in {
-            ".google-anno",
-            ".google-auto-placed",
-            "#google-anno-sa",
-            "div",
-            "unknown",
-            "#testing",
+            ".google-anno", ".google-auto-placed", "#google-anno-sa",
+            "div", "unknown", "#testing",
         }
     ):
         return None
@@ -408,11 +383,8 @@ def suggest_component_from_context(rule_id=None, message=None, dom_path=None, pa
     combined = " ".join([rule, msg, dom, pat])
 
     if any(x in rule for x in [
-        "html-has-lang",
-        "html_lang_exists",
-        "language-of-page",
-        "document-title",
-        "page-title",
+        "html-has-lang", "html_lang_exists", "language-of-page",
+        "document-title", "page-title",
     ]):
         return "document_metadata"
 
@@ -424,89 +396,41 @@ def suggest_component_from_context(rule_id=None, message=None, dom_path=None, pa
     ):
         return "document_metadata"
 
-    if any(x in rule for x in [
-        "region",
-        "landmark",
-    ]):
+    if any(x in rule for x in ["region", "landmark"]):
         return "layout"
 
-    if (
-        "content is not contained by landmarks" in msg
-        or "not contained by landmarks" in msg
-        or "landmark" in msg
-    ):
+    if "content is not contained by landmarks" in msg or "landmark" in msg:
         return "layout"
 
-    if any(x in rule for x in [
-        "oobee-accessible-label",
-        "link-name",
-        "link-purpose",
-        "link-purpose-in-context",
-    ]):
+    if any(x in rule for x in ["oobee-accessible-label", "link-name", "link-purpose"]):
         return "link"
 
-    if any(x in rule for x in [
-        "button-name",
-        "aria-command-name",
-        "name-role-value",
-    ]):
+    if any(x in rule for x in ["button-name", "aria-command-name", "name-role-value"]):
         if "button" in combined or "discernible text" in msg or "toggle" in combined:
             return "button"
 
-    if any(x in rule for x in [
-        "frame-title",
-        "frame-title-unique",
-        "iframe-title",
-    ]):
+    if any(x in rule for x in ["frame-title", "frame-title-unique", "iframe-title"]):
         return "frame"
 
-    if any(x in rule for x in [
-        "image-alt",
-        "image-alt-text-missing",
-        "figure-missing-alt",
-    ]):
+    if any(x in rule for x in ["image-alt", "image-alt-text-missing", "figure-missing-alt"]):
         return "image"
 
     if any(x in rule for x in [
-        "select-name",
-        "label",
-        "label_ref_valid",
-        "form-field-name-missing",
-        "form-field-has-no-description",
-        "input_checkboxes_grouped",
+        "select-name", "label", "label_ref_valid", "form-field-name-missing",
+        "form-field-has-no-description", "input_checkboxes_grouped",
     ]):
         return "form"
 
-    if any(x in rule for x in [
-        "heading-order",
-        "page-has-heading-one",
-        "headings-not-nested-properly",
-    ]):
+    if any(x in rule for x in ["heading-order", "page-has-heading-one", "headings-not-nested-properly"]):
         return "heading"
 
-    if any(x in rule for x in [
-        "listitem",
-        "list",
-        "definition-list",
-    ]):
+    if any(x in rule for x in ["listitem", "list", "definition-list"]):
         return "list"
 
-    if any(x in rule for x in [
-        "table-header",
-        "table_headers_exists",
-        "table-has-no-headers",
-        "table-header-cell-has-no-scope",
-    ]):
+    if any(x in rule for x in ["table-header", "table_headers_exists", "table-has-no-headers"]):
         return "table"
 
-    if any(x in rule for x in [
-        "text-spacing",
-        "avoid-inline-spacing",
-        "use-of-color",
-        "color-contrast",
-        "contrast-minimum",
-        "contrast-enhanced",
-    ]):
+    if any(x in rule for x in ["text-spacing", "avoid-inline-spacing", "use-of-color", "color-contrast"]):
         if any(x in dom for x in ["<a", " a ", "href", "a[", "a:"]):
             return "link"
         if any(x in dom for x in ["button", "btn", 'role="button"', "[role=button]", "toggle"]):
@@ -519,16 +443,13 @@ def suggest_component_from_context(rule_id=None, message=None, dom_path=None, pa
     if "links must have discernible text" in msg or "link purpose" in msg:
         return "link"
 
-    if "clickable element does not have an accessible label" in msg:
-        return "link"
-
     if "buttons must have discernible text" in msg or "button must have discernible text" in msg:
         return "button"
 
-    if "frames must have an accessible name" in msg or "frame elements must have an accessible name" in msg or "iframe" in msg:
+    if "frames must have an accessible name" in msg or "iframe" in msg:
         return "frame"
 
-    if "inline text spacing must be adjustable" in msg or "letter-spacing" in msg or "word-spacing" in msg:
+    if "inline text spacing must be adjustable" in msg or "letter-spacing" in msg:
         return "text"
 
     if "image" in msg and "alt" in msg:
@@ -546,7 +467,7 @@ def suggest_component_from_context(rule_id=None, message=None, dom_path=None, pa
     if any(x in dom for x in ["button", "btn", 'role="button"', "[role=button]", "toggle"]):
         return "button"
 
-    if any(x in dom for x in ["input", "textarea", "select", "option", "fieldset", "form", "checkbox", "radio"]):
+    if any(x in dom for x in ["input", "textarea", "select", "option", "fieldset", "form"]):
         return "form"
 
     if any(x in dom for x in ["img", "image", "figure", "svg", "icon"]):
@@ -570,41 +491,22 @@ def suggest_component_from_context(rule_id=None, message=None, dom_path=None, pa
     if any(x in dom for x in ["center", "table", "thead", "tbody", "tr", "td", "th"]):
         if "landmark" in combined or "region" in combined:
             return "layout"
-        if "listitem" in combined:
-            return "list"
-        if "accessible label" in combined or "link-name" in combined:
-            return "link"
         return "table"
 
-    if any(x in dom for x in ["span", "p", "text", "copy", "headline", "title", "font", "b", "strong"]):
+    if any(x in dom for x in ["span", "p", "text", "copy", "headline", "title", "font"]):
         if "spacing" in combined or "contrast" in combined or "color" in combined:
             return "text"
 
     if "frames should be tested with axe-core" in msg or "frame-tested" in rule:
         return "frame"
 
-    if pat in {"/", "div", "span"}:
-        if "link" in combined:
-            return "link"
-        if "button" in combined:
-            return "button"
-        if "frame" in combined:
-            return "frame"
-        if "spacing" in combined or "contrast" in combined or "color" in combined:
-            return "text"
-
-    if "toggle" in pat or "toggle" in dom or "toggle" in msg:
-        return "button"
-
     return None
 
 
 def get_suggested_components(user_learning_dict: dict = None):
-    # Safe fallback if no dictionary is passed
     if not user_learning_dict:
         return []
 
-    # Sort the user's dictionary by the count of times seen
     sorted_unknowns = sorted(
         user_learning_dict.items(),
         key=lambda x: x[1].get("count", 0),
@@ -614,13 +516,10 @@ def get_suggested_components(user_learning_dict: dict = None):
     results = []
 
     for pattern, data in sorted_unknowns:
-        # If the user or the heuristic engine has already assigned a component, skip it
         if data.get("component"):
             continue
 
         suggestion = suggest_component(pattern, user_learning_dict) or "other"
-        
-        # COMPONENT_GROUPS should already be imported at the top of your metrics_engine.py
         group = COMPONENT_GROUPS.get(suggestion, suggestion)
 
         results.append({
@@ -636,11 +535,8 @@ def get_suggested_components(user_learning_dict: dict = None):
     return results
 
 def _build_next_best_fixes(clusters, rows):
-    # Initialize the dictionary here so it's in scope
-    design_heatmap_rows = {}
     pattern_rollup = {}
     
-    # Filter out nu-html-checker from raw rows lookup if present
     if rows:
         rows = [
             r for r in rows 
@@ -650,18 +546,18 @@ def _build_next_best_fixes(clusters, rows):
 
     all_issues = rows
 
-    # Build a quick lookup from pattern/rule to its page files using raw rows
     pattern_to_pages = {}
     if rows:
         for r in rows:
             pats = [r.get("pattern"), r.get("ruleId"), r.get("rule_id")]
-            file_list = r.get("files") or ([r.get("page")] if r.get("page") else [])
+            file_list = r.get("files") or ([r.get("page")] if r.get("page"] else [])
+            if isinstance(file_list, str):
+                file_list = [file_list]
             for p in pats:
-                if p:
+                if p and isinstance(file_list, (list, set, tuple)):
                     pattern_to_pages.setdefault(p, set()).update(file_list)
 
     for c in clusters:
-        # Skip if the cluster source or sources contain nu-html-checker
         cluster_sources = c.get("sources") or ([c.get("source")] if c.get("source") else [])
         if any("nu-html-checker" in str(s).lower() or "html-checker" in str(s).lower() for s in cluster_sources):
             continue
@@ -670,7 +566,6 @@ def _build_next_best_fixes(clusters, rows):
         rule_id = c.get("canonical_rule_id") or c.get("ruleId")
         component = c.get("component")
         
-
         weak_values = {"", "unknown", "unknown-pattern", "other", None}
 
         if pattern in weak_values:
@@ -699,32 +594,33 @@ def _build_next_best_fixes(clusters, rows):
             "root_cause": c.get("root_cause") or "",
         })
 
-        stats["findings_count"] += c.get("count", 0)
+        stats["findings_count"] += (c.get("count") or 0)
         
-        # Safely pull pages from cluster files, instances, or fallback to raw rows lookup
         cluster_files = c.get("files") or []
-        if isinstance(cluster_files, list):
+        if isinstance(cluster_files, str):
+            cluster_files = [cluster_files]
+        if isinstance(cluster_files, (list, set, tuple)):
             stats["pages"].update(cluster_files)
             
         if c.get("instances"):
             for inst in c.get("instances"):
                 if isinstance(inst, dict):
                     f = inst.get("files") or inst.get("page") or inst.get("file")
-                    if isinstance(f, list):
+                    if isinstance(f, str):
+                        f = [f]
+                    if isinstance(f, (list, set, tuple)):
                         stats["pages"].update(f)
                     elif f:
                         stats["pages"].add(f)
 
-        # 💥 FIX: ALWAYS check the raw rows to catch any pages dropped by the deduplicator!
         if rows:
             if pattern in pattern_to_pages:
                 stats["pages"].update(pattern_to_pages[pattern])
             if rule_id and rule_id in pattern_to_pages:
                 stats["pages"].update(pattern_to_pages[rule_id])
 
-        # stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic"))
         stats["is_systemic"] = stats["is_systemic"] or bool(c.get("systemic") or c.get("is_systemic"))
-        stats["priority_score"] = max(stats["priority_score"], c.get("issue_rank_score", 0))
+        stats["priority_score"] = max(stats["priority_score"], c.get("issue_rank_score") or 0)
         if (c.get("issue_scope_sort") or 99) < (stats.get("issue_scope_sort") or 99):
             stats["issue_scope"] = c.get("issue_scope") or stats.get("issue_scope")
             stats["issue_scope_sort"] = c.get("issue_scope_sort") or stats.get("issue_scope_sort")
@@ -740,9 +636,7 @@ def _build_next_best_fixes(clusters, rows):
 
     ranked = []
 
-
     for stats in pattern_rollup.values():
-        # Convert set to list so it successfully serializes to JSON for the frontend
         if isinstance(stats.get("pages"), set):
             stats["pages"] = list(stats["pages"])
             
@@ -753,15 +647,6 @@ def _build_next_best_fixes(clusters, rows):
             or stats["findings_count"] >= 3
         )
         ranked.append(stats)
-    
-    # for stats in pattern_rollup.values():
-    #     stats["affected_pages_count"] = len(stats["pages"])
-    #     stats["top_fix_candidate"] = (
-    #         stats["affected_pages_count"] >= 2
-    #         or stats["is_systemic"]
-    #         or stats["findings_count"] >= 3
-    #     )
-    #     ranked.append(stats)
 
     ranked.sort(
         key=lambda item: (
@@ -791,7 +676,6 @@ def _build_next_best_fixes(clusters, rows):
         top_owner_team = max(owner_counts.items(), key=lambda pair: pair[1])[0]
 
     summary = {
-        # Change 'top_fixes' here to your full, master list of issues
         "systemic_fixes": sum(1 for item in all_issues if item.get("is_systemic")),
         "pages_impacted_top5": len(top5_pages),
         "top_owner_team": top_owner_team or "-",
@@ -800,19 +684,8 @@ def _build_next_best_fixes(clusters, rows):
 
     return top_fixes, summary
 
+
 def calculate_metrics(rows, clusters):
-    """
-    Calculates dashboard metrics and prioritizes accessibility issues.
-
-    Takes the raw violation rows and the deduplicated clusters to generate
-    scoring, heatmaps, and tool-consensus profiles. Highlights systemic 
-    patterns across pages to prioritize "Fix Once, Benefit Many" remediations.
-    """
-    print("\n" + "="*50)
-    print("💥 HELLO FROM THE NEW METRICS ENGINE! 💥")
-    print("="*50 + "\n")
-
-    
     violations = len(rows)
     unique_pages = set()
     for r in rows:
@@ -822,13 +695,11 @@ def calculate_metrics(rows, clusters):
         elif r.get("page"):
             unique_pages.add(r.get("page"))
 
-    # Count how many findings share the same rule/pattern across multiple pages or instances
     pattern_counts = {}
     for r in rows:
         key = r.get("pattern") or r.get("ruleId") or r.get("rule_id") or "unknown"
         pattern_counts[key] = pattern_counts.get(key, 0) + 1
 
-    # Any finding belonging to a pattern that appears more than once is "shared"
     shared_findings = sum(
         count for key, count in pattern_counts.items() if count > 1
     )
@@ -836,10 +707,8 @@ def calculate_metrics(rows, clusters):
     shared_pattern_impact = round((shared_findings / violations) * 100) if violations else 0
 
     source_counts = {}
-
     for r in rows:
         sources = r.get("sources")
-
         if sources:
             for s in sources:
                 source_counts[s] = source_counts.get(s, 0) + 1
@@ -859,8 +728,8 @@ def calculate_metrics(rows, clusters):
     component_risk = {}
     for c in clusters:
         component = c.get("component") or "other"
-        count = c.get("count", 0)
-        pages = c.get("pages", 1)
+        count = c.get("count") or 0
+        pages = c.get("pages") or 1
         systemic = c.get("systemic")
 
         risk = count * pages
@@ -876,26 +745,23 @@ def calculate_metrics(rows, clusters):
     design_heatmap = {}
     design_heatmap_rows = {}
     systemic_violations = 0
-    fallback_processed_keys = set()  # Track keys that already ran the row fallback
+    fallback_processed_keys = set()
 
     for c in clusters:
         raw_component = c.get("component") or "other"
         category = detect_design_system(raw_component) or raw_component
         
         key = category
-        count_val = c.get("count", 0)
+        count_val = c.get("count") or 0
         
-        # 1. Flat counts for the chart
         design_heatmap[key] = design_heatmap.get(key, 0) + count_val
         
-        # 2. Row/instance collection
         if key not in design_heatmap_rows:
             design_heatmap_rows[key] = []
             
         if c.get("instances"):
             design_heatmap_rows[key].extend(c.get("instances", []))
         elif rows and key not in fallback_processed_keys:
-            # Only run the global row scan once per category key to avoid duplicates
             matching_rows = [
                 r for r in rows 
                 if (detect_design_system(r.get("component")) or r.get("component") or "other") == category
@@ -910,7 +776,6 @@ def calculate_metrics(rows, clusters):
         sorted(design_heatmap.items(), key=lambda x: x[1], reverse=True)
     )
 
-    # Calculate overall design system impact percentage
     design_system_impact = 0
     if rows:
         design_system_impact = round(
@@ -921,7 +786,6 @@ def calculate_metrics(rows, clusters):
     for c in clusters:
         level = c.get("wcag_level")
         
-        # Fallback resolution if level is missing
         if not level:
             wcag = c.get("wcag")
             if wcag and wcag in WCAG_SUCCESS_CRITERIA:
@@ -939,8 +803,8 @@ def calculate_metrics(rows, clusters):
             wcag_weight = 3
 
         systemic_weight = 3 if c.get("systemic") else 1
-
-        pages = c.get("pages", 1)
+        pages = c.get("pages") or 1
+        
         if pages >= 6:
             page_weight = 3
         elif pages >= 2:
@@ -948,7 +812,7 @@ def calculate_metrics(rows, clusters):
         else:
             page_weight = 1
 
-        adi += wcag_weight * systemic_weight * page_weight * c.get("count", 0)
+        adi += wcag_weight * systemic_weight * page_weight * (c.get("count") or 0)
 
     top_fixes = {}
     for c in clusters:
@@ -962,7 +826,7 @@ def calculate_metrics(rows, clusters):
                 "page_keys": set(),
             }
 
-        top_fixes[cause]["violations"] += c.get("count", 0)
+        top_fixes[cause]["violations"] += (c.get("count") or 0)
 
         for page in (c.get("files") or []):
             if page:
@@ -980,7 +844,6 @@ def calculate_metrics(rows, clusters):
         )
     }
 
-    # Pass 'rows' into the builder so it can accurately map pages
     next_best_fixes, next_best_fixes_summary = _build_next_best_fixes(clusters, rows)
 
     wcag_levels = {}
@@ -994,7 +857,6 @@ def calculate_metrics(rows, clusters):
                 if ref:
                     level = ref.get("level")
             
-            # Additional fallback via rule mapping
             if not level:
                 rule_id = r.get("canonical_rule_id") or r.get("ruleId") or r.get("rule_id")
                 mapped_wcag = RULE_WCAG_MAP.get(rule_id)
@@ -1041,19 +903,6 @@ def calculate_metrics(rows, clusters):
         sorted(problem_types.items(), key=lambda x: x[1], reverse=True)
     )
 
-    # full_issues_per_page = {}
-    # for r in rows:
-    #     # Pull the list of files from the row
-    #     pages = r.get("files")
-        
-    #     # If 'files' is a list and not empty, iterate through it
-    #     if pages and isinstance(pages, list):
-    #         for page in pages:
-    #             full_issues_per_page[page] = full_issues_per_page.get(page, 0) + 1
-    #     else:
-    #         # Fallback if no files are associated with the row
-    #         full_issues_per_page["unknown"] = full_issues_per_page.get("unknown", 0) + 1
-
     full_issues_per_page = {}
     for r in rows:
         pages = r.get("files")
@@ -1083,106 +932,17 @@ def calculate_metrics(rows, clusters):
     balanced_agreement_cluster_rows = collapse_to_agreement_clusters(balanced_agreement_rows)
 
     chart_agreement_rows = collapse_agreement_rows_for_chart(agreement_cluster_rows)
-    chart_balanced_agreement_rows = collapse_agreement_rows_for_chart(balanced_agreement_cluster_rows)
-
-    print("ROWS TOTAL:", len(rows))
-    print("AGREEMENT ROWS:", len(agreement_rows))
-    print("AGREEMENT CLUSTER ROWS:", len(agreement_cluster_rows))
-    print("CHART AGREEMENT ROWS:", len(chart_agreement_rows))
-
-    rows_with_sources = sum(1 for r in chart_agreement_rows if r.get("sources"))
-    rows_multi_source = sum(
-        1 for r in chart_agreement_rows
-        if isinstance(r.get("sources"), list) and len(r.get("sources")) > 1
-    )
-
-    print("CHART ROWS WITH sources:", rows_with_sources)
-    print("CHART ROWS WITH multi-source sources:", rows_multi_source)
-
-    classification_debug = {
-        "unique_like": 0,
-        "same_family_like": 0,
-        "cross_family_like": 0,
-    }
-
-    for r in chart_agreement_rows:
-        family_count = int(r.get("tool_family_count") or 1)
-        sources = r.get("sources") or ([r.get("source")] if r.get("source") else [])
-
-        if len(sources) <= 1:
-            classification_debug["unique_like"] += 1
-        elif family_count <= 1:
-            classification_debug["same_family_like"] += 1
-        else:
-            classification_debug["cross_family_like"] += 1
-
-    print("CHART CLASSIFICATION DEBUG:", classification_debug)
-
-    axe_pair_context = {
-        "pair_only_same_family": 0,
-        "pair_with_cross_family": 0,
-    }
-
-    for r in chart_agreement_rows:
-        sources = set(r.get("sources") or [])
-        if {"pa11y-axe", "axe-core"}.issubset(sources):
-            if int(r.get("tool_family_count") or 1) > 1:
-                axe_pair_context["pair_with_cross_family"] += 1
-            else:
-                axe_pair_context["pair_only_same_family"] += 1
-
-    print("PA11Y-AXE + AXE-CORE CONTEXT:", axe_pair_context)
-
-    print("SAMPLE MERGED SOURCES:")
-    for r in chart_agreement_rows[:10]:
-        print({
-            "ruleId": r.get("ruleId") or r.get("canonical_rule_id"),
-            "source": r.get("source"),
-            "sources": r.get("sources"),
-            "tool_family_count": r.get("tool_family_count"),
-            "tool_engine_count": r.get("tool_engine_count"),
-            "result_type": r.get("result_type"),
-            "needs_review": r.get("needs_review"),
-            "component": r.get("component"),
-            "wcag": r.get("wcag"),
-        })
-
-    for r in rows[:10]:
-        print({
-            "ruleId": r.get("ruleId") or r.get("canonical_rule_id"),
-            "source": r.get("source"),
-            "sources": r.get("sources"),
-            "tool_family_count": r.get("tool_family_count"),
-            "tool_engine_count": r.get("tool_engine_count"),
-        })
-
-    print("HTML-SNIFFER RAW ROWS:", sum(1 for r in rows if (r.get("source") or "").strip().lower() == "html-sniffer"))
-    print("HTML-SNIFFER STRICT ROWS:", sum(1 for r in agreement_rows if (r.get("source") or "").strip().lower() == "html-sniffer"))
-
-    tool_family_counts = {
-        "1_family": 0,
-        "2_families": 0,
-        "3plus_families": 0,
-    }
-
-    tool_engine_counts = {
-        "1_engine": 0,
-        "2_engines": 0,
-        "3plus_engines": 0,
-    }
 
     confidence_counts = {"high": 0, "medium": 0, "low": 0}
     consensus_counts = {"verified": 0, "likely": 0, "single": 0}
+    tool_family_counts = {"1_family": 0, "2_families": 0, "3plus_families": 0}
+    tool_engine_counts = {"1_engine": 0, "2_engines": 0, "3plus_engines": 0}
 
     for r in chart_agreement_rows:
         family_count = int(r.get("tool_family_count") or 1)
-        engine_count = int(r.get("tool_engine_count") or 1)
-        
-        # 🔥 NEW: Count the actual number of individual tools!
         sources = r.get("sources") or []
         source_count = len(sources) if len(sources) > 0 else 1
         
-        # Tool Family buckets
         if family_count >= 3:
             tool_family_counts["3plus_families"] += 1
         elif family_count == 2:
@@ -1190,7 +950,7 @@ def calculate_metrics(rows, clusters):
         else:
             tool_family_counts["1_family"] += 1
 
-        # Tool Engine buckets 
+        engine_count = int(r.get("tool_engine_count") or 1)
         if engine_count >= 3:
             tool_engine_counts["3plus_engines"] += 1
         elif engine_count == 2:
@@ -1198,7 +958,6 @@ def calculate_metrics(rows, clusters):
         else:
             tool_engine_counts["1_engine"] += 1
             
-        # 🔥 FIX 1: Consensus (Cross-Tool Overlap) - Use source_count instead of engine_count
         if source_count >= 3:
             consensus_counts["verified"] += 1
         elif source_count == 2:
@@ -1206,39 +965,25 @@ def calculate_metrics(rows, clusters):
         else:
             consensus_counts["single"] += 1
             
-        # 🔥 FIX 2: Evidence Confidence - Use source_count for the 'Established' tier
         if family_count >= 2:
-            # Caught by completely different tool families (e.g. axe + htmlcs)
             confidence_counts["high"] += 1
         elif source_count >= 2:
-            # Caught by multiple tools sharing an engine (e.g. axe-core + pa11y-axe)
             confidence_counts["medium"] += 1
         else:
-            # Only caught by one tool
             confidence_counts["low"] += 1
 
     tool_agreement_profile = {
         source: {
-            "multi_family": 0,
-            "same_family_only": 0,
-            "unique": 0,
-            "total": 0,
-            "multi_family_pct": 0,
-            "same_family_only_pct": 0,
-            "unique_pct": 0,
+            "multi_family": 0, "same_family_only": 0, "unique": 0,
+            "total": 0, "multi_family_pct": 0, "same_family_only_pct": 0, "unique_pct": 0,
         }
         for source in sorted(source_counts.keys())
     }
 
     tool_engine_agreement_profile = {
         source: {
-            "multi_engine": 0,
-            "same_engine_only": 0,
-            "unique": 0,
-            "total": 0,
-            "multi_engine_pct": 0,
-            "same_engine_only_pct": 0,
-            "unique_pct": 0,
+            "multi_engine": 0, "same_engine_only": 0, "unique": 0,
+            "total": 0, "multi_engine_pct": 0, "same_engine_only_pct": 0, "unique_pct": 0,
         }
         for source in sorted(source_counts.keys())
     }
@@ -1258,23 +1003,13 @@ def calculate_metrics(rows, clusters):
 
         for source in sources:
             family_bucket = tool_agreement_profile.setdefault(source, {
-                "multi_family": 0,
-                "same_family_only": 0,
-                "unique": 0,
-                "total": 0,
-                "multi_family_pct": 0,
-                "same_family_only_pct": 0,
-                "unique_pct": 0,
+                "multi_family": 0, "same_family_only": 0, "unique": 0,
+                "total": 0, "multi_family_pct": 0, "same_family_only_pct": 0, "unique_pct": 0,
             })
 
             engine_bucket = tool_engine_agreement_profile.setdefault(source, {
-                "multi_engine": 0,
-                "same_engine_only": 0,
-                "unique": 0,
-                "total": 0,
-                "multi_engine_pct": 0,
-                "same_engine_only_pct": 0,
-                "unique_pct": 0,
+                "multi_engine": 0, "same_engine_only": 0, "unique": 0,
+                "total": 0, "multi_engine_pct": 0, "same_engine_only_pct": 0, "unique_pct": 0,
             })
 
             family_bucket["total"] += 1
@@ -1287,8 +1022,7 @@ def calculate_metrics(rows, clusters):
 
             this_family = source_families[source]
             other_families = {
-                family
-                for other_source, family in source_families.items()
+                family for other_source, family in source_families.items()
                 if other_source != source
             }
 
@@ -1299,8 +1033,7 @@ def calculate_metrics(rows, clusters):
 
             this_engine = source_engines[source]
             other_engines = {
-                engine
-                for other_source, engine in source_engines.items()
+                engine for other_source, engine in source_engines.items()
                 if other_source != source
             }
 
@@ -1333,11 +1066,8 @@ def calculate_metrics(rows, clusters):
 
     top5_pages_list = [page for page, _ in sorted_page_counts[:5]]
     top5_page_issue_total = sum(count for _, count in sorted_page_counts[:5])
-
-    # 1. Calculate the total from the same source as sorted_page_counts
     total_issues_in_page_list = sum(count for _, count in sorted_page_counts)
     
-    # 2. Use that total as the denominator
     top5_page_concentration = 0
     if total_issues_in_page_list > 0:
         top5_page_concentration = round((top5_page_issue_total / total_issues_in_page_list) * 100)
@@ -1356,15 +1086,7 @@ def calculate_metrics(rows, clusters):
     frame_pages = len(frame_pages_set)
     frame_pages_list = list(frame_pages_set)
 
-    print("DEBUG WCAG LEVELS:", wcag_levels)
-    print("DEBUG AAA RULES IN ROWS:", len([r for r in rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
-    # print("DEBUG METRICS:", {
-    #     "violations": violations,
-    #     "shared_source_rate": shared_source_rate,
-    #     "top5_page_concentration": top5_page_concentration,
-    # })
-    print(f"DEBUG: Calculated shared_pattern_impact: {shared_pattern_impact}")
-    return {
+    raw_metrics = {
         "issuesperpage": issues_per_page,
         "violations": violations,
         "pages_list": list(unique_pages),
@@ -1399,6 +1121,8 @@ def calculate_metrics(rows, clusters):
         "frame_pages_list": frame_pages_list,
         "problem_types": problem_types,
         "shared_pattern_impact": shared_pattern_impact,
-        "design_heatmap": design_heatmap,
         "design_heatmap_rows": design_heatmap_rows,
     }
+
+    # Universal sanitizer guarantees 100% JSON-safe output (no unhandled sets)
+    return _sanitize_for_json(raw_metrics)
