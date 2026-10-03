@@ -553,6 +553,40 @@ function renderComponentChart(data) {
     );
 }
 
+
+function renderDesignChart(data) {
+    const rawLabels = Object.keys(data || {});
+    const displayLabels = rawLabels.map(label =>
+        String(label || "").replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase())
+    );
+    const values = Object.values(data || {});
+
+    // Gracefully handle empty states if no shared source issues are found
+    if (rawLabels.length === 0) {
+        return;
+    }
+
+    designChart = buildChart(
+        "designChart",
+        displayLabels,
+        values,
+        designChart,
+        "Shared Source Issues",
+        (label) => {
+            const index = displayLabels.indexOf(label);
+            const rawLabel = index >= 0 ? rawLabels[index] : label;
+
+            // Filter GLOBAL_ROWS matching the selected design system category
+            const matches = GLOBAL_ROWS.filter(r => {
+                const comp = (r.component || "other").toLowerCase();
+                return comp === rawLabel || comp.includes(rawLabel);
+            });
+
+            showDrilldown("Design Category: " + label, matches);
+        }
+    );
+}
+
 function renderProblemTypeChart(data) {
     const labels = Object.keys(data || {});
     const values = Object.values(data || {});
@@ -693,26 +727,6 @@ function renderPageChart(data) {
 
             showDrilldown(`Page: ${label}`, matches);
         }
-    );
-}
-
-function renderDesignChart(data) {
-    const safeData = data || {};
-    const labels = Object.keys(safeData);
-    const values = Object.values(safeData);
-
-    // Gracefully handle empty states if no shared source issues are found
-    if (labels.length === 0) {
-        // Optional: clear the canvas or display a subtle "No data" state
-        return;
-    }
-
-    designChart = buildChart(
-        "designChart",
-        labels,
-        values,
-        designChart,
-        "Shared Source Issues"
     );
 }
 
