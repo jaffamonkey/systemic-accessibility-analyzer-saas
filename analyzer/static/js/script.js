@@ -591,8 +591,8 @@ function renderDesignChart(data, heatmapRows) {
             const index = displayLabels.indexOf(label);
             const rawLabel = index >= 0 ? rawLabels[index] : label;
 
-            // Pull the exact pre-clustered rows straight from the backend dictionary!
-            const matches = heatmapRows[rawLabel] || [];
+            // Filter global rows by the row's actual category property
+            const matches = GLOBAL_ROWS.filter(r => (r.design_category || "other") === rawLabel);
 
             showDrilldown("Design Category: " + label, matches);
         }
