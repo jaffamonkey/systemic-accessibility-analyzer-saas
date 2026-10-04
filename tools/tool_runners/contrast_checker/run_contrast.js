@@ -184,6 +184,10 @@ async function main() {
 
       const parsedJson = tryParseJsonString(result.stdout);
 
+      if (result.status !== 0 && !parsedJson) {
+        throw new Error(`Contrast tool exited with status ${result.status}: ${result.stderr.trim() || result.stdout.trim()}`);
+      }
+
       if (parsedJson) {
         writeJson(jsonPath, parsedJson);
 

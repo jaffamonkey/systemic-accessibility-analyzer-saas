@@ -64,7 +64,7 @@ function ensureJob(jobDir, toolDir) {
     
     try {
       console.log(`Scanning: ${url}`);
-      await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
       const pageTitle = await page.title() || url;
 
