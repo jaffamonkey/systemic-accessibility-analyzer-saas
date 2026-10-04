@@ -12,24 +12,12 @@ function safeSlug(input) {
     .toLowerCase();
 }
 
-function ensureJob(jobDir, toolDir) {
-  const urlsPath = path.join(jobDir, 'input', 'urls.txt');
-  const storageStatePath = path.join(jobDir, 'auth', 'storage_state.json');
-  const reportsDir = path.join(jobDir, 'reports', toolDir);
-
-  fs.mkdirSync(reportsDir, { recursive: true });
-
-  if (!fs.existsSync(urlsPath)) {
-    throw new Error(`urls.txt not found: ${urlsPath}`);
-  }
-
-  const urls = fs
-    .readFileSync(urlsPath, 'utf-8')
+function readUrls(filePath) {
+  return fs
+    .readFileSync(filePath, "utf8")
     .split(/\r?\n/)
     .map((x) => x.trim())
     .filter(Boolean);
-
-  return { urls, storageStatePath, reportsDir };
 }
 
 function readJson(filePath) {
@@ -38,6 +26,10 @@ function readJson(filePath) {
 
 function writeJson(filePath, data) {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
+}
+
+function ensureDir(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true });
 }
 
 function appendLog(filePath, text) {
@@ -138,26 +130,21 @@ function tryParseJsonString(text) {
 async function main() {
   const jobDir = process.argv[2];
   if (!jobDir) {
-    throw new Error('Usage: node run_contrast.js <job_dir>');
+    throw new Error('Usage: node run_contrast_checker.js <job_dir>');
   }
 
-  let urls, storageStatePath, reportsDir;
-  try {
-    const job = ensureJob(jobDir, 'contrast-checker');
-    urls = job.urls;
-    storageStatePath = job.storageStatePath;
-    reportsDir = job.reportsDir;
-  } catch (err) {
-    console.error(err.message);
-    process.exit(1);
-  }
-
+  const inputDir = path.join(jobDir, 'input');
+  const urlsFile = path.join(inputDir, 'urls.txt');
+  const reportsDir = path.join(jobDir, 'reports', 'contrast-checker');
   const manifestPath = path.join(reportsDir, 'manifest.json');
-  const hasStorageState = storageStatePath && fs.existsSync(storageStatePath);
-  if (hasStorageState) {
-    console.log(`[INFO] Authentication storage state located at: ${storageStatePath}`);
+
+  if (!fs.existsSync(urlsFile)) {
+    throw new Error(`urls.txt not found: ${urlsFile}`);
   }
 
+  ensureDir(reportsDir);
+
+  const urls = readUrls(urlsFile);
   const manifest = [];
 
   for (const url of urls) {
@@ -180,15 +167,12 @@ async function main() {
         appendLog(logPath, `\n--- STDERR ---\n${result.stderr}\n`);
       }
 
+      // Explicitly check for spawn errors (like ETIMEDOUT) and throw them
       if (result.error) {
         throw result.error;
       }
 
       const parsedJson = tryParseJsonString(result.stdout);
-
-      if (result.status !== 0 && !parsedJson) {
-        throw new Error(`Contrast tool exited with status ${result.status}: ${result.stderr.trim() || result.stdout.trim()}`);
-      }
 
       if (parsedJson) {
         writeJson(jsonPath, parsedJson);
@@ -231,6 +215,7 @@ async function main() {
 
     writeJson(manifestPath, manifest);
 
+    // Await the asynchronous sleep helper
     await sleep(1000);
   }
 
