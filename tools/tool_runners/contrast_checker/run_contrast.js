@@ -68,8 +68,6 @@ function buildToolCommand({ url, outputPath }) {
       "--json",
       "--output",
       outputPath,
-      "--timeout",
-      "60000"
     ],
   };
 }
