@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -101,7 +100,7 @@ async function checkAuth() {
   const urlLimitHint = document.getElementById('urlLimitHint');
   const userId = session.user.id;
 
-  // Populate & reveal Learning Inspector (Common for all logged-in users)
+  // Populate & reveal Learning Inspector
   const inspectorLink = document.getElementById('inspectorLink');
   inspectorLink.href = `/component_learning_inspector.html?user_id=${userId}`;
   inspectorLink.style.display = 'inline-flex';
@@ -109,14 +108,13 @@ async function checkAuth() {
   if (currentUserTier === 'lifetime') {
     document.getElementById('subscriberBadge').style.display = 'block';
     document.getElementById('upgradeBanner').style.display = 'none';
-    urlLimitHint.innerText = 'Enter one URL per line (Maximum 50 URLs for lifetime subscribers).';
+    urlLimitHint.innerText = 'Enter one URL per line (Maximum 30 URLs for lifetime subscribers).';
 
-    // Populate & reveal API Docs
+    // Populate & reveal API Docs & Editor links
     const swaggerLink = document.getElementById('swaggerLink');
     swaggerLink.href = `/docs?user_id=${userId}`;
     swaggerLink.style.display = 'inline-flex';
 
-    // Populate & reveal Learning Editor
     const editorLink = document.getElementById('editorLink');
     editorLink.href = `/component_learning_editor.html?user_id=${userId}`;
     editorLink.style.display = 'inline-flex';
@@ -148,7 +146,7 @@ async function loadRecentJobs() {
       submitBtn.disabled = true;
       statusEl.innerText = "Free tier limit: You have an active audit. Delete your existing audit below to run a new one.";
       statusEl.style.color = "#92400e";
-    } else if (currentUserTier === 'free' && jobs.length === 0) {
+    } else {
       submitBtn.disabled = false;
       statusEl.innerText = "";
     }
@@ -226,7 +224,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
   const targetUrlsStr = fd.get("target_urls")?.trim() || "";
   const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
 
-  const maxAllowedUrls = currentUserTier === 'lifetime' ? 50 : 5;
+  const maxAllowedUrls = currentUserTier === 'lifetime' ? 30 : 5;
 
   if (urlArray.length === 0) {
     statusEl.innerText = "Error: Please enter at least one target URL.";

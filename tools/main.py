@@ -160,7 +160,7 @@ class CredentialsRequest(BaseModel):
 class SubmitJobRequest(BaseModel):
     user_id: str | None = None
     job_name: str
-    target_urls: list[str] = Field(default_factory=list, max_length=10) # Enforces max limit
+    target_urls: list[str] = Field(default_factory=list, max_length=30) # Enforces max limit
     tools: list[str] = Field(default_factory=lambda: DEFAULT_TOOLS)
     target_wcag_level: str = Field(default="AA")
 
