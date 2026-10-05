@@ -764,14 +764,18 @@ def home():
 async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTasks):
     tools = list(dict.fromkeys(request.tools))
     
-    # 1. --- ENFORCE THE "ONE JOB" QUOTA ---
+    # 1. --- ENFORCE THE "ONE JOB" QUOTA (FREE TIER ONLY) ---
     if request.user_id:
-        existing_job = get_existing_user_job(request.user_id)
-        if existing_job:
-            raise HTTPException(
-                status_code=403, 
-                detail="Quota reached. Please delete your existing audit from the Hub before starting a new one."
-            )
+        # Retrieve the user's tier from your database/profiles table
+        user_tier = get_user_subscription_tier(request.user_id)  # Defaults to "free" if unsure
+        
+        if user_tier == "free":
+            existing_job = get_existing_user_job(request.user_id)
+            if existing_job:
+                raise HTTPException(
+                    status_code=403, 
+                    detail="Quota reached. Please delete your existing audit from the Hub before starting a new one."
+                )
 
     # 2. --- RUN THE PRE-FLIGHT CHECK FIRST ---
     valid_urls, failed_logs = await sanitize_urls(request.target_urls)
@@ -798,7 +802,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
 
     config_path = job_dir / "incoming_job_config.json"
 
-    # 1. Your dictionary is already created perfectly here:
     config_payload = {
         "job_id": job_id,
         "job_name": request.job_name,
@@ -813,7 +816,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         "target_wcag_level": request.target_wcag_level,
     }
 
-    # 2. Hand the dictionary directly to the Celery task:
     process_job_task.delay(
         job_id=job_id,
         auth_service_dir=str(AUTH_SERVICE_DIR),
@@ -834,7 +836,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         "login_url": request.login_entry_url,
         "urls": request.target_urls,
         "tools": request.tools,
-        "target_wcag_level": request.target_wcag_level, # <-- ADD THIS LINE (Optional: If your DB schema tracks this)
+        "target_wcag_level": request.target_wcag_level,
         "dashboard_url": None,
         "workbook_url": None,
         "summary_path": None,
@@ -844,7 +846,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
     try:
         db_create_job(record)
     except Exception as e:
-        # Catch database integrity / duplicate key errors cleanly across Postgres
         raise HTTPException(
             status_code=409,
             detail=f"Job ID '{job_id}' already exists or a database conflict occurred: {e}"
