@@ -123,7 +123,7 @@ async function checkAuth() {
   } else {
     document.getElementById('upgradeBanner').style.display = 'flex';
     document.getElementById('subscriberBadge').style.display = 'none';
-    urlLimitHint.innerText = 'Enter one URL per line (Maximum 10 URLs with free tier).';
+    urlLimitHint.innerText = 'Enter one URL per line (Maximum 5 URLs with free tier).';
   }
 
   loadRecentJobs();
