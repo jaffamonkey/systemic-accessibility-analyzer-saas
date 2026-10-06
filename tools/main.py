@@ -766,10 +766,16 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
     
     # 1. --- ENFORCE THE "ONE JOB" QUOTA (FREE TIER ONLY) ---
     if request.user_id:
-        # Retrieve the user's tier from your database/profiles table
-        user_tier = get_user_subscription_tier(request.user_id)  # Defaults to "free" if unsure
-        
-        if user_tier == "free":
+        user_tier = "free"
+        try:
+            # Query your database/profiles table for the user's subscription tier
+            # (Adjust this query depending on how your db helper functions are structured)
+            supabase.table("profiles").select("subscription_tier").eq("id", request.user_id).single().execute()
+        except Exception as e:
+            print(f"Could not fetch user tier, defaulting to free: {e}")
+
+        # Lifetime users bypass the 1-job limit completely
+        if user_tier != "lifetime":
             existing_job = get_existing_user_job(request.user_id)
             if existing_job:
                 raise HTTPException(
@@ -786,7 +792,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
             detail="All provided URLs failed the pre-flight check (parked, 404, or unreachable)."
         )
         
-    # 3. Override the incoming request array with our clean, resolved list
     request.target_urls = valid_urls
     
     job_id = make_job_id(request.job_name)
@@ -796,7 +801,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
     job_dir = AUTH_SERVICE_DIR / "jobs" / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
 
-    # 4. --- LOG FAILURES DIRECTLY TO THE JOB FOLDER ---
     if failed_logs:
         (job_dir / "urls_failed_preflight.txt").write_text("\n".join(failed_logs), encoding="utf-8")
 
