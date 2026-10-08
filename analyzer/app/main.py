@@ -586,28 +586,64 @@ async def start_new_job(request_data: dict):
     
     urls = request_data.get("urls", [])
     
-    # 1. Retrieve user tier (replace this with your actual user DB lookup)
-    # user = get_user_by_id(user_id)
-    # user_tier = getattr(user, "tier", "free")
-    
-    # For now, let's assume you fetch or pass the tier, or check it:
-    # (If user_tier is passed in request_data or fetched from database)
-    user_tier = request_data.get("user_tier", "free") # or lookup from DB
-    max_allowed = 50 if user_tier == "lifetime" else 5
+    # Default user tier
+    user_tier = "free"
+    is_lifetime = False
 
-    # 2. Enforce the limit server-side
-    if len(urls) > max_allowed:
+    # 1. --- ENFORCE TIER, JOB, AND STORAGE QUOTAS ---
+    try:
+        res = supabase.from_("profiles").select("subscription_tier").eq("id", user_id).single().execute()
+        if res.data and res.data.get("subscription_tier"):
+            user_tier = str(res.data.get("subscription_tier")).strip().lower()
+    except Exception as e:
+        print(f"Could not fetch user tier, defaulting to free: {e}")
+
+    is_lifetime = user_tier in ("lifetime", "founder", "pro", "enterprise")
+
+    # Define storage limits in bytes (1 GB for free, 50 GB for lifetime)
+    STORAGE_LIMIT_FREE = 1 * 1024 * 1024 * 1024       # 1 GB
+    STORAGE_LIMIT_LIFETIME = 50 * 1024 * 1024 * 1024  # 50 GB
+    max_allowed_storage = STORAGE_LIMIT_LIFETIME if is_lifetime else STORAGE_LIMIT_FREE
+
+    # Calculate current storage used by this user's job files
+    current_storage_bytes = 0
+    try:
+        user_jobs = db_get_jobs_for_user(user_id) if 'db_get_jobs_for_user' in globals() else []
+        for job in user_jobs:
+            j_id = job.get("id")
+            if j_id:
+                j_dir = AUTH_SERVICE_DIR / "jobs" / j_id
+                if j_dir.exists():
+                    for f in j_dir.rglob("*"):
+                        if f.is_file():
+                            current_storage_bytes += f.stat().st_size
+    except Exception as e:
+        print(f"Error calculating storage usage: {e}")
+
+    # Enforce Storage Quota
+    if current_storage_bytes >= max_allowed_storage:
+        limit_label = "50 GB" if is_lifetime else "1 GB"
         raise HTTPException(
-            status_code=422,
-            detail=f"Maximum of {max_allowed} URLs allowed for your tier (you provided {len(urls)})."
+            status_code=403,
+            detail=f"Storage quota reached ({limit_label} limit for {'Lifetime' if is_lifetime else 'Free'} tier). Please delete older audits to free up space."
         )
 
-    existing_job = get_existing_user_job(user_id)
-    if existing_job:
-        old_job_id = existing_job["id"]
-        purge_job_storage("reports", old_job_id)
-        delete_job_record(old_job_id)
-    
+    # Free tier enforcement: Max 1 active job (auto-purge the old one for free users)
+    if not is_lifetime:
+        existing_job = get_existing_user_job(user_id)
+        if existing_job:
+            old_job_id = existing_job["id"]
+            purge_job_storage("reports", old_job_id)
+            delete_job_record(old_job_id)
+    else:
+        # Lifetime users can have multiple jobs, but you can add a URL limit check here if desired
+        max_urls = 50
+        if len(urls) > max_urls:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Maximum of {max_urls} URLs allowed for your tier (you provided {len(urls)})."
+            )
+
     current_time = datetime.now(timezone.utc)
     target_site = request_data.get("target_site_name", "audit") 
     new_job_id = f"{target_site}-{current_time.strftime('%Y%m%d-%H%M%S')}"
@@ -628,7 +664,7 @@ async def start_new_job(request_data: dict):
     })
     
     return {"status": "Job started successfully", "job_id": new_job_id}
-
+    
 # -------------------------------------------------------------
 # 🌐 CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
