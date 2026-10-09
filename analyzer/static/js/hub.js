@@ -144,7 +144,7 @@ async function loadRecentJobs() {
     const submitBtn = document.getElementById('submit_job');
     const statusEl = document.getElementById('formStatus');
 
-    const response = await fetch(`${API_BASE}/user-jobs/${session.user.id}`);
+    const response = await fetch(`${API_BASE}/api/user-jobs/${session.user.id}`);
     const data = await response.json();
     const jobs = data.jobs || [];
 
