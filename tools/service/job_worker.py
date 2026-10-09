@@ -15,6 +15,7 @@ import mimetypes
 from tools.service.full_job_runner import DEFAULT_TOOLS, run_full_job
 from tools.service.job_db import update_job
 import os
+import shutil
 from dotenv import load_dotenv
 from supabase import create_client, Client
 
@@ -132,6 +133,10 @@ def run_job_in_background(
                         )
 
         print("✅ Upload complete!")
+
+        # Define job_dir explicitly if it wasn't declared earlier in the function
+        job_dir = auth_service_dir / "jobs" / job_id
+        shutil.rmtree(job_dir, ignore_errors=True)
         
         # Dashboard hosting URLs
         ANALYSIS_BASE_URL = "https://accessibilityreview.co.uk"
