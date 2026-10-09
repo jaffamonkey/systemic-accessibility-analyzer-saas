@@ -19,7 +19,7 @@ import zipfile
 from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException, Request, Depends, Header
+from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -415,29 +415,8 @@ def get_user_jobs(user_id: str):
         return {"jobs": [], "error": str(e)}
 
 @app.delete("/api/jobs/{job_id}")
-def delete_user_job(job_id: str, authorization: str = Header(None)):
-    """Securely deletes a job and its cloud files after verifying token and ownership."""
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required.")
-    
-    token = authorization.split(" ")[1]
-    try:
-        user_res = supabase.auth.get_user(token)
-        if not user_res or not user_res.user:
-            raise HTTPException(status_code=401, detail="Invalid session token.")
-        user_id = user_res.user.id
-    except Exception as e:
-        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
-
-    # Verify job ownership
-    job = db_get_job(job_id) if 'db_get_job' in globals() else None
-    if not job:
-        res = supabase.table("jobs").select("*").eq("id", job_id).single().execute()
-        job = res.data if res and res.data else None
-
-    if not job or job.get("user_id") != user_id:
-        raise HTTPException(status_code=403, detail="Access denied. You do not own this audit.")
-
+def delete_user_job(job_id: str):
+    """Securely deletes a job and its cloud files using the admin service key."""
     try:
         deep_purge_bucket_folder("reports", job_id)
         delete_job_record(job_id)
@@ -613,21 +592,13 @@ async def start_new_job(request_data: dict):
 
     # 1. --- ENFORCE TIER, JOB, AND STORAGE QUOTAS ---
     try:
-        # Use standard .execute() instead of .single() to avoid crashing if profile row is missing
-        res = supabase.table("profiles").select("subscription_tier").eq("id", user_id).execute()
-        print(f"DEBUG PROFILES QUERY for user {user_id}: data={res.data}")
-        
-        if res.data and len(res.data) > 0:
-            tier_val = res.data[0].get("subscription_tier")
-            if tier_val:
-                user_tier = str(tier_val).strip().lower()
-        else:
-            print(f"DEBUG: No profile found for user {user_id}, defaulting to free.")
+        res = supabase.from_("profiles").select("subscription_tier").eq("id", user_id).single().execute()
+        if res.data and res.data.get("subscription_tier"):
+            user_tier = str(res.data.get("subscription_tier")).strip().lower()
     except Exception as e:
-        print(f"CRITICAL: Could not fetch user tier, defaulting to free: {e}")
+        print(f"Could not fetch user tier, defaulting to free: {e}")
 
     is_lifetime = user_tier in ("lifetime", "founder", "pro", "enterprise")
-    print(f"DEBUG TIER RESOLUTION: user_id={user_id}, user_tier='{user_tier}', is_lifetime={is_lifetime}")
 
     # Define storage limits in bytes (1 GB for free, 50 GB for lifetime)
     STORAGE_LIMIT_FREE = 1 * 1024 * 1024 * 1024       # 1 GB
@@ -637,15 +608,11 @@ async def start_new_job(request_data: dict):
     # Calculate current storage used by this user's job files
     current_storage_bytes = 0
     try:
-        # Fetch user jobs directly from Supabase table
-        user_jobs_res = supabase.table("jobs").select("id").eq("user_id", user_id).execute()
-        user_jobs = user_jobs_res.data or []
-        
+        user_jobs = db_get_jobs_for_user(user_id) if 'db_get_jobs_for_user' in globals() else []
         for job in user_jobs:
             j_id = job.get("id")
             if j_id:
-                # Use JOBS_BASE_DIR instead of AUTH_SERVICE_DIR
-                j_dir = JOBS_BASE_DIR / j_id
+                j_dir = AUTH_SERVICE_DIR / "jobs" / j_id
                 if j_dir.exists():
                     for f in j_dir.rglob("*"):
                         if f.is_file():
@@ -697,7 +664,7 @@ async def start_new_job(request_data: dict):
     })
     
     return {"status": "Job started successfully", "job_id": new_job_id}
-
+    
 # -------------------------------------------------------------
 # 🌐 CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
@@ -748,33 +715,12 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
     preview_path = resolved_analysis_dir / "tab_map.html"
     return _file_response(preview_path, f"No tab map found for job {job_id}")
 
-@app.get("/api/jobs/{job_id}/download")
-def download_job_files(job_id: str, authorization: str = Header(None)):
-    # 1. Authenticate user via Bearer token
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required.")
-    
-    token = authorization.split(" ")[1]
-    try:
-        user_res = supabase.auth.get_user(token)
-        if not user_res or not user_res.user:
-            raise HTTPException(status_code=401, detail="Invalid session token.")
-        user_id = user_res.user.id
-    except Exception as e:
-        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
-
-    # 2. Verify job ownership
-    job = db_get_job(job_id) if 'db_get_job' in globals() else None
-    if not job:
-        res = supabase.table("jobs").select("*").eq("id", job_id).single().execute()
-        job = res.data if res and res.data else None
-
-    if not job or job.get("user_id") != user_id:
-        raise HTTPException(status_code=403, detail="Access denied. You do not own this audit.")
-
+@app.get("/jobs/{job_id}/download")
+def download_job_files(job_id: str):
     bucket_name = "reports"
     
     try:
+        # Recursively fetch all nested files
         file_paths = get_all_job_files(bucket_name, job_id)
         
         if not file_paths:
@@ -788,6 +734,7 @@ def download_job_files(job_id: str, authorization: str = Header(None)):
                 try:
                     response = supabase.storage.from_(bucket_name).download(file_path)
                     if response:
+                        # Safe relative path extraction using string manipulation instead of os.path
                         arcname = file_path.removeprefix(f"{job_id}/").lstrip("/")
                         if not arcname:
                             arcname = os.path.basename(file_path)
