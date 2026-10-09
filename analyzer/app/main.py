@@ -613,15 +613,21 @@ async def start_new_job(request_data: dict):
 
     # 1. --- ENFORCE TIER, JOB, AND STORAGE QUOTAS ---
     try:
-        # FIXED: Use .table() for Python supabase-py client
-        res = supabase.table("profiles").select("subscription_tier").eq("id", user_id).single().execute()
-        if res.data and res.data.get("subscription_tier"):
-            user_tier = str(res.data.get("subscription_tier")).strip().lower()
-        print(f"DEBUG: User {user_id} resolved subscription tier: '{user_tier}'")
+        # Use standard .execute() instead of .single() to avoid crashing if profile row is missing
+        res = supabase.table("profiles").select("subscription_tier").eq("id", user_id).execute()
+        print(f"DEBUG PROFILES QUERY for user {user_id}: data={res.data}")
+        
+        if res.data and len(res.data) > 0:
+            tier_val = res.data[0].get("subscription_tier")
+            if tier_val:
+                user_tier = str(tier_val).strip().lower()
+        else:
+            print(f"DEBUG: No profile found for user {user_id}, defaulting to free.")
     except Exception as e:
-        print(f"CRITICAL: Could not fetch user tier from Supabase: {e}")
+        print(f"CRITICAL: Could not fetch user tier, defaulting to free: {e}")
 
     is_lifetime = user_tier in ("lifetime", "founder", "pro", "enterprise")
+    print(f"DEBUG TIER RESOLUTION: user_id={user_id}, user_tier='{user_tier}', is_lifetime={is_lifetime}")
 
     # Define storage limits in bytes (1 GB for free, 50 GB for lifetime)
     STORAGE_LIMIT_FREE = 1 * 1024 * 1024 * 1024       # 1 GB
