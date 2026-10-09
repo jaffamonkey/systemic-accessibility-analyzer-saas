@@ -613,11 +613,13 @@ async def start_new_job(request_data: dict):
 
     # 1. --- ENFORCE TIER, JOB, AND STORAGE QUOTAS ---
     try:
-        res = supabase.from_("profiles").select("subscription_tier").eq("id", user_id).single().execute()
+        # FIXED: Use .table() for Python supabase-py client
+        res = supabase.table("profiles").select("subscription_tier").eq("id", user_id).single().execute()
         if res.data and res.data.get("subscription_tier"):
             user_tier = str(res.data.get("subscription_tier")).strip().lower()
+        print(f"DEBUG: User {user_id} resolved subscription tier: '{user_tier}'")
     except Exception as e:
-        print(f"Could not fetch user tier, defaulting to free: {e}")
+        print(f"CRITICAL: Could not fetch user tier from Supabase: {e}")
 
     is_lifetime = user_tier in ("lifetime", "founder", "pro", "enterprise")
 
