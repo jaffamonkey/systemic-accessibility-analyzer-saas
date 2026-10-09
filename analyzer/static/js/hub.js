@@ -3,6 +3,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUserTier = 'free';
+// Define API_BASE globally at the top of hub.js
+const isStaging = window.location.hostname.includes('staging');
+const isLocal = window.location.hostname.includes('localhost');
+
+let API_BASE = "https://systemic-accessibility-analyzer-saas-production.up.railway.app";
+if (isStaging) API_BASE = "https://systemic-accessibility-analyzer-saas-staging.up.railway.app";
+if (isLocal) API_BASE = "http://localhost:8000";
 
 // Check URL hash immediately on load for recovery mode
 if (window.location.hash && window.location.hash.includes('type=recovery')) {
@@ -137,7 +144,7 @@ async function loadRecentJobs() {
     const submitBtn = document.getElementById('submit_job');
     const statusEl = document.getElementById('formStatus');
 
-    const response = await fetch(`/api/user-jobs/${session.user.id}`);
+    const response = await fetch(`${API_BASE}/user-jobs/${session.user.id}`);
     const data = await response.json();
     const jobs = data.jobs || [];
 
@@ -172,11 +179,9 @@ async function loadRecentJobs() {
 
       let downloadBtn = '';
       if (currentUserTier === 'lifetime' && job.status === 'completed') {
-        downloadBtn = `<a href="/jobs/${job.id}/download" class="view-btn" style="background: #f0fdf4; border-color: #bbf7d0; color: #166534; margin-left: 6px;">Download</a>`;
+        downloadBtn = `<a href="#" onclick="downloadJobReport('${job.id}', this); return false;" class="view-btn" style="background: #f0fdf4; border-color: #bbf7d0; color: #166534; margin-left: 6px; cursor: pointer;">Download</a>`;
       }
-
-      const deleteBtn = `<button onclick="deleteJob('${job.id}')" style="background:transparent; border:none; color:#991b1b; cursor:pointer; font-size:0.85rem; margin-left:12px; font-weight: 600;">Delete</button>`;
-
+      const deleteBtn = `<button onclick="deleteJobAudit('${job.id}', this.closest('tr'), this)" style="background:transparent; border:none; color:#991b1b; cursor:pointer; font-size:0.85rem; margin-left:12px; font-weight: 600;">Delete</button>`;
       return `
             <tr>
               <td>${date}</td>
@@ -191,19 +196,119 @@ async function loadRecentJobs() {
   }
 }
 
+function showNotification(message, type = "info") {
+  let banner = document.getElementById("ui-notification-banner");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "ui-notification-banner";
+    banner.style.cssText = "position: fixed; bottom: 20px; right: 20px; padding: 12px 20px; background: #333; color: #fff; border-radius: 6px; z-index: 9999; font-size: 14px; transition: opacity 0.3s ease;";
+    document.body.appendChild(banner);
+  }
+
+  banner.textContent = message;
+  banner.style.background = type === "error" ? "#dc2626" : type === "success" ? "#16a34a" : "#2563eb";
+  banner.style.opacity = "1";
+
+  setTimeout(() => {
+    banner.style.opacity = "0";
+  }, 4000);
+}
+
 // 3. Delete Job Function
-window.deleteJob = async function (jobId) {
-  if (!confirm("Are you sure you want to delete this audit?")) return;
+async function deleteJobAudit(jobId, rowElement, buttonElement) {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    alert("You must be logged in to delete an audit.");
+    window.location.href = '/login.html';
+    return;
+  }
+
+  if (!confirm("Are you sure you want to delete this audit and all its stored files?")) {
+    return;
+  }
+
+  const originalText = buttonElement.textContent;
+  buttonElement.disabled = true;
+  buttonElement.textContent = "Deleting...";
+
+  if (rowElement) {
+    rowElement.style.opacity = "0.5";
+    rowElement.style.pointerEvents = "none";
+  }
 
   try {
-    const res = await fetch(`/api/jobs/${jobId}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error("Backend rejected the delete request");
-    loadRecentJobs();
+    const response = await fetch(`${API_BASE}/jobs/${jobId}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${session.access_token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to delete job.");
+    }
+
+    if (rowElement) {
+      rowElement.remove();
+    }
+    showNotification("Audit successfully removed.", "success");
   } catch (error) {
-    console.error('Error deleting job:', error);
-    alert("Failed to delete the job. Please try again.");
+    console.error("Delete error:", error);
+    if (rowElement) {
+      rowElement.style.opacity = "1";
+      rowElement.style.pointerEvents = "auto";
+    }
+    buttonElement.disabled = false;
+    buttonElement.textContent = originalText;
+    showNotification("Could not delete audit. Please try again.", "error");
   }
-};
+}
+
+async function downloadJobReport(jobId, buttonElement) {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    alert("You must be logged in to download reports.");
+    window.location.href = '/login.html';
+    return;
+  }
+
+  const originalText = buttonElement.textContent;
+  buttonElement.disabled = true;
+  buttonElement.textContent = "Preparing Download...";
+  showNotification("Generating report package. Please keep this window open...", "info");
+
+  try {
+    const response = await fetch(`${API_BASE}/jobs/${jobId}/download`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${session.access_token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Server failed to download package.");
+    }
+
+    const blob = await response.blob();
+    const downloadUrl = window.URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.download = `accessibility-audit-${jobId}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    window.URL.revokeObjectURL(downloadUrl);
+    showNotification("Download complete.", "success");
+  } catch (error) {
+    console.error("Download error:", error);
+    showNotification("Download failed. Please try again.", "error");
+  } finally {
+    buttonElement.disabled = false;
+    buttonElement.textContent = originalText;
+  }
+}
 
 // 4. Form Submission & Tier-based URL Validation
 let isSubmitting = false;
