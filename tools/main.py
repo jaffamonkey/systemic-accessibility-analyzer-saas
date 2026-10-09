@@ -8,6 +8,8 @@ import re
 import json
 import asyncio
 import httpx
+from supabase import create_client, Client
+from dotenv import load_dotenv
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,9 +29,14 @@ from tools.service.job_db import (
 from tools.service.job_worker import run_job_in_background
 from tools.service.celery_worker import process_job_task
     
+load_dotenv()
 
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY")
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 AUTH_SERVICE_DIR = Path(__file__).resolve().parent
 ANALYSIS_REPO_DIR = "/app"
+
 
 app = FastAPI(title="Accessibility Service Starter")
 
