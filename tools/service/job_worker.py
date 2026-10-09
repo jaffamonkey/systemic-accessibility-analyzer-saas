@@ -91,7 +91,7 @@ def run_job_in_background(
                     }
                 )
 
-        # 2. Loop through and upload the entire 'analysis' folder (Dashboard & Static files)
+        # 2. Loop through and upload the analysis folder with a tiny pacing delay
         analysis_dir = auth_service_dir / "jobs" / job_id / "analysis"
         if analysis_dir.exists():
             for filepath in analysis_dir.rglob("*"):
@@ -99,7 +99,6 @@ def run_job_in_background(
                     relative_path = filepath.relative_to(analysis_dir)
                     cloud_path = f"{job_id}/{relative_path}"
                     
-                    # 🚀 Automatically guess the correct content type (e.g., image/png, text/html)
                     content_type, _ = mimetypes.guess_type(filepath)
                     if not content_type:
                         content_type = "application/octet-stream"
@@ -110,6 +109,7 @@ def run_job_in_background(
                             path=cloud_path,
                             file_options={"content-type": content_type, "upsert": "true", "cacheControl": "31536000"}
                         )
+                    time.sleep(0.02) 
 
         # 3. Loop through and upload the entire 'reports' folder (Raw JSON Tool Data)
         reports_dir = auth_service_dir / "jobs" / job_id / "reports"
