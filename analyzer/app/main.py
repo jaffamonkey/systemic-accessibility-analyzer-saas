@@ -432,7 +432,7 @@ def delete_user_job(job_id: str, authorization: str = Header(None)):
     # Verify job ownership
     job = db_get_job(job_id) if 'db_get_job' in globals() else None
     if not job:
-        res = supabase.from_("jobs").select("*").eq("id", job_id).single().execute()
+        res = supabase.table("jobs").select("*").eq("id", job_id).single().execute()
         job = res.data if res and res.data else None
 
     if not job or job.get("user_id") != user_id:
@@ -764,11 +764,9 @@ def download_job_files(job_id: str, authorization: str = Header(None)):
         raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
 
     # 2. Verify job ownership
-    # (Assuming you have a helper or direct query to fetch the job record)
     job = db_get_job(job_id) if 'db_get_job' in globals() else None
     if not job:
-        # Fallback direct query if helper isn't global
-        res = supabase.from_("jobs").select("*").eq("id", job_id).single().execute()
+        res = supabase.table("jobs").select("*").eq("id", job_id).single().execute()
         job = res.data if res and res.data else None
 
     if not job or job.get("user_id") != user_id:
