@@ -748,7 +748,7 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
     preview_path = resolved_analysis_dir / "tab_map.html"
     return _file_response(preview_path, f"No tab map found for job {job_id}")
 
-@app.get("/jobs/{job_id}/download")
+@app.get("/api/jobs/{job_id}/download")
 def download_job_files(job_id: str, authorization: str = Header(None)):
     # 1. Authenticate user via Bearer token
     if not authorization or not authorization.startswith("Bearer "):
