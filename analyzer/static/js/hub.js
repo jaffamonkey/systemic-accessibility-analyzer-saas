@@ -144,7 +144,7 @@ async function loadRecentJobs() {
     const submitBtn = document.getElementById('submit_job');
     const statusEl = document.getElementById('formStatus');
 
-    const response = await fetch(`${API_BASE}/api/user-jobs/${session.user.id}`);
+    const response = await fetch(`/api/user-jobs/${session.user.id}`);
     const data = await response.json();
     const jobs = data.jobs || [];
 
@@ -237,7 +237,7 @@ async function deleteJobAudit(jobId, rowElement, buttonElement) {
   }
 
   try {
-    const response = await fetch(`${API_BASE}/jobs/${jobId}`, {
+    const response = await fetch(`${API_BASE}/api/jobs/${jobId}`, {
       method: "DELETE",
       headers: {
         "Authorization": `Bearer ${session.access_token}`
@@ -278,7 +278,7 @@ async function downloadJobReport(jobId, buttonElement) {
   showNotification("Generating report package. Please keep this window open...", "info");
 
   try {
-    const response = await fetch(`${API_BASE}/jobs/${jobId}/download`, {
+    const response = await fetch(`${API_BASE}/api/jobs/${jobId}/download`, {
       method: "GET",
       headers: {
         "Authorization": `Bearer ${session.access_token}`
