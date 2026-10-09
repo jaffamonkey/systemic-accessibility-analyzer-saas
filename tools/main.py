@@ -765,22 +765,29 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
     tools = list(dict.fromkeys(request.tools))
     
     # 1. --- ENFORCE THE "ONE JOB" QUOTA (FREE TIER ONLY) ---
+    user_tier = "free"
     if request.user_id:
-        user_tier = "free"
-    try:
-        res = supabase.table("profiles").select("subscription_tier").eq("id", request.user_id).single().execute()
-        if res.data and res.data.get("subscription_tier"):
-            user_tier = str(res.data.get("subscription_tier")).strip().lower()
-    except Exception as e:
-        print(f"Could not fetch user tier, defaulting to free: {e}")
+        try:
+            # Avoid .single() to prevent hard exceptions; query normally and inspect the list
+            res = supabase.table("profiles").select("subscription_tier").eq("id", request.user_id).execute()
+            print(f"DEBUG PROFILE QUERY RESULT FOR {request.user_id}: {res.data}")
+            
+            if res.data and len(res.data) > 0:
+                tier_val = res.data[0].get("subscription_tier")
+                if tier_val:
+                    user_tier = str(tier_val).strip().lower()
+        except Exception as e:
+            print(f"CRITICAL ERROR fetching user tier: {e}")
 
-    if user_tier != "lifetime":
-        existing_job = get_existing_user_job(request.user_id)
-        if existing_job:
-            raise HTTPException(
-                status_code=403, 
-                detail="Quota reached. Please delete your existing audit from the Hub before starting a new one."
-            )
+        print(f"RESOLVED USER TIER: {user_tier}")
+
+        if user_tier != "lifetime":
+            existing_job = get_existing_user_job(request.user_id)
+            if existing_job:
+                raise HTTPException(
+                    status_code=403, 
+                    detail="Quota reached. Please delete your existing audit from the Hub before starting a new one."
+                )
 
     # 2. --- RUN THE PRE-FLIGHT CHECK FIRST ---
     valid_urls, failed_logs = await sanitize_urls(request.target_urls)
