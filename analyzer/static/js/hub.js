@@ -237,7 +237,7 @@ async function deleteJobAudit(jobId, rowElement, buttonElement) {
   }
 
   try {
-    const response = await fetch(`${API_BASE}/api/jobs/${jobId}`, {
+    const response = await fetch(`/api/jobs/${jobId}`, {
       method: "DELETE",
       headers: {
         "Authorization": `Bearer ${session.access_token}`
@@ -278,7 +278,7 @@ async function downloadJobReport(jobId, buttonElement) {
   showNotification("Generating report package. Please keep this window open...", "info");
 
   try {
-    const response = await fetch(`${API_BASE}/api/jobs/${jobId}/download`, {
+    const response = await fetch(`/api/jobs/${jobId}/download`, {
       method: "GET",
       headers: {
         "Authorization": `Bearer ${session.access_token}`
@@ -386,12 +386,8 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
   const isStaging = window.location.hostname.includes('staging');
   const isLocal = window.location.hostname.includes('localhost');
 
-  let API_BASE = "https://systemic-accessibility-analyzer-saas-production.up.railway.app";
-  if (isStaging) API_BASE = "https://systemic-accessibility-analyzer-saas-staging.up.railway.app";
-  if (isLocal) API_BASE = "http://localhost:8000";
-
   try {
-    const res = await fetch(`${API_BASE}/jobs`, {
+    const res = await fetch(`/api/jobs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
