@@ -788,6 +788,20 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
 
         print(f"RESOLVED USER TIER: {user_tier}")
 
+        # CONCURRENCY CHECK: Prevent parallel runs (applies to ALL tiers to avoid 429 connection floods)
+        try:
+            active_jobs_res = supabase.table("jobs").select("id, status").eq("user_id", request.user_id).in_("status", ["queued", "running"]).execute()
+            if active_jobs_res.data and len(active_jobs_res.data) > 0:
+                raise HTTPException(
+                    status_code=403,
+                    detail="An audit is already in progress. Please wait for the current scan to finish before starting a new one."
+                )
+        except HTTPException as he:
+            raise he
+        except Exception as e:
+            print(f"Error checking active jobs: {e}")
+
+        # FREE TIER QUOTA CHECK: Strict 1-job limit requiring deletion (Free tier only)
         if user_tier != "lifetime":
             existing_job = get_existing_user_job(request.user_id)
             if existing_job:
