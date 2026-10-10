@@ -72,6 +72,13 @@ async function main() {
       // 3. Give the newly triggered network requests a moment to actually download the images
       await page.waitForTimeout(2000); 
 
+      // Re-check and dismiss any cookie banners triggered by scrolling
+      try {
+        await dismissCookieBanner(page);
+      } catch (_) {}
+
+      await page.waitForTimeout(1000); // Allow fade-out animations to finish
+
       await page.emulateMedia({ colorScheme: 'no-preference' });
       const session = await context.newCDPSession(page);
 
