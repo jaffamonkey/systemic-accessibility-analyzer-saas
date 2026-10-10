@@ -19,15 +19,14 @@ from tools.service.job_db import update_job
 import os
 from dotenv import load_dotenv
 from supabase import create_client, Client
+from storage3.utils import StorageException
 
 # Load environment variables from the .env file FIRST
 load_dotenv()
 
-# Now initialize the Supabase client
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY")
 
-# Adding a quick safety check so it tells you exactly what's missing if it fails again
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise ValueError("Missing Supabase credentials in .env file!")
 
@@ -60,47 +59,90 @@ def run_job_in_background(
             skip_analysis=False,
         )
 
-        # 1. Define the summary_path
-        summary_path = auth_service_dir / "jobs" / job_id / "full_job_summary.json"
+        job_dir = auth_service_dir / "jobs" / job_id
+        summary_path = job_dir / "full_job_summary.json"
+        
         if not summary_path.exists():
             raise FileNotFoundError(f"Scanner finished, but missing summary file at {summary_path}")
 
-        # ☁️ STREAMLINED SINGLE-UPLOAD LOGIC ☁️
-        print(f"☁️ Bundling and uploading {job_id} to Supabase Storage...")
-        
-        job_dir = auth_service_dir / "jobs" / job_id
-        
-        # Compress the entire job output folder into a single zip archive
-        archive_base = str(auth_service_dir / "jobs" / f"{job_id}_bundle")
-        archive_path = shutil.make_archive(archive_base, "zip", job_dir)
-        
-        # Upload the single zip archive in one clean request
-        with open(archive_path, "rb") as f:
-            supabase.storage.from_("reports").upload(
-                file=f,
-                path=f"{job_id}/artifact_bundle.zip",
-                file_options={
-                    "content-type": "application/zip", 
-                    "upsert": "true", 
-                    "cacheControl": "31536000"
-                }
-            )
+        print(f"☁️ Preparing batched upload of loose files for {job_id} to Supabase Storage...")
+
+        # Build a manifest of all files to upload with their exact cloud destinations
+        upload_manifest = []
+
+        # 1. Main summary file
+        upload_manifest.append((summary_path, f"{job_id}/full_job_summary.json", "application/json"))
+
+        # 2. Excel Workbook
+        excel_path = job_dir / "analysis" / "accessibility_analysis.xlsx"
+        if excel_path.exists():
+            upload_manifest.append((
+                excel_path, 
+                f"{job_id}/accessibility_analysis.xlsx", 
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            ))
+
+        # 3. Analysis folder (HTML dashboards, assets, etc.)
+        analysis_dir = job_dir / "analysis"
+        if analysis_dir.exists():
+            for filepath in analysis_dir.rglob("*"):
+                if filepath.is_file():
+                    rel_path = filepath.relative_to(analysis_dir)
+                    ct, _ = mimetypes.guess_type(filepath)
+                    upload_manifest.append((filepath, f"{job_id}/{rel_path}", ct or "application/octet-stream"))
+
+        # 4. Reports folder (Raw tool JSONs, tabbing maps, previews)
+        reports_dir = job_dir / "reports"
+        if reports_dir.exists():
+            for filepath in reports_dir.rglob("*"):
+                if filepath.is_file():
+                    rel_path = filepath.relative_to(reports_dir)
+                    ct, _ = mimetypes.guess_type(filepath)
+                    upload_manifest.append((filepath, f"{job_id}/reports/{rel_path}", ct or "application/octet-stream"))
+
+        # Execute batched uploads with connection pacing & retries
+        chunk_size = 8  # Keep concurrent connection count low and safe
+        max_retries = 3
+
+        for i in range(0, len(upload_manifest), chunk_size):
+            chunk = upload_manifest[i:i + chunk_size]
             
-        # Clean up the local temporary archive file
-        if os.path.exists(archive_path):
-            os.remove(archive_path)
+            for local_path, cloud_path, content_type in chunk:
+                success = False
+                for attempt in range(max_retries):
+                    try:
+                        with open(local_path, "rb") as f:
+                            supabase.storage.from_("reports").upload(
+                                file=f,
+                                path=cloud_path,
+                                file_options={
+                                    "content-type": content_type,
+                                    "upsert": "true",
+                                    "cacheControl": "31536000"
+                                }
+                            )
+                        success = True
+                        break
+                    except StorageException as e:
+                        if attempt == max_retries - 1:
+                            raise e
+                        time.sleep(0.3 * (2 ** attempt))
+                
+                if not success:
+                    raise RuntimeError(f"Failed to upload {local_path} after {max_retries} retries.")
 
-        print("✅ Upload complete!")
+            # Brief breather between chunks to let Supabase release socket connections
+            time.sleep(0.15)
 
-        # Clean up the local job folder
+        print("✅ All loose files uploaded successfully!")
+
+        # Clean up local job folder
         shutil.rmtree(job_dir, ignore_errors=True)
         
-        # Dashboard hosting URLs
         ANALYSIS_BASE_URL = "https://accessibilityreview.co.uk"
         dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
         workbook_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/workbook"
 
-        # Determine if any stage of the pipeline failed
         has_error = (
             summary.get("auth", {}).get("status") == "error"
             or summary.get("analysis", {}).get("status") == "error"
