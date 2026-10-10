@@ -69,15 +69,20 @@ async function main() {
         window.scrollTo(0, 0); // Zip back up to the top
       });
 
-      // 3. Give the newly triggered network requests a moment to actually download the images
+      // 3. Give the newly triggered network requests a moment to download assets
       await page.waitForTimeout(2000); 
 
-      // Re-check and dismiss any cookie banners triggered by scrolling
-      try {
-        await dismissCookieBanner(page);
-      } catch (_) {}
-
-      await page.waitForTimeout(1000); // Allow fade-out animations to finish
+      // 🛡️ Nuke any stubborn scroll-triggered cookie/consent banners from the DOM
+      await page.evaluate(() => {
+        const consentSelectors = [
+          '#onetrust-consent-sdk', '#CybotCookiebotDialog', '#didomi-host',
+          '.cookie-banner', '.gdpr-banner', '[id*="cookie" i]', '[class*="cookie" i]',
+          '[aria-label*="cookie" i]'
+        ];
+        consentSelectors.forEach(sel => {
+          document.querySelectorAll(sel).forEach(el => el.remove());
+        });
+      });
 
       await page.emulateMedia({ colorScheme: 'no-preference' });
       const session = await context.newCDPSession(page);
