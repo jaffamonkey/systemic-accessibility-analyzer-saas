@@ -213,7 +213,56 @@ async function dismissCookieBanner(page) {
     } catch { }
   }
 
-  const texts = ["Accept", "Accept All", "Accept all", "Allow all", "I agree", "Agree", "OK", "Got it", "Continue", "Sounds good!"];
+  const texts = [
+    // Standard Accepts
+    "Accept",
+    "Accept All",
+    "Accept all",
+    "Accept Cookies",
+    "Accept recommended",
+    "Accept selection",
+    "Accept & Close",
+    "Accept and Close",
+
+    // Allows
+    "Allow",
+    "Allow all",
+    "Allow All Cookies",
+    "Allow Cookies",
+    "Allow selection",
+
+    // Agreements & Consent
+    "Agree",
+    "I agree",
+    "I Agree",
+    "Agree & Proceed",
+    "Agree and proceed",
+    "Consent",
+    "I Consent",
+    "I consent",
+    "Give Consent",
+
+    // Acknowledgements & Closures
+    "OK",
+    "Ok",
+    "Got it",
+    "Got It",
+    "Got it!",
+    "Understood",
+    "Fine by me",
+    "Sounds good!",
+    "Sounds good",
+    "Dismiss",
+    "Close",
+    "Got it, thanks",
+
+    // Progression & Navigation
+    "Continue",
+    "Continue to site",
+    "Proceed",
+    "Enter",
+    "Enter site"
+  ];
 
   for (const text of texts) {
     try {
