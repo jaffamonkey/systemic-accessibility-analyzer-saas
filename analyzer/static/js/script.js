@@ -1019,6 +1019,9 @@ function renderNextBestFixes(items, summary) {
         } else if (groupBy === "source") {
             groupKey = r.source || r.tool || "Unknown Source";
             displayLabel = groupKey;
+        } else if (groupBy === "pattern") {
+            groupKey = r.pattern || "Unknown pattern";
+            displayLabel = groupKey;
         } else if (groupBy === "owner") {
             groupKey = rowOwner;
             displayLabel = rowOwner;
