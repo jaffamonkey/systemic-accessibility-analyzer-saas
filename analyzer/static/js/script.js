@@ -1017,7 +1017,10 @@ function renderNextBestFixes(items, summary) {
             groupKey = rowSeverity;
             displayLabel = rowSeverity.charAt(0).toUpperCase() + rowSeverity.slice(1);
         } else if (groupBy === "source") {
-            groupKey = r.source || r.tool || "Unknown Source";
+            groupKey = r.pasource || r.tool || "Unknown Source";
+            displayLabel = groupKey;
+        } else if (groupBy === "page") {
+            groupKey = r.page || "Unknown Page";
             displayLabel = groupKey;
         } else if (groupBy === "pattern") {
             groupKey = r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-";
