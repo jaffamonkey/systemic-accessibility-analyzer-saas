@@ -1025,6 +1025,9 @@ function renderNextBestFixes(items, summary) {
         } else if (groupBy === "pattern") {
             groupKey = r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-";
             displayLabel = groupKey;
+        } else if (groupBy === "wcag") {
+            groupKey = r.wcag || "-";
+            displayLabel = groupKey;
         } else if (groupBy === "owner") {
             groupKey = rowOwner;
             displayLabel = rowOwner;
