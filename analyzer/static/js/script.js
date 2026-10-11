@@ -1020,7 +1020,9 @@ function renderNextBestFixes(items, summary) {
             groupKey = r.source || r.tool || "Unknown Source";
             displayLabel = groupKey;
         } else if (groupBy === "pattern") {
-            groupKey = r.pattern || "Unknown pattern";
+            groupKey = (toolKey === "speca11y" || toolKey === "nu-html-checker" || toolKey === "validator")
+                ? (r.selector || r.path || r.xpath || r.pattern || r.display_pattern || "-")
+                : (r.display_pattern || r.pattern || r.selector || "-");
             displayLabel = groupKey;
         } else if (groupBy === "owner") {
             groupKey = rowOwner;
