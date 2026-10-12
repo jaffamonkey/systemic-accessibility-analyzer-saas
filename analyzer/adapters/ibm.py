@@ -16,6 +16,7 @@ SEVERITY_MAP = {
 
 IBM_RULE_WCAG_MAP = {
     "html_lang_exists": (["3.1.1"], "A"),
+    "label-content-exists": (["2.5.3"], "A"),
     "html_skipnav_exists": (["2.4.1"], "A"),
     "table_headers_exists": (["1.3.1"], "A"),
     "img_alt_valid": (["1.1.1"], "A"),
