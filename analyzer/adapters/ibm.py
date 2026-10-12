@@ -1,7 +1,7 @@
 from analyzer.adapters.registry import register_adapter
 import re
-from analyzer.adapters.ibm_aliases import IBM_ALIASES
-from analyzer.rules.wcag_rules import WCAG_RULE_MAP
+from analyzer.services.rule_aliases import IBM_ALIASES
+from analyzer.services.wcag_rules import WCAG_RULE_MAP
 
 def detect_ibm(data):
     return isinstance(data, dict) and ("results" in data or "report" in data)
