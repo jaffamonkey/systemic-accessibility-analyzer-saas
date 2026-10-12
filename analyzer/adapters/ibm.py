@@ -63,26 +63,60 @@ def _normalize_identifier(val):
         return s.replace("_", "-").lower()
     return s
 
+# def _wcag_for_rule(rule_id):
+#     if not rule_id:
+#         return [], None
+    
+#     clean_id = str(rule_id).strip().lower()
+#     norm_id = clean_id.replace("_", "-")
+    
+#     # Resolve via alias or fallback to normalized ID
+#     canonical = IBM_ALIASES.get(clean_id) or IBM_ALIASES.get(norm_id) or clean_id
+    
+#     wcag_code = (
+#         WCAG_RULE_MAP.get(canonical)
+#         or WCAG_RULE_MAP.get(canonical.replace("-", "_"))
+#         or WCAG_RULE_MAP.get(canonical.replace("_", "-"))
+#     )
+    
+#     if wcag_code:
+#         return [wcag_code], "A"
+#     return [], None
+
 def _wcag_for_rule(rule_id):
     if not rule_id:
         return [], None
+        
+    clean_id = str(rule_id).strip().lower().replace("-", "_")
     
-    clean_id = str(rule_id).strip().lower()
-    norm_id = clean_id.replace("_", "-")
-    
-    # Resolve via alias or fallback to normalized ID
-    canonical = IBM_ALIASES.get(clean_id) or IBM_ALIASES.get(norm_id) or clean_id
-    
-    wcag_code = (
-        WCAG_RULE_MAP.get(canonical)
-        or WCAG_RULE_MAP.get(canonical.replace("-", "_"))
-        or WCAG_RULE_MAP.get(canonical.replace("_", "-"))
-    )
-    
-    if wcag_code:
-        return [wcag_code], "A"
+    # 1. Check the primary explicit map first
+    key = clean_id
+    if key in IBM_RULE_WCAG_MAP:
+        return IBM_RULE_WCAG_MAP[key]
+        
+    # 2. Smart Keyword Catch-All Heuristic for unknown rule IDs
+    if "contrast" in clean_id:
+        return ["1.4.3"], "AA"
+    if "alt" in clean_id or "image" in clean_id or "graphics" in clean_id:
+        return ["1.1.1"], "A"
+    if "aria" in clean_id or "role" in clean_id:
+        return ["4.1.2"], "A"
+    if "lang" in clean_id:
+        return ["3.1.1"], "A"
+    if "focus" in clean_id:
+        return ["2.4.7"], "AA"
+    if "heading" in clean_id:
+        return ["2.4.6"], "AA"
+    if "label" in clean_id or "name" in clean_id:
+        return ["3.3.2"], "A"
+    if "table" in clean_id:
+        return ["1.3.1"], "A"
+    if "keyboard" in clean_id or "tabbable" in clean_id:
+        return ["2.1.1"], "A"
+    if "link" in clean_id:
+        return ["2.4.4"], "A"
+        
     return [], None
-
 
 def _extract_path_fields(result):
     path = result.get("path") or {}
