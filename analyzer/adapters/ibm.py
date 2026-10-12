@@ -1,6 +1,7 @@
 from analyzer.adapters.registry import register_adapter
 import re
-
+from analyzer.adapters.ibm_aliases import IBM_ALIASES
+from analyzer.rules.wcag_rules import WCAG_RULE_MAP
 
 def detect_ibm(data):
     return isinstance(data, dict) and ("results" in data or "report" in data)
@@ -61,13 +62,25 @@ def _normalize_identifier(val):
         return s.replace("_", "-").lower()
     return s
 
-
 def _wcag_for_rule(rule_id):
     if not rule_id:
         return [], None
-    # Normalize hyphens back to underscores for lookup in IBM_RULE_WCAG_MAP
-    key = str(rule_id).strip().replace("-", "_")
-    return IBM_RULE_WCAG_MAP.get(key, ([], None))
+    
+    clean_id = str(rule_id).strip().lower()
+    norm_id = clean_id.replace("_", "-")
+    
+    # Resolve via alias or fallback to normalized ID
+    canonical = IBM_ALIASES.get(clean_id) or IBM_ALIASES.get(norm_id) or clean_id
+    
+    wcag_code = (
+        WCAG_RULE_MAP.get(canonical)
+        or WCAG_RULE_MAP.get(canonical.replace("-", "_"))
+        or WCAG_RULE_MAP.get(canonical.replace("_", "-"))
+    )
+    
+    if wcag_code:
+        return [wcag_code], "A"
+    return [], None
 
 
 def _extract_path_fields(result):
