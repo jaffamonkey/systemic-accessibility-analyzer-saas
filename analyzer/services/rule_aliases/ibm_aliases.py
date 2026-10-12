@@ -94,4 +94,18 @@ IBM_ALIASES = {
     "fail-label-not-unique": "landmarks",
     "fail-acc-name": "missing-alt",
     "fail-1": "visible-label",
+
+    # -------------------------------------------------------------------------
+    # ARIA & Attributes
+    # -------------------------------------------------------------------------
+    "aria_prohibited_attr": "aria-valid-attr",
+    "aria_allowed_attr": "aria-valid-attr",
+    "aria_invalid_value": "aria-valid-attr-value",
+
+    # -------------------------------------------------------------------------
+    # Names, Labels & Content
+    # -------------------------------------------------------------------------
+    "label_content_exists": "label-in-name",
+    "form_label_unique": "form-label",
+    "aria_navigation_label_unique": "landmarks",
 }
