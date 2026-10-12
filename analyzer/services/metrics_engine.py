@@ -680,6 +680,7 @@ def _build_next_best_fixes(clusters, rows):
         "pages_impacted_top5": len(top5_pages),
         "top_owner_team": top_owner_team or "-",
         "top5_pages": top5_pages,
+        "top_owner_team": top_owner_team,
     }
 
     return top_fixes, summary
