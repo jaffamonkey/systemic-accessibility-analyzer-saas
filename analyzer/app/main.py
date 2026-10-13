@@ -543,9 +543,8 @@ def login_page(request: Request):
 
 @app.get("/feedback", response_class=HTMLResponse, include_in_schema=False)
 def feedback_page(request: Request):
-    return templates.TemplateResponse(request=request, name="feedback.html", context={"request": request})
-
-
+    return templates.TemplateResponse(request, "feedback.html", {})
+    
 # -------------------------
 # 📜 JOBS LIST (UI & API)
 # -------------------------
