@@ -17,6 +17,13 @@
     <h2>Send Feedback or Report an Issue</h2>
     <p class="text-sm text-gray-500" style="margin-bottom: 2rem;">Have feedback or noticed something amiss? Drop a note directly into the database.</p>
 
+    <!-- Success Confirmation Banner -->
+    {% if submitted %}
+    <div style="background-color: #def7ec; border: 1px solid #31c48d; color: #03543f; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+      <strong>Thank you!</strong> Your message or issue report has been successfully recorded.
+    </div>
+    {% endif %}
+
     <form action="/api/submit-message" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
       <input type="hidden" name="page_url" value="{{ request.url }}">
       
