@@ -1097,20 +1097,46 @@ async def enforce_canonical_domain(request: Request, call_next):
 async def submit_message(
     request: Request,
     message: str = Form(...),
-    sender_name: str = Form(default="Anonymous"),
-    contact_info: str = Form(default=""),
-    page_url: str = Form(default="")
+    sender_name: str = Form(default="Anonymous")
 ):
+    user_email = None
+    
+    # 1. Extract token from Authorization header or Supabase cookie
+    auth_header = request.headers.get("Authorization")
+    token = None
+    
+    if auth_header and auth_header.startswith("Bearer "):
+        token = auth_header.split(" ")[1]
+    else:
+        # Check common Supabase cookie names (adjust if your project ref differs)
+        token = request.cookies.get("sb-access-token")
+        
+    # 2. Verify user with Supabase Auth
+    if token:
+        try:
+            user_response = supabase.auth.get_user(token)
+            if user_response and user_response.user:
+                user_email = user_response.user.email
+                # Automatically use their email username or metadata if sender_name wasn't provided
+                if sender_name == "Anonymous" and user_email:
+                    sender_name = user_response.user.user_metadata.get("full_name") or user_email.split("@")[0]
+        except Exception as e:
+            print(f"Could not authenticate user session: {e}")
+
+    # Fallback if unauthenticated (though guarded by frontend/middleware)
+    if not user_email:
+        user_email = "authenticated_user@system"
+
     try:
         supabase.table("messages").insert({
             "sender_name": sender_name,
-            "contact_info": contact_info,
+            "sender_email": user_email,
+            "contact_info": user_email, # Automatically set contact info to their email
             "message": message,
-            "page_url": page_url,
+            "page_url": str(request.url),
             "status": "unread"
         }).execute()
         
-        # Redirect back to where they came from or a thank-you anchor
         referer = request.headers.get("referer", "/")
         return RedirectResponse(url=f"{referer}?submitted=true", status_code=303)
     except Exception as e:
