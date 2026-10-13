@@ -576,6 +576,11 @@ def get_recent_jobs_data():
         print(f"Error fetching public jobs: {e}")
         return []
 
+import math
+from datetime import datetime
+from fastapi import Request, Query
+from fastapi.responses import HTMLResponse
+
 @app.get("/jobs-list", response_class=HTMLResponse, include_in_schema=False)
 async def jobs_list_page(request: Request, page: int = Query(1, ge=1)):
     page_size = 20
@@ -616,24 +621,31 @@ async def jobs_list_page(request: Request, page: int = Query(1, ge=1)):
             
         total_pages = max(1, math.ceil(total_count / page_size))
         
-        return templates.TemplateResponse("jobs_list.html", {
-            "request": request,
-            "jobs": jobs,
-            "page": page,
-            "total_pages": total_pages,
-            "total_count": total_count
-        })
+        # Modern Starlette signature: templates.TemplateResponse(request, name, context)
+        return templates.TemplateResponse(
+            request, 
+            "jobs_list.html", 
+            {
+                "jobs": jobs,
+                "page": page,
+                "total_pages": total_pages,
+                "total_count": total_count
+            }
+        )
         
     except Exception as e:
         print(f"Error fetching jobs list: {e}")
-        return templates.TemplateResponse("jobs_list.html", {
-            "request": request,
-            "jobs": [],
-            "page": 1,
-            "total_pages": 1,
-            "total_count": 0
-        })
-
+        return templates.TemplateResponse(
+            request, 
+            "jobs_list.html", 
+            {
+                "jobs": [],
+                "page": 1,
+                "total_pages": 1,
+                "total_count": 0
+            }
+        )
+        
 @app.post("/api/jobs")
 async def start_new_job(request_data: dict):
     user_id = request_data.get("user_id")
