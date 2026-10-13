@@ -546,7 +546,7 @@ def feedback_page(request: Request):
     return templates.TemplateResponse(request, "feedback.html", {})
 
 @app.get("/messages_list", response_class=HTMLResponse, include_in_schema=False)
-def feedback_page(request: Request):
+def messages_list_page(request: Request):
     return templates.TemplateResponse(request, "messages_list.html", {})
 
 # -------------------------
