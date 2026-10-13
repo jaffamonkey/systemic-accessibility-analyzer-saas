@@ -16,10 +16,12 @@ import secrets
 import mimetypes
 import io
 import zipfile
+import math
+from fastapi.responses import HTMLResponse
 from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException, Request, Depends
+from fastapi import FastAPI, HTTPException, Request, Depends, Query
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -574,9 +576,63 @@ def get_recent_jobs_data():
         print(f"Error fetching public jobs: {e}")
         return []
 
-@app.get("/jobs-list", include_in_schema=False)
-async def jobs_data_json():
-    return {"jobs": get_recent_jobs_data()}
+@app.get("/jobs-list", response_class=HTMLResponse, include_in_schema=False)
+async def jobs_list_page(request: Request, page: int = Query(1, ge=1)):
+    page_size = 20
+    start = (page - 1) * page_size
+    end = start + page_size - 1
+    
+    try:
+        # Fetch total count for pagination calculations
+        count_response = supabase.table("jobs").select("id", count="exact").execute()
+        total_count = count_response.count if hasattr(count_response, 'count') else len(count_response.data or [])
+        
+        # Fetch paginated jobs ordered by creation date descending
+        response = supabase.table("jobs").select(
+            "id, public_slug, created_at, status"
+        ).order("created_at", desc=True).range(start, end).execute()
+        
+        raw_jobs = response.data or []
+        jobs = []
+        
+        for job in raw_jobs:
+            job_item = {
+                "name": job.get("id", "Unknown Job"),
+                "slug": job.get("public_slug", ""),
+                "status": job.get("status", "queued"),
+                "started_at": "Unknown",
+                "completed_at": ""
+            }
+            
+            raw_date = job.get("created_at")
+            if raw_date:
+                try:
+                    dt = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                    job_item["started_at"] = dt.strftime("%d %b %Y, %H:%M")
+                except Exception:
+                    job_item["started_at"] = raw_date
+            
+            jobs.append(job_item)
+            
+        total_pages = max(1, math.ceil(total_count / page_size))
+        
+        return templates.TemplateResponse("jobs_list.html", {
+            "request": request,
+            "jobs": jobs,
+            "page": page,
+            "total_pages": total_pages,
+            "total_count": total_count
+        })
+        
+    except Exception as e:
+        print(f"Error fetching jobs list: {e}")
+        return templates.TemplateResponse("jobs_list.html", {
+            "request": request,
+            "jobs": [],
+            "page": 1,
+            "total_pages": 1,
+            "total_count": 0
+        })
 
 @app.post("/api/jobs")
 async def start_new_job(request_data: dict):
