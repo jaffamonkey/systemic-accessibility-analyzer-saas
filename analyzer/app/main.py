@@ -1099,6 +1099,7 @@ async def view_messages(request: Request, page: int = 1):
             
         total_pages = max(1, math.ceil(total_count / page_size))
         
+        # Modern Starlette signature: templates.TemplateResponse(request, name, context)
         return templates.TemplateResponse(
             request, 
             "messages_list.html", 
