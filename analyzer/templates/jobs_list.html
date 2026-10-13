@@ -24,7 +24,7 @@
           <th>Job Details</th>
           <th>Status</th>
           <th>Timestamps</th>
-          <th>Public Link</th>
+          <!-- <th>Public Link</th> -->
         </tr>
       </thead>
       <tbody>
@@ -47,13 +47,13 @@
             Started: {{ job.started_at }}<br>
             Finished: {{ job.completed_at }}
           </td>
-          <td>
+          <!-- <td>
             {% if job.slug %}
               <a class="action-link" href="/report/{{ job.slug }}">View Public Result</a>
             {% else %}
               <span class="text-gray-400">N/A</span>
             {% endif %}
-          </td>
+          </td> -->
         </tr>
         {% else %}
         <tr>
