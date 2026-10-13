@@ -17,11 +17,11 @@ import mimetypes
 import io
 import zipfile
 import math
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException, Request, Depends, Query
+from fastapi import FastAPI, HTTPException, Request, Depends, Query, Form
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -1026,3 +1026,87 @@ async def enforce_canonical_domain(request: Request, call_next):
         return RedirectResponse(url=str(target_url), status_code=301)
 
     return await call_next(request)
+
+# 1. Public Submission Endpoint (called via form POST or fetch)
+@app.post("/api/submit-message")
+async def submit_message(
+    request: Request,
+    message: str = Form(...),
+    sender_name: str = Form(default="Anonymous"),
+    contact_info: str = Form(default=""),
+    page_url: str = Form(default="")
+):
+    try:
+        supabase.table("messages").insert({
+            "sender_name": sender_name,
+            "contact_info": contact_info,
+            "message": message,
+            "page_url": page_url,
+            "status": "unread"
+        }).execute()
+        
+        # Redirect back to where they came from or a thank-you anchor
+        referer = request.headers.get("referer", "/")
+        return RedirectResponse(url=f"{referer}?submitted=true", status_code=303)
+    except Exception as e:
+        print(f"Error saving message: {e}")
+        raise HTTPException(status_code=500, detail="Could not save message.")
+
+# 2. Admin / Internal Viewer Endpoint (similar to your jobs-list)
+@app.get("/admin/messages", response_class=HTMLResponse, include_in_schema=False)
+async def view_messages(request: Request, page: int = 1):
+    page_size = 15
+    start = (page - 1) * page_size
+    end = start + page_size - 1
+    
+    try:
+        count_resp = supabase.table("messages").select("id", count="exact").execute()
+        total_count = count_resp.count if hasattr(count_resp, 'count') else len(count_resp.data or [])
+        
+        response = supabase.table("messages").select(
+            "id, sender_name, contact_info, message, page_url, status, created_at"
+        ).order("created_at", desc=True).range(start, end).execute()
+        
+        raw_messages = response.data or []
+        messages = []
+        
+        for m in raw_messages:
+            formatted_date = m.get("created_at")
+            if formatted_date:
+                try:
+                    dt = datetime.fromisoformat(formatted_date.replace("Z", "+00:00"))
+                    formatted_date = dt.strftime("%d %b %Y, %H:%M")
+                except Exception:
+                    pass
+            
+            messages.append({
+                "id": m.get("id"),
+                "sender_name": m.get("sender_name") or "Anonymous",
+                "contact_info": m.get("contact_info") or "None provided",
+                "message": m.get("message"),
+                "page_url": m.get("page_url") or "N/A",
+                "status": m.get("status"),
+                "created_at": formatted_date
+            })
+            
+        total_pages = max(1, math.ceil(total_count / page_size))
+        
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": messages,
+                "page": page,
+                "total_pages": total_pages,
+                "total_count": total_count
+            }
+        )
+    except Exception as e:
+        print(f"Error fetching messages: {e}")
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": [], "page": 1, "total_pages": 1, "total_count": 0
+            }
+        )

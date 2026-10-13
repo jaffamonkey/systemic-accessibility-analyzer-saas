@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Feedback & Issues</title>
+  <link rel="stylesheet" href="/static/css/jobs_list.css">
+</head>
+<body>
+
+  <div class="doc-shell">
+    <div class="top-links">
+        <a class="doc-link-button" href="/">← Home</a>
+    </div>
+
+    <h2>Incoming Messages & Issues</h2>
+    <p class="text-sm text-gray-500">Stored user reports and feedback (Total: {{ total_count }})</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Sender & Contact</th>
+          <th>Message / Issue</th>
+          <th>Context URL</th>
+          <th>Received</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in messages %}
+        <tr>
+          <td>
+            <strong>{{ m.sender_name }}</strong><br>
+            <span class="text-sm text-gray-500">{{ m.contact_info }}</span>
+          </td>
+          <td style="max-width: 400px; white-space: pre-wrap;">{{ m.message }}</td>
+          <td>
+            {% if m.page_url != 'N/A' %}
+              <a class="action-link" href="{{ m.page_url }}" target="_blank">View Page</a>
+            {% else %}
+              <span class="text-gray-400">N/A</span>
+            {% endif %}
+          </td>
+          <td class="text-sm text-gray-500">{{ m.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" style="text-align: center; padding: 2rem; color: #6b7280;">
+            No messages or issues reported yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination-controls" style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        {% if page > 1 %}
+          <a class="doc-link-button" href="/admin/messages?page={{ page - 1 }}">← Previous</a>
+        {% endif %}
+      </div>
+      <span class="text-sm text-gray-500">Page {{ page }} of {{ total_pages }}</span>
+      <div>
+        {% if page < total_pages %}
+          <a class="doc-link-button" href="/admin/messages?page={{ page + 1 }}">Next →</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</body>
+</html>
