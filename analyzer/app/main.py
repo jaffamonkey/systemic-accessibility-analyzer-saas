@@ -541,6 +541,11 @@ def login_page(request: Request):
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
 
+@app.get("/feedback", response_class=HTMLResponse, include_in_schema=False)
+def feedback_page(request: Request):
+    return templates.TemplateResponse(request=request, name="feedback.html", context={"request": request})
+
+
 # -------------------------
 # 📜 JOBS LIST (UI & API)
 # -------------------------
