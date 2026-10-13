@@ -4,118 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="static/images/favicon.ico" sizes="any">
-  <title>Public Audits - Directory</title>
-  
+  <title>Send Feedback - Accessibility Review</title>
   <link rel="stylesheet" href="static/css/jobs_list.css">
 </head>
 <body>
 
   <div class="doc-shell">
-    <div class="top-links" style="display: flex; justify-content: space-between; align-items: center;">
+    <div class="top-links">
       <button class="doc-link-button" onclick="location.href='/dashboard'" type="button">← Back to Hub Home</button>
-      <!-- Quick toggle or anchor to form if placed on same page -->
-      <a class="doc-link-button" href="#feedback-section">Report Issue / Send Message ↓</a>
     </div>
 
-    <h2>Public Audit Directory</h2>
-    <p class="text-sm text-gray-500">A complete historical log of system analysis jobs (Total: {{ total_count }})</p>
+    <h2>Send Feedback or Report an Issue</h2>
+    <p class="text-sm text-gray-500" style="margin-bottom: 2rem;">Have feedback or noticed something amiss? Drop a note directly into the database.</p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Job Details</th>
-          <th>Status</th>
-          <th>Timestamps</th>
-          <!-- <th>Public Link</th> -->
-        </tr>
-      </thead>
-      <tbody>
-        {% for job in jobs %}
-        <tr>
-          <td>
-            <strong>{{ job.name }}</strong><br>
-            <span class="text-sm text-gray-500">{{ job.slug }}</span>
-          </td>
-          <td>
-            {% if job.status == 'completed' %}
-              <span class="badge badge-green">completed</span>
-            {% elif job.status == 'failed' %}
-              <span class="badge badge-red">failed</span>
-            {% else %}
-              <span class="badge badge-gray">{{ job.status }}</span>
-            {% endif %}
-          </td>
-          <td class="text-sm text-gray-500">
-            Started: {{ job.started_at }}<br>
-            Finished: {{ job.completed_at }}
-          </td>
-          <!-- <td>
-            {% if job.slug %}
-              <a class="action-link" href="/report/{{ job.slug }}">View Public Result</a>
-            {% else %}
-              <span class="text-gray-400">N/A</span>
-            {% endif %}
-          </td> -->
-        </tr>
-        {% else %}
-        <tr>
-          <td colspan="4" style="text-align: center; padding: 2rem; color: #6b7280;">
-            No audit jobs found in history.
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-
-    <!-- Pagination Controls -->
-    {% if total_pages > 1 %}
-    <div class="pagination-controls" style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        {% if page > 1 %}
-          <a class="doc-link-button" href="/jobs-list?page={{ page - 1 }}">← Previous</a>
-        {% endif %}
-      </div>
+    <form action="/api/submit-message" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
+      <input type="hidden" name="page_url" value="{{ request.url }}">
       
-      <span class="text-sm text-gray-500">Page {{ page }} of {{ total_pages }}</span>
-      
-      <div>
-        {% if page < total_pages %}
-          <a class="doc-link-button" href="/jobs-list?page={{ page + 1 }}">Next →</a>
-        {% endif %}
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Your Name (optional)</label>
+          <input type="text" name="sender_name" placeholder="Name or Handle" style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Contact Info (optional)</label>
+          <input type="text" name="contact_info" placeholder="Email / Twitter / Notes" style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px;">
+        </div>
       </div>
-    </div>
-    {% endif %}
 
-    <!-- Integrated Feedback / Issue Reporting Section -->
-    <div id="feedback-section" style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
-      <h3>Send a Message or Report an Issue</h3>
-      <p class="text-sm text-gray-500" style="margin-bottom: 1.5rem;">Have feedback or noticed something amiss? Drop a note directly into the database.</p>
+      <div>
+        <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Message / Issue Description</label>
+        <textarea name="message" required rows="6" placeholder="Describe the issue or feedback..." style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px; font-family: inherit;"></textarea>
+      </div>
 
-      <form action="/api/submit-message" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
-        <input type="hidden" name="page_url" value="{{ request.url }}">
-        
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-          <div>
-            <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Your Name (optional)</label>
-            <input type="text" name="sender_name" placeholder="Name or Handle" style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px;">
-          </div>
-          <div>
-            <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Contact Info (optional)</label>
-            <input type="text" name="contact_info" placeholder="Email / Twitter / Notes" style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px;">
-          </div>
-        </div>
-
-        <div>
-          <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Message / Issue Description</label>
-          <textarea name="message" required rows="4" placeholder="Describe the issue or feedback..." style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px; font-family: inherit;"></textarea>
-        </div>
-
-        <div>
-          <button type="submit" class="doc-link-button">Submit Message</button>
-        </div>
-      </form>
-    </div>
-
+      <div>
+        <button type="submit" class="doc-link-button">Submit Message</button>
+      </div>
+    </form>
   </div>
 
 </body>
