@@ -546,8 +546,65 @@ def feedback_page(request: Request):
     return templates.TemplateResponse(request, "feedback.html", {})
 
 @app.get("/messages_list", response_class=HTMLResponse, include_in_schema=False)
-def messages_list_page(request: Request):
-    return templates.TemplateResponse(request, "messages_list.html", {})
+async def messages_list_page(request: Request, page: int = 1):
+    page_size = 15
+    start = (page - 1) * page_size
+    end = start + page_size - 1
+    
+    try:
+        count_resp = supabase.table("messages").select("id", count="exact").execute()
+        total_count = count_resp.count if hasattr(count_resp, 'count') else len(count_resp.data or [])
+        
+        response = supabase.table("messages").select(
+            "id, sender_name, contact_info, message, page_url, status, created_at"
+        ).order("created_at", desc=True).range(start, end).execute()
+        
+        raw_messages = response.data or []
+        messages = []
+        
+        for m in raw_messages:
+            formatted_date = m.get("created_at")
+            if formatted_date:
+                try:
+                    dt = datetime.fromisoformat(formatted_date.replace("Z", "+00:00"))
+                    formatted_date = dt.strftime("%d %b %Y, %H:%M")
+                except Exception:
+                    pass
+            
+            messages.append({
+                "id": m.get("id"),
+                "sender_name": m.get("sender_name") or "Anonymous",
+                "contact_info": m.get("contact_info") or "None provided",
+                "message": m.get("message"),
+                "page_url": m.get("page_url") or "N/A",
+                "status": m.get("status"),
+                "created_at": formatted_date
+            })
+            
+        total_pages = max(1, math.ceil(total_count / page_size))
+        
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": messages,
+                "page": page,
+                "total_pages": total_pages,
+                "total_count": total_count
+            }
+        )
+    except Exception as e:
+        print(f"Error fetching messages: {e}")
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": [], 
+                "page": 1, 
+                "total_pages": 1, 
+                "total_count": 0
+            }
+        )
 
 # -------------------------
 # 📜 JOBS LIST (UI & API)
