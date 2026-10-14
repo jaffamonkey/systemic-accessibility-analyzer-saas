@@ -1126,6 +1126,7 @@ async def submit_message(
         raise HTTPException(status_code=500, detail="Could not save message.")
 
 # 2. Admin / Internal Viewer Endpoint (similar to your jobs-list)
+# 2. Admin / Internal Viewer Endpoint (similar to your jobs-list)
 @app.get("/admin/messages", response_class=HTMLResponse, include_in_schema=False)
 async def view_messages(request: Request, page: int = 1):
     page_size = 15
@@ -1136,6 +1137,7 @@ async def view_messages(request: Request, page: int = 1):
         count_resp = supabase.table("messages").select("id", count="exact").execute()
         total_count = count_resp.count if hasattr(count_resp, 'count') else len(count_resp.data or [])
         
+        # 1. Add "category" to the Supabase select query string
         response = supabase.table("messages").select(
             "id, sender_name, contact_info, category, message, page_url, status, created_at"
         ).order("created_at", desc=True).range(start, end).execute()
@@ -1156,6 +1158,7 @@ async def view_messages(request: Request, page: int = 1):
                 "id": m.get("id"),
                 "sender_name": m.get("sender_name") or "Anonymous",
                 "contact_info": m.get("contact_info") or "None provided",
+                "category": m.get("category") or "General", # 2. Map category correctly here
                 "message": m.get("message"),
                 "page_url": m.get("page_url") or "N/A",
                 "status": m.get("status"),
@@ -1164,7 +1167,6 @@ async def view_messages(request: Request, page: int = 1):
             
         total_pages = max(1, math.ceil(total_count / page_size))
         
-        # Modern Starlette signature: templates.TemplateResponse(request, name, context)
         return templates.TemplateResponse(
             request, 
             "messages_list.html", 

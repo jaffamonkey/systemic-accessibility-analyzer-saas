@@ -30,6 +30,48 @@ const STATIC_XLSX_PATH = JOB_BASE_PATH ? `${JOB_BASE_PATH}/accessibility_analysi
 let STATIC_MODE = !!JOB_BASE_PATH;
 
 // -------------------------
+// 💡 CODE FIX TEMPLATES
+// -------------------------
+
+const CODE_FIX_TEMPLATES = {
+    "color-contrast": {
+        "title": "Increase text contrast ratio to meet WCAG AA (at least 4.5:1)",
+        "before": '<p style="color: #999999; background: #ffffff;">Low contrast body text</p>',
+        "after": '<p style="color: #595959; background: #ffffff;">Accessible high contrast body text</p>'
+    },
+    "html-has-lang": {
+        "title": "Add a lang attribute to the root html element",
+        "before": '<html>',
+        "after": '<html lang="en">'
+    },
+    "page-title": {
+        "title": "Include a descriptive title element in the head",
+        "before": '<head>\n  <meta charset="UTF-8">\n</head>',
+        "after": '<head>\n  <meta charset="UTF-8">\n  <title>Practical Accessibility - Audit Hub</title>\n</head>'
+    },
+    "landmark-one-main": {
+        "title": "Wrap primary content in a <main> landmark",
+        "before": '<div id="content">\n  <h1>Dashboard Overview</h1>\n</div>',
+        "after": '<main id="content">\n  <h1>Dashboard Overview</h1>\n</main>'
+    },
+    "skip-link": {
+        "title": "Provide a skip link as the first focusable element",
+        "before": '<body>\n  <nav id="nav">...</nav>\n  <main>...</main>',
+        "after": '<body>\n  <a class="skip-link" href="#main-content">Skip to main content</a>\n  <nav id="nav">...</nav>\n  <main id="main-content">...</main>'
+    },
+    "focus-visible": {
+        "title": "Ensure interactive elements have clear focus styles",
+        "before": 'button:focus {\n  outline: none;\n}',
+        "after": 'button:focus-visible {\n  outline: 3px solid #2563eb;\n  outline-offset: 2px;\n}'
+    },
+    "reflow": {
+        "title": "Use flexible CSS layouts to prevent horizontal scrolling at 320px",
+        "before": '.table-container {\n  width: 800px;\n}',
+        "after": '.table-container {\n  width: 100%;\n  overflow-x: auto;\n  max-width: 100vw;\n}'
+    }
+};
+
+// -------------------------
 // 🛠️ TOOL METADATA MAPS
 // -------------------------
 
@@ -927,8 +969,33 @@ function renderDrilldownPage() {
             : "";
 
         const findingSev = resolveSeverity(i);
-        console.log("FINDINGSEV", findingSev)
 
+        // 1. Look up suggested fix before building the HTML card string
+        const ruleIdKey = i.ruleId || i.rule_id || "";
+        const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
+
+        let fixHtml = "";
+        if (suggestedFix) {
+            fixHtml = `
+                <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+                    <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
+                        💡 Suggested Fix: ${escapeHtml(suggestedFix.title)}
+                    </strong>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: monospace; font-size: 0.75rem;">
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 4px; overflow-x: auto;">
+                            <span style="color: #991b1b; font-weight: bold; display: block; margin-bottom: 4px;">Before:</span>
+                            <code>${escapeHtml(suggestedFix.before)}</code>
+                        </div>
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px; border-radius: 4px; overflow-x: auto;">
+                            <span style="color: #166534; font-weight: bold; display: block; margin-bottom: 4px;">After:</span>
+                            <code>${escapeHtml(suggestedFix.after)}</code>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 2. Include ${fixHtml} inside the card template
         html += `
             <div style="padding:10px;border-bottom:1px solid #eee;">
                 <b>${ruleLabel}</b> <span class="badge ${severityBadgeClass(findingSev)}">${escapeHtml(findingSev.charAt(0).toUpperCase() + findingSev.slice(1))}</span><br>
@@ -945,6 +1012,8 @@ function renderDrilldownPage() {
                     <strong>Failing HTML:</strong>
                     <pre style="background:#f1f5f9; padding:8px; border-radius:6px; font-size:11px; overflow-x:auto;"><code>${rawHtmlLabel}</code></pre>
                 </div>` : ""}
+
+                ${fixHtml}
             </div>
         `;
     });
