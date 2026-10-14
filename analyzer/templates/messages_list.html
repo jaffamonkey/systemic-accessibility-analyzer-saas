@@ -20,8 +20,9 @@
       <thead>
         <tr>
           <th>Sender & Contact</th>
+          <th>Category</th>
           <th>Message / Issue</th>
-          <th>Context URL</th>
+          <!-- <th>Context URL</th> -->
           <th>Received</th>
         </tr>
       </thead>
@@ -32,19 +33,24 @@
             <strong>{{ m.sender_name }}</strong><br>
             <span class="text-sm text-gray-500">{{ m.contact_info }}</span>
           </td>
-          <td style="max-width: 400px; white-space: pre-wrap;">{{ m.message }}</td>
           <td>
+            <span class="badge" style="background-color: #e5e7eb; color: #374151; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500;">
+              {{ m.category }}
+            </span>
+          </td>
+          <td style="max-width: 400px; white-space: pre-wrap;">{{ m.message }}</td>
+          <!-- <td>
             {% if m.page_url != 'N/A' %}
               <a class="action-link" href="{{ m.page_url }}" target="_blank">View Page</a>
             {% else %}
               <span class="text-gray-400">N/A</span>
             {% endif %}
-          </td>
+          </td> -->
           <td class="text-sm text-gray-500">{{ m.created_at }}</td>
         </tr>
         {% else %}
         <tr>
-          <td colspan="4" style="text-align: center; padding: 2rem; color: #6b7280;">
+          <td colspan="5" style="text-align: center; padding: 2rem; color: #6b7280;">
             No messages or issues reported yet.
           </td>
         </tr>

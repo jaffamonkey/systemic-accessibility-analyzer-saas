@@ -575,6 +575,7 @@ async def messages_list_page(request: Request, page: int = 1):
                 "id": m.get("id"),
                 "sender_name": m.get("sender_name") or "Anonymous",
                 "contact_info": m.get("contact_info") or "None provided",
+                "category": m.get("category") or "General", # <-- Ensure this line is present
                 "message": m.get("message"),
                 "page_url": m.get("page_url") or "N/A",
                 "status": m.get("status"),
