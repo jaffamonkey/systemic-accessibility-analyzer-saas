@@ -1097,41 +1097,21 @@ async def enforce_canonical_domain(request: Request, call_next):
 async def submit_message(
     request: Request,
     message: str = Form(...),
-    sender_name: str = Form(default="Anonymous")
+    sender_name: str = Form(default="Anonymous"),
+    sender_email: str = Form(default="")
 ):
-    user_email = None
-    
-    # 1. Extract token from Authorization header or Supabase cookie
-    auth_header = request.headers.get("Authorization")
-    token = None
-    
-    if auth_header and auth_header.startswith("Bearer "):
-        token = auth_header.split(" ")[1]
-    else:
-        # Check common Supabase cookie names (adjust if your project ref differs)
-        token = request.cookies.get("sb-access-token")
+    # Clean up fallback if empty
+    if not sender_email:
+        sender_email = "authenticated_user@system"
         
-    # 2. Verify user with Supabase Auth
-    if token:
-        try:
-            user_response = supabase.auth.get_user(token)
-            if user_response and user_response.user:
-                user_email = user_response.user.email
-                # Automatically use their email username or metadata if sender_name wasn't provided
-                if sender_name == "Anonymous" and user_email:
-                    sender_name = user_response.user.user_metadata.get("full_name") or user_email.split("@")[0]
-        except Exception as e:
-            print(f"Could not authenticate user session: {e}")
-
-    # Fallback if unauthenticated (though guarded by frontend/middleware)
-    if not user_email:
-        user_email = "authenticated_user@system"
+    if sender_name == "Anonymous" and "@" in sender_email:
+        sender_name = sender_email.split("@")[0]
 
     try:
         supabase.table("messages").insert({
             "sender_name": sender_name,
-            "sender_email": user_email,
-            "contact_info": user_email, # Automatically set contact info to their email
+            "sender_email": sender_email,
+            "contact_info": sender_email,
             "message": message,
             "page_url": str(request.url),
             "status": "unread"
