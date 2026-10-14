@@ -436,13 +436,13 @@ PAGE_ALIAS_MAP = {
     "pet_sitioner": "sitioner",
 }
 
-
 def _normalize_page_token(value: str | None) -> str:
     """Sanitizes raw URLs/filenames into stable path tokens, stripping domain hosts."""
     if not value:
         return ""
     text = str(value).strip()
     
+    # Handle full URLs or domain-prefixed strings
     if "://" in text or ("/" in text and ("." in text.split("/")[0] or text.startswith("www."))):
         if "://" not in text:
             text = "https://" + text
@@ -458,9 +458,10 @@ def _normalize_page_token(value: str | None) -> str:
     token = text.replace('\\', '/').strip('/')
     token = unquote(token)
     
-    # Strip leading domain-like patterns if stored as underscores
+    # Strip leading domain-like patterns if stored as underscores (e.g. thebiguglywebsite_com_)
     token = re.sub(r"^[a-z0-9\-]+\.(com|co\.uk|org|net|io|gov|edu|mil|info|biz|site|online)_+", "", token, flags=re.I)
     
+    # Convert slashes and dots to underscores
     token = token.replace('/', '_').replace('.', '_')
     token = re.sub(r'[^a-z0-9_\-]+', '_', token.lower())
     token = re.sub(r'_+', '_', token).strip('_')
@@ -471,7 +472,7 @@ def _normalize_page_token(value: str | None) -> str:
 def canonical_page_key(*candidates: str | None) -> str:
     """
     Takes multiple possible page references (URLs, file paths, IDs) and returns 
-    the most stable, normalized key to ensure cross-tool alignment.
+    the most stable, normalized key (path-only) to ensure cross-tool alignment.
     """
     for candidate in candidates:
         if not candidate:
@@ -484,7 +485,6 @@ def canonical_page_key(*candidates: str | None) -> str:
         if raw.startswith('http://') or raw.startswith('https://'):
             parsed = urlparse(raw)
             path = _normalize_page_token(parsed.path)
-            # Avoid using axe report artifact paths as the page key
             if path and not path.startswith('rules/axe/'):
                 return path or 'home'
             continue
@@ -494,7 +494,6 @@ def canonical_page_key(*candidates: str | None) -> str:
             return token
 
     return 'unknown'
-
 
 def humanize_page_key(page: str | None) -> str:
     """Extracts and returns the clean path portion of the page key."""
