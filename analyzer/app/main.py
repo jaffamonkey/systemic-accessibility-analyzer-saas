@@ -556,7 +556,7 @@ async def messages_list_page(request: Request, page: int = 1):
         total_count = count_resp.count if hasattr(count_resp, 'count') else len(count_resp.data or [])
         
         response = supabase.table("messages").select(
-            "id, sender_name, contact_info, message, page_url, status, created_at"
+            "id, sender_name, contact_info, category, message, page_url, status, created_at"
         ).order("created_at", desc=True).range(start, end).execute()
         
         raw_messages = response.data or []
@@ -1137,7 +1137,7 @@ async def view_messages(request: Request, page: int = 1):
         total_count = count_resp.count if hasattr(count_resp, 'count') else len(count_resp.data or [])
         
         response = supabase.table("messages").select(
-            "id, sender_name, contact_info, message, page_url, status, created_at"
+            "id, sender_name, contact_info, category, message, page_url, status, created_at"
         ).order("created_at", desc=True).range(start, end).execute()
         
         raw_messages = response.data or []
