@@ -97,7 +97,6 @@ ALFA_ALIASES = {
     "sia-r61": "link-in-text-block",
     "sia-r65": "focus-visible",
     "sia-r66": "color-contrast-enhanced",
-    "sia-r69": "color-contrast",
     "sia-r70": "html-has-lang",
     "sia-r73": "line-height",
     "sia-r74": "text-formatting",
