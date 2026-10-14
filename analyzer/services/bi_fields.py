@@ -310,42 +310,45 @@ def estimate_issue_rank_score(
 # 🏷️ FORMATTING & LOOKUPS
 # -------------------------
 
+# def clean_page_name(page: str | None) -> str:
+#     """Extracts a clean, readable path from a full URL."""
+#     if not page:
+#         return "unknown"
+
+#     page = str(page).strip()
+#     if page.startswith("http"):
+#         parsed = urlparse(page)
+#         path = parsed.path.strip("/")
+#         return path.replace("_", "-") or "home"
+#     return page
+
+import re
+
 def clean_page_name(url_or_path):
-    """Cleans a URL or path into a safe identifier, extracting just the path 
-    (stripping domains/hosts) and converting slashes/dots to underscores."""
+    """Cleans a URL or path into a safe identifier, preserving hyphens (-) 
+    while converting slashes and dots to underscores."""
     if not url_or_path:
         return ""
     
     text = str(url_or_path).strip()
     
-    # 1. Handle full URLs
-    if "://" in text or ("/" in text and ("." in text.split("/")[0] or text.startswith("www."))):
-        if "://" not in text:
-            text = "https://" + text
-        try:
-            parsed = urlparse(text)
-            text = parsed.path
-        except Exception:
-            pass
-            
-    # 2. Strip protocol if any remains
+    # 1. Strip protocol if present (https://, http://)
     text = re.sub(r"^https?://", "", text)
     
-    # 3. Strip leading domain-like patterns (e.g., "thebiguglywebsite_com_" or "example_org_")
-    # This matches common domain structures converted to underscores
-    text = re.sub(r"^[a-z0-9\-]+\.(com|co\.uk|org|net|io|gov|edu|mil|info|biz|site|online)_+", "", text, flags=re.I)
+    # 2. Replace slashes with underscores
+    text = text.replace("/", "_")
     
-    # 4. Replace slashes and dots with underscores
-    text = text.replace("/", "_").replace(".", "_")
+    # 3. Replace dots (e.g., in domain names like example.com) with underscores
+    text = text.replace(".", "_")
     
-    # 5. Remove illegal filename characters, keeping hyphens (-)
+    # 4. Remove any remaining truly illegal filename characters, but EXCLUDE hyphens (-)
     text = re.sub(r"[^\w\-]", "", text)
     
-    # 6. Collapse duplicate underscores and strip
-    text = re.sub(r"_+", "_", text).strip("_")
+    # 5. Collapse duplicate underscores into a single underscore
+    text = re.sub(r"_+", "_", text)
     
-    return text or "home"
-
+    # 6. Strip leading/trailing underscores
+    return text.strip("_")
 
 def derive_page_group(page: str | None) -> str:
     """Extracts the top-level directory from a page URL to group related views."""
@@ -436,43 +439,29 @@ PAGE_ALIAS_MAP = {
     "pet_sitioner": "sitioner",
 }
 
+
 def _normalize_page_token(value: str | None) -> str:
-    """Sanitizes raw URLs/filenames into stable path tokens, stripping domain hosts."""
+    """Sanitizes raw URLs/filenames into stable tokens for deduplication."""
     if not value:
         return ""
-    text = str(value).strip()
-    
-    # Handle full URLs or domain-prefixed strings
-    if "://" in text or ("/" in text and ("." in text.split("/")[0] or text.startswith("www."))):
-        if "://" not in text:
-            text = "https://" + text
-        try:
-            parsed = urlparse(text)
-            text = parsed.path
-        except Exception:
-            pass
-            
-    if text.endswith('.json'):
-        text = text[:-5]
-        
-    token = text.replace('\\', '/').strip('/')
+    token = str(value).strip().lower()
+    token = token.replace('\\', '/')
+    if token.endswith('.json'):
+        token = token[:-5]
+    token = token.strip('/')
     token = unquote(token)
-    
-    # Strip leading domain-like patterns if stored as underscores (e.g. thebiguglywebsite_com_)
-    token = re.sub(r"^[a-z0-9\-]+\.(com|co\.uk|org|net|io|gov|edu|mil|info|biz|site|online)_+", "", token, flags=re.I)
-    
-    # Convert slashes and dots to underscores
-    token = token.replace('/', '_').replace('.', '_')
-    token = re.sub(r'[^a-z0-9_\-]+', '_', token.lower())
-    token = re.sub(r'_+', '_', token).strip('_')
-    
-    return PAGE_ALIAS_MAP.get(token, token or "home")
+    token = token.replace('-', '_')
+    token = re.sub(r'[^a-z0-9/_]+', '_', token)
+    token = re.sub(r'_+', '_', token)
+    token = re.sub(r'/+', '/', token)
+    token = token.strip('_/')
+    return PAGE_ALIAS_MAP.get(token, token)
 
 
 def canonical_page_key(*candidates: str | None) -> str:
     """
     Takes multiple possible page references (URLs, file paths, IDs) and returns 
-    the most stable, normalized key (path-only) to ensure cross-tool alignment.
+    the most stable, normalized key to ensure cross-tool alignment.
     """
     for candidate in candidates:
         if not candidate:
@@ -485,6 +474,7 @@ def canonical_page_key(*candidates: str | None) -> str:
         if raw.startswith('http://') or raw.startswith('https://'):
             parsed = urlparse(raw)
             path = _normalize_page_token(parsed.path)
+            # Avoid using axe report artifact paths as the page key
             if path and not path.startswith('rules/axe/'):
                 return path or 'home'
             continue
@@ -495,13 +485,9 @@ def canonical_page_key(*candidates: str | None) -> str:
 
     return 'unknown'
 
+
 def humanize_page_key(page: str | None) -> str:
-    """Extracts and returns the clean path portion of the page key."""
+    """Pass-through function returning the page key unmodified."""
     if not page:
         return "Unknown"
-    
-    cleaned = clean_page_name(page)
-    if not cleaned or cleaned.lower() in ("none", "unknown"):
-        return str(page).strip()
-        
-    return cleaned
+    return str(page).strip()
