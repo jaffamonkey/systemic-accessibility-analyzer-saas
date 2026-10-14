@@ -318,7 +318,7 @@ def clean_page_name(url_or_path):
     
     text = str(url_or_path).strip()
     
-    # Handle full URLs or domain-prefixed strings (e.g. thebiguglywebsite.com/grotesquewebsites)
+    # Handle full URLs or domain-prefixed strings
     if "://" in text or "/" in text and ("." in text.split("/")[0] or text.startswith("www.")):
         if "://" not in text:
             text = "https://" + text
@@ -328,23 +328,17 @@ def clean_page_name(url_or_path):
         except Exception:
             pass
             
-    # 1. Strip protocol if any remains
+    # Strip protocol if any remains
     text = re.sub(r"^https?://", "", text)
     
-    # 2. Replace slashes with underscores
-    text = text.replace("/", "_")
+    # Replace slashes and dots with underscores
+    text = text.replace("/", "_").replace(".", "_")
     
-    # 3. Replace dots with underscores (if any remain in path)
-    text = text.replace(".", "_")
-    
-    # 4. Remove any remaining illegal filename characters, keeping hyphens (-)
+    # Remove illegal filename characters, keeping hyphens (-)
     text = re.sub(r"[^\w\-]", "", text)
     
-    # 5. Collapse duplicate underscores into a single underscore
-    text = re.sub(r"_+", "_", text)
-    
-    # 6. Strip leading/trailing underscores
-    text = text.strip("_")
+    # Collapse duplicate underscores and strip
+    text = re.sub(r"_+", "_", text).strip("_")
     
     return text or "home"
 
@@ -439,21 +433,32 @@ PAGE_ALIAS_MAP = {
 
 
 def _normalize_page_token(value: str | None) -> str:
-    """Sanitizes raw URLs/filenames into stable tokens for deduplication."""
+    """Sanitizes raw URLs/filenames into stable path tokens, stripping domain hosts."""
     if not value:
         return ""
-    token = str(value).strip().lower()
-    token = token.replace('\\', '/')
-    if token.endswith('.json'):
-        token = token[:-5]
-    token = token.strip('/')
+    text = str(value).strip()
+    
+    if "://" in text or "/" in text and ("." in text.split("/")[0] or text.startswith("www.")):
+        if "://" not in text:
+            text = "https://" + text
+        try:
+            parsed = urlparse(text)
+            text = parsed.path
+        except Exception:
+            pass
+            
+    if text.endswith('.json'):
+        text = text[:-5]
+        
+    token = text.replace('\\', '/').strip('/')
     token = unquote(token)
-    token = token.replace('-', '_')
-    token = re.sub(r'[^a-z0-9/_]+', '_', token)
-    token = re.sub(r'_+', '_', token)
-    token = re.sub(r'/+', '/', token)
-    token = token.strip('_/')
-    return PAGE_ALIAS_MAP.get(token, token)
+    
+    # Replace slashes with underscores so only the path remains
+    token = token.replace('/', '_').replace('.', '_')
+    token = re.sub(r'[^a-z0-9_\-]+', '_', token.lower())
+    token = re.sub(r'_+', '_', token).strip('_')
+    
+    return PAGE_ALIAS_MAP.get(token, token or "home")
 
 
 def canonical_page_key(*candidates: str | None) -> str:
@@ -485,7 +490,12 @@ def canonical_page_key(*candidates: str | None) -> str:
 
 
 def humanize_page_key(page: str | None) -> str:
-    """Pass-through function returning the page key unmodified."""
+    """Extracts and returns the clean path portion of the page key."""
     if not page:
         return "Unknown"
-    return str(page).strip()
+    
+    cleaned = clean_page_name(page)
+    if not cleaned or cleaned.lower() in ("none", "unknown"):
+        return str(page).strip()
+        
+    return cleaned
