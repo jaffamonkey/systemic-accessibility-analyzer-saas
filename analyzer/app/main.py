@@ -1100,7 +1100,7 @@ async def submit_message(
     message: str = Form(...),
     sender_name: str = Form(default="Anonymous"),
     sender_email: str = Form(default=""),
-    category: str = Form(default="General")
+    category: str = Form(default="General")  # <-- Make sure this parameter is here
 ):
     if not sender_email:
         sender_email = "authenticated_user@system"
@@ -1113,7 +1113,7 @@ async def submit_message(
             "sender_name": sender_name,
             "sender_email": sender_email,
             "contact_info": sender_email,
-            "category": category,
+            "category": category,  # <-- Make sure this is passed to Supabase
             "message": message,
             "page_url": str(request.url),
             "status": "unread"
