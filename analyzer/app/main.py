@@ -1098,9 +1098,9 @@ async def submit_message(
     request: Request,
     message: str = Form(...),
     sender_name: str = Form(default="Anonymous"),
-    sender_email: str = Form(default="")
+    sender_email: str = Form(default=""),
+    category: str = Form(default="General")
 ):
-    # Clean up fallback if empty
     if not sender_email:
         sender_email = "authenticated_user@system"
         
@@ -1112,6 +1112,7 @@ async def submit_message(
             "sender_name": sender_name,
             "sender_email": sender_email,
             "contact_info": sender_email,
+            "category": category,
             "message": message,
             "page_url": str(request.url),
             "status": "unread"
