@@ -986,6 +986,7 @@ function renderDrilldownPage() {
                             <span style="color: #991b1b; font-weight: bold; display: block; margin-bottom: 4px;">Before:</span>
                             <code>${escapeHtml(suggestedFix.before)}</code>
                         </div>
+                        <br>
                         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px; border-radius: 4px; overflow-x: auto;">
                             <span style="color: #166534; font-weight: bold; display: block; margin-bottom: 4px;">After:</span>
                             <code>${escapeHtml(suggestedFix.after)}</code>
