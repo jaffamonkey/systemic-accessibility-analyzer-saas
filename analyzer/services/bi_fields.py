@@ -312,14 +312,14 @@ def estimate_issue_rank_score(
 
 def clean_page_name(url_or_path):
     """Cleans a URL or path into a safe identifier, extracting just the path 
-    (stripping domain/host) and converting slashes/dots to underscores, preserving hyphens."""
+    (stripping domains/hosts) and converting slashes/dots to underscores."""
     if not url_or_path:
         return ""
     
     text = str(url_or_path).strip()
     
-    # Handle full URLs or domain-prefixed strings
-    if "://" in text or "/" in text and ("." in text.split("/")[0] or text.startswith("www.")):
+    # 1. Handle full URLs
+    if "://" in text or ("/" in text and ("." in text.split("/")[0] or text.startswith("www."))):
         if "://" not in text:
             text = "https://" + text
         try:
@@ -328,19 +328,24 @@ def clean_page_name(url_or_path):
         except Exception:
             pass
             
-    # Strip protocol if any remains
+    # 2. Strip protocol if any remains
     text = re.sub(r"^https?://", "", text)
     
-    # Replace slashes and dots with underscores
+    # 3. Strip leading domain-like patterns (e.g., "thebiguglywebsite_com_" or "example_org_")
+    # This matches common domain structures converted to underscores
+    text = re.sub(r"^[a-z0-9\-]+\.(com|co\.uk|org|net|io|gov|edu|mil|info|biz|site|online)_+", "", text, flags=re.I)
+    
+    # 4. Replace slashes and dots with underscores
     text = text.replace("/", "_").replace(".", "_")
     
-    # Remove illegal filename characters, keeping hyphens (-)
+    # 5. Remove illegal filename characters, keeping hyphens (-)
     text = re.sub(r"[^\w\-]", "", text)
     
-    # Collapse duplicate underscores and strip
+    # 6. Collapse duplicate underscores and strip
     text = re.sub(r"_+", "_", text).strip("_")
     
     return text or "home"
+
 
 def derive_page_group(page: str | None) -> str:
     """Extracts the top-level directory from a page URL to group related views."""
@@ -438,7 +443,7 @@ def _normalize_page_token(value: str | None) -> str:
         return ""
     text = str(value).strip()
     
-    if "://" in text or "/" in text and ("." in text.split("/")[0] or text.startswith("www.")):
+    if "://" in text or ("/" in text and ("." in text.split("/")[0] or text.startswith("www."))):
         if "://" not in text:
             text = "https://" + text
         try:
@@ -453,7 +458,9 @@ def _normalize_page_token(value: str | None) -> str:
     token = text.replace('\\', '/').strip('/')
     token = unquote(token)
     
-    # Replace slashes with underscores so only the path remains
+    # Strip leading domain-like patterns if stored as underscores
+    token = re.sub(r"^[a-z0-9\-]+\.(com|co\.uk|org|net|io|gov|edu|mil|info|biz|site|online)_+", "", token, flags=re.I)
+    
     token = token.replace('/', '_').replace('.', '_')
     token = re.sub(r'[^a-z0-9_\-]+', '_', token.lower())
     token = re.sub(r'_+', '_', token).strip('_')
