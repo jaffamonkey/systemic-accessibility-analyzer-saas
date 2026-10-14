@@ -3,17 +3,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 // Import ONLY the preparePage helper from your common utils file
-const { preparePage } = require("../common/job_utils.cjs");
-
-function safeSlug(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/#/, "-")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
-}
+const { safeSlug, preparePage } = require("../common/job_utils.cjs");
 
 function readUrls(filePath) {
   return fs.readFileSync(filePath, "utf8").split(/\r?\n/).map(x => x.trim()).filter(Boolean);

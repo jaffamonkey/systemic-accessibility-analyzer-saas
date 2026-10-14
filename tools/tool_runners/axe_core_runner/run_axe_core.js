@@ -2,14 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
-
-function safeSlug(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+const { safeSlug } = require('../common/job_utils.cjs');
 
 function buildContextOptions(storageStatePath) {
   const options = {};

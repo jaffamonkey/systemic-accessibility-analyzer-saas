@@ -1,16 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { safeSlug, dismissCookieBanner } = require('../common/job_utils.cjs');
 
-function safeSlug(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/#/, "-")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
-}
 
 function ensureJob(jobDir, toolDir) {
   const urlsPath = path.join(jobDir, 'input', 'urls.txt');

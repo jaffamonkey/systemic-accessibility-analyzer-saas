@@ -756,35 +756,6 @@ function dedupeAxeViolations(items) {
   });
 }
 
-// function buildReportFileName(input) {
-//   const cleaned = String(input)
-//     .replace(/^Full[\s-]*page[\s-]*check[\s-]*for[\s-]*/i, '')
-//     .trim();
-
-//   try {
-//     const url = new URL(cleaned);
-//     const host = url.hostname.replace(/[^a-zA-Z0-9]+/g, '-');
-//     const parts = url.pathname.split('/').filter(Boolean);
-//     const pathPart = parts.join('-').replace(/[^a-zA-Z0-9]+/g, '-');
-
-//     const hashPart = (url.hash || '')
-//       .replace(/^#/, '')
-//       .replace(/[^a-zA-Z0-9]+/g, '-')
-//       .replace(/^-+|-+$/g, '');
-
-//     const combined = [host, pathPart, hashPart].filter(Boolean).join('-');
-//     return combined.replace(/^-+|-+$/g, '') || 'report';
-//   } catch {
-//     return (
-//       cleaned
-//         .replace(/^https?:\/\//i, '')
-//         .replace(/#/g, '-')
-//         .replace(/[^a-zA-Z0-9]+/g, '-')
-//         .replace(/^-+|-+$/g, '') || 'report'
-//     );
-//   }
-// }
-
 function buildReportFileName(input) {
   const cleaned = String(input)
     .replace(/^Full[\s-]*page[\s-]*check[\s-]*for[\s-]*/i, '')

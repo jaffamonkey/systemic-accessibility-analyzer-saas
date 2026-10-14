@@ -3,7 +3,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { JSDOM } = require('jsdom');
 const { virtual } = require('@guidepup/virtual-screen-reader');
-const { dismissCookieBanner } = require('../common/job_utils.cjs');
+const { safeSlug, dismissCookieBanner } = require('../common/job_utils.cjs');
 
 // NEW: Helper utility to strip verbose structural screen reader noise
 function cleanScreenReaderLog(log) {
@@ -55,14 +55,6 @@ function readUrls(filePath) {
     .split(/\r?\n/)
     .map((x) => x.trim())
     .filter(Boolean);
-}
-
-function safeSlug(input) {
-  return String(input || '')
-    .replace(/^https?:\/\//i, '')
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
 }
 
 function shouldBlockRequest(url) {

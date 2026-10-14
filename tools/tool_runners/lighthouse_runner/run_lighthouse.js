@@ -5,13 +5,8 @@ import path from 'node:path';
 import os from 'node:os';
 import net from 'node:net';
 
-function safeSlug(input) {
-  return String(input || '')
-    .replace(/^https?:\/\//i, '')
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-}
+const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+
 
 function ensureJob(jobDir, toolDir) {
   const urlsPath = path.join(jobDir, 'input', 'urls.txt');

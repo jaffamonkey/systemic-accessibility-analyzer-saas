@@ -3,13 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
-function safeSlug(input) {
-  return String(input || '')
-    .replace(/^https?:\/\//i, '')
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-}
+const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+
 
 function ensureJob(jobDir, toolDir) {
   const urlsPath = path.join(jobDir, 'input', 'urls.txt');

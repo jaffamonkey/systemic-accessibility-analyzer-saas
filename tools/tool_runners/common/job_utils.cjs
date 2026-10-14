@@ -17,9 +17,11 @@ const parkedKeywords = [
 function safeSlug(input) {
   return String(input || '')
     .replace(/^https?:\/\//i, '')
+    .replace(/#/, "-")
     .replace(/[^a-zA-Z0-9._-]+/g, '-')
     .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^-|-$/g, '')
+    .toLowerCase();
 }
 
 function ensureJob(jobDir, toolDir) {
