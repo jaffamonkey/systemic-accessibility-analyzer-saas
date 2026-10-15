@@ -10,9 +10,8 @@ fs.writeFileSync(ibmConfigPath, `module.exports = {
     ruleArchive: 'latest',
     failLevels: ['violation'],
     reportLevels: ['violation'],
-    puppeteerArgs: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-dev-shm-usage', '--single-process']
+    puppeteerArgs: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-dev-shm-usage', '--single-process', '--disable-gpu']
 };`, 'utf8');
-
 
 const aChecker = require('accessibility-checker'); // Require this AFTER writing the config
 function lightenHtml(html, opts = {}) {
