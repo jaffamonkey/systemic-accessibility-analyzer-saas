@@ -101,6 +101,36 @@ const CODE_FIX_TEMPLATES = {
         "title": "Ensure aria-hidden elements do not contain focusable elements",
         "before": '<div aria-hidden="true">\n  <button id="close-modal">Close</button>\n</div>',
         "after": '<div aria-hidden="true">\n  <button id="close-modal" tabindex="-1" disabled>Close</button>\n</div>\n<!-- Alternatively, remove aria-hidden if the container needs to be interactive -->\n'
+    },
+    "target-size": {
+        "title": "Ensure touch targets have a minimum size of 24x24 CSS pixels",
+        "before": '<button style="padding: 2px;">Close</button>',
+        "after": '<button style="min-width: 24px; min-height: 24px; padding: 12px;">Close</button>'
+    },
+    "region": {
+        "title": "Ensure all page content is contained by landmarks or regions",
+        "before": '<div>\n  <p>Standalone uncontained text block.</p>\n</div>',
+        "after": '<section aria-label="Content section">\n  <p>Standalone text block enclosed within a region.</p>\n</section>'
+    },
+    "emphasis-semantics": {
+        "title": "Use semantic HTML elements for emphasis instead of presentational tags",
+        "before": '<p>This is <b>very important</b> information.</p>',
+        "after": '<p>This is <strong>very important</strong> information.</p>'
+    },
+    "heading-hierarchy": {
+        "title": "Maintain a proper hierarchical heading structure without gaps",
+        "before": '<h1>Main Title</h1>\n<h3>Subsection Title</h3>',
+        "after": '<h1>Main Title</h1>\n<h2>Subsection Title</h2>'
+    },
+    "list-structure": {
+        "title": "Ensure list items are properly contained within ul or ol elements",
+        "before": '<div>\n  <div>First item</div>\n  <div>Second item</div>\n</div>',
+        "after": '<ul>\n  <li>First item</li>\n  <li>Second item</li>\n</ul>'
+    },
+    "meta-viewport": {
+        "title": "Ensure the viewport meta tag does not prevent user scaling and zooming",
+        "before": '<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">',
+        "after": '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
     }
 };
 
