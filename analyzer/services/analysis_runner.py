@@ -266,6 +266,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     _copy_optional_tree(reports_dir / "dom-tree", output_dir / "dom-tree")
     _copy_optional_tree(reports_dir / "visual-preview", output_dir / "visual_review")
     _copy_optional_tree(reports_dir / "colorblind-checker", output_dir / "colorblind-checker")
+    _copy_optional_tree(job_dir / "logs", output_dir / "logs")
 
     # --- 8. Supabase: Save Component Learning ---
     if user_id:
