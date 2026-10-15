@@ -93,7 +93,8 @@ FALLBACK_WCAG_MAP = {
     "sia-r70": "4.1.1",                          # Parsing (No obsolete or deprecated elements)
     "sia-r18": "4.1.2",                          # Name, Role, Value (ARIA states/props allowed)
     "sia-r42": "1.3.1",                          # Info and Relationships (Role needs required parent)
-    "sia-r62": "1.4.1",                          # Use of Color (Links distinguishable)
+    "sia-r62": "1.4.1", 
+    "sia-r69": "1.4.3",                          # Use of Color (Links distinguishable)
     "sia-r68": "1.3.1",                          # Info and Relationships (Role needs required children)
     "sia-r72": "best-practice",                  # Best Practice (Paragraphs are not all uppercase)
     "sia-r86": "best-practice",                  # Best Practice (Decorative elements not exposed)
