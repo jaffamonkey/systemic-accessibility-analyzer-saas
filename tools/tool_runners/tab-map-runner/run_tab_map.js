@@ -3,7 +3,35 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+function safeSlug(input) {
+  return String(input || '')
+    .replace(/^https?:\/\//i, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function ensureJob(jobDir, toolDir) {
+  const urlsPath = path.join(jobDir, 'input', 'urls.txt');
+  const storageStatePath = path.join(jobDir, 'auth', 'storage_state.json');
+  const reportsDir = path.join(jobDir, 'reports', toolDir);
+  const visualPreviewDir = path.join(jobDir, 'reports', 'visual-preview');
+
+  fs.mkdirSync(reportsDir, { recursive: true });
+  fs.mkdirSync(visualPreviewDir, { recursive: true });
+
+  if (!fs.existsSync(urlsPath)) {
+    throw new Error(`urls.txt not found: ${urlsPath}`);
+  }
+
+  const urls = fs
+    .readFileSync(urlsPath, 'utf-8')
+    .split(/\r?\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+  return { urls, storageStatePath, reportsDir, visualPreviewDir };
+}
 
 async function clickLocator(locator, label) {
   try {

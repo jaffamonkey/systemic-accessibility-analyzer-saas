@@ -71,7 +71,11 @@ async function processUrl(url) {
   console.log(`Checking: ${url}`);
 
   try {
-    await preparePage(page, url);
+    await page.goto(url, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000
+    });
+
     await page.waitForTimeout(1000);
     await withTimeout(autoScroll(page), 10000, `autoScroll for ${url}`);
 

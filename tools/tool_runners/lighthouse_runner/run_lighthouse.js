@@ -69,7 +69,11 @@ async function runOneUrl(url, reportsDir, storageState) {
       await context.addCookies(storageState.cookies);
     }
 
-    await preparePage(page, url);
+    await page.goto(url, {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000,
+    });
+
     await page.waitForTimeout(1500);
 
     const result = await withTimeout(
