@@ -114,11 +114,7 @@ async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   try {
     console.log(`IBM loading page: ${url}`);
 
-    await page.goto(url, {
-      waitUntil: 'domcontentloaded',
-      timeout: 120000,
-    });
-
+    await preparePage(page, url);
     await page.waitForTimeout(1500);
 
     const base = safeSlug(url);

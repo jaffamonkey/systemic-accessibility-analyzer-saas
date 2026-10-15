@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { safeSlug } = require('../common/job_utils.cjs');
+const { safeSlug, preparePage } = require('../common/job_utils.cjs');
 
 function buildContextOptions(storageStatePath) {
   const options = {};
@@ -36,7 +36,7 @@ async function main() {
     for (const url of urls) {
       const page = await context.newPage();
       try {
-        await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+        await preparePage(page, url);
         await page.waitForTimeout(1500);
 
         const results = await new AxeBuilder({ page })

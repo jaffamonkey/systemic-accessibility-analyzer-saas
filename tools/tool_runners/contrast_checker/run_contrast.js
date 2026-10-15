@@ -1,28 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { safeSlug, dismissCookieBanner } = require('../common/job_utils.cjs');
-
-
-function ensureJob(jobDir, toolDir) {
-  const urlsPath = path.join(jobDir, 'input', 'urls.txt');
-  const storageStatePath = path.join(jobDir, 'auth', 'storage_state.json');
-  const reportsDir = path.join(jobDir, 'reports', toolDir);
-
-  fs.mkdirSync(reportsDir, { recursive: true });
-
-  if (!fs.existsSync(urlsPath)) {
-    throw new Error(`urls.txt not found: ${urlsPath}`);
-  }
-
-  const urls = fs
-    .readFileSync(urlsPath, 'utf-8')
-    .split(/\r?\n/)
-    .map((x) => x.trim())
-    .filter(Boolean);
-
-  return { urls, storageStatePath, reportsDir };
-}
+const { safeSlug, dismissCookieBanner, preparePage, ensureJob } = require('../common/job_utils.cjs');
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));

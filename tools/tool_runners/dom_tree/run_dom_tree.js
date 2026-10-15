@@ -1,26 +1,7 @@
 const { chromium } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-
-function ensureJob(jobDir, toolDir) {
-  const urlsPath = path.join(jobDir, 'input', 'urls.txt');
-  const storageStatePath = path.join(jobDir, 'auth', 'storage_state.json');
-  const reportsDir = path.join(jobDir, 'reports', toolDir);
-
-  fs.mkdirSync(reportsDir, { recursive: true });
-
-  if (!fs.existsSync(urlsPath)) {
-    throw new Error(`urls.txt not found: ${urlsPath}`);
-  }
-
-  const urls = fs
-    .readFileSync(urlsPath, 'utf-8')
-    .split(/\r?\n/)
-    .map((x) => x.trim())
-    .filter(Boolean);
-
-  return { urls, storageStatePath, reportsDir };
-}
+const { safeSlug, preparePage, ensureJob } = require("../common/job_utils.cjs");
 
 (async () => {
   const jobDir = process.argv[2];
@@ -64,7 +45,7 @@ function ensureJob(jobDir, toolDir) {
     
     try {
       console.log(`Scanning: ${url}`);
-      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await preparePage(page, url);
 
       const pageTitle = await page.title() || url;
 

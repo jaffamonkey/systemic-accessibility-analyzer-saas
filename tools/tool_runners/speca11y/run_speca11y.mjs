@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { check } from "@speca11y/core";
+const { safeSlug, preparePage } = require("../common/job_utils.cjs");
 
 const JOB_DIR = process.argv[2];
 
@@ -22,14 +23,6 @@ await fs.mkdir(OUT_DIR, { recursive: true });
 const browser = await chromium.launch({
   headless: true
 });
-
-function safeName(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 async function withTimeout(promise, ms, label) {
   let timer;
@@ -78,11 +71,7 @@ async function processUrl(url) {
   console.log(`Checking: ${url}`);
 
   try {
-    await page.goto(url, {
-      waitUntil: "domcontentloaded",
-      timeout: 60000
-    });
-
+    await preparePage(page, url);
     await page.waitForTimeout(1000);
     await withTimeout(autoScroll(page), 10000, `autoScroll for ${url}`);
 

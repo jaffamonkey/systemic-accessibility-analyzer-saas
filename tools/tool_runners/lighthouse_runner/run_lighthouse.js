@@ -7,27 +7,6 @@ import net from 'node:net';
 
 const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
 
-
-function ensureJob(jobDir, toolDir) {
-  const urlsPath = path.join(jobDir, 'input', 'urls.txt');
-  const storageStatePath = path.join(jobDir, 'auth', 'storage_state.json');
-  const reportsDir = path.join(jobDir, 'reports', toolDir);
-
-  fs.mkdirSync(reportsDir, { recursive: true });
-
-  if (!fs.existsSync(urlsPath)) {
-    throw new Error(`urls.txt not found: ${urlsPath}`);
-  }
-
-  const urls = fs
-    .readFileSync(urlsPath, 'utf-8')
-    .split(/\r?\n/)
-    .map((x) => x.trim())
-    .filter(Boolean);
-
-  return { urls, storageStatePath, reportsDir };
-}
-
 function getFreePort() {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
@@ -90,11 +69,7 @@ async function runOneUrl(url, reportsDir, storageState) {
       await context.addCookies(storageState.cookies);
     }
 
-    await page.goto(url, {
-      waitUntil: 'domcontentloaded',
-      timeout: 60000,
-    });
-
+    await preparePage(page, url);
     await page.waitForTimeout(1500);
 
     const result = await withTimeout(
