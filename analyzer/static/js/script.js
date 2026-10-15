@@ -34,6 +34,7 @@ let STATIC_MODE = !!JOB_BASE_PATH;
 // -------------------------
 
 const CODE_FIX_TEMPLATES = {
+    // --- Original Rules ---
     "color-contrast": {
         "title": "Increase text contrast ratio to meet WCAG AA (at least 4.5:1)",
         "before": '<p style="color: #999999; background: #ffffff;">Low contrast body text</p>',
@@ -68,6 +69,38 @@ const CODE_FIX_TEMPLATES = {
         "title": "Use flexible CSS layouts to prevent horizontal scrolling at 320px",
         "before": '.table-container {\n  width: 800px;\n}',
         "after": '.table-container {\n  width: 100%;\n  overflow-x: auto;\n  max-width: 100vw;\n}'
+    },
+
+    // --- Newly Added Rules ---
+    "image-alt": {
+        "title": "Ensure all img elements have alternative text descriptions",
+        "before": '<img src="company-logo.png">',
+        "after": '<img src="company-logo.png" alt="Company Logo - Return to Home">'
+    },
+    "button-name": {
+        "title": "Ensure buttons have discernible text for screen reader users",
+        "before": '<button><i class="fas fa-search"></i></button>',
+        "after": '<button aria-label="Search"><i class="fas fa-search"></i></button>'
+    },
+    "link-name": {
+        "title": "Ensure links have descriptive text instead of generic phrases",
+        "before": '<a href="/pricing">Click here</a>',
+        "after": '<a href="/pricing">View our transparent pricing plans</a>'
+    },
+    "label": {
+        "title": "Ensure every form input element has an associated label",
+        "before": '<input type="email" name="email" placeholder="Enter your email">',
+        "after": '<label for="user-email">Email Address</label>\n<input type="email" id="user-email" name="email">'
+    },
+    "heading-order": {
+        "title": "Ensure heading levels increase by one (do not skip levels)",
+        "before": '<h1>Main Dashboard</h1>\n<h3>User Statistics</h3>',
+        "after": '<h1>Main Dashboard</h1>\n<h2>User Statistics</h2>'
+    },
+    "aria-hidden-focus": {
+        "title": "Ensure aria-hidden elements do not contain focusable elements",
+        "before": '<div aria-hidden="true">\n  <button id="close-modal">Close</button>\n</div>',
+        "after": '<div aria-hidden="true">\n  <button id="close-modal" tabindex="-1" disabled>Close</button>\n</div>\n<!-- Alternatively, remove aria-hidden if the container needs to be interactive -->\n'
     }
 };
 
@@ -979,7 +1012,7 @@ function renderDrilldownPage() {
             fixHtml = `
                 <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
                     <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
-                        💡 Suggested Fix: ${escapeHtml(suggestedFix.title)}
+                        💡 Fix Example: ${escapeHtml(suggestedFix.title)}
                     </strong>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: monospace; font-size: 0.75rem;">
                         <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 4px; overflow-x: auto;">
