@@ -275,6 +275,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     # --- 9. Final Status Return ---
     status = {
         "job_id": job_id,
+        "job_dir": str(job_dir),
         "reports_dir": str(reports_dir),
         "output_dir": str(output_dir),
         "analysis_json": str(analysis_json),
