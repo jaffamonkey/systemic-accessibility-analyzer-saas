@@ -177,26 +177,25 @@ def adapt_axe(file, data):
     }
 
     for result_type, key in [("violation", "violations")]:
-    for rule in data.get(key, []) or []:
-        wcag_criteria = _extract_wcag_criteria(rule.get("tags"))
-        # Ensure wcag_level falls back to the run's conformance level
-        wcag_level = _wcag_level_from_tags(rule.get("tags")) or conformance_level
-        
-        for node in rule.get("nodes", []) or [{}]:
-            _push(
-                out,
-                file,
-                page_url,
-                source,
-                result_type,
-                rule,
-                node=node,
-                helpUrl=rule.get("helpUrl"),
-                wcag_criteria=wcag_criteria,
-                wcag_level=wcag_level,
-                **common,
-            )
-
+        for rule in data.get(key, []) or []:
+            wcag_criteria = _extract_wcag_criteria(rule.get("tags"))
+            # Ensure wcag_level falls back to the run's conformance level
+            wcag_level = _wcag_level_from_tags(rule.get("tags")) or conformance_level
+            
+            for node in rule.get("nodes", []) or [{}]:
+                _push(
+                    out,
+                    file,
+                    page_url,
+                    source,
+                    result_type,
+                    rule,
+                    node=node,
+                    helpUrl=rule.get("helpUrl"),
+                    wcag_criteria=wcag_criteria,
+                    wcag_level=wcag_level,
+                    **common,
+                )
 
     return out
 
