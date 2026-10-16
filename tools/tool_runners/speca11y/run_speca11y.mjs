@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { check } from "@speca11y/core";
-const { safeSlug, preparePage } = require("../common/job_utils.cjs");
+import { safeSlug, preparePage } from "../common/job_utils.cjs";
 
 const JOB_DIR = process.argv[2];
 
