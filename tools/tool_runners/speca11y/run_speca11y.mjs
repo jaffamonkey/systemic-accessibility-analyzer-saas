@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { check } from "@speca11y/core";
+const { safeSlug, preparePage } = require("../common/job_utils.cjs");
 
 const JOB_DIR = process.argv[2];
 
@@ -22,14 +23,6 @@ await fs.mkdir(OUT_DIR, { recursive: true });
 const browser = await chromium.launch({
   headless: true
 });
-
-function safeName(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 async function withTimeout(promise, ms, label) {
   let timer;
@@ -89,7 +82,7 @@ async function processUrl(url) {
     const rawReport = await withTimeout(
       check(page, {
         level: "AAA",
-        includePasses: false, // 1. Changed to true so we can collect passes
+        includePasses: false,
         ruleTimeout: 10000,
         versions: ["2.0", "2.1", "2.2"]
       }),
@@ -97,12 +90,11 @@ async function processUrl(url) {
       `SpecA11y check for ${url}`
     );
 
-    // 2. Filter the report array to strictly include 'pass' and 'fail' outcomes
+    // Strictly keep only rule violations
     const filteredReport = Array.isArray(rawReport)
-      ? rawReport.filter(result => result.outcome === "fail")
+      ? rawReport.filter(result => result.type === "violation")
       : rawReport;
 
-    // 3. Save the clean, filtered version to your JSON file
     await fs.writeFile(jsonPath, JSON.stringify(filteredReport, null, 2));
     console.log(`  Saved: ${name}.json`);
   } catch (error) {
