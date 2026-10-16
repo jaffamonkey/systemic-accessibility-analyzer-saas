@@ -85,7 +85,7 @@ function buildContextOptions(storageStatePath) {
 
           window.HTMLCS.process('WCAG2AAA', document, () => {
             const messages = window.HTMLCS.getMessages();
-            const filtered = messages.filter(msg => msg.type === 1 || msg.type === 2);
+            const filtered = messages.filter(msg => msg.type === 1);
 
             const formatted = filtered.map((msg) => ({
               time,
