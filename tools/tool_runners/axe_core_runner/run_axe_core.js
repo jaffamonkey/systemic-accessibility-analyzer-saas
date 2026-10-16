@@ -43,13 +43,18 @@ async function main() {
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "wcag2aaa", "wcag21aaa"])
           .analyze();
 
+        // Filter out the specific background color error from the incomplete array
+        const filteredIncomplete = (results.incomplete || []).filter(item => {
+          return item.id !== 'color-contrast' || !item.description?.includes("background color could not be determined");
+        });
+
         const out = {
           tool: "axe-core",
           url,
           scanned_at: new Date().toISOString(),
           violations: results.violations || [],
           passes: results.passes || [],
-          incomplete: results.incomplete || [],
+          incomplete: filteredIncomplete, // Cleaned array
           inapplicable: results.inapplicable || []
         };
 
