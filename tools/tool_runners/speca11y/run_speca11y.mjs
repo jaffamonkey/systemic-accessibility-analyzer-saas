@@ -65,7 +65,7 @@ async function processUrl(url) {
   });
 
   const page = await context.newPage();
-  const name = safeName(url);
+  const name = safeSlug(url);
   const jsonPath = path.join(OUT_DIR, `${name}.json`);
 
   console.log(`Checking: ${url}`);
