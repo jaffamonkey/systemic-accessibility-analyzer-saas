@@ -65,7 +65,7 @@ async function processUrl(url) {
   });
 
   const page = await context.newPage();
-  const name = safeSlug(url);
+  const name = safeName(url);
   const jsonPath = path.join(OUT_DIR, `${name}.json`);
 
   console.log(`Checking: ${url}`);
@@ -90,47 +90,26 @@ async function processUrl(url) {
       `SpecA11y check for ${url}`
     );
 
-    // Robust filter handling both flat arrays and nested 'results' structures
-    let filteredReport = rawReport;
+    // 1. Extract the actual list of entries regardless of wrapper structure
+    const items = Array.isArray(rawReport)
+      ? rawReport
+      : Array.isArray(rawReport?.results)
+      ? rawReport.results
+      : [];
 
-    if (Array.isArray(rawReport)) {
-      filteredReport = rawReport
-        .map(item => {
-          // If the item contains a nested 'results' array, filter that array
-          if (item && Array.isArray(item.results)) {
-            return {
-              ...item,
-              results: item.results.filter(
-                r => r.type !== "warning" && r.type !== "incomplete"
-              )
-            };
-          }
-          return item;
-        })
-        .filter(item => {
-          // Drop top-level items if they are warnings or incomplete
-          if (item.type === "warning" || item.type === "incomplete") return false;
-          // Drop items whose nested results list became completely empty after filtering
-          if (Array.isArray(item.results) && item.results.length === 0) return false;
-          return true;
-        });
-    } else if (rawReport && typeof rawReport === "object" && Array.isArray(rawReport.results)) {
-      // If rawReport itself is an object with a 'results' array property
-      filteredReport = {
-        ...rawReport,
-        results: rawReport.results.filter(
-          r => r.type !== "warning" && r.type !== "incomplete"
-        )
-      };
-    }
+    // 2. Filter out both 'warning' and 'incomplete' items
+    const filteredResults = items.filter(
+      item => item.type !== "warning" && item.type !== "incomplete"
+    );
 
-    // Save the clean, filtered version to your JSON file
+    // 3. Reconstruct the output maintaining SpecA11y structure
+    const filteredReport = Array.isArray(rawReport)
+      ? filteredResults
+      : { ...rawReport, results: filteredResults };
+
     await fs.writeFile(jsonPath, JSON.stringify(filteredReport, null, 2));
     console.log(`  Saved: ${name}.json`);
   } catch (error) {
-    console.error(`  Failed: ${url} - ${error.message}`);
-
-    // Write fallback error JSON so analyzer tracks the failed run explicitly
     await fs.writeFile(
       jsonPath,
       JSON.stringify({ analyzer_error: true, message: error.message, url }, null, 2)
