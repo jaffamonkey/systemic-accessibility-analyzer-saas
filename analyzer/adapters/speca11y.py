@@ -179,6 +179,10 @@ def adapt_speca11y(file, data):
 
             result_type = _normalise_result_type(result.get("type"))
 
+            # Only include issues where result type is violation
+            if result_type != "violation":
+                continue
+
             if (
                 result_type == "needs_review"
                 and "timed out" in message.lower()
