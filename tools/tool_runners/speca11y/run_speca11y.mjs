@@ -90,23 +90,45 @@ async function processUrl(url) {
       `SpecA11y check for ${url}`
     );
 
-    // 1. Extract the actual list of entries regardless of wrapper structure
-    const items = Array.isArray(rawReport)
-      ? rawReport
-      : Array.isArray(rawReport?.results)
-      ? rawReport.results
-      : [];
+    // Create a mutable copy of the report object
+    const filteredReport = typeof rawReport === "object" && rawReport !== null
+      ? { ...rawReport }
+      : { results: rawReport };
 
-    // 2. Filter out both 'warning' and 'incomplete' items
-    const filteredResults = items.filter(
-      item => item.type !== "warning" && item.type !== "incomplete"
-    );
+    // 1. Wipe out separate top-level warnings/incomplete arrays if they exist
+    if (Array.isArray(filteredReport.warnings)) {
+      filteredReport.warnings = [];
+    }
+    if (Array.isArray(filteredReport.incomplete)) {
+      filteredReport.incomplete = [];
+    }
 
-    // 3. Reconstruct the output maintaining SpecA11y structure
-    const filteredReport = Array.isArray(rawReport)
-      ? filteredResults
-      : { ...rawReport, results: filteredResults };
+    // 2. Filter out warnings and incomplete items from the main results list
+    if (Array.isArray(filteredReport.results)) {
+      filteredReport.results = filteredReport.results.map(item => {
+        // If the item has its own nested results/issues array (like your example)
+        if (Array.isArray(item.results)) {
+          return {
+            ...item,
+            results: item.results.filter(r => r.type !== "warning" && r.type !== "incomplete")
+          };
+        }
+        return item;
+      }).filter(item => {
+        // Drop top-level items if they are warnings/incomplete or if their nested results are now empty
+        if (item.type === "warning" || item.type === "incomplete") return false;
+        if (Array.isArray(item.results) && item.results.length === 0) return false;
+        return true;
+      });
+    }
 
+    // 3. Reset the counts block so it reflects the cleaned data
+    if (filteredReport.counts && typeof filteredReport.counts === "object") {
+      filteredReport.counts.warnings = 0;
+      filteredReport.counts.incomplete = 0;
+    }
+
+    // Save the fully cleaned version to your JSON file
     await fs.writeFile(jsonPath, JSON.stringify(filteredReport, null, 2));
     console.log(`  Saved: ${name}.json`);
   } catch (error) {
