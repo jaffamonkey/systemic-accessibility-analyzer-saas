@@ -90,11 +90,41 @@ async function processUrl(url) {
       `SpecA11y check for ${url}`
     );
 
-    // Strictly keep only rule violations
-    const filteredReport = Array.isArray(rawReport)
-      ? rawReport.filter(result => result.type === "violation")
-      : rawReport;
+    // Robust filter handling both flat arrays and nested 'results' structures
+    let filteredReport = rawReport;
 
+    if (Array.isArray(rawReport)) {
+      filteredReport = rawReport
+        .map(item => {
+          // If the item contains a nested 'results' array, filter that array
+          if (item && Array.isArray(item.results)) {
+            return {
+              ...item,
+              results: item.results.filter(
+                r => r.type !== "warning" && r.type !== "incomplete"
+              )
+            };
+          }
+          return item;
+        })
+        .filter(item => {
+          // Drop top-level items if they are warnings or incomplete
+          if (item.type === "warning" || item.type === "incomplete") return false;
+          // Drop items whose nested results list became completely empty after filtering
+          if (Array.isArray(item.results) && item.results.length === 0) return false;
+          return true;
+        });
+    } else if (rawReport && typeof rawReport === "object" && Array.isArray(rawReport.results)) {
+      // If rawReport itself is an object with a 'results' array property
+      filteredReport = {
+        ...rawReport,
+        results: rawReport.results.filter(
+          r => r.type !== "warning" && r.type !== "incomplete"
+        )
+      };
+    }
+
+    // Save the clean, filtered version to your JSON file
     await fs.writeFile(jsonPath, JSON.stringify(filteredReport, null, 2));
     console.log(`  Saved: ${name}.json`);
   } catch (error) {
