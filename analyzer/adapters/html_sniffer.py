@@ -176,6 +176,10 @@ def adapt_htmlcs(file, data):
         message = _clean(parts[4]) if len(parts) > 4 else ""
         html_snippet = _clean(parts[5]) if len(parts) > 5 else ""
 
+        # Filter out NaN contrast ratio issues
+        if "contrast ratio of NaN:1" in message or "contrast ratio of NaN:1" in log:
+            continue
+
         canonical_rule = _resolve_canonical_rule(rule)
 
         cleaned_html = _clean_html_snippet(html_snippet)

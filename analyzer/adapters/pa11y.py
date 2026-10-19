@@ -196,6 +196,18 @@ def adapt_pa11y(file, data):
         issue_type = str(issue.get("type") or "").lower()
         runner = detect_issue_runner(issue, file=file, data=data)
 
+        # Filter out NaN contrast ratio issues for htmlcs runner
+        if runner == "htmlcs":
+            message_text = str(issue.get("message") or "")
+            context_text = str(issue.get("context") or "")
+            raw_log = str((issue.get("runnerExtras") or {}).get("rawLog") or "")
+            if (
+                "contrast ratio of NaN:1" in message_text
+                or "contrast ratio of NaN:1" in context_text
+                or "contrast ratio of NaN:1" in raw_log
+            ):
+                continue
+
         if issue_type == "error":
             result_type = "violation"
         elif issue_type in {"warning", "notice"}:
