@@ -21,10 +21,6 @@ SEVERITY_MAP = {
 
 RESULT_TYPE_MAP = {
     "violation": "violation",
-    "warning": "warning",
-    "incomplete": "needs_review",
-    "canttell": "needs_review",
-    "review": "needs_review",
 }
 
 
@@ -73,7 +69,7 @@ def _normalise_severity(value):
 
 
 def _normalise_result_type(value):
-    return RESULT_TYPE_MAP.get(str(value or "").strip().lower(), "warning")
+    return RESULT_TYPE_MAP.get(str(value or "").strip().lower())
 
 
 def _normalise_element(element):
@@ -183,13 +179,7 @@ def adapt_speca11y(file, data):
             if result_type != "violation":
                 continue
 
-            if (
-                result_type == "needs_review"
-                and "timed out" in message.lower()
-            ):
-                continue
-
-            needs_review = result_type != "violation"
+            needs_review = False
 
             element = _normalise_element(result.get("element") or {})
 
