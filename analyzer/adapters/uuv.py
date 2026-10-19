@@ -31,7 +31,6 @@ RULE_WCAG_MAP = {
     "image-alt": (["1.1.1"], "A"),
     "label": (["3.3.2", "4.1.2"], "A"),
     "landmark-one-main": (["1.3.1"], "A"),
-    
     "hidden-content": (["Best Practice"], None),
     "http-error-status": (["Best Practice"], None),
 }
@@ -164,6 +163,12 @@ def _push(
     needs_review=None,
     **extra,
 ):
+    # Omit issues containing hidden content analysis note
+    if "hidden content on the page should be analyzed" in str(message).lower():
+        return
+    if any("hidden content on the page should be analyzed" in str(v).lower() for v in extra.values() if isinstance(v, str)):
+        return
+
     softened = _soften_audit_note(rule_id, result_type, severity, message)
 
     row = {
@@ -304,7 +309,6 @@ def adapt_uuv(file, data):
             html = node.get("html") or ""
             failure_summary = node.get("failureSummary") or ""
             
-            # Prioritize rule help/description for clean, descriptive messages
             message = violation.get("help") or violation.get("description") or failure_summary or rule_id
 
             _push(
