@@ -70,43 +70,20 @@
     </header>
 
     <!-- Prominent Video Demo Section -->
-    <section id="demo-video" class="video-section" style="max-width: 900px; margin: 0 auto 3rem auto; padding: 0 1rem;">
+    <section id="demo-video" class="video-section" style="max-width: 800px; margin: 0 auto 3rem auto; padding: 0 1rem;">
         <div class="video-wrapper"
             style="box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); border-radius: 12px; overflow: hidden; background: #0f172a;">
             <div class="video-container" style="position: relative; padding-bottom: 56.25%; height: 0;">
-                <!-- YouTube IFrame API Target -->
-                <div id="yt-player-container" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-                </div>
-
-                <!-- Custom Play/Pause Button Overlay -->
-                <button id="custom-play-pause-btn" onclick="togglePlayPause()" style="
-                position: absolute;
-                bottom: 16px;
-                left: 16px;
-                z-index: 10;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                padding: 10px 18px;
-                background: rgba(15, 23, 42, 0.85);
-                color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.2);
-                border-radius: 8px;
-                font-family: inherit;
-                font-size: 14px;
-                font-weight: 600;
-                cursor: pointer;
-                backdrop-filter: blur(8px);
-                transition: all 0.2s ease;
-                user-select: none;
-            " onmouseover="this.style.background='rgba(15, 23, 42, 1)';"
-                    onmouseout="this.style.background='rgba(15, 23, 42, 0.85)';">
-                    <span id="btn-icon">▶</span>
-                    <span id="btn-text">Play</span>
-                </button>
+                <video controls poster="placeholder-image.jpg"
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                    <source src="static/assets/ad-final.mp4" type="video/mp4">
+                    Your browser does not support the video tag. <a href="static/assets/ad-final.mp4">Download
+                        the video instead</a>.
+                </video>
             </div>
         </div>
     </section>
+
 
     <section class="panels-container">
 
@@ -226,54 +203,6 @@
 
         updateUIForLoggedInUsers();
 
-        var tag = document.createElement('script');
-        tag.src = "https://www.youtube.com/iframe_api";
-        var firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-        var player;
-        function onYouTubeIframeAPIReady() {
-            player = new YT.Player('yt-player-container', {
-                videoId: 'TioXUX_eRDI',
-                playerVars: {
-                    'controls': 0,
-                    'modestbranding': 1,
-                    'rel': 0,
-                    'showinfo': 0,
-                    'fs': 0,
-                    'playsinline': 1
-                },
-                events: {
-                    'onStateChange': onPlayerStateChange
-                }
-            });
-        }
-
-        function togglePlayPause() {
-            if (!player || typeof player.getPlayerState !== 'function') return;
-            var state = player.getPlayerState();
-            if (state === YT.PlayerState.PLAYING) {
-                player.pauseVideo();
-            } else {
-                player.playVideo();
-            }
-        }
-
-        function onPlayerStateChange(event) {
-            var icon = document.getElementById('btn-icon');
-            var text = document.getElementById('btn-text');
-
-            if (event.data === YT.PlayerState.PLAYING) {
-                icon.textContent = '❚❚';
-                text.textContent = 'Pause';
-
-                // Forces the player to attempt 1080p HD on playback start
-                event.target.setPlaybackQuality('hd1080');
-            } else {
-                icon.textContent = '▶';
-                text.textContent = 'Play';
-            }
-        }
     </script>
 </body>
 
