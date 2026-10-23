@@ -226,7 +226,6 @@
 
         updateUIForLoggedInUsers();
 
-        // Load YouTube API
         var tag = document.createElement('script');
         tag.src = "https://www.youtube.com/iframe_api";
         var firstScriptTag = document.getElementsByTagName('script')[0];
@@ -237,11 +236,11 @@
             player = new YT.Player('yt-player-container', {
                 videoId: 'TioXUX_eRDI',
                 playerVars: {
-                    'controls': 0,        // Hides all YouTube default controls
-                    'modestbranding': 1,  // Minimizes YouTube branding
-                    'rel': 0,             // Prevents unrelated videos at the end
+                    'controls': 0,
+                    'modestbranding': 1,
+                    'rel': 0,
                     'showinfo': 0,
-                    'fs': 0,              // Disables full screen button
+                    'fs': 0,
                     'playsinline': 1
                 },
                 events: {
@@ -250,7 +249,6 @@
             });
         }
 
-        // Toggle Play/Pause on Click
         function togglePlayPause() {
             if (!player || typeof player.getPlayerState !== 'function') return;
             var state = player.getPlayerState();
@@ -261,7 +259,6 @@
             }
         }
 
-        // Sync Button Label & Icon with Video State
         function onPlayerStateChange(event) {
             var icon = document.getElementById('btn-icon');
             var text = document.getElementById('btn-text');
@@ -269,6 +266,9 @@
             if (event.data === YT.PlayerState.PLAYING) {
                 icon.textContent = '❚❚';
                 text.textContent = 'Pause';
+
+                // Forces the player to attempt 1080p HD on playback start
+                event.target.setPlaybackQuality('hd1080');
             } else {
                 icon.textContent = '▶';
                 text.textContent = 'Play';
