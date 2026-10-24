@@ -1,6 +1,20 @@
-
 let allEntries = [], filteredEntries = [], activeKey = null, currentPage = 1, originalData = {}, currentData = {}, fileHandle = null, isDirty = false;
 const searchInput = document.getElementById('searchInput'), componentFilter = document.getElementById('componentFilter'), qualityFilter = document.getElementById('qualityFilter'), minCountInput = document.getElementById('minCountInput'), sortSelect = document.getElementById('sortSelect'), pageSizeSelect = document.getElementById('pageSizeSelect'), tableBody = document.getElementById('tableBody'), pageInfo = document.getElementById('pageInfo'), resultsSummary = document.getElementById('resultsSummary'), prevPageBtn = document.getElementById('prevPageBtn'), nextPageBtn = document.getElementById('nextPageBtn'), sourceInfo = document.getElementById('sourceInfo'), saveBtn = document.getElementById('saveBtn'), statusBox = document.getElementById('statusBox');
+
+// Create or reference an inline status span next to saveBtn in the header
+let saveHeaderStatus = document.getElementById('saveHeaderStatus');
+if (!saveHeaderStatus && saveBtn && saveBtn.parentNode) {
+  saveHeaderStatus = document.createElement('span');
+  saveHeaderStatus.id = 'saveHeaderStatus';
+  saveHeaderStatus.style.cssText = 'margin-left: 10px; font-size: 0.85rem; font-weight: 500; display: inline-flex; align-items: center;';
+  saveBtn.parentNode.insertBefore(saveHeaderStatus, saveBtn.nextSibling);
+}
+
+function setSaveHeaderStatus(message, kind = 'info') {
+  if (!saveHeaderStatus) return;
+  saveHeaderStatus.textContent = message;
+  saveHeaderStatus.style.color = kind === 'warn' ? '#d97706' : kind === 'error' ? '#dc2626' : '#2563eb';
+}
 
 function setStatus(message, kind = 'info') { statusBox.className = `status-note ${kind}`; statusBox.textContent = message; }
 function updateSaveButton() { saveBtn.disabled = !isDirty || !currentData || Object.keys(currentData).length === 0; }
@@ -117,42 +131,50 @@ async function saveChanges() {
   if (!isDirty) return;
   const userId = getUserId();
 
-  setStatus('Saving changes to cloud...', 'info');
+  // Display "Saving changes to cloud..." directly next to saveBtn
+  setSaveHeaderStatus('Saving changes to cloud...', 'info');
 
-  const originalKeys = Object.keys(originalData);
-  const currentKeys = new Set(Object.keys(currentData));
+  try {
+    const originalKeys = Object.keys(originalData);
+    const currentKeys = new Set(Object.keys(currentData));
 
-  // 1. Send delete requests for any entries removed (via single delete or purge)
-  for (const key of originalKeys) {
-    if (!currentKeys.has(key)) {
-      await fetch('/api/learn-component', {
-        method: 'DELETE', // Make sure your FastAPI backend has a matching DELETE route
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: userId,
-          pattern: key
-        })
-      });
+    // 1. Send delete requests for any entries removed (via single delete or purge)
+    for (const key of originalKeys) {
+      if (!currentKeys.has(key)) {
+        await fetch('/api/learn-component', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: userId,
+            pattern: key
+          })
+        });
+      }
     }
-  }
 
-  // 2. Send upsert/update requests for remaining/modified entries
-  for (const [key, value] of Object.entries(currentData)) {
-    if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
-      await fetch('/api/learn-component', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: userId,
-          pattern: key,
-          component: value.component || "other"
-        })
-      });
+    // 2. Send upsert/update requests for remaining/modified entries
+    for (const [key, value] of Object.entries(currentData)) {
+      if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
+        await fetch('/api/learn-component', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: userId,
+            pattern: key,
+            component: value.component || "other"
+          })
+        });
+      }
     }
-  }
 
-  originalData = deepClone(currentData);
-  clearDirty();
+    originalData = deepClone(currentData);
+    clearDirty();
+    setSaveHeaderStatus('Saved successfully!', 'info');
+    setTimeout(() => setSaveHeaderStatus('', 'info'), 3000);
+  } catch (error) {
+    setSaveHeaderStatus('Save failed', 'error');
+    setStatus(`Failed to save changes: ${error.message}`, 'error');
+  }
 }
 
 function wireEvents() {
