@@ -501,6 +501,26 @@ def get_component_learning(user_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
+class DeleteComponentRequest(BaseModel):
+    user_id: str
+    pattern: str
+
+@app.delete("/api/learn-component")
+def delete_component_learning(request: DeleteComponentRequest):
+    """
+    EDITOR VIEW: Deletes a specific pattern from the user's database row.
+    """
+    try:
+        supabase.table("component_knowledge") \
+            .delete() \
+            .eq("user_id", request.user_id) \
+            .eq("pattern", request.pattern) \
+            .execute()
+        
+        return {"status": "ok", "message": f"Deleted {request.pattern}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.post("/api/learn-component")
 def update_component_learning(request: LearnComponentRequest):
     """
