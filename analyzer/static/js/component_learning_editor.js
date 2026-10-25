@@ -126,10 +126,15 @@ document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
   purgeByPredicate(item => visibleKeys.has(item.key), 'Currently filtered entries');
 });
 
-
 async function saveChanges() {
   if (!isDirty) return;
   const userId = getUserId();
+
+  if (!userId) {
+    setSaveHeaderStatus('Save failed', 'error');
+    setStatus('Failed to save: Missing user_id in URL parameters.', 'error');
+    return;
+  }
 
   // Display "Saving changes to cloud..." directly next to saveBtn
   setSaveHeaderStatus('Saving changes to cloud...', 'info');
@@ -141,7 +146,7 @@ async function saveChanges() {
     // 1. Send delete requests for any entries removed (via single delete or purge)
     for (const key of originalKeys) {
       if (!currentKeys.has(key)) {
-        await fetch('/api/learn-component', {
+        const response = await fetch('/api/learn-component', {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -149,13 +154,18 @@ async function saveChanges() {
             pattern: key
           })
         });
+
+        if (!response.ok) {
+          const errBody = await response.text();
+          throw new Error(`Delete failed (${response.status}): ${errBody || response.statusText}`);
+        }
       }
     }
 
     // 2. Send upsert/update requests for remaining/modified entries
     for (const [key, value] of Object.entries(currentData)) {
       if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
-        await fetch('/api/learn-component', {
+        const response = await fetch('/api/learn-component', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -164,14 +174,22 @@ async function saveChanges() {
             component: value.component || "other"
           })
         });
+
+        if (!response.ok) {
+          const errBody = await response.text();
+          throw new Error(`Save failed (${response.status}): ${errBody || response.statusText}`);
+        }
       }
     }
 
+    // Only clears state and shows success if every request returned 200 OK
     originalData = deepClone(currentData);
     clearDirty();
     setSaveHeaderStatus('Saved successfully!', 'info');
     setTimeout(() => setSaveHeaderStatus('', 'info'), 3000);
+
   } catch (error) {
+    console.error('Save operation failed:', error);
     setSaveHeaderStatus('Save failed', 'error');
     setStatus(`Failed to save changes: ${error.message}`, 'error');
   }
