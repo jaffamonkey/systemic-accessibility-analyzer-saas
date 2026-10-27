@@ -512,23 +512,34 @@ class BulkDeleteRequest(BaseModel):
 @app.post("/api/learn-component/bulk-delete")
 def bulk_delete_component_learning(request: BulkDeleteRequest):
     """
-    EDITOR VIEW: Deletes multiple patterns in safe batch chunks to avoid URL length limits.
+    EDITOR VIEW: Deletes multiple patterns in safe batch chunks with debugging logs.
     """
+    print(f"--- BULK DELETE REQUEST ---")
+    print(f"User ID: {request.user_id}")
+    print(f"Patterns count to delete: {len(request.patterns)}")
+    print(f"Supabase Client using Service Key? {bool(os.environ.get('SUPABASE_SERVICE_KEY'))}")
+
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
         
     try:
         chunk_size = 50
+        total_deleted = 0
         for i in range(0, len(request.patterns), chunk_size):
             chunk = request.patterns[i:i + chunk_size]
-            supabase.table("component_knowledge") \
+            res = supabase.table("component_knowledge") \
                 .delete() \
                 .eq("user_id", request.user_id) \
                 .in_("pattern", chunk) \
                 .execute()
+            
+            print(f"Supabase delete chunk response data: {res.data}")
+            if res.data:
+                total_deleted += len(res.data)
         
-        return {"status": "ok", "message": f"Deleted {len(request.patterns)} patterns in batches"}
+        return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
+        print(f"BULK DELETE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.delete("/api/learn-component")
@@ -550,9 +561,11 @@ def delete_component_learning(request: DeleteComponentRequest):
 @app.post("/api/learn-component")
 def update_component_learning(request: LearnComponentRequest):
     """
-    EDITOR VIEW: Allows the frontend UI to manually classify a DOM pattern.
-    Upserts the specific pattern into the user's database row.
+    EDITOR VIEW: Upserts a specific pattern into the user's database row with debugging logs.
     """
+    print(f"--- UPSERT REQUEST ---")
+    print(f"User ID: {request.user_id}, Pattern: {request.pattern}, Component: {request.component}")
+
     try:
         data = {
             "user_id": request.user_id,
@@ -562,13 +575,16 @@ def update_component_learning(request: LearnComponentRequest):
             "confidence": 1.0      
         }
         
-        supabase.table("component_knowledge").upsert(
+        res = supabase.table("component_knowledge").upsert(
             data, 
             on_conflict="user_id,pattern"
         ).execute()
         
+        print(f"Supabase upsert response data: {res.data}")
+        
         return {"status": "ok", "message": f"Saved {request.pattern} as {request.component}"}
     except Exception as e:
+        print(f"UPSERT ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
     
 @app.get("/component_learning_inspector.html", include_in_schema=False)
