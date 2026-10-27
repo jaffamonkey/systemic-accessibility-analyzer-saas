@@ -512,19 +512,22 @@ class BulkDeleteRequest(BaseModel):
 @app.post("/api/learn-component/bulk-delete")
 def bulk_delete_component_learning(request: BulkDeleteRequest):
     """
-    EDITOR VIEW: Deletes multiple patterns in a single batch request.
+    EDITOR VIEW: Deletes multiple patterns in safe batch chunks to avoid URL length limits.
     """
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
         
     try:
-        supabase.table("component_knowledge") \
-            .delete() \
-            .eq("user_id", request.user_id) \
-            .in_("pattern", request.patterns) \
-            .execute()
+        chunk_size = 50
+        for i in range(0, len(request.patterns), chunk_size):
+            chunk = request.patterns[i:i + chunk_size]
+            supabase.table("component_knowledge") \
+                .delete() \
+                .eq("user_id", request.user_id) \
+                .in_("pattern", chunk) \
+                .execute()
         
-        return {"status": "ok", "message": f"Deleted {len(request.patterns)} patterns"}
+        return {"status": "ok", "message": f"Deleted {len(request.patterns)} patterns in batches"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
