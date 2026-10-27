@@ -512,34 +512,32 @@ class BulkDeleteRequest(BaseModel):
 @app.post("/api/learn-component/bulk-delete")
 def bulk_delete_component_learning(request: BulkDeleteRequest):
     """
-    EDITOR VIEW: Deletes multiple patterns in safe batch chunks with debugging logs.
+    EDITOR VIEW: Deletes multiple patterns safely by looping in Python 
+    to prevent PostgREST query-string encoding issues with complex CSS selectors.
     """
-    print(f"--- BULK DELETE REQUEST ---")
+    print(f"--- BATCH DELETE REQUEST ---")
     print(f"User ID: {request.user_id}")
     print(f"Patterns count to delete: {len(request.patterns)}")
-    print(f"Supabase Client using Service Key? {bool(os.environ.get('SUPABASE_SERVICE_KEY'))}")
 
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
         
     try:
-        chunk_size = 50
         total_deleted = 0
-        for i in range(0, len(request.patterns), chunk_size):
-            chunk = request.patterns[i:i + chunk_size]
+        for pattern in request.patterns:
             res = supabase.table("component_knowledge") \
                 .delete() \
                 .eq("user_id", request.user_id) \
-                .in_("pattern", chunk) \
+                .eq("pattern", pattern) \
                 .execute()
             
-            print(f"Supabase delete chunk response data: {res.data}")
             if res.data:
                 total_deleted += len(res.data)
         
+        print(f"Successfully deleted {total_deleted} patterns from database.")
         return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
-        print(f"BULK DELETE ERROR: {e}")
+        print(f"BATCH DELETE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.delete("/api/learn-component")
