@@ -129,40 +129,40 @@ document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
 async function saveChanges() {
   if (!isDirty) return;
   const userId = getUserId();
-
+  
   if (!userId) {
     setSaveHeaderStatus('Save failed', 'error');
     setStatus('Failed to save: Missing user_id in URL parameters.', 'error');
     return;
   }
 
-  // Display "Saving changes to cloud..." directly next to saveBtn
   setSaveHeaderStatus('Saving changes to cloud...', 'info');
 
   try {
     const originalKeys = Object.keys(originalData);
     const currentKeys = new Set(Object.keys(currentData));
 
-    // 1. Send delete requests for any entries removed (via single delete or purge)
-    for (const key of originalKeys) {
-      if (!currentKeys.has(key)) {
-        const response = await fetch('/api/learn-component', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_id: userId,
-            pattern: key
-          })
-        });
+    // 1. Gather all keys that were removed
+    const keysToDelete = originalKeys.filter(key => !currentKeys.has(key));
 
-        if (!response.ok) {
-          const errBody = await response.text();
-          throw new Error(`Delete failed (${response.status}): ${errBody || response.statusText}`);
-        }
+    // 2. Send a single bulk delete request if there are deletions
+    if (keysToDelete.length > 0) {
+      const response = await fetch('/api/learn-component/bulk-delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: userId,
+          patterns: keysToDelete
+        })
+      });
+
+      if (!response.ok) {
+        const errBody = await response.text();
+        throw new Error(`Bulk delete failed (${response.status}): ${errBody || response.statusText}`);
       }
     }
 
-    // 2. Send upsert/update requests for remaining/modified entries
+    // 3. Send upsert/update requests for remaining/modified entries
     for (const [key, value] of Object.entries(currentData)) {
       if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
         const response = await fetch('/api/learn-component', {
@@ -182,7 +182,6 @@ async function saveChanges() {
       }
     }
 
-    // Only clears state and shows success if every request returned 200 OK
     originalData = deepClone(currentData);
     clearDirty();
     setSaveHeaderStatus('Saved successfully!', 'info');
