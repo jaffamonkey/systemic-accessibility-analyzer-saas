@@ -125,7 +125,9 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 class LearnComponentRequest(BaseModel):
     user_id: str
     pattern: str
-    component: str
+    component: str | None = None
+    confidence: float | None = 0.5
+    count: int | None = 1
 
 # -------------------------
 # 📦 PYDANTIC MODELS
@@ -482,29 +484,18 @@ def data_privacy():
 
 @app.get("/api/component-learning")
 def get_component_learning(user_id: str):
-    """
-    Ensure this queries Supabase directly so refreshed data matches what was saved.
-    """
     try:
-        res = supabase.table("component_knowledge") \
-            .select("pattern, component, confidence, count") \
-            .eq("user_id", user_id) \
-            .execute()
-        
-        # Transform the rows back into the dictionary structure your frontend expects:
-        # { pattern: { "component": ..., "confidence": ..., "count": ... }, ... }
-        data_dict = {}
-        for row in (res.data or []):
-            data_dict[row["pattern"]] = {
-                "component": row.get("component"),
-                "confidence": row.get("confidence", 0),
-                "count": row.get("count", 0)
+        response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
+        legacy_format = {}
+        for row in (response.data or []):
+            legacy_format[row["pattern"]] = {
+                "count": row["count"],
+                "component": row["component"],
+                "confidence": row["confidence"]
             }
-            
-        return data_dict
+        return legacy_format
     except Exception as e:
-        print(f"GET COMPONENT LEARNING ERROR: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 class DeleteComponentRequest(BaseModel):
     user_id: str
@@ -516,17 +507,8 @@ class BulkDeleteRequest(BaseModel):
 
 @app.post("/api/learn-component/bulk-delete")
 def bulk_delete_component_learning(request: BulkDeleteRequest):
-    """
-    EDITOR VIEW: Deletes multiple patterns safely by looping in Python 
-    to prevent PostgREST query-string encoding issues with complex CSS selectors.
-    """
-    print(f"--- BATCH DELETE REQUEST ---")
-    print(f"User ID: {request.user_id}")
-    print(f"Patterns count to delete: {len(request.patterns)}")
-
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
-        
     try:
         total_deleted = 0
         for pattern in request.patterns:
@@ -535,11 +517,8 @@ def bulk_delete_component_learning(request: BulkDeleteRequest):
                 .eq("user_id", request.user_id) \
                 .eq("pattern", pattern) \
                 .execute()
-            
             if res.data:
                 total_deleted += len(res.data)
-        
-        print(f"Successfully deleted {total_deleted} patterns from database.")
         return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
         print(f"BATCH DELETE ERROR: {e}")
@@ -547,45 +526,34 @@ def bulk_delete_component_learning(request: BulkDeleteRequest):
 
 @app.delete("/api/learn-component")
 def delete_component_learning(request: DeleteComponentRequest):
-    """
-    EDITOR VIEW: Deletes a specific pattern from the user's database row.
-    """
     try:
         supabase.table("component_knowledge") \
             .delete() \
             .eq("user_id", request.user_id) \
             .eq("pattern", request.pattern) \
             .execute()
-        
-        return {"status": "ok", "message": f"Deleted {request.pattern}"}
+        return {"status": "ok", "message": f"Deleted pattern {request.pattern}"}
     except Exception as e:
+        print(f"DELETE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/learn-component")
 def update_component_learning(request: LearnComponentRequest):
-    """
-    EDITOR VIEW: Upserts a specific pattern into the user's database row with debugging logs.
-    """
-    print(f"--- UPSERT REQUEST ---")
-    print(f"User ID: {request.user_id}, Pattern: {request.pattern}, Component: {request.component}")
-
     try:
         data = {
             "user_id": request.user_id,
             "pattern": request.pattern,
-            "component": request.component,
-            "count": 20,           
-            "confidence": 1.0      
+            "component": request.component,  # Preserves null if cleared
+            "count": request.count,          # Preserves real count
+            "confidence": request.confidence # Preserves real confidence
         }
         
-        res = supabase.table("component_knowledge").upsert(
+        supabase.table("component_knowledge").upsert(
             data, 
             on_conflict="user_id,pattern"
         ).execute()
         
-        print(f"Supabase upsert response data: {res.data}")
-        
-        return {"status": "ok", "message": f"Saved {request.pattern} as {request.component}"}
+        return {"status": "ok", "message": f"Saved {request.pattern}"}
     except Exception as e:
         print(f"UPSERT ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))

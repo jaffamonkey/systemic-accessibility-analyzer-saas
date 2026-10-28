@@ -129,40 +129,26 @@ document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
 async function saveChanges() {
   if (!isDirty) return;
   const userId = getUserId();
-  
-  if (!userId) {
-    setSaveHeaderStatus('Save failed', 'error');
-    setStatus('Failed to save: Missing user_id in URL parameters.', 'error');
-    return;
-  }
+  if (!userId) return;
 
-  setSaveHeaderStatus('Saving changes to cloud...', 'info');
+  setStatus('Saving changes to cloud...', 'info');
 
   try {
     const originalKeys = Object.keys(originalData);
     const currentKeys = new Set(Object.keys(currentData));
 
-    // 1. Gather all keys that were removed
+    // 1. Gather deleted keys and send them to the bulk-delete endpoint
     const keysToDelete = originalKeys.filter(key => !currentKeys.has(key));
-
-    // 2. Send a single bulk delete request if there are deletions
     if (keysToDelete.length > 0) {
-      const response = await fetch('/api/learn-component/bulk-delete', {
+      const delResponse = await fetch('/api/learn-component/bulk-delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          user_id: userId,
-          patterns: keysToDelete
-        })
+        body: JSON.stringify({ user_id: userId, patterns: keysToDelete })
       });
-
-      if (!response.ok) {
-        const errBody = await response.text();
-        throw new Error(`Bulk delete failed (${response.status}): ${errBody || response.statusText}`);
-      }
+      if (!delResponse.ok) throw new Error('Failed to delete removed patterns.');
     }
 
-    // 3. Send upsert/update requests for remaining/modified entries
+    // 2. Send upsert requests for modified or remaining entries
     for (const [key, value] of Object.entries(currentData)) {
       if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
         const response = await fetch('/api/learn-component', {
@@ -171,26 +157,22 @@ async function saveChanges() {
           body: JSON.stringify({
             user_id: userId,
             pattern: key,
-            component: value.component || "other"
+            component: value.component !== undefined ? value.component : null,
+            confidence: value.confidence ?? 0.5,
+            count: value.count ?? 1
           })
         });
 
-        if (!response.ok) {
-          const errBody = await response.text();
-          throw new Error(`Save failed (${response.status}): ${errBody || response.statusText}`);
-        }
+        if (!response.ok) throw new Error('Failed to save pattern changes.');
       }
     }
 
     originalData = deepClone(currentData);
     clearDirty();
-    setSaveHeaderStatus('Saved successfully!', 'info');
-    setTimeout(() => setSaveHeaderStatus('', 'info'), 3000);
-
+    setStatus('Changes saved successfully to database.', 'info');
   } catch (error) {
     console.error('Save operation failed:', error);
-    setSaveHeaderStatus('Save failed', 'error');
-    setStatus(`Failed to save changes: ${error.message}`, 'error');
+    setStatus(`Save failed: ${error.message}`, 'error');
   }
 }
 
