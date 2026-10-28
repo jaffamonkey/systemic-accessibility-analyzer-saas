@@ -137,22 +137,24 @@ async function saveChanges() {
     const originalKeys = Object.keys(originalData);
     const currentKeys = new Set(Object.keys(currentData));
 
-    // 1. Send delete requests for removed entries
-    for (const key of originalKeys) {
-      if (!currentKeys.has(key)) {
-        const response = await fetch('/api/learn-component', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_id: userId, pattern: key })
-        });
-        if (!response.ok) {
-          const err = await response.json().catch(() => ({}));
-          throw new Error(err.detail || `Delete failed with HTTP ${response.status}`);
-        }
+    // 1. Gather all removed keys (from single deletes or purges) and send via POST
+    const keysToDelete = originalKeys.filter(key => !currentKeys.has(key));
+    if (keysToDelete.length > 0) {
+      const delResponse = await fetch('/api/learn-component/bulk-delete', {
+        method: 'POST', // POST guarantees the body is preserved by Railway's proxy
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          user_id: userId, 
+          patterns: keysToDelete 
+        })
+      });
+      if (!delResponse.ok) {
+        const err = await delResponse.json().catch(() => ({}));
+        throw new Error(err.detail || `Delete failed with HTTP ${delResponse.status}`);
       }
     }
 
-    // 2. Send upsert requests for modified entries
+    // 2. Send upsert requests for modified or remaining entries
     for (const [key, value] of Object.entries(currentData)) {
       if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
         const response = await fetch('/api/learn-component', {
