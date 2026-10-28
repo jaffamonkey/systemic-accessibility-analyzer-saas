@@ -404,7 +404,7 @@ def get_recent_jobs():
         raise HTTPException(status_code=500, detail=str(e))
 
 # -------------------------
-# 📊 JOB DASHBOARD ENDPOINTS
+# JOB DASHBOARD ENDPOINTS
 # -------------------------
 
 @app.get("/api/user-jobs/{user_id}")
@@ -441,7 +441,7 @@ def lifetime_page(request: Request):
     return templates.TemplateResponse(request=request, name="lifetime.html", context={"request": request})
 
 # -------------------------
-# 🤖 COMPONENT LEARNING API
+# COMPONENT LEARNING API
 # -------------------------
 
 @app.get("/suggested-components")
@@ -449,7 +449,7 @@ def suggested_components():
     return get_suggested_components()
 
 # -------------------------
-# 📘 DOCUMENTATION & LOGIN
+# DOCUMENTATION & LOGIN
 # -------------------------
 
 @app.get("/workbook_guide.html", include_in_schema=False)
@@ -477,29 +477,34 @@ def data_privacy():
     return FileResponse(TEMPLATES_DIR / "data_privacy.html")
 
 # -------------------------
-# 🤖 COMPONENT LEARNING API (SUPABASE BACKED)
+# COMPONENT LEARNING API (SUPABASE BACKED)
 # -------------------------
 
 @app.get("/api/component-learning")
 def get_component_learning(user_id: str):
     """
-    READ-ONLY VIEW: Fetches the user's learned components from Supabase 
-    and reshapes them into the legacy dictionary format for the HTML dashboard.
+    Ensure this queries Supabase directly so refreshed data matches what was saved.
     """
     try:
-        response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
+        res = supabase.table("component_knowledge") \
+            .select("pattern, component, confidence, count") \
+            .eq("user_id", user_id) \
+            .execute()
         
-        legacy_format = {}
-        for row in (response.data or []):
-            legacy_format[row["pattern"]] = {
-                "count": row["count"],
-                "component": row["component"],
-                "confidence": row["confidence"]
+        # Transform the rows back into the dictionary structure your frontend expects:
+        # { pattern: { "component": ..., "confidence": ..., "count": ... }, ... }
+        data_dict = {}
+        for row in (res.data or []):
+            data_dict[row["pattern"]] = {
+                "component": row.get("component"),
+                "confidence": row.get("confidence", 0),
+                "count": row.get("count", 0)
             }
             
-        return legacy_format
+        return data_dict
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+        print(f"GET COMPONENT LEARNING ERROR: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 class DeleteComponentRequest(BaseModel):
     user_id: str
@@ -668,7 +673,7 @@ async def messages_list_page(request: Request, page: int = 1):
         )
 
 # -------------------------
-# 📜 JOBS LIST (UI & API)
+# JOBS LIST (UI & API)
 # -------------------------
 
 def get_recent_jobs_data():
@@ -860,7 +865,7 @@ async def start_new_job(request_data: dict):
     return {"status": "Job started successfully", "job_id": new_job_id}
     
 # -------------------------------------------------------------
-# 🌐 CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
+# CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
 
 @app.get("/jobs/{job_id}/dashboard")
