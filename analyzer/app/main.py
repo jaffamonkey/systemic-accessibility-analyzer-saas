@@ -507,8 +507,12 @@ class BulkDeleteRequest(BaseModel):
 
 @app.post("/api/learn-component/bulk-delete")
 def bulk_delete_component_learning(request: BulkDeleteRequest):
+    print(f"DEBUG: Bulk delete requested for user {request.user_id}")
+    print(f"DEBUG: Patterns received from frontend: {request.patterns}")
+    
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
+    
     try:
         res = supabase.table("component_knowledge") \
             .delete() \
@@ -516,7 +520,9 @@ def bulk_delete_component_learning(request: BulkDeleteRequest):
             .in_("pattern", request.patterns) \
             .execute()
         
+        print(f"DEBUG: Supabase deleted rows response: {res.data}")
         deleted_count = len(res.data) if res.data else 0
+        
         return {"status": "ok", "message": f"Successfully deleted {deleted_count} patterns"}
     except Exception as e:
         print(f"BATCH DELETE ERROR: {e}")
