@@ -137,18 +137,22 @@ async function saveChanges() {
     const originalKeys = Object.keys(originalData);
     const currentKeys = new Set(Object.keys(currentData));
 
-    // 1. Gather deleted keys and send them to the bulk-delete endpoint
-    const keysToDelete = originalKeys.filter(key => !currentKeys.has(key));
-    if (keysToDelete.length > 0) {
-      const delResponse = await fetch('/api/learn-component/bulk-delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: userId, patterns: keysToDelete })
-      });
-      if (!delResponse.ok) throw new Error('Failed to delete removed patterns.');
+    // 1. Send delete requests for removed entries
+    for (const key of originalKeys) {
+      if (!currentKeys.has(key)) {
+        const response = await fetch('/api/learn-component', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: userId, pattern: key })
+        });
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err.detail || `Delete failed with HTTP ${response.status}`);
+        }
+      }
     }
 
-    // 2. Send upsert requests for modified or remaining entries
+    // 2. Send upsert requests for modified entries
     for (const [key, value] of Object.entries(currentData)) {
       if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
         const response = await fetch('/api/learn-component', {
@@ -163,7 +167,10 @@ async function saveChanges() {
           })
         });
 
-        if (!response.ok) throw new Error('Failed to save pattern changes.');
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err.detail || `Save failed with HTTP ${response.status}`);
+        }
       }
     }
 
