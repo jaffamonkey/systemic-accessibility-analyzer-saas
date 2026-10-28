@@ -87,25 +87,50 @@ async function loadFromUrl() {
   setStatus('Connected to cloud knowledge base. Editing enabled.', 'info');
 }
 
-function purgeByPredicate(predicate, description) {
+async function purgeByPredicate(predicate, description) {
   const keysToDelete = allEntries.filter(predicate).map(item => item.key);
   if (keysToDelete.length === 0) {
     setStatus(`No entries found to purge for: ${description}`, 'info');
     return;
   }
 
-  if (!confirm(`Are you sure you want to delete ${keysToDelete.length} entry/entries (${description})?`)) {
+  if (!confirm(`Are you sure you want to delete ${keysToDelete.length} entry/entries (${description}) from the database?`)) {
     return;
   }
 
-  keysToDelete.forEach(key => {
-    delete currentData[key];
-    if (activeKey === key) activeKey = null;
-  });
+  const userId = getUserId();
+  if (!userId) {
+    setStatus('Failed to purge: Missing user_id in URL parameters.', 'error');
+    return;
+  }
 
-  syncEntriesFromCurrentData();
-  markDirty();
-  setStatus(`Purged ${keysToDelete.length} entries (${description}). Click 'Save changes' to sync to database.`, 'warn');
+  setStatus(`Purging ${keysToDelete.length} entries (${description})...`, 'info');
+
+  try {
+    const response = await fetch('/api/learn-component/bulk-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        patterns: keysToDelete
+      })
+    });
+
+    if (!response.ok) {
+      const errBody = await response.text();
+      throw new Error(`Bulk delete failed (${response.status}): ${errBody || response.statusText}`);
+    }
+
+    const result = await response.json();
+    setStatus(`Successfully purged ${keysToDelete.length} entries from database.`, 'info');
+    
+    // Reload fresh data from the cloud to sync UI
+    await loadFromUrl();
+
+  } catch (error) {
+    console.error('Purge operation failed:', error);
+    setStatus(`Failed to purge entries: ${error.message}`, 'error');
+  }
 }
 
 // Wire these in wireEvents():
