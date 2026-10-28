@@ -181,7 +181,7 @@ async function saveChanges() {
     setStatus('Changes saved successfully to database.', 'info');
 
     // Automatically re-fetch fresh data to update totals and table metrics instantly
-    await loadComponentData();
+    // await loadComponentData();
     setStatus('Changes saved successfully to database.', 'info');
   } catch (error) {
     console.error('Save operation failed:', error);
