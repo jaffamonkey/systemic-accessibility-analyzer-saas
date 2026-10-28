@@ -180,9 +180,8 @@ async function saveChanges() {
     clearDirty();
     setStatus('Changes saved successfully to database.', 'info');
 
-    // Automatically re-fetch fresh data to update totals and table metrics instantly
-    // await loadComponentData();
-    setStatus('Changes saved successfully to database.', 'info');
+    // Refresh the table and summary metrics immediately
+    await loadFromUrl();
   } catch (error) {
     console.error('Save operation failed:', error);
     setStatus(`Save failed: ${error.message}`, 'error');
