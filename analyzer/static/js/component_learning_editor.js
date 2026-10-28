@@ -143,9 +143,9 @@ async function saveChanges() {
       const delResponse = await fetch('/api/learn-component/bulk-delete', {
         method: 'POST', // POST guarantees the body is preserved by Railway's proxy
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          user_id: userId, 
-          patterns: keysToDelete 
+        body: JSON.stringify({
+          user_id: userId,
+          patterns: keysToDelete
         })
       });
       if (!delResponse.ok) {
@@ -178,6 +178,10 @@ async function saveChanges() {
 
     originalData = deepClone(currentData);
     clearDirty();
+    setStatus('Changes saved successfully to database.', 'info');
+
+    // Automatically re-fetch fresh data to update totals and table metrics instantly
+    await loadComponentData();
     setStatus('Changes saved successfully to database.', 'info');
   } catch (error) {
     console.error('Save operation failed:', error);

@@ -21,7 +21,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException, Request, Depends, Query, Form
+from fastapi import FastAPI, HTTPException, Request, Depends, Query, Form, Response
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -483,11 +483,13 @@ def data_privacy():
 # -------------------------
 
 @app.get("/api/component-learning")
-def get_component_learning(user_id: str):
+def get_component_learning(user_id: str, response: Response):
+    # Prevent browser caching of learning data
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     try:
-        response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
+        db_response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
         legacy_format = {}
-        for row in (response.data or []):
+        for row in (db_response.data or []):
             legacy_format[row["pattern"]] = {
                 "count": row["count"],
                 "component": row["component"],
