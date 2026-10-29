@@ -68,7 +68,8 @@ async function loadFromUrl() {
   const userId = getUserId();
   if (!userId) throw new Error("Missing user_id in URL parameter.");
 
-  const dataUrl = `/api/component-learning?user_id=${userId}`;
+  // Add a dynamic timestamp parameter to guarantee the browser never caches the response
+  const dataUrl = `/api/component-learning?user_id=${userId}&_t=${Date.now()}`;
   const response = await fetch(dataUrl, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Failed to load data: HTTP ${response.status}`);
 

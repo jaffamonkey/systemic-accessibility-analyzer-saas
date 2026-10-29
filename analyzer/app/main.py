@@ -517,18 +517,22 @@ def bulk_delete_component_learning(request: BulkDeleteRequest):
     
     try:
         total_deleted = 0
-        for pattern in request.patterns:
+        # Chunk patterns into batches of 50 to avoid PostgREST URI limits while remaining fast
+        chunk_size = 50
+        for i in range(0, len(request.patterns), chunk_size):
+            chunk = request.patterns[i:i + chunk_size]
             res = supabase.table("component_knowledge") \
-                .delete() \
+                .delete(count="exact") \
                 .eq("user_id", request.user_id) \
-                .eq("pattern", pattern) \
+                .in_("pattern", chunk) \
                 .execute()
             
-            # If Supabase actually deleted the row, it returns the deleted object in res.data
-            if res.data:
+            if res.count is not None:
+                total_deleted += res.count
+            elif res.data:
                 total_deleted += len(res.data)
         
-        print(f"DEBUG: Actual rows verified & deleted from Supabase: {total_deleted}")
+        print(f"DEBUG: Successfully batch deleted {total_deleted} patterns from Supabase.")
         return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
         print(f"BATCH DELETE ERROR: {e}")
