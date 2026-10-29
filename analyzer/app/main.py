@@ -512,34 +512,29 @@ class BulkDeleteRequest(BaseModel):
 @app.post("/api/learn-component/bulk-delete")
 def bulk_delete_component_learning(request: BulkDeleteRequest):
     print(f"DEBUG: Bulk delete requested for user {request.user_id}")
+    print(f"DEBUG: Patterns received count: {len(request.patterns)}")
+    
+    if not request.patterns:
+        return {"status": "ok", "deleted": 0}
     
     try:
-        query = supabase.table("component_knowledge").delete(count="exact").eq("user_id", request.user_id)
+        total_deleted = 0
+        # Use safe iterative .eq() loop. This guarantees complex DOM selectors,
+        # HTML tags, and special characters match and delete accurately.
+        for pattern in request.patterns:
+            res = supabase.table("component_knowledge") \
+                .delete(count="exact") \
+                .eq("user_id", request.user_id) \
+                .eq("pattern", pattern) \
+                .execute()
+            
+            if res.count:
+                total_deleted += res.count
+            elif res.data:
+                total_deleted += len(res.data)
         
-        # If specific patterns were provided, batch them safely
-        if request.patterns:
-            print(f"DEBUG: Patterns received count: {len(request.patterns)}")
-            total_deleted = 0
-            chunk_size = 50
-            for i in range(0, len(request.patterns), chunk_size):
-                chunk = request.patterns[i:i + chunk_size]
-                res = supabase.table("component_knowledge") \
-                    .delete(count="exact") \
-                    .eq("user_id", request.user_id) \
-                    .in_("pattern", chunk) \
-                    .execute()
-                if res.count is not None:
-                    total_deleted += res.count
-            print(f"DEBUG: Successfully deleted {total_deleted} patterns.")
-            return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
-            
-        # Fallback server-side conditional purges if requested
-        elif request.delete_unassigned:
-            res = query.is_("component", "null").execute()
-            deleted = res.count or len(res.data or [])
-            return {"status": "ok", "message": f"Deleted {deleted} unassigned patterns"}
-            
-        return {"status": "ok", "deleted": 0}
+        print(f"DEBUG: Successfully deleted {total_deleted} out of {len(request.patterns)} patterns.")
+        return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
         print(f"BATCH DELETE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
