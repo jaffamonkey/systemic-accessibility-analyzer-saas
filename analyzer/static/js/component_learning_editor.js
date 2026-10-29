@@ -88,6 +88,7 @@ async function loadFromUrl() {
   setStatus('Connected to cloud knowledge base. Editing enabled.', 'info');
 }
 
+// Update your purge functions to immediately mark dirty and sync
 function purgeByPredicate(predicate, description) {
   const keysToDelete = allEntries.filter(predicate).map(item => item.key);
   if (keysToDelete.length === 0) {
