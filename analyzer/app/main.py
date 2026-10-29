@@ -517,18 +517,18 @@ def bulk_delete_component_learning(request: BulkDeleteRequest):
     
     try:
         total_deleted = 0
-        # Use .eq() instead of .in_() so PostgREST safely binds complex selectors, 
-        # HTML fragments, quotes, and parentheses without parser errors.
         for pattern in request.patterns:
+            # Add .count("exact") to verify real database row removal
             res = supabase.table("component_knowledge") \
-                .delete() \
+                .delete(count="exact") \
                 .eq("user_id", request.user_id) \
                 .eq("pattern", pattern) \
                 .execute()
-            if res.data:
-                total_deleted += len(res.data)
+            
+            if res.count and res.count > 0:
+                total_deleted += res.count
         
-        print(f"DEBUG: Successfully deleted {total_deleted} patterns.")
+        print(f"DEBUG: True database rows deleted: {total_deleted}")
         return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
         print(f"BATCH DELETE ERROR: {e}")
