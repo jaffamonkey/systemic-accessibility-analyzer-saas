@@ -510,22 +510,26 @@ class BulkDeleteRequest(BaseModel):
 @app.post("/api/learn-component/bulk-delete")
 def bulk_delete_component_learning(request: BulkDeleteRequest):
     print(f"DEBUG: Bulk delete requested for user {request.user_id}")
-    print(f"DEBUG: Patterns received from frontend: {request.patterns}")
+    print(f"DEBUG: Patterns received count: {len(request.patterns)}")
     
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
     
     try:
-        res = supabase.table("component_knowledge") \
-            .delete() \
-            .eq("user_id", request.user_id) \
-            .in_("pattern", request.patterns) \
-            .execute()
+        total_deleted = 0
+        # Use .eq() instead of .in_() so PostgREST safely binds complex selectors, 
+        # HTML fragments, quotes, and parentheses without parser errors.
+        for pattern in request.patterns:
+            res = supabase.table("component_knowledge") \
+                .delete() \
+                .eq("user_id", request.user_id) \
+                .eq("pattern", pattern) \
+                .execute()
+            if res.data:
+                total_deleted += len(res.data)
         
-        print(f"DEBUG: Supabase deleted rows response: {res.data}")
-        deleted_count = len(res.data) if res.data else 0
-        
-        return {"status": "ok", "message": f"Successfully deleted {deleted_count} patterns"}
+        print(f"DEBUG: Successfully deleted {total_deleted} patterns.")
+        return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
         print(f"BATCH DELETE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
