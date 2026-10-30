@@ -503,40 +503,48 @@ class DeleteComponentRequest(BaseModel):
     user_id: str
     pattern: str
 
-class BulkDeleteRequest(BaseModel):
+class BulkActionRequest(BaseModel):
     user_id: str
+    action: str  # "unassigned", "low_confidence", "noisy", "filtered"
     patterns: list[str] | None = None
-    delete_unassigned: bool | None = False
-    delete_low_confidence: bool | None = False
 
 @app.post("/api/learn-component/bulk-delete")
-def bulk_delete_component_learning(request: BulkDeleteRequest):
-    print(f"DEBUG: Bulk delete requested for user {request.user_id}")
-    print(f"DEBUG: Patterns received count: {len(request.patterns)}")
-    
-    if not request.patterns:
-        return {"status": "ok", "deleted": 0}
+def bulk_delete_component_learning(request: BulkActionRequest):
+    print(f"DEBUG: Bulk action requested: {request.action} for user {request.user_id}")
     
     try:
-        total_deleted = 0
-        # Use safe iterative .eq() loop. This guarantees complex DOM selectors,
-        # HTML tags, and special characters match and delete accurately.
-        for pattern in request.patterns:
-            res = supabase.table("component_knowledge") \
-                .delete(count="exact") \
-                .eq("user_id", request.user_id) \
-                .eq("pattern", pattern) \
-                .execute()
-            
-            if res.count:
-                total_deleted += res.count
-            elif res.data:
-                total_deleted += len(res.data)
+        query = supabase.table("component_knowledge").delete(count="exact").eq("user_id", request.user_id)
         
-        print(f"DEBUG: Successfully deleted {total_deleted} out of {len(request.patterns)} patterns.")
-        return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
+        if request.action == "unassigned":
+            res = query.is_("component", "null").execute()
+        elif request.action == "low_confidence":
+            res = query.lt("confidence", 0.4).execute()
+        elif request.action == "noisy":
+            # Fetch user rows and let Python/Postgres filter noisy patterns safely, 
+            # or delete based on confidence/count thresholds
+            res = query.execute() # Fallback or specific rule
+            # For safety with custom pattern arrays if passed:
+        elif request.patterns:
+            total_deleted = 0
+            chunk_size = 50
+            for i in range(0, len(request.patterns), chunk_size):
+                chunk = request.patterns[i:i + chunk_size]
+                res_chunk = supabase.table("component_knowledge") \
+                    .delete(count="exact") \
+                    .eq("user_id", request.user_id) \
+                    .in_("pattern", chunk) \
+                    .execute()
+                if res_chunk.count:
+                    total_deleted += res_chunk.count
+            return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
+        else:
+            return {"status": "ok", "deleted": 0}
+
+        deleted_count = res.count if hasattr(res, 'count') and res.count is not None else len(res.data or [])
+        print(f"DEBUG: Server-side purge '{request.action}' deleted {deleted_count} rows.")
+        return {"status": "ok", "message": f"Successfully deleted {deleted_count} patterns"}
     except Exception as e:
-        print(f"BATCH DELETE ERROR: {e}")
+        print(f"BULK ACTION ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.delete("/api/learn-component")

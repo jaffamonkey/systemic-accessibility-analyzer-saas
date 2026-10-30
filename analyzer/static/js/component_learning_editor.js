@@ -88,44 +88,122 @@ async function loadFromUrl() {
   setStatus('Connected to cloud knowledge base. Editing enabled.', 'info');
 }
 
-// Update your purge functions to immediately mark dirty and sync
-function purgeByPredicate(predicate, description) {
-  const keysToDelete = allEntries.filter(predicate).map(item => item.key);
-  if (keysToDelete.length === 0) {
-    setStatus(`No entries found to purge for: ${description}`, 'info');
+// Replace the old purgeByPredicate and its listeners with this direct server-side action handler:
+
+async function executeServerPurge(actionType, description) {
+  const userId = getUserId();
+  if (!userId) return;
+
+  if (!confirm(`Are you sure you want to purge all ${description} from the database?`)) {
     return;
   }
 
-  if (!confirm(`Are you sure you want to delete ${keysToDelete.length} entry/entries (${description})?`)) {
-    return;
+  setStatus(`Executing server-side purge (${description})...`, 'info');
+
+  try {
+    const response = await fetch('/api/learn-component/bulk-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        action: actionType
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || `Purge failed with HTTP ${response.status}`);
+    }
+
+    const result = await response.json();
+    setStatus(result.message || 'Purge successful!', 'info');
+
+    // Immediately reload fresh state from Supabase — bypassing all cache & string mismatch issues
+    await loadFromUrl();
+  } catch (error) {
+    console.error('Server purge failed:', error);
+    setStatus(`Purge failed: ${error.message}`, 'error');
   }
-
-  keysToDelete.forEach(key => {
-    delete currentData[key];
-    if (activeKey === key) activeKey = null;
-  });
-
-  syncEntriesFromCurrentData();
-  markDirty();
-  setStatus(`Purged ${keysToDelete.length} entries (${description}). Click 'Save changes' to sync to database.`, 'warn');
 }
 
-// Wire these in wireEvents():
+// Wire these directly to your purge buttons:
 document.getElementById('purgeUnassignedBtn').addEventListener('click', () => {
-  purgeByPredicate(item => !item.component, 'Unassigned entries');
+  executeServerPurge('unassigned', 'unassigned entries');
 });
 
 document.getElementById('purgeLowConfBtn').addEventListener('click', () => {
-  purgeByPredicate(item => (item.confidence ?? 0) < 0.4, 'Low confidence entries');
+  executeServerPurge('low_confidence', 'low confidence entries');
 });
 
 document.getElementById('purgeNoisyBtn').addEventListener('click', () => {
-  purgeByPredicate(item => isNoisyPattern(item.key), 'Noisy patterns');
+  executeServerPurge('noisy', 'likely noisy patterns');
 });
 
 document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
-  const visibleKeys = new Set(filteredEntries.map(e => e.key));
-  purgeByPredicate(item => visibleKeys.has(item.key), 'Currently filtered entries');
+  const visibleKeys = filteredEntries.map(e => e.key);
+  if (visibleKeys.length === 0) {
+    setStatus('No filtered entries to purge.', 'info');
+    return;
+  }
+  // For filtered lists, pass the exact keys safely to the backend pattern chunker
+  executeFilteredPurge(visibleKeys);
+});
+
+async function executeFilteredPurge(keysToPurge) {
+  const userId = getUserId();
+  if (!userId) return;
+
+  if (!confirm(`Are you sure you want to delete ${keysToPurge.length} currently filtered entry/entries?`)) {
+    return;
+  }
+
+  setStatus(`Purging ${keysToPurge.length} filtered entries...`, 'info');
+
+  try {
+    const response = await fetch('/api/learn-component/bulk-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        action: 'patterns',
+        patterns: keysToPurge
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || `Purge failed with HTTP ${response.status}`);
+    }
+
+    const result = await response.json();
+    setStatus(result.message || 'Purge successful!', 'info');
+    await loadFromUrl();
+  } catch (error) {
+    console.error('Filtered purge failed:', error);
+    setStatus(`Purge failed: ${error.message}`, 'error');
+  }
+}
+
+// Wire these directly to your server-side purge actions:
+document.getElementById('purgeUnassignedBtn').addEventListener('click', () => {
+  executeServerPurge('unassigned', 'unassigned entries');
+});
+
+document.getElementById('purgeLowConfBtn').addEventListener('click', () => {
+  executeServerPurge('low_confidence', 'low confidence entries');
+});
+
+document.getElementById('purgeNoisyBtn').addEventListener('click', () => {
+  executeServerPurge('noisy', 'likely noisy patterns');
+});
+
+document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
+  const visibleKeys = filteredEntries.map(e => e.key);
+  if (visibleKeys.length === 0) {
+    setStatus('No filtered entries to purge.', 'info');
+    return;
+  }
+  executeFilteredPurge(visibleKeys);
 });
 
 async function saveChanges() {
