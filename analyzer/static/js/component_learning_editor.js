@@ -148,63 +148,6 @@ document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
   executeKeyPurge(keys, 'currently filtered entries');
 });
 
-async function executeFilteredPurge(keysToPurge) {
-  const userId = getUserId();
-  if (!userId) return;
-
-  if (!confirm(`Are you sure you want to delete ${keysToPurge.length} currently filtered entry/entries?`)) {
-    return;
-  }
-
-  setStatus(`Purging ${keysToPurge.length} filtered entries...`, 'info');
-
-  try {
-    const response = await fetch('/api/learn-component/bulk-delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        user_id: userId,
-        action: 'patterns',
-        patterns: keysToPurge
-      })
-    });
-
-    if (!response.ok) {
-      const err = await response.json().catch(() => ({}));
-      throw new Error(err.detail || `Purge failed with HTTP ${response.status}`);
-    }
-
-    const result = await response.json();
-    setStatus(result.message || 'Purge successful!', 'info');
-    await loadFromUrl();
-  } catch (error) {
-    console.error('Filtered purge failed:', error);
-    setStatus(`Purge failed: ${error.message}`, 'error');
-  }
-}
-
-// Wire these directly to your server-side purge actions:
-document.getElementById('purgeUnassignedBtn').addEventListener('click', () => {
-  executeServerPurge('unassigned', 'unassigned entries');
-});
-
-document.getElementById('purgeLowConfBtn').addEventListener('click', () => {
-  executeServerPurge('low_confidence', 'low confidence entries');
-});
-
-document.getElementById('purgeNoisyBtn').addEventListener('click', () => {
-  executeServerPurge('noisy', 'likely noisy patterns');
-});
-
-document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
-  const visibleKeys = filteredEntries.map(e => e.key);
-  if (visibleKeys.length === 0) {
-    setStatus('No filtered entries to purge.', 'info');
-    return;
-  }
-  executeFilteredPurge(visibleKeys);
-});
-
 async function saveChanges() {
   if (!isDirty) return;
   const userId = getUserId();
