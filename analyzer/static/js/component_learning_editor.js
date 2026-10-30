@@ -88,17 +88,18 @@ async function loadFromUrl() {
   setStatus('Connected to cloud knowledge base. Editing enabled.', 'info');
 }
 
-// Replace the old purgeByPredicate and its listeners with this direct server-side action handler:
-
-async function executeServerPurge(actionType, description) {
+async function executeKeyPurge(keysToPurge, description) {
   const userId = getUserId();
-  if (!userId) return;
-
-  if (!confirm(`Are you sure you want to purge all ${description} from the database?`)) {
+  if (!userId || keysToPurge.length === 0) {
+    setStatus(`No entries found to purge for: ${description}`, 'info');
     return;
   }
 
-  setStatus(`Executing server-side purge (${description})...`, 'info');
+  if (!confirm(`Are you sure you want to delete ${keysToPurge.length} entry/entries (${description})?`)) {
+    return;
+  }
+
+  setStatus(`Purging ${keysToPurge.length} entries (${description})...`, 'info');
 
   try {
     const response = await fetch('/api/learn-component/bulk-delete', {
@@ -106,7 +107,7 @@ async function executeServerPurge(actionType, description) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         user_id: userId,
-        action: actionType
+        patterns: keysToPurge
       })
     });
 
@@ -118,35 +119,33 @@ async function executeServerPurge(actionType, description) {
     const result = await response.json();
     setStatus(result.message || 'Purge successful!', 'info');
 
-    // Immediately reload fresh state from Supabase — bypassing all cache & string mismatch issues
+    // Instantly reload fresh state from Supabase
     await loadFromUrl();
   } catch (error) {
-    console.error('Server purge failed:', error);
+    console.error('Purge failed:', error);
     setStatus(`Purge failed: ${error.message}`, 'error');
   }
 }
 
-// Wire these directly to your purge buttons:
+// Wire your purge buttons to use the precise frontend filters:
 document.getElementById('purgeUnassignedBtn').addEventListener('click', () => {
-  executeServerPurge('unassigned', 'unassigned entries');
+  const keys = allEntries.filter(item => !item.component).map(e => e.key);
+  executeKeyPurge(keys, 'unassigned entries');
 });
 
 document.getElementById('purgeLowConfBtn').addEventListener('click', () => {
-  executeServerPurge('low_confidence', 'low confidence entries');
+  const keys = allEntries.filter(item => (item.confidence ?? 0) < 0.4).map(e => e.key);
+  executeKeyPurge(keys, 'low confidence entries');
 });
 
 document.getElementById('purgeNoisyBtn').addEventListener('click', () => {
-  executeServerPurge('noisy', 'likely noisy patterns');
+  const keys = allEntries.filter(item => isNoisyPattern(item.key)).map(e => e.key);
+  executeKeyPurge(keys, 'noisy patterns');
 });
 
 document.getElementById('purgeFilteredBtn').addEventListener('click', () => {
-  const visibleKeys = filteredEntries.map(e => e.key);
-  if (visibleKeys.length === 0) {
-    setStatus('No filtered entries to purge.', 'info');
-    return;
-  }
-  // For filtered lists, pass the exact keys safely to the backend pattern chunker
-  executeFilteredPurge(visibleKeys);
+  const keys = filteredEntries.map(e => e.key);
+  executeKeyPurge(keys, 'currently filtered entries');
 });
 
 async function executeFilteredPurge(keysToPurge) {
