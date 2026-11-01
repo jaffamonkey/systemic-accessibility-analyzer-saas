@@ -83,6 +83,24 @@ async def verify_lifetime_subscriber(credentials: HTTPAuthorizationCredentials =
     except Exception as e:
         raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
 
+async def verify_authenticated_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Validates the Supabase JWT token and ensures the user is authenticated."""
+    if not credentials:
+        raise HTTPException(
+            status_code=401, 
+            detail="Authentication required. Please provide a valid Supabase session token."
+        )
+    
+    token = credentials.credentials
+    try:
+        user_response = supabase.auth.get_user(token)
+        user = user_response.user
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid session token.")
+        return user
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
+
 # Load environment variables
 load_dotenv()
 
@@ -410,8 +428,10 @@ def get_recent_jobs():
 # -------------------------
 
 @app.get("/api/user-jobs/{user_id}")
-def get_user_jobs(user_id: str):
-    """Securely fetches jobs for a specific user using the admin service key."""
+def get_user_jobs(user_id: str, user = Depends(verify_authenticated_user)):
+    """Securely fetches jobs for a specific user, ensuring users can only access their own jobs."""
+    if user.id != user_id:
+        raise HTTPException(status_code=403, detail="Access denied. Cannot access jobs for another user.")
     try:
         response = supabase.table("jobs").select("id, public_slug, created_at, status, dashboard_url").eq("user_id", user_id).order("created_at", desc=True).execute()
         return {"jobs": response.data}
@@ -419,12 +439,18 @@ def get_user_jobs(user_id: str):
         return {"jobs": [], "error": str(e)}
 
 @app.delete("/api/jobs/{job_id}")
-def delete_user_job(job_id: str):
-    """Securely deletes a job and its cloud files using the admin service key."""
+def delete_user_job(job_id: str, user = Depends(verify_authenticated_user)):
+    """Securely deletes a job and its cloud files after verifying ownership."""
     try:
+        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).single().execute()
+        if not job_record.data or job_record.data.get("user_id") != user.id:
+            raise HTTPException(status_code=403, detail="Access denied. You do not own this job.")
+            
         deep_purge_bucket_folder("reports", job_id)
         delete_job_record(job_id)
         return {"status": "success"}
+    except HTTPException as he:
+        raise he
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -483,8 +509,10 @@ def data_privacy():
 # -------------------------
 
 @app.get("/api/component-learning")
-def get_component_learning(user_id: str, response: Response):
-    # Prevent browser caching of learning data
+def get_component_learning(user_id: str, response: Response, user = Depends(verify_authenticated_user)):
+    if user.id != user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
+    
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     try:
         db_response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
@@ -508,17 +536,15 @@ class BulkDeleteRequest(BaseModel):
     patterns: list[str]
 
 @app.post("/api/learn-component/bulk-delete")
-def bulk_delete_component_learning(request: BulkDeleteRequest):
-    print(f"DEBUG: Bulk delete requested for user {request.user_id}")
-    print(f"DEBUG: Patterns received count: {len(request.patterns or [])}")
+def bulk_delete_component_learning(request: BulkDeleteRequest, user = Depends(verify_authenticated_user)):
+    if user.id != request.user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
     
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
     
     try:
         total_deleted = 0
-        # Safe iterative .eq() loop over POST body parameters 
-        # completely bypasses PostgREST URI length and special-character limits.
         for pattern in request.patterns:
             res = supabase.table("component_knowledge") \
                 .delete(count="exact") \
@@ -531,14 +557,14 @@ def bulk_delete_component_learning(request: BulkDeleteRequest):
             elif res.data:
                 total_deleted += len(res.data)
         
-        print(f"DEBUG: Successfully deleted {total_deleted} out of {len(request.patterns)} patterns.")
         return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
-        print(f"BATCH DELETE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.delete("/api/learn-component")
-def delete_component_learning(request: DeleteComponentRequest):
+def delete_component_learning(request: DeleteComponentRequest, user = Depends(verify_authenticated_user)):
+    if user.id != request.user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
     try:
         supabase.table("component_knowledge") \
             .delete() \
@@ -547,18 +573,19 @@ def delete_component_learning(request: DeleteComponentRequest):
             .execute()
         return {"status": "ok", "message": f"Deleted pattern {request.pattern}"}
     except Exception as e:
-        print(f"DELETE ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/api/learn-component")
-def update_component_learning(request: LearnComponentRequest):
+def update_component_learning(request: LearnComponentRequest, user = Depends(verify_authenticated_user)):
+    if user.id != request.user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
     try:
         data = {
             "user_id": request.user_id,
             "pattern": request.pattern,
-            "component": request.component,  # Preserves null if cleared
-            "count": request.count,          # Preserves real count
-            "confidence": request.confidence # Preserves real confidence
+            "component": request.component,
+            "count": request.count,
+            "confidence": request.confidence
         }
         
         supabase.table("component_knowledge").upsert(
@@ -568,7 +595,6 @@ def update_component_learning(request: LearnComponentRequest):
         
         return {"status": "ok", "message": f"Saved {request.pattern}"}
     except Exception as e:
-        print(f"UPSERT ERROR: {e}")
         raise HTTPException(status_code=500, detail=str(e))
     
 @app.get("/component_learning_inspector.html", include_in_schema=False)
@@ -759,10 +785,12 @@ async def jobs_list_page(request: Request, page: int = Query(1, ge=1)):
         )
         
 @app.post("/api/jobs")
-async def start_new_job(request_data: dict):
+async def start_new_job(request_data: dict, user = Depends(verify_authenticated_user)):
     user_id = request_data.get("user_id")
     if not user_id:
         return {"error": "user_id is required to start a job"}
+    if user.id != user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
     
     urls = request_data.get("urls", [])
     
