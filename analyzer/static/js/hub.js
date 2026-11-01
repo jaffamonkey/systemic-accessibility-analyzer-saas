@@ -127,6 +127,14 @@ async function checkAuth() {
   loadRecentJobs();
 }
 
+async function getAuthHeaders() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (session && session.access_token) {
+    return { 'Authorization': `Bearer ${session.access_token}` };
+  }
+  return {};
+}
+
 // 2. Load Recent Jobs & Enforce Free Tier Limits
 async function loadRecentJobs() {
   try {
@@ -137,7 +145,8 @@ async function loadRecentJobs() {
     const submitBtn = document.getElementById('submit_job');
     const statusEl = document.getElementById('formStatus');
 
-    const response = await fetch(`/api/user-jobs/${session.user.id}`);
+    const headers = await getAuthHeaders();
+    const response = await fetch(`/api/user-jobs/${session.user.id}`, { headers });
     const data = await response.json();
     const jobs = data.jobs || [];
 
@@ -226,7 +235,11 @@ window.deleteJob = async function (jobId, rowElement, buttonElement) {
   }
 
   try {
-    const res = await fetch(`/api/jobs/${jobId}`, { method: 'DELETE' });
+    const headers = await getAuthHeaders();
+    const res = await fetch(`/api/jobs/${jobId}`, {
+      method: 'DELETE',
+      headers: headers
+    });
     if (!res.ok) throw new Error("Backend rejected the delete request");
 
     if (rowElement) rowElement.remove();

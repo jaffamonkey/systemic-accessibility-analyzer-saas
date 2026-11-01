@@ -64,13 +64,35 @@ function getUserId() {
   return new URLSearchParams(window.location.search).get('user_id');
 }
 
+function getSupabaseToken() {
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        if (data && data.access_token) return data.access_token;
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
+async function apiFetch(url, options = {}) {
+  const token = getSupabaseToken();
+  const headers = options.headers || {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  options.headers = headers;
+  return fetch(url, options);
+}
+
 async function loadFromUrl() {
   const userId = getUserId();
   if (!userId) throw new Error("Missing user_id in URL parameter.");
 
-  // Add a dynamic timestamp parameter to guarantee the browser never caches the response
   const dataUrl = `/api/component-learning?user_id=${userId}&_t=${Date.now()}`;
-  const response = await fetch(dataUrl, { cache: 'no-store' });
+  const response = await apiFetch(dataUrl, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Failed to load data: HTTP ${response.status}`);
 
   const data = await response.json();
@@ -102,7 +124,7 @@ async function executeKeyPurge(keysToPurge, description) {
   setStatus(`Purging ${keysToPurge.length} entries (${description})...`, 'info');
 
   try {
-    const response = await fetch('/api/learn-component/bulk-delete', {
+    const response = await apiFetch('/api/learn-component/bulk-delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -118,8 +140,6 @@ async function executeKeyPurge(keysToPurge, description) {
 
     const result = await response.json();
     setStatus(result.message || 'Purge successful!', 'info');
-
-    // Instantly reload fresh state from Supabase
     await loadFromUrl();
   } catch (error) {
     console.error('Purge failed:', error);
@@ -159,11 +179,10 @@ async function saveChanges() {
     const originalKeys = Object.keys(originalData);
     const currentKeys = new Set(Object.keys(currentData));
 
-    // 1. Gather all removed keys (from single deletes or purges) and send via POST
     const keysToDelete = originalKeys.filter(key => !currentKeys.has(key));
     if (keysToDelete.length > 0) {
-      const delResponse = await fetch('/api/learn-component/bulk-delete', {
-        method: 'POST', // POST guarantees the body is preserved by Railway's proxy
+      const delResponse = await apiFetch('/api/learn-component/bulk-delete', {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           user_id: userId,
@@ -176,10 +195,9 @@ async function saveChanges() {
       }
     }
 
-    // 2. Send upsert requests for modified or remaining entries
     for (const [key, value] of Object.entries(currentData)) {
       if (JSON.stringify(value) !== JSON.stringify(originalData[key])) {
-        const response = await fetch('/api/learn-component', {
+        const response = await apiFetch('/api/learn-component', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -201,8 +219,6 @@ async function saveChanges() {
     originalData = deepClone(currentData);
     clearDirty();
     setStatus('Changes saved successfully to database.', 'info');
-
-    // Refresh the table and summary metrics immediately
     await loadFromUrl();
   } catch (error) {
     console.error('Save operation failed:', error);
