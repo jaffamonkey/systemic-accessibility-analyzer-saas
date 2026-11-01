@@ -14,6 +14,11 @@ supabaseClient.auth.onAuthStateChange(async (event, session) => {
   if (event === "PASSWORD_RECOVERY") {
     document.getElementById("password-update-section").style.display = "block";
   }
+  if (session && session.access_token) {
+    document.cookie = `sb-access-token=${session.access_token}; path=/; secure; samesite=lax`;
+  } else if (event === "SIGNED_OUT") {
+    document.cookie = `sb-access-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+  }
 });
 
 // Toggle open the password update form
@@ -66,6 +71,8 @@ async function checkAuth() {
     window.location.href = '/login.html';
     return;
   }
+
+  document.cookie = `sb-access-token=${session.access_token}; path=/; secure; samesite=lax`;
 
   // Show admin panel and buttons
   document.getElementById('adminPanel').style.display = 'block';

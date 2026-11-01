@@ -101,6 +101,43 @@ async def verify_authenticated_user(credentials: HTTPAuthorizationCredentials = 
     except Exception as e:
         raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
 
+def verify_job_ownership(job_id: str, request: Request):
+    """Verifies that the user authenticated via Authorization header or cookie owns the job."""
+    token = None
+    
+    # 1. Check Authorization header first
+    auth_header = request.headers.get("Authorization")
+    if auth_header and auth_header.startswith("Bearer "):
+        token = auth_header.split(" ")[1]
+        
+    # 2. Fall back to the cookie if no header is present (for browser navigation)
+    if not token:
+        token = request.cookies.get("sb-access-token")
+        
+    if not token:
+        raise HTTPException(status_code=401, detail="Authentication required to access this job.")
+        
+    try:
+        user_response = supabase.auth.get_user(token)
+        user = user_response.user
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid session.")
+            
+        # Query Supabase to check who owns this job
+        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+        if not job_record.data:
+            raise HTTPException(status_code=404, detail="Job not found.")
+            
+        job_user_id = job_record.data[0].get("user_id")
+        if job_user_id and job_user_id != user.id:
+            raise HTTPException(status_code=403, detail="Access denied. You do not own this audit.")
+            
+        return user
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
+
 # Load environment variables
 load_dotenv()
 
@@ -190,9 +227,10 @@ def get_all_job_files(bucket_name: str, prefix: str) -> list[str]:
         print(f"Error listing prefix {prefix}: {e}")
     return all_files
 
-def _cloud_response(job_id: str, relative_path: str):
-    """Downloads a file from Supabase into memory and serves it directly to the browser."""
-    # Strip accidental routing prefixes if they sneak into the path parameter
+def _cloud_response(job_id: str, relative_path: str, request: Request):
+    """Downloads a file from Supabase into memory after verifying job ownership."""
+    verify_job_ownership(job_id, request)
+    
     if "api/jobs" in relative_path:
         relative_path = relative_path.split("/")[-1]
     elif "jobs/" in relative_path:
@@ -879,14 +917,13 @@ async def start_new_job(request_data: dict, user = Depends(verify_authenticated_
 
 @app.get("/jobs/{job_id}/dashboard")
 @app.get("/dashboard/{job_id}")
-def dashboard_for_job(job_id: str):
-    """Serves the main dashboard HTML directly from Supabase, handling both URL formats."""
-    return _cloud_response(job_id, "dashboard.html")
+def dashboard_for_job(job_id: str, request: Request):
+    return _cloud_response(job_id, "dashboard.html", request)
 
 @app.get("/jobs/{job_id}/workbook")
 @app.get("/workbook/{job_id}")
-def workbook_for_job(job_id: str):
-    """Generates a secure signed URL for the Excel file and redirects the user."""
+def workbook_for_job(job_id: str, request: Request):
+    verify_job_ownership(job_id, request)
     try:
         signed_url_data = supabase.storage.from_("reports").create_signed_url(path=f"{job_id}/accessibility_analysis.xlsx", expires_in=60)
         return RedirectResponse(url=signed_url_data["signedURL"])
@@ -924,7 +961,8 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
     return _file_response(preview_path, f"No tab map found for job {job_id}")
 
 @app.get("/jobs/{job_id}/download")
-def download_job_files(job_id: str):
+def download_job_files(job_id: str, request: Request):
+    verify_job_ownership(job_id, request)
     bucket_name = "reports"
     
     try:
@@ -969,14 +1007,12 @@ def download_job_files(job_id: str):
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 @app.get("/jobs/{job_id}/{file_path:path}")
-def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
-    """Catches assets requested with the /jobs/ prefix."""
-    return _cloud_response(job_id, file_path)
+def proxy_jobs_prefixed_assets(job_id: str, file_path: str, request: Request):
+    return _cloud_response(job_id, file_path, request)
 
 @app.get("/{job_id}/{file_path:path}")
-def proxy_root_assets(job_id: str, file_path: str):
-    """Catches assets requested directly at the root."""
-    return _cloud_response(job_id, file_path)
+def proxy_root_assets(job_id: str, file_path: str, request: Request):
+    return _cloud_response(job_id, file_path, request)
 
 @app.get("/openapi.json", include_in_schema=False)
 async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
