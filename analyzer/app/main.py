@@ -51,6 +51,9 @@ from analyzer.services.report_loader import load_reports, inspect_report_invento
 from analyzer.analyzer.component_learning import load_learning
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from analyzer.services.ai_agent_service import get_ai_code_fix
 
 security = HTTPBearer(auto_error=False)
 
@@ -202,10 +205,27 @@ class JobRunAnalysisRequest(BaseModel):
     reports_dir: str | None = None
     output_dir: str | None = None
 
+class AIFixRequest(BaseModel):
+    rule_id: str
+    message: str
+    dom_snippet: str
+
+
 # -------------------------
 # 🗂️ CLOUD & PATH HELPERS
 # -------------------------
 
+@app.post("/api/generate-ai-fix")
+def generate_ai_fix_endpoint(request: AIFixRequest):
+    fix = get_ai_code_fix(
+        rule_id=request.rule_id,
+        message=request.message,
+        dom_snippet=request.dom_snippet
+    )
+    if not fix:
+        raise HTTPException(status_code=500, detail="Could not generate AI fix.")
+    return fix.model_dump()
+    
 def get_all_job_files(bucket_name: str, prefix: str) -> list[str]:
     """Recursively lists all file paths under a given prefix in Supabase Storage."""
     all_files = []

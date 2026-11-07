@@ -1035,29 +1035,29 @@ function renderDrilldownPage() {
 
         // 1. Look up suggested fix before building the HTML card string
         const ruleIdKey = i.ruleId || i.rule_id || "";
-        const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
+        // const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
 
         let fixHtml = "";
-        if (suggestedFix) {
-            fixHtml = `
-                <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
-                    <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
-                        💡 Fix Example: ${escapeHtml(suggestedFix.title)}
-                    </strong>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: monospace; font-size: 0.75rem;">
-                        <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 4px; overflow-x: auto;">
-                            <span style="color: #991b1b; font-weight: bold; display: block; margin-bottom: 4px;">Before:</span>
-                            <code>${escapeHtml(suggestedFix.before)}</code>
-                        </div>
-                        <br>
-                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px; border-radius: 4px; overflow-x: auto;">
-                            <span style="color: #166534; font-weight: bold; display: block; margin-bottom: 4px;">After:</span>
-                            <code>${escapeHtml(suggestedFix.after)}</code>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
+        // if (suggestedFix) {
+        //     fixHtml = `
+        //         <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+        //             <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
+        //                 💡 Fix Example: ${escapeHtml(suggestedFix.title)}
+        //             </strong>
+        //             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: monospace; font-size: 0.75rem;">
+        //                 <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 4px; overflow-x: auto;">
+        //                     <span style="color: #991b1b; font-weight: bold; display: block; margin-bottom: 4px;">Before:</span>
+        //                     <code>${escapeHtml(suggestedFix.before)}</code>
+        //                 </div>
+        //                 <br>
+        //                 <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px; border-radius: 4px; overflow-x: auto;">
+        //                     <span style="color: #166534; font-weight: bold; display: block; margin-bottom: 4px;">After:</span>
+        //                     <code>${escapeHtml(suggestedFix.after)}</code>
+        //                 </div>
+        //             </div>
+        //         </div>
+        //     `;
+        // }
 
         // 2. Include ${fixHtml} inside the card template
         html += `
@@ -1098,6 +1098,41 @@ function renderDrilldownPage() {
 
     content.innerHTML = html || "<p>No data</p>";
     container.style.display = "block";
+}
+
+async function requestAiRemediation(ruleId, message, domSnippet, containerId) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = `<p class="muted-text">🤖 Gemini is analyzing component structure...</p>`;
+
+    try {
+        const response = await fetch('/api/generate-ai-fix', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                rule_id: ruleId,
+                message: message,
+                dom_snippet: domSnippet
+            })
+        });
+
+        if (!response.ok) throw new Error("AI service unavailable");
+        const fix = await response.json();
+
+        container.innerHTML = `
+            <div style="margin-top: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 10px;">
+                <strong style="color: #166534; font-size: 0.8125rem; display: block; margin-bottom: 4px;">
+                    ✨ AI Remediation Guidance:
+                </strong>
+                <p style="font-size: 0.75rem; color: #374151; margin-bottom: 8px;">${escapeHtml(fix.explanation)}</p>
+                <div style="font-family: monospace; font-size: 0.75rem; display: grid; gap: 6px;">
+                    <div style="background: #fef2f2; padding: 6px; border-radius: 4px;"><strong>Before:</strong> <code>${escapeHtml(fix.before_code)}</code></div>
+                    <div style="background: #f0fdf4; padding: 6px; border-radius: 4px;"><strong>After:</strong> <code>${escapeHtml(fix.after_code)}</code></div>
+                </div>
+            </div>
+        `;
+    } catch (err) {
+        container.innerHTML = `<p style="color: #e15759; font-size: 0.75rem;">Failed to load AI fix.</p>`;
+    }
 }
 
 function renderNextBestFixes(items, summary) {
