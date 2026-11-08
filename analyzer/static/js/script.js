@@ -70,8 +70,6 @@ const CODE_FIX_TEMPLATES = {
         "before": '.table-container {\n  width: 800px;\n}',
         "after": '.table-container {\n  width: 100%;\n  overflow-x: auto;\n  max-width: 100vw;\n}'
     },
-
-    // --- Newly Added Rules ---
     "image-alt": {
         "title": "Ensure all img elements have alternative text descriptions",
         "before": '<img src="company-logo.png">',
@@ -131,6 +129,43 @@ const CODE_FIX_TEMPLATES = {
         "title": "Ensure the viewport meta tag does not prevent user scaling and zooming",
         "before": '<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">',
         "after": '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+    },
+
+    // --- Newly Expanded Rules ---
+    "frame-title": {
+        "title": "Ensure iframe and frame elements have an accessible title attribute",
+        "before": '<iframe src="widget.html"></iframe>',
+        "after": '<iframe src="widget.html" title="Interactive feedback widget"></iframe>'
+    },
+    "empty-heading": {
+        "title": "Ensure heading elements contain visible, non-empty text",
+        "before": '<h2><span></span></h2>',
+        "after": '<h2><span>Customer Testimonials</span></h2>'
+    },
+    "scrollable-region-focusable": {
+        "title": "Ensure scrollable regions are accessible via keyboard navigation",
+        "before": '<div class="overflow-scroll">\n  <p>Long scrollable content...</p>\n</div>',
+        "after": '<div class="overflow-scroll" tabindex="0" role="region" aria-label="Scrollable content">\n  <p>Long scrollable content...</p>\n</div>'
+    },
+    "aria-allowed-role": {
+        "title": "Ensure ARIA roles are valid and allowed for the specific element type",
+        "before": '<button role="region">Click Me</button>',
+        "after": '<button type="button">Click Me</button>'
+    },
+    "definition-list": {
+        "title": "Ensure definition lists contain only dt and dd child elements",
+        "before": '<dl>\n  <div>Header text</div>\n  <dd>Description</dd>\n</dl>',
+        "after": '<dl>\n  <dt>Term</dt>\n  <dd>Description</dd>\n</dl>'
+    },
+    "tabindex": {
+        "title": "Avoid positive tabindex values to maintain predictable keyboard tab order",
+        "before": '<button tabindex="5">Submit</button>',
+        "after": '<button tabindex="0">Submit</button>'
+    },
+    "autocomplete-valid": {
+        "title": "Ensure autocomplete attributes use valid token values for form inputs",
+        "before": '<input type="text" name="name" autocomplete="user-fullname">',
+        "after": '<input type="text" name="name" autocomplete="name">'
     }
 };
 
@@ -1035,25 +1070,25 @@ function renderDrilldownPage() {
 
         // 1. Look up suggested fix or fallback to AI button
         const ruleIdKey = i.ruleId || i.rule_id || "";
-        // const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
+        const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
 
         let fixHtml = "";
         const uniqueContainerId = `ai-fix-container-${Math.random().toString(36).substring(2, 9)}`;
 
-        // if (suggestedFix) {
-        //     fixHtml = `
-        //         <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
-        //             <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
-        //                 💡 Suggested Fix: ${escapeHtml(suggestedFix.title)}
-        //             </strong>
-        //             <div style="font-family: monospace; font-size: 0.75rem; display: grid; gap: 6px;">
-        //                 <div style="background: #fef2f2; padding: 6px; border-radius: 4px;"><strong>Before:</strong> <code>${escapeHtml(suggestedFix.before)}</code></div>
-        //                 <br>
-        //                 <div style="background: #f0fdf4; padding: 6px; border-radius: 4px;"><strong>After:</strong> <code>${escapeHtml(suggestedFix.after)}</code></div>
-        //             </div>
-        //         </div>
-        //     `;
-        // } else {
+        if (suggestedFix) {
+            fixHtml = `
+                <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+                    <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
+                        Suggested Fix: ${escapeHtml(suggestedFix.title)}
+                    </strong>
+                    <div style="font-family: monospace; font-size: 0.75rem; display: grid; gap: 6px;">
+                        <div style="background: #fef2f2; padding: 6px; border-radius: 4px;"><strong>Before:</strong> <code>${escapeHtml(suggestedFix.before)}</code></div>
+                        <br>
+                        <div style="background: #f0fdf4; padding: 6px; border-radius: 4px;"><strong>After:</strong> <code>${escapeHtml(suggestedFix.after)}</code></div>
+                    </div>
+                </div>
+            `;
+        } else {
             const safeRuleId = escapeHtml(ruleIdKey);
             const safeMessage = escapeHtml(i.message || i.description || "");
             const safeDom = escapeHtml(i.dom || i.selector || "");
@@ -1063,11 +1098,11 @@ function renderDrilldownPage() {
                     <button 
                         onclick="requestAiRemediation('${safeRuleId}', '${safeMessage}', '${safeDom}', '${uniqueContainerId}')"
                         style="background: #047857; color: white; border: none; padding: 6px 12px; font-size: 0.75rem; border-radius: 4px; cursor: pointer;">
-                        ✨ Ask Gemini for Code Fix
+                        Ask Gemini for Code Fix
                     </button>
                 </div>
             `;
-        // }
+        }
 
         // 2. Single consolidated card append
         html += `
