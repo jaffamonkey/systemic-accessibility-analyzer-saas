@@ -1035,25 +1035,25 @@ function renderDrilldownPage() {
 
         // 1. Look up suggested fix or fallback to AI button
         const ruleIdKey = i.ruleId || i.rule_id || "";
-        const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
+        // const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
 
         let fixHtml = "";
         const uniqueContainerId = `ai-fix-container-${Math.random().toString(36).substring(2, 9)}`;
 
-        if (suggestedFix) {
-            fixHtml = `
-                <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
-                    <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
-                        💡 Suggested Fix: ${escapeHtml(suggestedFix.title)}
-                    </strong>
-                    <div style="font-family: monospace; font-size: 0.75rem; display: grid; gap: 6px;">
-                        <div style="background: #fef2f2; padding: 6px; border-radius: 4px;"><strong>Before:</strong> <code>${escapeHtml(suggestedFix.before)}</code></div>
-                        <br>
-                        <div style="background: #f0fdf4; padding: 6px; border-radius: 4px;"><strong>After:</strong> <code>${escapeHtml(suggestedFix.after)}</code></div>
-                    </div>
-                </div>
-            `;
-        } else {
+        // if (suggestedFix) {
+        //     fixHtml = `
+        //         <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+        //             <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
+        //                 💡 Suggested Fix: ${escapeHtml(suggestedFix.title)}
+        //             </strong>
+        //             <div style="font-family: monospace; font-size: 0.75rem; display: grid; gap: 6px;">
+        //                 <div style="background: #fef2f2; padding: 6px; border-radius: 4px;"><strong>Before:</strong> <code>${escapeHtml(suggestedFix.before)}</code></div>
+        //                 <br>
+        //                 <div style="background: #f0fdf4; padding: 6px; border-radius: 4px;"><strong>After:</strong> <code>${escapeHtml(suggestedFix.after)}</code></div>
+        //             </div>
+        //         </div>
+        //     `;
+        // } else {
             const safeRuleId = escapeHtml(ruleIdKey);
             const safeMessage = escapeHtml(i.message || i.description || "");
             const safeDom = escapeHtml(i.dom || i.selector || "");
@@ -1067,7 +1067,7 @@ function renderDrilldownPage() {
                     </button>
                 </div>
             `;
-        }
+        // }
 
         // 2. Single consolidated card append
         html += `
