@@ -1033,33 +1033,43 @@ function renderDrilldownPage() {
 
         const findingSev = resolveSeverity(i);
 
-        // 1. Look up suggested fix before building the HTML card string
+        // 1. Look up suggested fix or fallback to AI button
         const ruleIdKey = i.ruleId || i.rule_id || "";
-        // const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
+        const suggestedFix = CODE_FIX_TEMPLATES[ruleIdKey];
 
         let fixHtml = "";
-        // if (suggestedFix) {
-        //     fixHtml = `
-        //         <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
-        //             <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
-        //                 💡 Fix Example: ${escapeHtml(suggestedFix.title)}
-        //             </strong>
-        //             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: monospace; font-size: 0.75rem;">
-        //                 <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 4px; overflow-x: auto;">
-        //                     <span style="color: #991b1b; font-weight: bold; display: block; margin-bottom: 4px;">Before:</span>
-        //                     <code>${escapeHtml(suggestedFix.before)}</code>
-        //                 </div>
-        //                 <br>
-        //                 <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px; border-radius: 4px; overflow-x: auto;">
-        //                     <span style="color: #166534; font-weight: bold; display: block; margin-bottom: 4px;">After:</span>
-        //                     <code>${escapeHtml(suggestedFix.after)}</code>
-        //                 </div>
-        //             </div>
-        //         </div>
-        //     `;
-        // }
+        const uniqueContainerId = `ai-fix-container-${Math.random().toString(36).substring(2, 9)}`;
 
-        // 2. Include ${fixHtml} inside the card template
+        if (suggestedFix) {
+            fixHtml = `
+                <div style="margin-top: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px;">
+                    <strong style="font-size: 0.8125rem; color: #047857; display: block; margin-bottom: 6px;">
+                        💡 Suggested Fix: ${escapeHtml(suggestedFix.title)}
+                    </strong>
+                    <div style="font-family: monospace; font-size: 0.75rem; display: grid; gap: 6px;">
+                        <div style="background: #fef2f2; padding: 6px; border-radius: 4px;"><strong>Before:</strong> <code>${escapeHtml(suggestedFix.before)}</code></div>
+                        <br>
+                        <div style="background: #f0fdf4; padding: 6px; border-radius: 4px;"><strong>After:</strong> <code>${escapeHtml(suggestedFix.after)}</code></div>
+                    </div>
+                </div>
+            `;
+        } else {
+            const safeRuleId = escapeHtml(ruleIdKey);
+            const safeMessage = escapeHtml(i.message || i.description || "");
+            const safeDom = escapeHtml(i.dom || i.selector || "");
+
+            fixHtml = `
+                <div style="margin-top: 10px;" id="${uniqueContainerId}">
+                    <button 
+                        onclick="requestAiRemediation('${safeRuleId}', '${safeMessage}', '${safeDom}', '${uniqueContainerId}')"
+                        style="background: #047857; color: white; border: none; padding: 6px 12px; font-size: 0.75rem; border-radius: 4px; cursor: pointer;">
+                        ✨ Ask Gemini for Code Fix
+                    </button>
+                </div>
+            `;
+        }
+
+        // 2. Single consolidated card append
         html += `
             <div style="padding:10px;border-bottom:1px solid #eee;">
                 <b>${ruleLabel}</b> <span class="badge ${severityBadgeClass(findingSev)}">${escapeHtml(findingSev.charAt(0).toUpperCase() + findingSev.slice(1))}</span><br>
