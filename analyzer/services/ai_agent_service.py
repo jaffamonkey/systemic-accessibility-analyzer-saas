@@ -1,44 +1,39 @@
 from __future__ import annotations
 import os
+from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
 
-# Initialize client using environment variable
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
-def analyze_violation_with_ai(rule_id: str, message: str, dom_snippet: str, wcag_criterion: str) -> dict:
-    """
-    Sends an accessibility violation context to Gemini to generate 
-    a contextual explanation, severity evaluation, and precise code fix.
-    """
+class AccessibilityCodeFix(BaseModel):
+    rule_id: str = Field(description="The accessibility rule identifier.")
+    explanation: str = Field(description="Plain-term explanation of why the original code fails.")
+    before_code: str = Field(description="The original failing HTML snippet.")
+    after_code: str = Field(description="The remediated, accessible HTML snippet.")
+    wcag_criterion: str = Field(description="Relevant WCAG success criterion.")
+
+def get_ai_code_fix(rule_id: str, message: str, dom_snippet: str) -> AccessibilityCodeFix | None:
     prompt = f"""
-    You are an expert accessibility quality engineer auditing web components against WCAG standards.
-    
-    Analyze the following accessibility violation and provide a structured JSON response:
+    Analyze this accessibility failure and provide a remediation code fix:
     - Rule ID: {rule_id}
-    - WCAG Criterion: {wcag_criterion}
-    - Error Message: {message}
-    - Failing DOM Snippet:
+    - Diagnostic Message: {message}
+    - Failing DOM:
     ```html
     {dom_snippet}
     ```
-
-    Provide your response in the following format:
-    1. Explanation: Why this fails accessibility requirements in plain terms.
-    2. BeforeCode: The corrected snippet showing the flaw.
-    3. AfterCode: The accessible, remediated snippet.
     """
-
     try:
         response = client.models.generate_content(
-            model='gemini-2.5-flash',  # Fast, low-latency model ideal for pipeline tasks
+            model='gemini-2.5-flash',
             contents=prompt,
             config=types.GenerateContentConfig(
-                temperature=0.2,       # Low temperature for deterministic, precise code output
                 response_mime_type="application/json",
+                response_schema=AccessibilityCodeFix,
+                temperature=0.1,
             ),
         )
-        return response.text
+        return response.parsed
     except Exception as e:
-        print(f"AI Agent evaluation failed: {e}")
+        print(f"AI generation failed: {e}")
         return None
