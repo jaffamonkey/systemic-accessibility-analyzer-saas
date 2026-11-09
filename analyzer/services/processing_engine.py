@@ -20,6 +20,7 @@ from analyzer.services.rule_aliases import (
 from analyzer.analyzer.component_detector import detect_design_system
 from analyzer.analyzer.component_learning import update_learning, auto_guess, is_noisy_pattern
 from analyzer.analyzer.utils import simplify_pattern
+from analyzer.services.wcag_refs import resolve_rule_wcag
 from analyzer.analyzer.fingerprint import build_fingerprint
 from analyzer.services.metrics_engine import suggest_component, suggest_component_from_context
 from analyzer.services.severity import normalize_severity
@@ -505,11 +506,16 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
         if str(r.get("source") or "").strip().lower() == "speca11y":
             raw_rule_id = r.get("rule_id") or r.get("ruleId")
 
-        canonical_rule_id = _canonicalize_rule_id(
-            source=r.get("source"),
-            raw_rule_id=raw_rule_id,
-            rule_label=r.get("rule_name") or r.get("rule") or r.get("title"),
-            message=r.get("message"),
+        # FIRST-PASS GATE: Try resolving against the strict WCAG map first, 
+        # falling back to your existing canonicalizer if not found.
+        canonical_rule_id = (
+            resolve_rule_wcag(raw_rule_id)
+            or _canonicalize_rule_id(
+                source=r.get("source"),
+                raw_rule_id=raw_rule_id,
+                rule_label=r.get("rule_name") or r.get("rule") or r.get("title"),
+                message=r.get("message"),
+            )
         )
 
         r["canonical_rule_id"] = canonical_rule_id
@@ -589,8 +595,9 @@ def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = Non
             or canonical_rule_id
         )
         r["fingerprint"] = build_fingerprint(
-            r.get("dom"),
-            r["normalized_target_key"] or raw_selector or pattern
+            dom=r.get("dom"),
+            selector=r["normalized_target_key"] or raw_selector or pattern,
+            rule_id=canonical_rule_id
         )
 
         cleaned_rows.append(r)

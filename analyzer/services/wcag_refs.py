@@ -190,6 +190,30 @@ RULE_WCAG_MAP = {
     "duplicate-id": "4.1.1",
 }
 
+def get_canonical_rule_key(rule_id: str, wcag_code: str = None) -> str:
+    """
+    Acts as a first-pass gate to resolve any proprietary tool rule ID 
+    to its definitive canonical WCAG Success Criterion.
+    """
+    if wcag_code:
+        cleaned_wcag = str(wcag_code).strip()
+        if cleaned_wcag in WCAG_SUCCESS_CRITERIA:
+            return cleaned_wcag
+            
+    if not rule_id:
+        return "unknown-rule"
+        
+    normalized_id = str(rule_id).strip().lower()
+    
+    # Check direct mapping or normalized variants
+    resolved = (
+        RULE_WCAG_MAP.get(normalized_id)
+        or RULE_WCAG_MAP.get(normalized_id.replace("-", "_"))
+        or RULE_WCAG_MAP.get(normalized_id.replace("_", "-"))
+    )
+    
+    # Fallback to normalized slug if no direct WCAG mapping exists yet
+    return resolved or normalized_id
 
 def extract_wcag_technique(rule_text: str | None) -> str | None:
     """Extracts technique tags (e.g., [G18]) from embedded HTMLCS rule strings."""
