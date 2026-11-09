@@ -8,7 +8,7 @@ and an issue found by HTMLCS are actually pointing to the exact same element.
 
 import re
 from analyzer.analyzer.component_detector import detect_component
-from analyzer.services.processing_engine import clean_dynamic_selectors
+from analyzer.analyzer.utils import clean_dynamic_selectors
 
 def _coerce_value(value) -> str:
     """Safely extracts a string from mixed-type selector payloads."""
