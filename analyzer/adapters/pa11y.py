@@ -1,19 +1,12 @@
 import re
 from analyzer.adapters.registry import register_adapter
 from analyzer.services.wcag_refs import resolve_wcag_level, resolve_rule_wcag
-from analyzer.services.rule_aliases import HTMLCS_ALIASES
+from analyzer.services.rule_aliases import resolve_canonical_rule
+
+from analyzer.services.rule_aliases import TECHNIQUE_MAP
 
 def _resolve_canonical_rule(rule: str | None) -> str:
-    if not rule:
-        return "unknown"
-    cleaned = str(rule).strip()
-    print(f"PA11Y_DEBUG_RULE_LOOKUP: repr={repr(cleaned)}")  # See what's *actually* arriving
-    if cleaned in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[cleaned]
-    lowered = cleaned.lower()
-    if lowered in HTMLCS_ALIASES:
-        return HTMLCS_ALIASES[lowered]
-    return cleaned
+    return resolve_canonical_rule(rule)
 
 def detect_pa11y(data):
     return isinstance(data, dict) and "issues" in data
@@ -89,7 +82,7 @@ def detect_issue_runner(issue, file=None, data=None):
     if issue_runner in {"axe", "htmlcs"}:
         return issue_runner
 
-    if extract_wcag_from_htmlcs(code) or str(code).strip() in HTMLCS_ALIASES:
+    if extract_wcag_from_htmlcs(code) or str(code).strip() in TECHNIQUE_MAP:
         return "htmlcs"
         
     runner_extras = issue.get("runnerExtras") or {}
@@ -202,6 +195,18 @@ def adapt_pa11y(file, data):
         code = issue.get("code")
         issue_type = str(issue.get("type") or "").lower()
         runner = detect_issue_runner(issue, file=file, data=data)
+
+        # Filter out NaN contrast ratio issues for htmlcs runner
+        if runner == "htmlcs":
+            message_text = str(issue.get("message") or "")
+            context_text = str(issue.get("context") or "")
+            raw_log = str((issue.get("runnerExtras") or {}).get("rawLog") or "")
+            if (
+                "contrast ratio of NaN:1" in message_text
+                or "contrast ratio of NaN:1" in context_text
+                or "contrast ratio of NaN:1" in raw_log
+            ):
+                continue
 
         if issue_type == "error":
             result_type = "violation"

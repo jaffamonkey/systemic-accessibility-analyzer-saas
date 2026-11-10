@@ -1,0 +1,7 @@
+{
+  "analyzer_error": true,
+  "tool": "a11yhawk",
+  "url": "https://thebiguglywebsite.com/fugly/",
+  "error": "Scan failed [llm-failed] retryable=true: LLM analysis failed: 400 status code (no body)",
+  "scanned_at": "2026-11-08T18:48:38.428Z"
+}

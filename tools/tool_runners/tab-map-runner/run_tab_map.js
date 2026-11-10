@@ -384,7 +384,7 @@ async function main() {
   async function processUrl(url) {
     const contextOptions = {
       ignoreHTTPSErrors: true,
-      viewport: { width: 1440, height: 1200 },
+      ...getDeviceContextOptions() // Replaces viewport: { width: 1440, height: 1200 }
     };
 
     if (hasStorageState) {

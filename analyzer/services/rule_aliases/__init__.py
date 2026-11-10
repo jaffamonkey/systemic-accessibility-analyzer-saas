@@ -1,7 +1,7 @@
 from .canonical_rules import CANONICAL_RULES
 from .axe_aliases import AXE_ALIASES
 from .ibm_aliases import IBM_ALIASES
-from .htmlcs_aliases import HTMLCS_ALIASES
+from .htmlcs_aliases import TECHNIQUE_MAP, resolve_canonical_rule
 from .alfa_aliases import ALFA_ALIASES
 from .uuv_aliases import UUV_ALIASES
 from .speca11y_aliases import SPECA11Y_ALIASES
@@ -12,7 +12,7 @@ from .canonical_rules import CANONICAL_RULES, is_canonical_rule
 RULE_ALIAS_MAP = {}
 RULE_ALIAS_MAP.update(AXE_ALIASES)
 RULE_ALIAS_MAP.update(IBM_ALIASES)
-RULE_ALIAS_MAP.update(HTMLCS_ALIASES)
+RULE_ALIAS_MAP.update(TECHNIQUE_MAP)
 RULE_ALIAS_MAP.update(ALFA_ALIASES)
 RULE_ALIAS_MAP.update(SPECA11Y_ALIASES)
 RULE_ALIAS_MAP.update(UUV_ALIASES)

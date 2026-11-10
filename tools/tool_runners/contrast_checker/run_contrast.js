@@ -1,24 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-
-function safeSlug(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/#/, "-")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
-}
-
-function readUrls(filePath) {
-  return fs
-    .readFileSync(filePath, "utf8")
-    .split(/\r?\n/)
-    .map((x) => x.trim())
-    .filter(Boolean);
-}
+const { safeSlug, dismissCookieBanner, preparePage, ensureJob } = require('../common/job_utils.cjs');
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
@@ -26,10 +9,6 @@ function readJson(filePath) {
 
 function writeJson(filePath, data) {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
-}
-
-function ensureDir(dirPath) {
-  fs.mkdirSync(dirPath, { recursive: true });
 }
 
 function appendLog(filePath, text) {
@@ -61,6 +40,12 @@ function resolveContrastBinary() {
 }
 
 function buildToolCommand({ url, outputPath }) {
+  const deviceType = (process.env.DEVICE_TYPE || 'desktop').toLowerCase();
+  
+  // Set the viewport string based on the selected device.
+  // Uses a standard mobile resolution, defaulting to Full HD for desktop.
+  const viewportParams = deviceType === 'mobile' ? '390x844' : '1920x1080';
+
   return {
     command: resolveContrastBinary(),
     args: [
@@ -68,6 +53,8 @@ function buildToolCommand({ url, outputPath }) {
       "--json",
       "--output",
       outputPath,
+      "-w", 
+      viewportParams
     ],
   };
 }
@@ -128,21 +115,26 @@ function tryParseJsonString(text) {
 async function main() {
   const jobDir = process.argv[2];
   if (!jobDir) {
-    throw new Error('Usage: node run_contrast_checker.js <job_dir>');
+    throw new Error('Usage: node run_contrast.js <job_dir>');
   }
 
-  const inputDir = path.join(jobDir, 'input');
-  const urlsFile = path.join(inputDir, 'urls.txt');
-  const reportsDir = path.join(jobDir, 'reports', 'contrast-checker');
+  let urls, storageStatePath, reportsDir;
+  try {
+    const job = ensureJob(jobDir, 'contrast-checker');
+    urls = job.urls;
+    storageStatePath = job.storageStatePath;
+    reportsDir = job.reportsDir;
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+
   const manifestPath = path.join(reportsDir, 'manifest.json');
-
-  if (!fs.existsSync(urlsFile)) {
-    throw new Error(`urls.txt not found: ${urlsFile}`);
+  const hasStorageState = storageStatePath && fs.existsSync(storageStatePath);
+  if (hasStorageState) {
+    console.log(`[INFO] Authentication storage state located at: ${storageStatePath}`);
   }
 
-  ensureDir(reportsDir);
-
-  const urls = readUrls(urlsFile);
   const manifest = [];
 
   for (const url of urls) {
@@ -165,7 +157,6 @@ async function main() {
         appendLog(logPath, `\n--- STDERR ---\n${result.stderr}\n`);
       }
 
-      // Explicitly check for spawn errors (like ETIMEDOUT) and throw them
       if (result.error) {
         throw result.error;
       }
@@ -213,7 +204,6 @@ async function main() {
 
     writeJson(manifestPath, manifest);
 
-    // Await the asynchronous sleep helper
     await sleep(1000);
   }
 

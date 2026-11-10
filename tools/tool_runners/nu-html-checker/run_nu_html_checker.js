@@ -12,18 +12,20 @@ function writeJson(filePath, data) {
 
 async function fetchHtml(url, storageStatePath) {
   const browser = await chromium.launch({ headless: true });
-  const contextOptions = { ignoreHTTPSErrors: true };
+  const contextOptions = {
+    ignoreHTTPSErrors: true,
+    ...getDeviceContextOptions() // Inject here
+  };
 
   if (storageStatePath && fs.existsSync(storageStatePath)) {
     contextOptions.storageState = storageStatePath;
   }
-
   const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
 
   try {
     await preparePage(page, url);
-    await page.waitForLoadState("networkidle").catch(() => {});
+    await page.waitForLoadState("networkidle").catch(() => { });
     return await page.evaluate(() => document.documentElement.outerHTML);
   } finally {
     await page.close();
@@ -71,7 +73,7 @@ async function runNuForUrl(url, reportsDir, storageStatePath) {
     });
   } finally {
     if (tmpFile) {
-      try { fs.unlinkSync(tmpFile); } catch (_) {}
+      try { fs.unlinkSync(tmpFile); } catch (_) { }
     }
   }
 }

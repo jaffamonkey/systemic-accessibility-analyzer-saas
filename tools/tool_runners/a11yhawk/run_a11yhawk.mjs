@@ -5,6 +5,7 @@ import { renderHtmlReport, scan, ScanError } from 'a11yhawk';
 // Import shared utilities from your CommonJS utils file
 import utils from '../common/job_utils.cjs';
 const { safeSlug, ensureJob, preflightCheck } = utils;
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0;
 
 async function runOneUrl(url, reportsDir) {
   const base = safeSlug(url);
@@ -14,10 +15,12 @@ async function runOneUrl(url, reportsDir) {
 
   try {
     const report = await scan(url, {
+      // Configured standard options
       wcagVersion: '2.2',
       wcagLevel: 'AAA',
       annotatedScreenshot: true,
       onProgress: (e) => console.log(`  [${base}] [${e.stage}] ${e.message}`),
+      allowPrivateNetworks: true
     });
 
     // 1. Primary JSON report payload for systemic analyzer ingestion
@@ -31,24 +34,6 @@ async function runOneUrl(url, reportsDir) {
     };
 
     fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf8');
-
-    // 2. Optional auxiliary reports (HTML, Markdown, Screenshots)
-    try {
-      if (report.markdown) {
-        fs.writeFileSync(path.join(reportsDir, `${base}.md`), report.markdown, 'utf8');
-      }
-      if (typeof renderHtmlReport === 'function' && report.structured) {
-        fs.writeFileSync(path.join(reportsDir, `${base}.html`), renderHtmlReport(report), 'utf8');
-      }
-      if (report.screenshot) {
-        fs.writeFileSync(path.join(reportsDir, `${base}.jpg`), report.screenshot);
-      }
-      if (report.screenshot) {
-        fs.writeFileSync(path.join(reportsDir, `${base}-annotated.jpg`), report.annotatedScreenshot);
-      }
-    } catch (artifactErr) {
-      console.warn(`[${base}] Warning: Failed to save extra report artifacts:`, artifactErr.message);
-    }
 
     console.log(
       `[${base}] Completed | Score: ${report.structured?.overallScore}/100 | Issues: ${report.structured?.issues?.length || 0}`

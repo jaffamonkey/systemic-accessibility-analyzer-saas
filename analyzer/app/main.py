@@ -14,11 +14,15 @@ import os
 import sys
 import secrets
 import mimetypes
+import io
+import zipfile
+import math
+from fastapi.responses import HTMLResponse, RedirectResponse
+from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
-
-from fastapi import FastAPI, HTTPException, Request, Depends
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi import FastAPI, HTTPException, Request, Depends, Query, Form, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -44,6 +48,98 @@ from analyzer.services.cluster_engine import build_clusters
 from analyzer.services.metrics_engine import calculate_metrics, get_suggested_components
 from analyzer.services.processing_engine import process_rows
 from analyzer.services.report_loader import load_reports, inspect_report_inventory
+from analyzer.analyzer.component_learning import load_learning
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from analyzer.services.ai_agent_service import get_ai_code_fix
+
+security = HTTPBearer(auto_error=False)
+
+async def verify_lifetime_subscriber(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Validates the Supabase JWT token and ensures the user has a lifetime subscription."""
+    if not credentials:
+        raise HTTPException(
+            status_code=401, 
+            detail="Authentication required. Click the 'Authorize' button in Swagger UI and enter your Supabase session token."
+        )
+    
+    token = credentials.credentials
+    try:
+        # Verify token with Supabase Auth
+        user_response = supabase.auth.get_user(token)
+        user = user_response.user
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid session token.")
+        
+        # Check subscription tier in Supabase profiles table
+        profile = supabase.table("profiles").select("subscription_tier").eq("id", user.id).single().execute()
+        tier = profile.data.get("subscription_tier", "free") if profile.data else "free"
+        
+        if tier != "lifetime":
+            raise HTTPException(
+                status_code=403, 
+                detail="Access denied. The API Swagger documentation is exclusive to lifetime subscribers."
+            )
+        return user
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
+
+async def verify_authenticated_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Validates the Supabase JWT token and ensures the user is authenticated."""
+    if not credentials:
+        raise HTTPException(
+            status_code=401, 
+            detail="Authentication required. Please provide a valid Supabase session token."
+        )
+    
+    token = credentials.credentials
+    try:
+        user_response = supabase.auth.get_user(token)
+        user = user_response.user
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid session token.")
+        return user
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
+
+def verify_job_ownership(job_id: str, request: Request):
+    """Verifies that the user authenticated via Authorization header or cookie owns the job."""
+    token = None
+    
+    # 1. Check Authorization header first
+    auth_header = request.headers.get("Authorization")
+    if auth_header and auth_header.startswith("Bearer "):
+        token = auth_header.split(" ")[1]
+        
+    # 2. Fall back to the cookie if no header is present (for browser navigation)
+    if not token:
+        token = request.cookies.get("sb-access-token")
+        
+    if not token:
+        raise HTTPException(status_code=401, detail="Authentication required to access this job.")
+        
+    try:
+        user_response = supabase.auth.get_user(token)
+        user = user_response.user
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid session.")
+            
+        # Query Supabase to check who owns this job
+        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+        if not job_record.data:
+            raise HTTPException(status_code=404, detail="Job not found.")
+            
+        job_user_id = job_record.data[0].get("user_id")
+        if job_user_id and job_user_id != user.id:
+            raise HTTPException(status_code=403, detail="Access denied. You do not own this audit.")
+            
+        return user
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
 
 # Load environment variables
 load_dotenv()
@@ -74,7 +170,11 @@ print("REGISTERED ADAPTER COUNT:", len(ADAPTERS))
 print("REGISTERED ADAPTERS:", [a.__name__ for _, a in ADAPTERS])
 print("REGISTERED DETECTORS:", [d.__name__ for d, _ in ADAPTERS])
 
-app = FastAPI()
+app = FastAPI(
+    docs_url=None, 
+    redoc_url=None, 
+    openapi_url="/openapi.json"  # <-- This tells FastAPI to generate the schema at this path
+)
 
 # Mount global static assets (CSS, JS) for the dashboard
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -83,7 +183,9 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 class LearnComponentRequest(BaseModel):
     user_id: str
     pattern: str
-    component: str
+    component: str | None = None
+    confidence: float | None = 0.5
+    count: int | None = 1
 
 # -------------------------
 # 📦 PYDANTIC MODELS
@@ -91,22 +193,69 @@ class LearnComponentRequest(BaseModel):
 
 class AnalyzeRequest(BaseModel):
     folder: str
+    user_id: str | None = None
 
 class BuildAnalysisRequest(BaseModel):
     reports_dir: str
     output_dir: str
+    user_id: str | None = None  # Add this
 
 class JobRunAnalysisRequest(BaseModel):
     jobs_base_dir: str | None = None
     reports_dir: str | None = None
     output_dir: str | None = None
 
+class AIFixRequest(BaseModel):
+    rule_id: str
+    message: str
+    dom_snippet: str
+
+
 # -------------------------
 # 🗂️ CLOUD & PATH HELPERS
 # -------------------------
 
-def _cloud_response(job_id: str, relative_path: str):
-    """Downloads a file from Supabase into memory and serves it directly to the browser."""
+@app.post("/api/generate-ai-fix")
+def generate_ai_fix_endpoint(request: AIFixRequest):
+    fix = get_ai_code_fix(
+        rule_id=request.rule_id,
+        message=request.message,
+        dom_snippet=request.dom_snippet
+    )
+    if not fix:
+        raise HTTPException(status_code=500, detail="Could not generate AI fix.")
+    return fix.model_dump()
+    
+def get_all_job_files(bucket_name: str, prefix: str) -> list[str]:
+    """Recursively lists all file paths under a given prefix in Supabase Storage."""
+    all_files = []
+    try:
+        items = supabase.storage.from_(bucket_name).list(prefix)
+        for item in items:
+            name = item.get("name")
+            if not name:
+                continue
+            
+            full_path = f"{prefix}/{name}" if prefix else name
+            
+            # In Supabase storage, folder entries typically have id == None
+            if item.get("id") is None:
+                all_files.extend(get_all_job_files(bucket_name, full_path))
+            else:
+                all_files.append(full_path)
+    except Exception as e:
+        print(f"Error listing prefix {prefix}: {e}")
+    return all_files
+
+def _cloud_response(job_id: str, relative_path: str, request: Request):
+    """Downloads a file from Supabase into memory after verifying job ownership."""
+    verify_job_ownership(job_id, request)
+    
+    if "api/jobs" in relative_path:
+        relative_path = relative_path.split("/")[-1]
+    elif "jobs/" in relative_path:
+        relative_path = relative_path.split("jobs/")[-1]
+
     cloud_path = f"{job_id}/{relative_path}"
     
     try:
@@ -164,10 +313,20 @@ def _file_response(file_path: Path, error_detail: str) -> FileResponse:
 # 🧠 CORE ANALYSIS ENDPOINTS
 # -------------------------
 
-def _build_api_payload(folder: str) -> tuple[dict, list, list, dict]:
+def _build_api_payload(folder: str, user_id: str = None) -> tuple[dict, list, list, dict]:
     """Runs the core ETL pipeline and generates the dashboard JSON payload."""
     inventory_check = inspect_report_inventory(folder)
-    rows = process_rows(load_reports(folder))
+    
+    # 1. Load learning for this specific tenant if user_id is available
+    user_learning_dict = {}
+    if user_id:
+        try:
+            user_learning_dict = load_learning(user_id, supabase)
+        except Exception as e:
+            print(f"Failed to load user learning data: {e}")
+
+    # 2. Pass both the learning dict and user_id down into the engine
+    rows = process_rows(load_reports(folder), user_learning_dict, user_id=user_id)
 
     if not rows:
         raise HTTPException(status_code=400, detail="No violations found")
@@ -259,7 +418,7 @@ def _build_api_payload(folder: str) -> tuple[dict, list, list, dict]:
     }
     return payload, rows, clusters, metrics
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def landing_page(request: Request):
     """Serves the marketing landing page."""
     return templates.TemplateResponse(request=request, name="index.html", context={"request": request})
@@ -267,22 +426,21 @@ def landing_page(request: Request):
 @app.post("/analyze")
 def analyze(request: AnalyzeRequest):
     """Generates the raw JSON analysis payload in memory without saving to disk."""
-    payload, _, _, _ = _build_api_payload(request.folder)
+    payload, _, _, _ = _build_api_payload(request.folder, user_id=request.user_id)
     return payload
 
 @app.post("/export-xlsx")
 def export_xlsx_report(request: AnalyzeRequest):
     """Generates and returns the Excel workbook."""
-    _, rows, clusters, metrics = _build_api_payload(request.folder)
+    _, rows, clusters, metrics = _build_api_payload(request.folder, user_id=request.user_id)
     output = Path("accessibility_analysis.xlsx")
     export_xlsx(rows, clusters, metrics, output)
     return FileResponse(output, filename="accessibility_analysis.xlsx")
 
 @app.post("/build-analysis")
 def build_analysis(request: BuildAnalysisRequest):
-    """Triggers the full pipeline, saving all artifacts (JSON, HTML, XLSX) to the output dir."""
     try:
-        return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir), user_id=None)
+        return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir), user_id=request.user_id) # Pass request.user_id here
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -314,7 +472,7 @@ def run_analysis_for_job(job_id: str, request: JobRunAnalysisRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-@app.get("/api/recent-jobs")
+@app.get("/api/recent-jobs", include_in_schema=False)
 def get_recent_jobs():
     """Fetches the latest public analysis runs from the cloud database."""
     try:
@@ -324,12 +482,14 @@ def get_recent_jobs():
         raise HTTPException(status_code=500, detail=str(e))
 
 # -------------------------
-# 📊 JOB DASHBOARD ENDPOINTS
+# JOB DASHBOARD ENDPOINTS
 # -------------------------
 
 @app.get("/api/user-jobs/{user_id}")
-def get_user_jobs(user_id: str):
-    """Securely fetches jobs for a specific user using the admin service key."""
+def get_user_jobs(user_id: str, user = Depends(verify_authenticated_user)):
+    """Securely fetches jobs for a specific user, ensuring users can only access their own jobs."""
+    if user.id != user_id:
+        raise HTTPException(status_code=403, detail="Access denied. Cannot access jobs for another user.")
     try:
         response = supabase.table("jobs").select("id, public_slug, created_at, status, dashboard_url").eq("user_id", user_id).order("created_at", desc=True).execute()
         return {"jobs": response.data}
@@ -337,22 +497,37 @@ def get_user_jobs(user_id: str):
         return {"jobs": [], "error": str(e)}
 
 @app.delete("/api/jobs/{job_id}")
-def delete_user_job(job_id: str):
-    """Securely deletes a job and its cloud files using the admin service key."""
+def delete_user_job(job_id: str, user = Depends(verify_authenticated_user)):
+    """Securely deletes a job and its cloud files after verifying ownership."""
     try:
+        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).single().execute()
+        if not job_record.data or job_record.data.get("user_id") != user.id:
+            raise HTTPException(status_code=403, detail="Access denied. You do not own this job.")
+            
         deep_purge_bucket_folder("reports", job_id)
         delete_job_record(job_id)
         return {"status": "success"}
+    except HTTPException as he:
+        raise he
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/dashboard", response_class=HTMLResponse)
+@app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
 def dashboard_marketing(request: Request):
     """Serves the generic live dashboard template."""
     return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
 
+@app.get("/hub.html", response_class=HTMLResponse, include_in_schema=False)
+def hub_page(request: Request):
+    """Serves the hub dashboard template directly."""
+    return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
+
+@app.get("/lifetime.html", response_class=HTMLResponse, include_in_schema=False)
+def lifetime_page(request: Request):
+    return templates.TemplateResponse(request=request, name="lifetime.html", context={"request": request})
+
 # -------------------------
-# 🤖 COMPONENT LEARNING API
+# COMPONENT LEARNING API
 # -------------------------
 
 @app.get("/suggested-components")
@@ -360,63 +535,115 @@ def suggested_components():
     return get_suggested_components()
 
 # -------------------------
-# 📘 DOCUMENTATION & LOGIN
+# DOCUMENTATION & LOGIN
 # -------------------------
 
-@app.get("/workbook_guide.html")
+@app.get("/workbook_guide.html", include_in_schema=False)
 def workbook_guide():
     return FileResponse(TEMPLATES_DIR / "workbook_guide.html")
 
-@app.get("/tools_guide.html")
+@app.get("/tools_guide.html", include_in_schema=False)
 def readme_overview():
     return FileResponse(TEMPLATES_DIR / "tools_guide.html")
 
-@app.get("/dashboard_guide.html")
+@app.get("/dashboard_guide.html", include_in_schema=False)
 def dashboard_charts_and_metrics_guide():
     return FileResponse(TEMPLATES_DIR / "dashboard_guide.html")
 
-@app.get("/roadmap_guide.html")
+@app.get("/component_learning_guide.html", include_in_schema=False)
+def component_learning_guide():
+    return FileResponse(TEMPLATES_DIR / "component_learning_guide.html")
+
+@app.get("/roadmap_guide.html", include_in_schema=False)
 def roadmap_guide():
     return FileResponse(TEMPLATES_DIR / "roadmap_guide.html")
 
+@app.get("/data_privacy.html", include_in_schema=False)
+def data_privacy():
+    return FileResponse(TEMPLATES_DIR / "data_privacy.html")
+
 # -------------------------
-# 🤖 COMPONENT LEARNING API (SUPABASE BACKED)
+# COMPONENT LEARNING API (SUPABASE BACKED)
 # -------------------------
 
 @app.get("/api/component-learning")
-def get_component_learning(user_id: str):
-    """
-    READ-ONLY VIEW: Fetches the user's learned components from Supabase 
-    and reshapes them into the legacy dictionary format for the HTML dashboard.
-    """
+def get_component_learning(user_id: str, response: Response, user = Depends(verify_authenticated_user)):
+    if user.id != user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
+    
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     try:
-        response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
-        
+        db_response = supabase.table("component_knowledge").select("*").eq("user_id", user_id).execute()
         legacy_format = {}
-        for row in (response.data or []):
+        for row in (db_response.data or []):
             legacy_format[row["pattern"]] = {
                 "count": row["count"],
                 "component": row["component"],
                 "confidence": row["confidence"]
             }
-            
         return legacy_format
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
+class DeleteComponentRequest(BaseModel):
+    user_id: str
+    pattern: str
+
+class BulkDeleteRequest(BaseModel):
+    user_id: str
+    patterns: list[str]
+
+@app.post("/api/learn-component/bulk-delete")
+def bulk_delete_component_learning(request: BulkDeleteRequest, user = Depends(verify_authenticated_user)):
+    if user.id != request.user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
+    
+    if not request.patterns:
+        return {"status": "ok", "deleted": 0}
+    
+    try:
+        total_deleted = 0
+        for pattern in request.patterns:
+            res = supabase.table("component_knowledge") \
+                .delete(count="exact") \
+                .eq("user_id", request.user_id) \
+                .eq("pattern", pattern) \
+                .execute()
+            
+            if res.count:
+                total_deleted += res.count
+            elif res.data:
+                total_deleted += len(res.data)
+        
+        return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/api/learn-component")
+def delete_component_learning(request: DeleteComponentRequest, user = Depends(verify_authenticated_user)):
+    if user.id != request.user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
+    try:
+        supabase.table("component_knowledge") \
+            .delete() \
+            .eq("user_id", request.user_id) \
+            .eq("pattern", request.pattern) \
+            .execute()
+        return {"status": "ok", "message": f"Deleted pattern {request.pattern}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.post("/api/learn-component")
-def update_component_learning(request: LearnComponentRequest):
-    """
-    EDITOR VIEW: Allows the frontend UI to manually classify a DOM pattern.
-    Upserts the specific pattern into the user's database row.
-    """
+def update_component_learning(request: LearnComponentRequest, user = Depends(verify_authenticated_user)):
+    if user.id != request.user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
     try:
         data = {
             "user_id": request.user_id,
             "pattern": request.pattern,
             "component": request.component,
-            "count": 20,           
-            "confidence": 1.0      
+            "count": request.count,
+            "confidence": request.confidence
         }
         
         supabase.table("component_knowledge").upsert(
@@ -424,24 +651,94 @@ def update_component_learning(request: LearnComponentRequest):
             on_conflict="user_id,pattern"
         ).execute()
         
-        return {"status": "ok", "message": f"Saved {request.pattern} as {request.component}"}
+        return {"status": "ok", "message": f"Saved {request.pattern}"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     
-@app.get("/component_learning_inspector.html")
+@app.get("/component_learning_inspector.html", include_in_schema=False)
 def component_learning():
     return FileResponse(TEMPLATES_DIR / "component_learning_inspector.html")
 
-@app.get("/component_learning_editor.html")
+@app.get("/component_learning_editor.html", include_in_schema=False)
 def component_learning_editor():
     return FileResponse(TEMPLATES_DIR / "component_learning_editor.html")
 
-@app.get("/login", response_class=HTMLResponse)
+@app.get("/login", response_class=HTMLResponse, include_in_schema=False)
 def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
 
+@app.get("/login.html", response_class=HTMLResponse, include_in_schema=False)
+def login_page(request: Request):
+    return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
+
+@app.get("/feedback", response_class=HTMLResponse, include_in_schema=False)
+def feedback_page(request: Request):
+    return templates.TemplateResponse(request, "feedback.html", {})
+
+@app.get("/messages_list", response_class=HTMLResponse, include_in_schema=False)
+async def messages_list_page(request: Request, page: int = 1):
+    page_size = 15
+    start = (page - 1) * page_size
+    end = start + page_size - 1
+    
+    try:
+        count_resp = supabase.table("messages").select("id", count="exact").execute()
+        total_count = count_resp.count if hasattr(count_resp, 'count') else len(count_resp.data or [])
+        
+        response = supabase.table("messages").select(
+            "id, sender_name, contact_info, category, message, page_url, status, created_at"
+        ).order("created_at", desc=True).range(start, end).execute()
+        
+        raw_messages = response.data or []
+        messages = []
+        
+        for m in raw_messages:
+            formatted_date = m.get("created_at")
+            if formatted_date:
+                try:
+                    dt = datetime.fromisoformat(formatted_date.replace("Z", "+00:00"))
+                    formatted_date = dt.strftime("%d %b %Y, %H:%M")
+                except Exception:
+                    pass
+            
+            messages.append({
+                "id": m.get("id"),
+                "sender_name": m.get("sender_name") or "Anonymous",
+                "contact_info": m.get("contact_info") or "None provided",
+                "category": m.get("category") or "General", # <-- Ensure this line is present
+                "message": m.get("message"),
+                "page_url": m.get("page_url") or "N/A",
+                "status": m.get("status"),
+                "created_at": formatted_date
+            })
+            
+        total_pages = max(1, math.ceil(total_count / page_size))
+        
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": messages,
+                "page": page,
+                "total_pages": total_pages,
+                "total_count": total_count
+            }
+        )
+    except Exception as e:
+        print(f"Error fetching messages: {e}")
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": [], 
+                "page": 1, 
+                "total_pages": 1, 
+                "total_count": 0
+            }
+        )
+
 # -------------------------
-# 📜 JOBS LIST (UI & API)
+# JOBS LIST (UI & API)
 # -------------------------
 
 def get_recent_jobs_data():
@@ -475,26 +772,144 @@ def get_recent_jobs_data():
         print(f"Error fetching public jobs: {e}")
         return []
 
-@app.get("/jobslist", response_class=HTMLResponse)
-async def jobs_view_html(request: Request):
-    return templates.TemplateResponse(request=request, name="jobs_list.html", context={"request": request, "jobs": get_recent_jobs_data()})
+import math
+from datetime import datetime
+from fastapi import Request, Query
+from fastapi.responses import HTMLResponse
 
-@app.get("/jobs-list")
-async def jobs_data_json():
-    return {"jobs": get_recent_jobs_data()}
-
+@app.get("/jobs-list", response_class=HTMLResponse, include_in_schema=False)
+async def jobs_list_page(request: Request, page: int = Query(1, ge=1)):
+    page_size = 20
+    start = (page - 1) * page_size
+    end = start + page_size - 1
+    
+    try:
+        # Fetch total count for pagination calculations
+        count_response = supabase.table("jobs").select("id", count="exact").execute()
+        total_count = count_response.count if hasattr(count_response, 'count') else len(count_response.data or [])
+        
+        # Fetch paginated jobs ordered by creation date descending
+        response = supabase.table("jobs").select(
+            "id, public_slug, created_at, status"
+        ).order("created_at", desc=True).range(start, end).execute()
+        
+        raw_jobs = response.data or []
+        jobs = []
+        
+        for job in raw_jobs:
+            job_item = {
+                "name": job.get("id", "Unknown Job"),
+                "slug": job.get("public_slug", ""),
+                "status": job.get("status", "queued"),
+                "started_at": "Unknown",
+                "completed_at": ""
+            }
+            
+            raw_date = job.get("created_at")
+            if raw_date:
+                try:
+                    dt = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                    job_item["started_at"] = dt.strftime("%d %b %Y, %H:%M")
+                except Exception:
+                    job_item["started_at"] = raw_date
+            
+            jobs.append(job_item)
+            
+        total_pages = max(1, math.ceil(total_count / page_size))
+        
+        # Modern Starlette signature: templates.TemplateResponse(request, name, context)
+        return templates.TemplateResponse(
+            request, 
+            "jobs_list.html", 
+            {
+                "jobs": jobs,
+                "page": page,
+                "total_pages": total_pages,
+                "total_count": total_count
+            }
+        )
+        
+    except Exception as e:
+        print(f"Error fetching jobs list: {e}")
+        return templates.TemplateResponse(
+            request, 
+            "jobs_list.html", 
+            {
+                "jobs": [],
+                "page": 1,
+                "total_pages": 1,
+                "total_count": 0
+            }
+        )
+        
 @app.post("/api/jobs")
-async def start_new_job(request_data: dict):
+async def start_new_job(request_data: dict, user = Depends(verify_authenticated_user)):
     user_id = request_data.get("user_id")
     if not user_id:
         return {"error": "user_id is required to start a job"}
+    if user.id != user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
     
-    existing_job = get_existing_user_job(user_id)
-    if existing_job:
-        old_job_id = existing_job["id"]
-        purge_job_storage("reports", old_job_id)
-        delete_job_record(old_job_id)
+    urls = request_data.get("urls", [])
     
+    # Default user tier
+    user_tier = "free"
+    is_lifetime = False
+
+    # 1. --- ENFORCE TIER, JOB, AND STORAGE QUOTAS ---
+    try:
+        res = supabase.from_("profiles").select("subscription_tier").eq("id", user_id).single().execute()
+        if res.data and res.data.get("subscription_tier"):
+            user_tier = str(res.data.get("subscription_tier")).strip().lower()
+    except Exception as e:
+        print(f"Could not fetch user tier, defaulting to free: {e}")
+
+    is_lifetime = user_tier in ("lifetime", "founder", "pro", "enterprise")
+
+    # Define storage limits in bytes (1 GB for free, 50 GB for lifetime)
+    STORAGE_LIMIT_FREE = 1 * 1024 * 1024 * 1024       # 1 GB
+    STORAGE_LIMIT_LIFETIME = 50 * 1024 * 1024 * 1024  # 50 GB
+    max_allowed_storage = STORAGE_LIMIT_LIFETIME if is_lifetime else STORAGE_LIMIT_FREE
+
+    # Calculate current storage used by this user's job files
+    current_storage_bytes = 0
+    try:
+        user_jobs = db_get_jobs_for_user(user_id) if 'db_get_jobs_for_user' in globals() else []
+        for job in user_jobs:
+            j_id = job.get("id")
+            if j_id:
+                j_dir = AUTH_SERVICE_DIR / "jobs" / j_id
+                if j_dir.exists():
+                    for f in j_dir.rglob("*"):
+                        if f.is_file():
+                            current_storage_bytes += f.stat().st_size
+    except Exception as e:
+        print(f"Error calculating storage usage: {e}")
+
+    # Enforce Storage Quota
+    if current_storage_bytes >= max_allowed_storage:
+        limit_label = "50 GB" if is_lifetime else "1 GB"
+        raise HTTPException(
+            status_code=403,
+            detail=f"Storage quota reached ({limit_label} limit for {'Lifetime' if is_lifetime else 'Free'} tier). Please delete older audits to free up space."
+        )
+
+    # Free tier enforcement: Max 1 active job (auto-purge the old one for free users)
+    if not is_lifetime:
+        existing_job = get_existing_user_job(user_id)
+        if existing_job:
+            old_job_id = existing_job["id"]
+            purge_job_storage("reports", old_job_id)
+            delete_job_record(old_job_id)
+    else:
+        # Lifetime users can have multiple jobs, but you can add a URL limit check here if desired
+        max_urls = 50
+        if len(urls) > max_urls:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Maximum of {max_urls} URLs allowed for your tier (you provided {len(urls)})."
+            )
+
     current_time = datetime.now(timezone.utc)
     target_site = request_data.get("target_site_name", "audit") 
     new_job_id = f"{target_site}-{current_time.strftime('%Y%m%d-%H%M%S')}"
@@ -507,7 +922,7 @@ async def start_new_job(request_data: dict):
         "created_at": current_time.isoformat(),
         "updated_at": current_time.isoformat(),
         "status": "queued",
-        "urls": request_data.get("urls", []),
+        "urls": urls,
         "tools": request_data.get("tools", []),
         "login_url": request_data.get("login_url"),
         "dashboard_url": f"/dashboard/{new_job_id}",
@@ -515,21 +930,20 @@ async def start_new_job(request_data: dict):
     })
     
     return {"status": "Job started successfully", "job_id": new_job_id}
-
+    
 # -------------------------------------------------------------
-# 🌐 CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
+# CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
 
 @app.get("/jobs/{job_id}/dashboard")
 @app.get("/dashboard/{job_id}")
-def dashboard_for_job(job_id: str):
-    """Serves the main dashboard HTML directly from Supabase, handling both URL formats."""
-    return _cloud_response(job_id, "dashboard.html")
+def dashboard_for_job(job_id: str, request: Request):
+    return _cloud_response(job_id, "dashboard.html", request)
 
 @app.get("/jobs/{job_id}/workbook")
 @app.get("/workbook/{job_id}")
-def workbook_for_job(job_id: str):
-    """Generates a secure signed URL for the Excel file and redirects the user."""
+def workbook_for_job(job_id: str, request: Request):
+    verify_job_ownership(job_id, request)
     try:
         signed_url_data = supabase.storage.from_("reports").create_signed_url(path=f"{job_id}/accessibility_analysis.xlsx", expires_in=60)
         return RedirectResponse(url=signed_url_data["signedURL"])
@@ -541,6 +955,12 @@ def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analy
     resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
     preview_path = resolved_analysis_dir / "contrast_report.html"
     return _file_response(preview_path, f"No contrast report found for job {job_id}")
+
+@app.get("/{job_id}/dom_tree.html")
+def dom_tree_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
+    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
+    preview_path = resolved_analysis_dir / "dom_tree.html"
+    return _file_response(preview_path, f"No dom tree report found for job {job_id}")
 
 @app.get("/{job_id}/colorblind_report.html")
 def colorblind_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
@@ -560,15 +980,204 @@ def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir:
     preview_path = resolved_analysis_dir / "tab_map.html"
     return _file_response(preview_path, f"No tab map found for job {job_id}")
 
+@app.get("/jobs/{job_id}/download")
+def download_job_files(job_id: str, request: Request):
+    verify_job_ownership(job_id, request)
+    bucket_name = "reports"
+    
+    try:
+        # Recursively fetch all nested files
+        file_paths = get_all_job_files(bucket_name, job_id)
+        
+        if not file_paths:
+            raise HTTPException(status_code=404, detail="No files found for this job.")
+        
+        zip_buffer = BytesIO()
+        files_added = 0
+        
+        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            for file_path in file_paths:
+                try:
+                    response = supabase.storage.from_(bucket_name).download(file_path)
+                    if response:
+                        # Safe relative path extraction using string manipulation instead of os.path
+                        arcname = file_path.removeprefix(f"{job_id}/").lstrip("/")
+                        if not arcname:
+                            arcname = os.path.basename(file_path)
+                            
+                        zip_file.writestr(arcname, response)
+                        files_added += 1
+                except Exception as file_err:
+                    print(f"Failed to download individual file {file_path}: {file_err}")
+                    
+        if files_added == 0:
+            raise HTTPException(status_code=404, detail="Found job files, but failed to download any of their contents.")
+            
+        zip_buffer.seek(0)
+        return StreamingResponse(
+            zip_buffer,
+            media_type="application/zip",
+            headers={"Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"}
+        )
+        
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        print(f"Critical error generating zip for job {job_id}: {e}")
+        raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
+
 @app.get("/jobs/{job_id}/{file_path:path}")
-def proxy_jobs_prefixed_assets(job_id: str, file_path: str):
-    """Catches assets requested with the /jobs/ prefix."""
-    return _cloud_response(job_id, file_path)
+def proxy_jobs_prefixed_assets(job_id: str, file_path: str, request: Request):
+    return _cloud_response(job_id, file_path, request)
 
 @app.get("/{job_id}/{file_path:path}")
-def proxy_root_assets(job_id: str, file_path: str):
-    """Catches assets requested directly at the root."""
-    return _cloud_response(job_id, file_path)
+def proxy_root_assets(job_id: str, file_path: str, request: Request):
+    return _cloud_response(job_id, file_path, request)
+
+@app.get("/openapi.json", include_in_schema=False)
+async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
+    return app.openapi()
+
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui_html() -> HTMLResponse:
+    swagger_response = get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title=app.title + " - API Docs",
+    )
+    
+    html_content = swagger_response.body.decode("utf-8")
+    
+    custom_banner_script = """
+    <script>
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            // Helper to find Supabase session token from localStorage dynamically
+            function getSupabaseToken() {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+                        try {
+                            const data = JSON.parse(localStorage.getItem(key));
+                            if (data && data.access_token) {
+                                return data.access_token;
+                            }
+                        } catch (e) {}
+                    }
+                }
+                return 'Log in via the Hub to generate session token';
+            }
+
+            const token = getSupabaseToken();
+
+            // Create the full interactive Tailwind-styled card container
+            const cardWrapper = document.createElement('div');
+            cardWrapper.style.padding = '20px';
+            cardWrapper.style.background = '#f8fafc';
+            cardWrapper.style.borderBottom = '1px solid #e2e8f0';
+            cardWrapper.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            
+            cardWrapper.innerHTML = `
+                <div style="max-width: 800px; margin: 0 auto; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <div>
+                            <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #111827;">Active API Access Token</h3>
+                            <p style="margin: 4px 0 0 0; font-size: 13px; color: #6b7280;">Use this token to authenticate requests against your protected endpoints.</p>
+                        </div>
+                        <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 2px 8px; font-size: 11px; font-weight: 500; border-radius: 6px;">Lifetime Tier</span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                        <input type="password" id="swagger-active-token" readonly value="${token}" style="flex-grow: 1; padding: 8px 12px; font-size: 13px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; color: #374151;" />
+                        <button type="button" id="copy-token-btn" style="padding: 8px 16px; font-size: 13px; font-weight: 600; color: #374151; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; transition: background 0.15s;">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Insert before the main Swagger UI container
+            const swaggerEl = document.querySelector('.swagger-ui');
+            if (swaggerEl) {
+                swaggerEl.prepend(cardWrapper);
+                
+                // Bind copy action
+                document.getElementById('copy-token-btn').addEventListener('click', function() {
+                    const input = document.getElementById('swagger-active-token');
+                    navigator.clipboard.writeText(input.value);
+                    this.innerText = 'Copied!';
+                    setTimeout(() => { this.innerText = 'Copy'; }, 2000);
+                });
+            }
+        }, 500);
+    });
+    </script>
+    </body>
+    """
+    
+    modified_html = html_content.replace("</body>", custom_banner_script)
+    return HTMLResponse(content=modified_html)
+    swagger_response = get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title=app.title + " - API Docs",
+    )
+    
+    html_content = swagger_response.body.decode("utf-8")
+    
+    custom_banner_script = """
+    <script>
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const banner = document.createElement('div');
+            banner.innerHTML = `
+                <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px; color: #334155;">
+                        <strong>Lifetime Tier Tip:</strong> Remember to authorize requests using your active token via the green <strong>Authorize</strong> button above.
+                    </span>
+                </div>
+            `;
+            const swaggerEl = document.querySelector('.swagger-ui');
+            if (swaggerEl) {
+                swaggerEl.prepend(banner);
+            }
+        }, 500);
+    });
+    </script>
+    </body>
+    """
+    
+    modified_html = html_content.replace("</body>", custom_banner_script)
+    return HTMLResponse(content=modified_html)
+    # Explicitly pass "/openapi.json" here
+    swagger_response = get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title=app.title + " - API Docs",
+    )
+    
+    html_content = swagger_response.body.decode("utf-8")
+    
+    custom_banner_script = """
+    <script>
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            const banner = document.createElement('div');
+            banner.innerHTML = `
+                <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 14px; color: #334155;">
+                        <strong>Lifetime Tier Tip:</strong> Remember to authorize requests using your active token via the green <strong>Authorize</strong> button above.
+                    </span>
+                </div>
+            `;
+            const swaggerEl = document.querySelector('.swagger-ui');
+            if (swaggerEl) {
+                swaggerEl.prepend(banner);
+            }
+        }, 500);
+    });
+    </script>
+    </body>
+    """
+    
+    modified_html = html_content.replace("</body>", custom_banner_script)
+    return HTMLResponse(content=modified_html)
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
@@ -613,3 +1222,97 @@ async def enforce_canonical_domain(request: Request, call_next):
         return RedirectResponse(url=str(target_url), status_code=301)
 
     return await call_next(request)
+
+# 1. Public Submission Endpoint (called via form POST or fetch)
+@app.post("/api/submit-message")
+async def submit_message(
+    request: Request,
+    message: str = Form(...),
+    sender_name: str = Form(default="Anonymous"),
+    sender_email: str = Form(default=""),
+    category: str = Form(default="General")  # <-- Make sure this parameter is here
+):
+    if not sender_email:
+        sender_email = "authenticated_user@system"
+        
+    if sender_name == "Anonymous" and "@" in sender_email:
+        sender_name = sender_email.split("@")[0]
+
+    try:
+        supabase.table("messages").insert({
+            "sender_name": sender_name,
+            "sender_email": sender_email,
+            "contact_info": sender_email,
+            "category": category,  # <-- Make sure this is passed to Supabase
+            "message": message,
+            "page_url": str(request.url),
+            "status": "unread"
+        }).execute()
+        
+        referer = request.headers.get("referer", "/")
+        return RedirectResponse(url=f"{referer}?submitted=true", status_code=303)
+    except Exception as e:
+        print(f"Error saving message: {e}")
+        raise HTTPException(status_code=500, detail="Could not save message.")
+
+# 2. Admin / Internal Viewer Endpoint (similar to your jobs-list)
+# 2. Admin / Internal Viewer Endpoint (similar to your jobs-list)
+@app.get("/admin/messages", response_class=HTMLResponse, include_in_schema=False)
+async def view_messages(request: Request, page: int = 1):
+    page_size = 15
+    start = (page - 1) * page_size
+    end = start + page_size - 1
+    
+    try:
+        count_resp = supabase.table("messages").select("id", count="exact").execute()
+        total_count = count_resp.count if hasattr(count_resp, 'count') else len(count_resp.data or [])
+        
+        # 1. Add "category" to the Supabase select query string
+        response = supabase.table("messages").select(
+            "id, sender_name, contact_info, category, message, page_url, status, created_at"
+        ).order("created_at", desc=True).range(start, end).execute()
+        
+        raw_messages = response.data or []
+        messages = []
+        
+        for m in raw_messages:
+            formatted_date = m.get("created_at")
+            if formatted_date:
+                try:
+                    dt = datetime.fromisoformat(formatted_date.replace("Z", "+00:00"))
+                    formatted_date = dt.strftime("%d %b %Y, %H:%M")
+                except Exception:
+                    pass
+            
+            messages.append({
+                "id": m.get("id"),
+                "sender_name": m.get("sender_name") or "Anonymous",
+                "contact_info": m.get("contact_info") or "None provided",
+                "category": m.get("category") or "General", # 2. Map category correctly here
+                "message": m.get("message"),
+                "page_url": m.get("page_url") or "N/A",
+                "status": m.get("status"),
+                "created_at": formatted_date
+            })
+            
+        total_pages = max(1, math.ceil(total_count / page_size))
+        
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": messages,
+                "page": page,
+                "total_pages": total_pages,
+                "total_count": total_count
+            }
+        )
+    except Exception as e:
+        print(f"Error fetching messages: {e}")
+        return templates.TemplateResponse(
+            request, 
+            "messages_list.html", 
+            {
+                "messages": [], "page": 1, "total_pages": 1, "total_count": 0
+            }
+        )

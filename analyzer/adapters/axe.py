@@ -16,6 +16,17 @@ SEVERITY_MAP = {
     "severe": "critical",
 }
 
+SEVERITY_RANKS = {
+    "minor": 1,
+    "low": 1,
+    "moderate": 2,
+    "medium": 2,
+    "serious": 3,
+    "high": 3,
+    "critical": 4,
+    "severe": 4,
+}
+
 
 def _normalize_severity(value, default="moderate"):
     if value is None:
@@ -60,6 +71,24 @@ def _wcag_level_from_tags(tags):
     return level
 
 
+def _get_highest_severity(rule, node=None):
+    candidates = []
+    if rule and rule.get("impact"):
+        candidates.append(rule.get("impact"))
+    if node:
+        if node.get("impact"):
+            candidates.append(node.get("impact"))
+        for bucket in ("any", "all", "none"):
+            for check in node.get(bucket, []) or []:
+                if isinstance(check, dict) and check.get("impact"):
+                    candidates.append(check.get("impact"))
+    
+    if not candidates:
+        return "moderate"
+        
+    return max(candidates, key=lambda s: SEVERITY_RANKS.get(str(s).strip().lower(), 0))
+
+
 def _build_message(rule, node):
     parts = []
     for bucket in ("any", "all", "none"):
@@ -73,7 +102,7 @@ def _build_message(rule, node):
     return " | ".join(parts) or rule.get("help") or rule.get("description") or rule.get("id") or "axe-rule"
 
 
-def _soften_audit_note(rule, result_type):
+def _soften_audit_note(rule, result_type, node=None):
     rule_id = str(rule.get("id") or "").strip().lower()
 
     if rule_id == "frame-tested":
@@ -88,11 +117,13 @@ def _soften_audit_note(rule, result_type):
             ),
         }
 
+    severity = _get_highest_severity(rule, node)
+
     return {
         "result_type": result_type,
         "needs_review": result_type == "incomplete",
         "is_audit_note": False,
-        "severity": rule.get("impact"),
+        "severity": severity,
         "message_override": None,
     }
 
@@ -103,7 +134,7 @@ def _push(out, file, page_url, source, result_type, rule, node=None, **extra):
     selector = target[0] if isinstance(target, list) and target else ""
     html = node.get("html") or ""
 
-    softened = _soften_audit_note(rule, result_type)
+    softened = _soften_audit_note(rule, result_type, node=node)
 
     row = {
         "file": file,
@@ -135,19 +166,22 @@ def adapt_axe(file, data):
     page_url = data.get("url") or meta.get("url")
     source = ((data.get("testEngine") or {}).get("name")) or data.get("tool") or "axe-core"
     source_version = (data.get("testEngine") or {}).get("version")
+    
     run_tags = (((data.get("toolOptions") or {}).get("runOnly") or {}).get("values")) or meta.get("tags") or []
-    conformance_level = _wcag_level_from_tags(run_tags)
+    # Fallback to "AA" if no explicit run tags are found in the JSON payload
+    conformance_level = _wcag_level_from_tags(run_tags) or "AA"
 
     common = {
         "source_version": source_version,
         "conformance_level": conformance_level,
     }
 
-    # Consolidated loop handles both violations and incomplete results cleanly
-    for result_type, key in [("violation", "violations"), ("incomplete", "incomplete")]:
+    for result_type, key in [("violation", "violations")]:
         for rule in data.get(key, []) or []:
             wcag_criteria = _extract_wcag_criteria(rule.get("tags"))
+            # Ensure wcag_level falls back to the run's conformance level
             wcag_level = _wcag_level_from_tags(rule.get("tags")) or conformance_level
+            
             for node in rule.get("nodes", []) or [{}]:
                 _push(
                     out,
@@ -164,6 +198,5 @@ def adapt_axe(file, data):
                 )
 
     return out
-
 
 register_adapter(detect_axe, adapt_axe)

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="static/images/favicon.ico" sizes="any">
+    <title>Send Feedback - Accessibility Review</title>
+    <link rel="stylesheet" href="static/css/jobs_list.css">
+</head>
+
+<body>
+
+    <div class="doc-shell">
+        <div class="top-links">
+            <button class="doc-link-button" onclick="location.href='/dashboard'" type="button">← Back to Hub
+                Home</button>
+        </div>
+
+        <h2>Send Feedback or Report an Issue</h2>
+        <p class="text-sm text-gray-500" style="margin-bottom: 2rem;">
+            Have you encountered a job failure, noticed an edge case in component learning, or want to share feedback on
+            our API pipelines? Select a category below and drop a note. Your report goes straight into our engineering
+            queue to help us triage and improve the platform.
+        </p>
+        <!-- Persistent / Timed Toast Notification (Hidden by default) -->
+        <div id="toast-notification"
+            style="display: none; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; transition: opacity 0.3s ease;">
+        </div>
+
+        <form id="feedback-form" action="/api/submit-message" method="POST"
+            style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="hidden" name="page_url" value="{{ request.url }}">
+            <input type="hidden" name="sender_email" id="hidden-email" value="">
+
+            <div>
+                <label
+                    style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Category</label>
+                <select name="category" required
+                    style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px; background-color: #fff; font-family: inherit;">
+                    <option value="General" selected>General</option>
+                    <option value="Subscription">Lifetime Subscription</option>
+                    <option value="API">API</option>
+                    <option value="Job Failure">Job Failure</option>
+                    <option value="Authentication">Authentication</option>
+                    <option value="Component Learning">Component Learning</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.375rem;">Message /
+                    Issue Description</label>
+                <textarea name="message" id="message-input" required rows="6"
+                    placeholder="Describe the issue or feedback..."
+                    style="width: 100%; padding: 0.50rem; border: 1px solid #d1d5db; border-radius: 4px; font-family: inherit;"></textarea>
+            </div>
+
+            <div>
+                <button type="submit" id="submit-btn" class="doc-link-button">Submit Message</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 1. Auto-pull logged-in user email from Supabase localStorage session
+        try {
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+                    const sessionData = JSON.parse(localStorage.getItem(key));
+                    if (sessionData && sessionData.user && sessionData.user.email) {
+                        document.getElementById('hidden-email').value = sessionData.user.email;
+                        break;
+                    }
+                }
+            }
+        } catch (e) {
+            console.log("Could not auto-detect user session email:", e);
+        }
+
+        // 2. Async form submission with a timed toast notification
+        document.getElementById('feedback-form').addEventListener('submit', async function (e) {
+            e.preventDefault(); // Stop standard page reload
+
+            const submitBtn = document.getElementById('submit-btn');
+            const toast = document.getElementById('toast-notification');
+            const messageInput = document.getElementById('message-input');
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Sending...';
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    // Show success banner
+                    toast.style.display = 'block';
+                    toast.style.backgroundColor = '#def7ec';
+                    toast.style.border = '1px solid #31c48d';
+                    toast.style.color = '#03543f';
+                    toast.innerHTML = '<strong>Thank you!</strong> Your message or issue report has been successfully recorded.';
+
+                    // Clear textarea input
+                    messageInput.value = '';
+
+                    // Keep message on screen for 4.5 seconds, then fade/hide
+                    setTimeout(() => {
+                        toast.style.display = 'none';
+                    }, 4500);
+                } else {
+                    throw new Error('Submission failed');
+                }
+            } catch (err) {
+                toast.style.display = 'block';
+                toast.style.backgroundColor = '#fde8e8';
+                toast.style.border = '1px solid #f8b4b4';
+                toast.style.color = '#9b1c1c';
+                toast.innerHTML = '<strong>Error!</strong> Could not record message. Please try again.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Submit Message';
+            }
+        });
+    </script>
+
+</body>
+
+</html>

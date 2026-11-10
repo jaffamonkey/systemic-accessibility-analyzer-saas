@@ -20,6 +20,7 @@ from analyzer.services.rule_aliases import (
 from analyzer.analyzer.component_detector import detect_design_system
 from analyzer.analyzer.component_learning import update_learning, auto_guess, is_noisy_pattern
 from analyzer.analyzer.utils import simplify_pattern
+from analyzer.services.wcag_refs import resolve_rule_wcag
 from analyzer.analyzer.fingerprint import build_fingerprint
 from analyzer.services.metrics_engine import suggest_component, suggest_component_from_context
 from analyzer.services.severity import normalize_severity
@@ -93,7 +94,8 @@ FALLBACK_WCAG_MAP = {
     "sia-r70": "4.1.1",                          # Parsing (No obsolete or deprecated elements)
     "sia-r18": "4.1.2",                          # Name, Role, Value (ARIA states/props allowed)
     "sia-r42": "1.3.1",                          # Info and Relationships (Role needs required parent)
-    "sia-r62": "1.4.1",                          # Use of Color (Links distinguishable)
+    "sia-r62": "1.4.1", 
+    "sia-r69": "1.4.3",                          # Use of Color (Links distinguishable)
     "sia-r68": "1.3.1",                          # Info and Relationships (Role needs required children)
     "sia-r72": "best-practice",                  # Best Practice (Paragraphs are not all uppercase)
     "sia-r86": "best-practice",                  # Best Practice (Decorative elements not exposed)
@@ -101,6 +103,8 @@ FALLBACK_WCAG_MAP = {
     "sia-r84": "2.1.1",                          # Keyboard (Scrollable element must be reachable)
     "sia-r85": "best-practice",                  # Best Practice (Avoid reliance on text style for semantics)
 }
+
+_SYNCED_SESSION_PATTERNS = set()
 
 def _slugify_rule_text(value: str) -> str | None:
     """
@@ -393,7 +397,8 @@ def _build_normalized_target_key(row: dict, raw_selector: str, pattern: str) -> 
     return pattern or "unknown-target"
 
 
-def process_rows(rows: list, user_learning_dict: dict = None) -> list:
+def process_rows(rows: list, user_learning_dict: dict = None, user_id: str = None) -> list:
+    print(f"DEBUG: process_rows entered with user_id arg = {user_id}")
     """
     Main processing loop. Iterates through raw violation rows to clean, 
     normalize, and enrich the dataset before generating BI dashboards.
@@ -404,6 +409,16 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
     cleaned_rows = []
     
     for r in rows:
+        if not isinstance(r, dict):
+            continue
+
+        # --- 0. GRACEFUL ERROR PAYLOAD GUARD ---
+        if "error" in r and r.get("error"):
+            tool_name = r.get("tool", "unknown")
+            target_url = r.get("url", "unknown")
+            print(f"⚠️ Skipping tool error record for [{tool_name}] on {target_url}: {r['error']}")
+            continue
+            
         # --- 1. PAGE IDENTIFICATION ---
         if not r.get("page") or r.get("page") == "Unknown":
             source_path = r.get("source_file") or r.get("path")
@@ -439,7 +454,7 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         r["tool_engine_count"] = max(1, len(r["tool_engines"])) if r["tool_engines"] else 1
         r["tool_count"] = max(1, int(r.get("tool_count") or len(r["sources"]) or 1))
 
-        # --- 3. DOM SELECTOR EXTRACTION ---
+        # --- 3. DOM SELECTOR & PATTERN RESOLUTION ---
         raw_selector = (
             r.get("selector")
             or r.get("dom")
@@ -454,10 +469,17 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         r["selector"] = raw_selector
         r["dom_path"] = raw_selector or _coerce_selector_value(r.get("dom"))
 
+        # Preserve any pattern the adapter already thoughtfully generated (e.g., pattern_detected or rule_id)
+        adapter_provided_pattern = r.get("pattern")
+
         try:
-            pattern = simplify_pattern(raw_selector)
+            selector_pattern = simplify_pattern(raw_selector) if raw_selector else ""
         except Exception:
-            pattern = ""
+            selector_pattern = ""
+
+        # Use the selector-based pattern if available, otherwise fall back to what the adapter provided
+        pattern = selector_pattern or adapter_provided_pattern or ""
+        r["pattern"] = pattern
 
         source_key = str(r.get("source") or "").strip().lower()
         if source_key == "speca11y":
@@ -470,6 +492,7 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
             speca11y_pattern = _slugify_rule_text(speca11y_rule_key)
             if speca11y_pattern:
                 pattern = speca11y_pattern
+                r["pattern"] = pattern
 
         if not pattern or pattern in ["html", "body", "document"]:
             continue
@@ -483,11 +506,16 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
         if str(r.get("source") or "").strip().lower() == "speca11y":
             raw_rule_id = r.get("rule_id") or r.get("ruleId")
 
-        canonical_rule_id = _canonicalize_rule_id(
-            source=r.get("source"),
-            raw_rule_id=raw_rule_id,
-            rule_label=r.get("rule_name") or r.get("rule") or r.get("title"),
-            message=r.get("message"),
+        # FIRST-PASS GATE: Try resolving against the strict WCAG map first, 
+        # falling back to your existing canonicalizer if not found.
+        canonical_rule_id = (
+            resolve_rule_wcag(raw_rule_id)
+            or _canonicalize_rule_id(
+                source=r.get("source"),
+                raw_rule_id=raw_rule_id,
+                rule_label=r.get("rule_name") or r.get("rule") or r.get("title"),
+                message=r.get("message"),
+            )
         )
 
         r["canonical_rule_id"] = canonical_rule_id
@@ -567,43 +595,68 @@ def process_rows(rows: list, user_learning_dict: dict = None) -> list:
             or canonical_rule_id
         )
         r["fingerprint"] = build_fingerprint(
-            r.get("dom"),
-            r["normalized_target_key"] or raw_selector or pattern
+            dom=r.get("dom"),
+            selector=r["normalized_target_key"] or raw_selector or pattern,
+            rule_id=canonical_rule_id
         )
 
         cleaned_rows.append(r)
 
     # --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
+# --- 7. SAVE UNKNOWN PATTERNS TO SUPABASE ---
     new_patterns = [
         {
             "pattern": p, 
-            "component": None,
-            "user_id": "86214ed6-7e4c-4e5d-96a8-d0ccfc350872"
+            "component": data.get("component"),
+            "count": data.get("count", 0),
+            "confidence": data.get("confidence", 0.0)
         }
-        for p, data in user_learning_dict.items() if data.get("is_new")
+        for p, data in user_learning_dict.items() 
+        if data.get("is_new") and p not in _SYNCED_SESSION_PATTERNS
     ]
     
     if new_patterns:
-        import os
-        import httpx
+        target_user_id = user_id
         
-        supabase_url = os.environ.get("SUPABASE_URL")
-        supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
+        # Fallback: scan through rows if user_id wasn't passed explicitly
+        if not target_user_id and rows:
+            for r in rows:
+                if isinstance(r, dict) and r.get("user_id"):
+                    target_user_id = r.get("user_id")
+                    break
+                    
+        print(f"DEBUG: Syncing {len(new_patterns)} new patterns for user_id: {target_user_id}")
         
-        if supabase_url and supabase_key:
-            try:
-                httpx.post(
-                    f"{supabase_url}/rest/v1/component_knowledge",
-                    headers={
-                        "apikey": supabase_key,
-                        "Authorization": f"Bearer {supabase_key}",
-                        "Content-Type": "application/json",
-                        "Prefer": "resolution=ignore-duplicates"
-                    },
-                    json=new_patterns
-                )
-            except Exception:
-                pass
+        if target_user_id:
+            # Mark them as synced for this session immediately so duplicates are ignored
+            for item in new_patterns:
+                _SYNCED_SESSION_PATTERNS.add(item["pattern"])
+                
+            import os
+            import httpx
+            
+            supabase_url = os.environ.get("SUPABASE_URL")
+            supabase_key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY")
+            
+            if supabase_url and supabase_key:
+                try:
+                    response = httpx.post(
+                        f"{supabase_url}/rest/v1/rpc/bulk_upsert_component_knowledge",
+                        headers={
+                            "apikey": supabase_key,
+                            "Authorization": f"Bearer {supabase_key}",
+                            "Content-Type": "application/json"
+                        },
+                        json={
+                            "p_user_id": target_user_id,
+                            "p_items": new_patterns
+                        }
+                    )
+                    print(f"DEBUG: Supabase RPC response status: {response.status_code} - {response.text}")
+                except Exception as e:
+                    print(f"❌ Failed to sync new patterns: {e}")
+        else:
+            print("⚠️ WARNING: Could not resolve target_user_id for pattern learning sync!")
 
     # --- 8. FINAL DEDUPLICATION ---
     return deduplicate_rows(cleaned_rows)

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href=static/images/favicon.ico" sizes="any">
+  <title>Systemic Accessibility Analyzer - Component Learning Guide</title>
+
+  <link rel="stylesheet" href="static/css/tools_guide.css">
+</head>
+
+<body class="page-component-guide">
+  <div class="doc-shell">
+    <div class="doc-header">
+      <h1>Component Learning Guide</h1>
+      <div class="doc-meta">Comprehensive reference of automated pattern detection, lightweight tracking, and component
+        classification across your digital estate.</div>
+      <div class="top-links" id="topLinks">
+        <a class="doc-link-button" href="/dashboard">← Back to Hub Home</a>
+        <a class="doc-link-button" id="projectGuideLink" href="/tools_guide.html">Tools Guide</a>
+        <a class="doc-link-button" id="componentGuideLink" href="/component_learning_guide.html">Component Learning</a>
+        <a class="doc-link-button" id="dashboardGuideLink" href="/dashboard_guide.html">Dashboard Guide</a>
+        <a class="doc-link-button" id="workbookGuideLink" href="/workbook_guide.html">Workbook Guide</a>
+        <a class="doc-link-button" id="roadmapGuideLink" href="/roadmap_guide.html">Roadmap</a>
+        <a class="doc-link-button" id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a>
+      </div>
+    </div>
+
+    <div class="doc-body prose">
+
+      <h2>Module Overview &amp; Tracking Engine</h2>
+      <p class="section-desc">How the system automatically discovers, tracks, and classifies unknown UI patterns during
+        multi-engine accessibility scans.</p>
+
+      <div class="syntax-section">
+        <h3>How Component Learning Works</h3>
+        <p>This module acts as a lightweight tracking database. It monitors incoming DOM patterns that the analyzer
+          fails to recognize. If an unknown pattern appears frequently enough across the estate, the engine attempts to
+          auto-guess its component type and saves it to a persistent JSON file for future runs.</p>
+
+        <hr style="margin: 1.25rem 0; border: 0; border-top: 1px solid var(--border);">
+
+        <h4>Core Engine Capabilities</h4>
+        <ul>
+          <li><strong>Pattern Discovery:</strong> Automatically flags recurring custom widgets, unmapped design system
+            primitives, and third-party components during scan execution.</li>
+          <li><strong>Frequency Thresholding:</strong> Tracks occurrence counts across multiple pages and sites to
+            filter out isolated anomalies before triggering auto-classification.</li>
+          <li><strong>Heuristic Auto-Guessing:</strong> Analyzes tag names, ARIA attributes, and structural selectors to
+            predict whether an unknown pattern functions as a button, dropdown, dialog, or form control.</li>
+          <li><strong>Persistent Storage:</strong> Saves learned definitions directly to a persistent JSON mapping file,
+            ensuring continuous improvement and consistent categorization across subsequent audit runs.</li>
+        </ul>
+      </div>
+
+      <h2>Inspector &amp; Editor View: User Guide</h2>
+      <p class="section-desc">Step-by-step instructions for reviewing, verifying, and manually editing learned component
+        definitions via the inspector interface.</p>
+
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3>1. Reviewing Unrecognized Patterns</h3>
+          <p>Access the inspector view to inspect raw DOM snippets and selectors flagged by the tracking database.
+            Review the occurrence count and frequency distribution across your scanned pages.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>2. Verifying Auto-Guessed Types</h3>
+          <p>Examine the engine's preliminary classification. Verify whether the component has been correctly assigned a
+            functional category (e.g., interactive button, modal overlay, or navigation list).</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>3. Manual Overrides &amp; Editing</h3>
+          <p>Use the built-in editor controls to manually correct component classifications, refine selector matching
+            rules, or assign custom tags for bespoke design system elements.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>4. Committing to Persistent Storage</h3>
+          <p>Save your verified adjustments directly back to the persistent JSON storage layer, ensuring future audit
+            runs instantly recognize and correctly classify the updated component signatures.</p>
+        </div>
+      </div>
+
+      <h2>Core Interactive Components</h2>
+      <p class="section-desc">Fundamental building blocks for user interaction, ensuring proper keyboard operability,
+        semantic markup, and clear focus states.</p>
+
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3>Buttons &amp; Actions</h3>
+          <p>Must use native <code>&lt;button&gt;</code> elements with clear, descriptive accessible names. Avoid
+            styling generic divs as buttons unless explicit ARIA roles (<code>role="button"</code>), tab indexing, and
+            keyboard event handlers (Space/Enter) are fully implemented.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Links &amp; Navigation</h3>
+          <p>Must use native <code>&lt;a href="..."&gt;</code> elements for navigation. Links change page location or
+            jump to anchors, whereas buttons trigger in-page actions. Ensure link text clearly describes the
+            destination.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Form Inputs &amp; Labels</h3>
+          <p>Every form control requires an explicit, associated <code>&lt;label&gt;</code> element using `for`/`id`
+            association or explicit wrapping, combined with descriptive error messaging and aria-describedby attributes.
+          </p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Checkboxes &amp; Radios</h3>
+          <p>Require robust label associations and keyboard toggle support. Custom-styled checkboxes must maintain
+            visible focus rings and preserve native state semantics via ARIA attributes.</p>
+        </div>
+      </div>
+
+      <h2>Complex &amp; Overlay Components</h2>
+      <p class="section-desc">Advanced UI patterns requiring precise keyboard trap management, focus containment, and
+        ARIA state management.</p>
+
+      <div class="tools-grid">
+        <div class="tool-card">
+          <h3>Modals &amp; Dialogs</h3>
+          <p>Must trap keyboard focus within the modal dialog while open, return focus to the triggering element upon
+            closure, support Esc-key dismissal, and hide background content using <code>aria-hidden</code>.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Menus &amp; Dropdowns</h3>
+          <p>Require arrow-key navigation between menu items, ESC-key closure, and proper use of ARIA attributes like
+            <code>aria-haspopup</code> and <code>aria-expanded</code> to convey state to screen readers.
+          </p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Accordions &amp; Collapsibles</h3>
+          <p>Utilize header buttons controlling collapsible panels with explicit <code>aria-expanded</code> states and
+            unique ID linkages via <code>aria-controls</code> for reliable screen reader announcements.</p>
+        </div>
+
+        <div class="tool-card">
+          <h3>Tabs &amp; Tab Panels</h3>
+          <p>Implement roving tabindex or arrow key navigation across tab headers, with explicit
+            <code>aria-selected</code> states linking each tab to its corresponding <code>tabpanel</code> region.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> | <a
+        id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a></p>
+  </div>
+
+  <script src="static/js/guides.js"></script>
+
+
+</body>
+
+</html>

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import net from 'node:net';
+import { getDeviceContextOptions } from '../common/job_utils.cjs';
 
 function safeSlug(input) {
   return String(input || '')
@@ -87,6 +88,7 @@ async function runOneUrl(url, reportsDir, storageState) {
         '--no-default-browser-check',
         '--disable-dev-shm-usage',
       ],
+      ...getDeviceContextOptions()
     });
 
     const page = context.pages()[0] ?? (await context.newPage());

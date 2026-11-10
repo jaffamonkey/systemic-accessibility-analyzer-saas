@@ -4,7 +4,7 @@ Component Detector
 The heuristic engine responsible for translating raw, messy DOM strings 
 and CSS selectors into standardized Design System components. It uses a 
 waterfall approach: checking explicit HTML tags, contextual hierarchy, 
-historical learned patterns, and finally keyword matching.
+historical learned patterns, and finally token-based keyword matching.
 """
 
 import re
@@ -66,21 +66,23 @@ def parse_pattern(pattern: str) -> list:
     """
     if not pattern:
         return []
-    # Split by CSS combinators (space, >, +, ~)
     parts = re.split(r'\s*(?:>|\+|~|\s)\s*', pattern.strip())
     return [p for p in parts if p and p not in {'>', '+', '~'}]
 
 
 def _get_base_tag(element_selector: str) -> str:
     """Extracts the base HTML tag from a complex element selector (e.g., 'a.btn#id' -> 'a')."""
-    match = re.match(r'^([a-zA-Z0-9]+)', element_selector)
-    return match.group(1) if match else ""
+    if not element_selector:
+        return ""
+    cleaned = element_selector.lstrip('*')
+    match = re.match(r'^([a-zA-Z0-9]+)', cleaned)
+    return match.group(1).lower() if match else ""
 
 
 def detect_component(dom: str, selector: str = None, user_learning_dict: dict = None) -> str:
     """
     The primary waterfall pipeline for identifying a UI component.
-    Evaluates in order: Exclusions -> Explicit Target -> Hierarchy -> Machine Learning -> Keywords.
+    Evaluates in order: Exclusions -> Explicit Target -> Hierarchy -> Machine Learning -> Token Keywords.
     """
 
     dom = clean_dynamic_selectors(dom)
@@ -101,13 +103,15 @@ def detect_component(dom: str, selector: str = None, user_learning_dict: dict = 
     last_element = parts[-1]
     base_tag = _get_base_tag(last_element)
 
-    # 1. PRIORITY: HTML Base Tag
+    # 1. PRIORITY: HTML Base Tag (Expanded with Headings & Tables)
     if base_tag == "a": return "link"
     if base_tag == "button": return "button"
     if base_tag in ["input", "textarea", "select", "fieldset", "legend"]: return "form"
-    if base_tag in ["img", "svg"]: return "image"
-    if base_tag in ["li"]: return "list"
-    if base_tag in ["iframe"]: return "frame"
+    if base_tag in ["img", "svg", "picture", "figure"]: return "image"
+    if base_tag in ["h1", "h2", "h3", "h4", "h5", "h6"]: return "heading"
+    if base_tag == "table": return "table"
+    if base_tag in ["li", "ul", "ol"]: return "list"
+    if base_tag in ["iframe", "frame", "frameset"]: return "frame"
 
     # 2. CONTEXT-AWARE BOOST (Looking up the parsed DOM tree)
     if "nav" in parts: return "navigation"
@@ -115,13 +119,14 @@ def detect_component(dom: str, selector: str = None, user_learning_dict: dict = 
     if "table" in parts: return "table"
     if "form" in parts: return "form"
 
-    # 3. MACHINE LEARNING OVERRIDE (Updated to use the passed-in dictionary)
+    # 3. MACHINE LEARNING OVERRIDE
     if user_learning_dict and pattern in user_learning_dict and user_learning_dict[pattern].get("component"):
         return user_learning_dict[pattern]["component"]
 
-    # 4. KEYWORD MATCH (Catches customized class names like '.primary-cta')
+    # 4. TOKENIZED KEYWORD MATCH (Prevents substring false positives like '.blink' matching 'link')
+    pattern_tokens = set(re.findall(r'[\w-]+', pattern))
     for comp, keywords in COMPONENT_PATTERNS.items():
-        if any(k in pattern for k in keywords):
+        if any(k in pattern_tokens for k in keywords):
             return comp
 
     # 5. FALLBACK
@@ -145,26 +150,3 @@ def detect_root_cause(rule: str, component: str, message: str) -> str:
     if "label" in text: return "Form labels not programmatically associated"
 
     return "Likely reusable component or template issue"
-
-
-def detect_design_system_issue(cluster: dict) -> str | None:
-    """
-    Evaluates a specific cluster's properties to determine if it is a 
-    systemic issue requiring a fix at the Design System level.
-    """
-    rule = (cluster.get("ruleId") or "").lower()
-    wcag = cluster.get("wcag")
-    component = (cluster.get("component") or "").lower()
-
-    if wcag == "1.4.3" or "color-contrast" in rule or "contrast" in rule:
-        return "Design system color palette or theme tokens"
-    if component == "button" or "button" in rule:
-        return "Design system button component"
-    if component == "form" or "label" in rule:
-        return "Design system form field component"
-    if component == "navigation":
-        return "Design system navigation component"
-    if component == "table":
-        return "Design system table component"
-
-    return None

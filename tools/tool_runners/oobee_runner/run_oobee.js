@@ -9,12 +9,14 @@ process.env.OOBEE_HEADLESS = 'yes';
 process.env.HEADLESS = 'true';
 
 function buildContextOptions(storageStatePath) {
-  const options = {};
+  // Merge the dynamic device options here
+  const options = { 
+    ignoreHTTPSErrors: true, 
+    ...getDeviceContextOptions() 
+  };
+  
   if (storageStatePath && fs.existsSync(storageStatePath)) {
     options.storageState = storageStatePath;
-    console.log(`Oobee using storage state: ${storageStatePath}`);
-  } else {
-    console.log('Oobee running without storage state for public job');
   }
   return options;
 }

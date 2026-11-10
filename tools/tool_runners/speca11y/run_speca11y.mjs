@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { check } from "@speca11y/core";
+import { safeSlug, preparePage, getDeviceContextOptions } from "../common/job_utils.cjs";
 
 const JOB_DIR = process.argv[2];
 
@@ -22,14 +23,6 @@ await fs.mkdir(OUT_DIR, { recursive: true });
 const browser = await chromium.launch({
   headless: true
 });
-
-function safeName(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 async function withTimeout(promise, ms, label) {
   let timer;
@@ -67,12 +60,12 @@ async function autoScroll(page, maxScrolls = 15) {
 
 async function processUrl(url) {
   const context = await browser.newContext({
-    viewport: { width: 1366, height: 900 },
-    reducedMotion: "reduce"
+    reducedMotion: "reduce",
+    ...getDeviceContextOptions() // Replaces the hardcoded 1366x900 viewport
   });
 
   const page = await context.newPage();
-  const name = safeName(url);
+  const name = safeSlug(url);
   const jsonPath = path.join(OUT_DIR, `${name}.json`);
 
   console.log(`Checking: ${url}`);
@@ -89,7 +82,7 @@ async function processUrl(url) {
     const rawReport = await withTimeout(
       check(page, {
         level: "AAA",
-        includePasses: false, // 1. Changed to true so we can collect passes
+        includePasses: false,
         ruleTimeout: 10000,
         versions: ["2.0", "2.1", "2.2"]
       }),
@@ -97,18 +90,48 @@ async function processUrl(url) {
       `SpecA11y check for ${url}`
     );
 
-    // 2. Filter the report array to strictly include 'pass' and 'fail' outcomes
-    const filteredReport = Array.isArray(rawReport)
-      ? rawReport.filter(result => result.outcome === "fail")
-      : rawReport;
+    // Create a mutable copy of the report object
+    const filteredReport = typeof rawReport === "object" && rawReport !== null
+      ? { ...rawReport }
+      : { results: rawReport };
 
-    // 3. Save the clean, filtered version to your JSON file
+    // 1. Wipe out separate top-level warnings/incomplete arrays if they exist
+    if (Array.isArray(filteredReport.warnings)) {
+      filteredReport.warnings = [];
+    }
+    if (Array.isArray(filteredReport.incomplete)) {
+      filteredReport.incomplete = [];
+    }
+
+    // 2. Filter out warnings and incomplete items from the main results list
+    if (Array.isArray(filteredReport.results)) {
+      filteredReport.results = filteredReport.results.map(item => {
+        // If the item has its own nested results/issues array (like your example)
+        if (Array.isArray(item.results)) {
+          return {
+            ...item,
+            results: item.results.filter(r => r.type !== "warning" && r.type !== "incomplete")
+          };
+        }
+        return item;
+      }).filter(item => {
+        // Drop top-level items if they are warnings/incomplete or if their nested results are now empty
+        if (item.type === "warning" || item.type === "incomplete") return false;
+        if (Array.isArray(item.results) && item.results.length === 0) return false;
+        return true;
+      });
+    }
+
+    // 3. Reset the counts block so it reflects the cleaned data
+    if (filteredReport.counts && typeof filteredReport.counts === "object") {
+      filteredReport.counts.warnings = 0;
+      filteredReport.counts.incomplete = 0;
+    }
+
+    // Save the fully cleaned version to your JSON file
     await fs.writeFile(jsonPath, JSON.stringify(filteredReport, null, 2));
     console.log(`  Saved: ${name}.json`);
   } catch (error) {
-    console.error(`  Failed: ${url} - ${error.message}`);
-
-    // Write fallback error JSON so analyzer tracks the failed run explicitly
     await fs.writeFile(
       jsonPath,
       JSON.stringify({ analyzer_error: true, message: error.message, url }, null, 2)

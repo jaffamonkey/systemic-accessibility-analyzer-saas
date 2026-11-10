@@ -55,8 +55,18 @@ AfterAll(async function () {
 Before(async function ({ pickle }) {
   this.scenarioName = pickle.name;
 
+  const isMobile = process.env.DEVICE_TYPE === 'mobile';
+
   const contextOptions = {
     ignoreHTTPSErrors: true,
+    ...(isMobile ? {
+      viewport: { width: 390, height: 844 },
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) ...',
+      isMobile: true,
+      hasTouch: true
+    } : {
+      viewport: { width: 1920, height: 1080 }
+    })
   };
 
   if (fs.existsSync(STORAGE_STATE_FILE)) {
@@ -313,7 +323,7 @@ async function runRichFullPageCheck(url) {
   //     text: `Auto-scroll skipped: ${error.message || String(error)}`,
   //   });
   // }
-  
+
   await this.page
     .addStyleTag({
       content: `
@@ -756,35 +766,6 @@ function dedupeAxeViolations(items) {
   });
 }
 
-// function buildReportFileName(input) {
-//   const cleaned = String(input)
-//     .replace(/^Full[\s-]*page[\s-]*check[\s-]*for[\s-]*/i, '')
-//     .trim();
-
-//   try {
-//     const url = new URL(cleaned);
-//     const host = url.hostname.replace(/[^a-zA-Z0-9]+/g, '-');
-//     const parts = url.pathname.split('/').filter(Boolean);
-//     const pathPart = parts.join('-').replace(/[^a-zA-Z0-9]+/g, '-');
-
-//     const hashPart = (url.hash || '')
-//       .replace(/^#/, '')
-//       .replace(/[^a-zA-Z0-9]+/g, '-')
-//       .replace(/^-+|-+$/g, '');
-
-//     const combined = [host, pathPart, hashPart].filter(Boolean).join('-');
-//     return combined.replace(/^-+|-+$/g, '') || 'report';
-//   } catch {
-//     return (
-//       cleaned
-//         .replace(/^https?:\/\//i, '')
-//         .replace(/#/g, '-')
-//         .replace(/[^a-zA-Z0-9]+/g, '-')
-//         .replace(/^-+|-+$/g, '') || 'report'
-//     );
-//   }
-// }
-
 function buildReportFileName(input) {
   const cleaned = String(input)
     .replace(/^Full[\s-]*page[\s-]*check[\s-]*for[\s-]*/i, '')
@@ -795,9 +776,9 @@ function buildReportFileName(input) {
 
     const queryPart = url.search
       ? url.search
-          .replace(/^\?/, '')
-          .replace(/=/g, '/')
-          .replace(/&/g, '/')
+        .replace(/^\?/, '')
+        .replace(/=/g, '/')
+        .replace(/&/g, '/')
       : '';
 
     const hashPart = url.hash

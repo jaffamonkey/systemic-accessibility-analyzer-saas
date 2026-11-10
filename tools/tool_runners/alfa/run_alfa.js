@@ -14,7 +14,12 @@ function writeJson(filePath, data) {
 }
 
 function buildContextOptions(storageStatePath) {
-  const options = { ignoreHTTPSErrors: true };
+  // Merge the dynamic device options here
+  const options = { 
+    ignoreHTTPSErrors: true, 
+    ...getDeviceContextOptions() 
+  };
+  
   if (storageStatePath && fs.existsSync(storageStatePath)) {
     options.storageState = storageStatePath;
   }

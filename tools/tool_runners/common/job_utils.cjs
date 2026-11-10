@@ -17,10 +17,36 @@ const parkedKeywords = [
 function safeSlug(input) {
   return String(input || '')
     .replace(/^https?:\/\//i, '')
+    .replace(/#/, "-")
     .replace(/[^a-zA-Z0-9._-]+/g, '-')
     .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^-|-$/g, '')
+    .toLowerCase();
 }
+
+// Inside job_utils.cjs
+function getDeviceContextOptions() {
+  const deviceType = (process.env.DEVICE_TYPE || 'desktop').toLowerCase();
+  
+  if (deviceType === 'mobile') {
+    return {
+      viewport: { width: 390, height: 844 },
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1',
+      isMobile: true,
+      hasTouch: true
+    };
+  }
+  
+  // Default Desktop
+  return {
+    viewport: { width: 1920, height: 1080 }
+  };
+}
+
+module.exports = {
+  // ... existing exports
+  getDeviceContextOptions
+};
 
 function ensureJob(jobDir, toolDir) {
   const urlsPath = path.join(jobDir, 'input', 'urls.txt');
@@ -205,15 +231,64 @@ async function dismissCookieBanner(page) {
   for (const selector of selectors) {
     try {
       const button = page.locator(selector).first();
-      if (await button.isVisible({ timeout: 500 })) {
-        await button.click({ timeout: 2000 });
-        await page.waitForTimeout(500);
+      if (await button.isVisible({ timeout: 1000 })) {
+        await button.click({ timeout: 3000 });
+        await page.waitForTimeout(1000);
         return true;
       }
     } catch { }
   }
 
-  const texts = ["Accept", "Accept All", "Accept all", "Allow all", "I agree", "Agree", "OK", "Got it", "Continue", "Sounds good!"];
+  const texts = [
+    // Standard Accepts
+    "Accept",
+    "Accept All",
+    "Accept all",
+    "Accept Cookies",
+    "Accept recommended",
+    "Accept selection",
+    "Accept & Close",
+    "Accept and Close",
+
+    // Allows
+    "Allow",
+    "Allow all",
+    "Allow All Cookies",
+    "Allow Cookies",
+    "Allow selection",
+
+    // Agreements & Consent
+    "Agree",
+    "I agree",
+    "I Agree",
+    "Agree & Proceed",
+    "Agree and proceed",
+    "Consent",
+    "I Consent",
+    "I consent",
+    "Give Consent",
+
+    // Acknowledgements & Closures
+    "OK",
+    "Ok",
+    "Got it",
+    "Got It",
+    "Got it!",
+    "Understood",
+    "Fine by me",
+    "Sounds good!",
+    "Sounds good",
+    "Dismiss",
+    "Close",
+    "Got it, thanks",
+
+    // Progression & Navigation
+    "Continue",
+    "Continue to site",
+    "Proceed",
+    "Enter",
+    "Enter site"
+  ];
 
   for (const text of texts) {
     try {
@@ -221,9 +296,9 @@ async function dismissCookieBanner(page) {
         name: new RegExp(`^${text}$`, "i")
       }).first();
 
-      if (await button.isVisible({ timeout: 500 })) {
+      if (await button.isVisible({ timeout: 1000 })) {
         await button.click({ timeout: 2000 });
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(1000);
         return true;
       }
     } catch { }

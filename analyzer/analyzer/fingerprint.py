@@ -46,11 +46,47 @@ def _coerce_value(value) -> str:
     return str(value).strip()
 
 
+def _clean_transient_attributes(dom_str: str) -> str:
+    """
+    Strips transient, dynamic, and framework-specific attributes inside brackets 
+    while preserving stable semantic attributes (id, name, role, aria-label, type).
+    """
+    if not dom_str:
+        return ""
+
+    def replace_bracket(match):
+        attr_content = match.group(1)
+        attr_lower = attr_content.lower()
+        stable_prefixes = ("id", "name", "role", "aria-label", "type")
+        if any(attr_lower.startswith(prefix) for prefix in stable_prefixes):
+            return f"[{attr_content}]"
+        return ""
+
+    return re.sub(r"\[(.*?)\]", replace_bracket, dom_str)
+
+
+def normalize_selector_combinators(selector: str) -> str:
+    """
+    Standardizes CSS selector combinators across disparate testing tools.
+    Converts direct child operators (>), sibling operators (+, ~), and 
+    varied whitespace into a uniform space-separated hierarchy.
+    """
+    if not selector:
+        return ""
+    
+    s = str(selector).strip().lower()
+    s = re.sub(r":nth-child\(\d+\)", "", s)
+    s = re.sub(r":nth-of-type\(\d+\)", "", s)
+    s = re.sub(r"\[\d+\]", "", s)
+    s = re.sub(r"\s*(?:>|\+|~)\s*", " ", s)
+    s = re.sub(r"\s+", " ", s)
+    return s.strip()
+
+
 def build_fingerprint(dom: str, selector: str, rule_id: str = None) -> str:
     """
-    Generates a normalized fingerprint by stripping dynamic attributes, 
-    positional pseudo-selectors, and keeping only the most meaningful 
-    structural parts of the DOM path.
+    Generates a normalized fingerprint by standardizing combinators, refining 
+    attribute preservation, and applying flexible depth-limited ancestor matching.
     """
     dom = _coerce_value(dom)
     selector = _coerce_value(selector)
@@ -62,33 +98,42 @@ def build_fingerprint(dom: str, selector: str, rule_id: str = None) -> str:
 
     dom = clean_dynamic_selectors(dom).lower()
 
-    # --- 1. DOM NORMALIZATION ---
-    # Strip fragile positional identifiers that change when content is added/removed
-    dom = re.sub(r"nth-child\(\d+\)", "nth-child(*)", dom)
-    dom = re.sub(r"-\d+", "", dom)
-    dom = re.sub(r"\[.*?\]", "", dom)
+    # --- 1. NORMALIZATION & COMBINATOR ALIGNMENT ---
+    normalized_selector = normalize_selector_combinators(selector)
+    normalized_dom = normalize_selector_combinators(dom)
 
-    parts = re.split(r"[>/ ]", dom)
+    # Strip fragile positional identifiers
+    normalized_dom = re.sub(r"nth-child\(\d+\)", "nth-child(*)", normalized_dom)
+    normalized_dom = re.sub(r"-\d+", "", normalized_dom)
+    
+    # Selective attribute cleaning
+    cleaned_dom = _clean_transient_attributes(normalized_dom)
+
+    parts = cleaned_dom.split(" ")
     parts = [p.strip() for p in parts if p.strip()]
 
-    # Filter out layout wrappers to isolate the actual semantic target
+    # Filter out common layout wrappers to isolate semantic targets
     ignore = {"div", "span", "section", "container", "wrapper"}
     meaningful = [p for p in parts if p not in ignore]
     
-    # Keep only the last 3 meaningful nodes to ensure stability across minor structural changes
-    meaningful = meaningful[-3:]
-    dom_part = "/".join(meaningful)
+    # --- 2. FLEXIBLE ANCESTOR MATCHING & DEPTH LIMITING ---
+    # Bounded depth limiting: anchor the target (last node) and keep up to 2 meaningful ancestors.
+    # If flattened wrappers differ between tools, this bounded window prevents fracture.
+    if meaningful:
+        target_node = meaningful[-1]
+        ancestors = meaningful[-3:-1] if len(meaningful) >= 3 else meaningful[:-1]
+        dom_part = "/".join(ancestors + [target_node]) if ancestors else target_node
+    else:
+        dom_part = "unknown"
 
-    # --- 2. SELECTOR CLEANUP ---
+    # --- 3. SELECTOR CLEANUP ---
     selector_part = ""
-    if selector:
-        selector = clean_dynamic_selectors(selector)
-        selector = re.sub(r"nth-child\(\d+\)", "nth-child(*)", selector)
-        selector_part = selector.split(" ")[0]
+    if normalized_selector:
+        selector_part = normalized_selector.split(" ")[0]
 
-    # --- 3. COMPONENT SIGNAL ---
+    # --- 4. COMPONENT SIGNAL ---
     component = detect_component(dom, selector)
 
-    # --- 4. FINAL FINGERPRINT ---
+    # --- 5. FINAL FINGERPRINT ---
     base = f"{dom_part}|{selector_part}" if selector_part else dom_part
     return f"{component}::{base}"

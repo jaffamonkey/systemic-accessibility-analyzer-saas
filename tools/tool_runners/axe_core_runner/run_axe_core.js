@@ -2,22 +2,17 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
-
-function safeSlug(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+const { safeSlug, preparePage } = require('../common/job_utils.cjs');
 
 function buildContextOptions(storageStatePath) {
-  const options = {};
+  // Merge the dynamic device options here
+  const options = { 
+    ignoreHTTPSErrors: true, 
+    ...getDeviceContextOptions() 
+  };
+  
   if (storageStatePath && fs.existsSync(storageStatePath)) {
     options.storageState = storageStatePath;
-    console.log(`axe-core using storage state: ${storageStatePath}`);
-  } else {
-    console.log("axe-core running without storage state for public job");
   }
   return options;
 }
@@ -43,12 +38,13 @@ async function main() {
     for (const url of urls) {
       const page = await context.newPage();
       try {
-        await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+        await preparePage(page, url);
         await page.waitForTimeout(1500);
 
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "wcag2aaa", "wcag21aaa"])
           .analyze();
+
 
         const out = {
           tool: "axe-core",
@@ -56,7 +52,7 @@ async function main() {
           scanned_at: new Date().toISOString(),
           violations: results.violations || [],
           passes: results.passes || [],
-          incomplete: results.incomplete || [],
+          incomplete: [], // Force empty so downstream tools never parse them
           inapplicable: results.inapplicable || []
         };
 

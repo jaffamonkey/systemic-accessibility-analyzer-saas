@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "contrast": "node run_contrast.js",
-    "contrast:job": "node run_contrast.js"
+    "contrast:job": "node run_contrast.js",
+    "postinstall": "node patch-contrast.js"
   },
   "dependencies": {
     "contrastcheck": "^1.2.0"

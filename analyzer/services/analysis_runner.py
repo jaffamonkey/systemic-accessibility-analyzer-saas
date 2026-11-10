@@ -82,6 +82,19 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "data").mkdir(parents=True, exist_ok=True)
 
+    # --- Auto-resolve missing user_id from the job path ---
+    if not user_id:
+        job_id = _infer_job_id_from_reports_dir(reports_dir)
+        if job_id:
+            try:
+                res = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+                if res.data:
+                    user_id = res.data[0].get("user_id")
+            except Exception as e:
+                print(f"Warning: Could not auto-resolve user_id for job {job_id}: {e}")
+
+    print(f"DEBUG: Hooked up user_id for learning sync -> {user_id}")
+    
     job_dir = reports_dir.parent
 
     # In analysis_runner.py, ensure it checks the path handed down by the runner/worker
@@ -99,8 +112,6 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
 
     print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
 
-
-
     # --- 1. Pipeline Engine: Load & Process Data ---
     load_adapters()
     
@@ -113,7 +124,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
             print(f"Failed to load user learning data: {e}")
             
     # Inject user learning dict into process_rows
-    raw_rows = process_rows(load_reports(str(reports_dir)), user_learning_dict)
+    raw_rows = process_rows(load_reports(str(reports_dir)), user_learning_dict, user_id=user_id)
     
     print("DEBUG LOADED TARGET LEVEL:", target_wcag_level)
     print("DEBUG RAW AAA ROWS FOUND:", len([r for r in raw_rows if "enhanced" in str(r.get("ruleId", "")).lower() or "aaa" in str(r.get("ruleId", "")).lower()]))
@@ -153,15 +164,6 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
                 hidden_tags.extend([str(x).lower() for x in val])
             elif val:
                 hidden_tags.append(str(val).lower())
-                
-        # is_aaa = (
-        #     "aaa" in wcag_tag or 
-        #     "aaa" in rule_id or 
-        #     "aaa" in hidden_tags or
-        #     rule_id in KNOWN_AAA_RULES or
-        #     any(crit in wcag_tag for crit in KNOWN_AAA_CRITERIA) or
-        #     any(crit in rule_id for crit in KNOWN_AAA_CRITERIA)
-        # )
 
         is_aaa = (
             r.get("wcag_level") == "AAA" or
@@ -182,28 +184,34 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
             r["wcag_level"] = "AAA"
             
         rows.append(r)
-          
+
     for r in rows:
         if not r.get("files"):
             page = r.get("page") or r.get("page_key")
             if page:
                 r["files"] = [page]
     
-    # --- 2. Build Clusters & Calculate Metrics ---
-    # Inject user learning dict into clusters
-    clusters = build_clusters(rows, user_learning_dict)
-    metrics = calculate_metrics(rows, clusters)
+    # --- 2. Separate Stat-Affecting Rows vs Export-Only Rows ---
+    # Keep all rows (including nu-html-checker) for the Excel spreadsheet and raw payload
+    export_rows = rows 
+    
+    # Filter out nu-html-checker from stats, clusters, and core metrics
+    stat_rows = [r for r in rows if r.get("source") != "nu-html-checker"]
 
-    # --- 3. Construct Final Data Payload ---
+    # --- 3. Build Clusters & Calculate Metrics using ONLY stat_rows ---
+    clusters = build_clusters(stat_rows, user_learning_dict)
+    metrics = calculate_metrics(stat_rows, clusters)
+
+    # --- 4. Construct Final Data Payload ---
     payload = {
-        "violations": len(rows),
+        "violations": len(stat_rows),  # Total violation count ignores nu-html-checker
         "pages": metrics.get("pages_count", 0),
         "pages_list": metrics.get("pages", []),
         "clusters": clusters,
-        # Inject user learning dict into components
         "suggested_components": get_suggested_components(user_learning_dict),
         "emerging_patterns": get_emerging_patterns(user_learning_dict),
         "page_inventory_check": inspect_report_inventory(str(reports_dir)),
+        # Use export_rows here so the full dataset is available in analysis.json if needed
         "rows": [ 
             { 
                 "page": r.get("page") or r.get("page_key") or "Unknown",
@@ -218,7 +226,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
                 "fingerprint": r.get("fingerprint"),
                 "files": r.get("files") if isinstance(r.get("files"), list) else [r.get("page") or "Unknown"],
                 "wcag": r.get("wcag") or r.get("ruleId"), 
-            } for r in rows 
+            } for r in export_rows 
         ],
     }
     
@@ -229,7 +237,7 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     job_id = _infer_job_id_from_reports_dir(reports_dir)
     payload["job_id"] = job_id
 
-    # --- 4. Export JSON Data ---
+    # --- 5. Export JSON Data ---
     analysis_json = output_dir / "data" / "analysis.json"
     try:
         with analysis_json.open("w", encoding="utf-8") as f:
@@ -237,12 +245,12 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     except Exception as e:
         print(f"ERROR: Failed to write analysis JSON: {e}")
 
-    # --- 5. Export Excel Workbook ---
+    # --- 6. Export Excel Workbook (Pass export_rows so the sheet is included) ---
     workbook_path = output_dir / "accessibility_analysis.xlsx"
     if 'export_xlsx' in globals() and export_xlsx: 
-        export_xlsx(rows, clusters, metrics, workbook_path)
+        export_xlsx(export_rows, clusters, metrics, workbook_path)
 
-    # --- 6. Deploy Static Dashboard & Assets ---
+    # --- 7. Deploy Static Dashboard & Assets ---
     dashboard_template_dir = ROOT / "templates"
     static_templates_dir = ROOT / "static"
     
@@ -255,16 +263,19 @@ def build_analysis_outputs(reports_dir: Path, output_dir: Path, user_id: str = N
     _copy_optional_tree(reports_dir / "virtual-screenreader", output_dir / "virtual-screenreader")
     _copy_optional_tree(reports_dir / "tab-map", output_dir / "tab-map")
     _copy_optional_tree(reports_dir / "contrast-checker", output_dir / "contrast")
+    _copy_optional_tree(reports_dir / "dom-tree", output_dir / "dom-tree")
     _copy_optional_tree(reports_dir / "visual-preview", output_dir / "visual_review")
     _copy_optional_tree(reports_dir / "colorblind-checker", output_dir / "colorblind-checker")
+    _copy_optional_tree(job_dir / "logs", output_dir / "logs")
 
-    # --- 7. Supabase: Save Component Learning ---
+    # --- 8. Supabase: Save Component Learning ---
     if user_id:
         save_learning(user_id, user_learning_dict, supabase)
 
-    # --- 8. Final Status Return ---
+    # --- 9. Final Status Return ---
     status = {
         "job_id": job_id,
+        "job_dir": str(job_dir),
         "reports_dir": str(reports_dir),
         "output_dir": str(output_dir),
         "analysis_json": str(analysis_json),

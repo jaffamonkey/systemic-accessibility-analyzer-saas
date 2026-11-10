@@ -4,148 +4,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="static/favicon.ico" sizes="any">
+  <link rel="icon" href="static/images/favicon.ico" sizes="any">
   <title>Sign In - Systemic Accessibility Analyzer</title>
 
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    :root {
-      --bg: #f6f8fb;
-      --panel: #ffffff;
-      --panel-soft: #f7f9fc;
-      --text: #333;
-      --muted: #6b7280;
-      --border: #e6ebf2;
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .brand {
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 1.2rem;
-      text-decoration: none;
-      margin-bottom: 30px;
-    }
-
-    .login-container {
-      display: flex;
-      gap: 30px;
-      max-width: 900px;
-      width: 100%;
-      padding: 0 20px;
-      flex-wrap: wrap;
-    }
-
-    .auth-card,
-    .info-card {
-      background: var(--panel);
-      padding: 40px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      flex: 1;
-      min-width: 300px;
-    }
-
-    .auth-card h2 {
-      margin-top: 0;
-      color: var(--text);
-    }
-
-    .auth-card p {
-      color: var(--muted);
-      margin-bottom: 24px;
-      font-size: 0.95rem;
-    }
-
-    .info-card {
-      background: var(--panel-soft);
-      border: 1px dashed #bfd3fb;
-    }
-
-    .info-card h3 {
-      color: var(--primary);
-      margin-top: 0;
-      font-size: 1.1rem;
-    }
-
-    .info-card ul {
-      padding-left: 20px;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-
-    .info-card li {
-      margin-bottom: 12px;
-    }
-
-    /* Standard Auth Form Styling */
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .field label {
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    .form-input {
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-family: inherit;
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    .btn-submit {
-      background: var(--primary);
-      color: white;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      transition: 0.2s;
-    }
-
-    .btn-submit:hover {
-      background: var(--primary-dark);
-    }
-
-    #authMessage {
-      margin-top: 16px;
-      font-size: 0.9rem;
-      text-align: center;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="stylesheet" href="static/css/login.css">
 </head>
 
 <body>
-
-  <a href="/" class="brand">Practical Accessibility Ltd</a>
 
   <div class="login-container">
     <!-- The Authentication Form -->
@@ -155,14 +24,18 @@
       <form id="loginForm">
         <div class="field">
           <label for="email">Email Address</label>
-          <input type="email" id="email" class="form-input" required placeholder="you@company.com">
+          <input type="email" id="email" class="form-input" required="" placeholder="you@company.com">
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input type="password" id="password" class="form-input" required placeholder="••••••••">
+          <input type="password" id="password" class="form-input" required="" placeholder="••••••••">
+          <div style="text-align: right; margin-top: 4px;">
+            <a href="#" id="forgotPasswordLink"
+              style="font-size: 0.85rem; color: var(--primary); text-decoration: none;">Forgot password?</a>
+          </div>
         </div>
 
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
           <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
           <button type="button" class="btn-submit" id="registerBtn"
             style="background: #ffffff; color: var(--primary); border: 1px solid var(--primary);">Create
@@ -176,100 +49,22 @@
       <div class="info-card">
         <h3>Current System Limits</h3>
         <p style="font-size: 0.9rem; color: var(--muted); margin-top: -10px;">To ensure fair usage of the analysis
-          engines, the following limits apply to your account:</p>
+          engines, the following limits apply to the free tier account:</p>
         <ul>
-          <li><strong>5 URLs per Audit:</strong> Each job run is limited to a maximum of 5 distinct URLs.</li>
+          <li><strong>5 URLs per Audit:</strong> Each job run is limited to a maximum of 5 distinct URLs (unlimited
+            for lifetime subscribers).</li>
           <li><strong>One Active Job:</strong> You may only have one saved audit at a time. To run a new analysis, you
             must first click "Delete" on your existing job in the Hub.</li>
-          <li><strong>Public Audit Directory:</strong> All completed audits are logged in the publicly accessible audit
-            directory, but the actual audit result data is not viewable to anyone, other than the user who ran the audit job.
-          </li>
         </ul>
       </div>
+      <p class="footer-text">© 2026 <a href="https://practicalaccessibility.co.uk/">Practical Accessibility Ltd</a> | <a
+          id="dataPrivacyLink" href="/data_privacy.html">Data Privacy</a></p>
     </div>
+  </div>
 
-    <script>
-      // Initialize Supabase (Use your exact keys here!)
-      const SUPABASE_URL = 'https://egkooimzwjfgetyewgsy.supabase.co';
-      const SUPABASE_ANON_KEY = 'sb_publishable__gQYLX8j5qGfieJkT86PiA_vF8GQd2Y';
-      const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      async function redirectIfLoggedIn() {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) {
-          window.location.href = '/dashboard';
-        }
-      }
-      redirectIfLoggedIn();
+  <script src="static/js/login.js"></script>
 
-      const emailInput = document.getElementById('email');
-      const passwordInput = document.getElementById('password');
-      const messageEl = document.getElementById('authMessage');
-      const submitBtn = document.getElementById('submitBtn');
-      const registerBtn = document.getElementById('registerBtn');
 
-      // Handle Sign In (Existing Users)
-      document.getElementById('loginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        submitBtn.disabled = true;
-        submitBtn.innerText = "Signing in...";
-        messageEl.innerText = "";
-
-        try {
-          const { error } = await supabaseClient.auth.signInWithPassword({
-            email: emailInput.value,
-            password: passwordInput.value,
-          });
-
-          if (error) throw error;
-          window.location.href = '/dashboard';
-        } catch (error) {
-          messageEl.innerText = error.message;
-          messageEl.style.color = "#991b1b";
-          submitBtn.disabled = false;
-          submitBtn.innerText = "Sign In";
-        }
-      });
-
-      // Handle Sign Up (New Users)
-      registerBtn.addEventListener('click', async () => {
-        // Basic validation before trying to register
-        if (!emailInput.value || !passwordInput.value) {
-          messageEl.innerText = "Please enter an email and password to register.";
-          messageEl.style.color = "#991b1b";
-          return;
-        }
-
-        registerBtn.disabled = true;
-        registerBtn.innerText = "Registering...";
-        messageEl.innerText = "";
-
-        try {
-          const { data, error } = await supabaseClient.auth.signUp({
-            email: emailInput.value,
-            password: passwordInput.value,
-          });
-
-          if (error) throw error;
-
-          // Check if Supabase silently rejected the duplicate email
-          if (data.user && data.user.identities && data.user.identities.length === 0) {
-            messageEl.innerText = "An account with this email already exists. Use another email, or sign in.";
-            messageEl.style.color = "#991b1b";
-            return;
-          }
-
-          messageEl.innerText = "Success! Account created. You can now sign in.";
-          messageEl.style.color = "#166534";
-        } catch (error) {
-          messageEl.innerText = error.message;
-          messageEl.style.color = "#991b1b";
-        } finally {
-          registerBtn.disabled = false;
-          registerBtn.innerText = "Create Account";
-        }
-      });
-    </script>
 </body>
 
 </html>

@@ -1,0 +1,26 @@
+{
+    "name": "playwright-a11y-reports",
+    "version": "1.0.0",
+    "description": "Automated WCAG 2.2 AAA accessibility audit that generates rich HTML reports using Playwright and axe-core.",
+    "main": "run_dom_tree.js",
+    "scripts": {
+        "scan": "node run_dom_tree.js",
+        "postinstall": "npx playwright install chromium"
+    },
+    "keywords": [
+        "playwright",
+        "accessibility",
+        "a11y",
+        "wcag22",
+        "html-report",
+        "axe"
+    ],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "@axe-core/playwright": "^4.10.1",
+        "@playwright/test": "^1.49.1",
+        "axe-playwright-report": "^1.0.0",
+        "dotenv": "^16.4.7"
+    }
+}

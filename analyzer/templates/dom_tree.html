@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOM Tree Explorer</title>
+  
+  <link rel="stylesheet" href="static/css/combined.css">
+</head>
+
+<body>
+  <div class="shell">
+    <section class="hero">
+      <h1>DOM Tree Explorer</h1>
+      <p>Hierarchical structural inspection of scanned document object models and accessible roles.</p>
+
+      <div class="top-links" id="topLinks">
+        <a class="doc-link-button" id="dashboardLink" href="#">Dashboard</a>
+        <a class="doc-link-button" id="virtualScreenreaderLink" href="#">Virtual Screenreader</a>
+        <a class="doc-link-button" id="domTreeLink" href="#">DOM Tree Explorer</a>
+        <a class="doc-link-button" id="tabMapLink" href="#">Tab Map</a>
+        <a class="doc-link-button" id="contrastReportLink" href="#">Contrast Report</a>
+        <a class="doc-link-button" id="colorblindReportLink" href="#">Color Vision Deficiency Report</a>
+      </div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="panel-head">Scanned Pages</div>
+        <div class="panel-body">
+          <input id="searchInput" class="search" type="text" placeholder="Filter pages...">
+          <div id="pageList" class="page-list"></div>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <div class="panel-head">
+          <span id="detailTitle">Structure Inspector</span>
+          <span id="nodeCountBadge" class="muted" style="font-size: 0.8rem;"></span>
+        </div>
+        <div class="panel-body" style="display:flex; flex-direction:column;">
+          <div class="toolbar">
+            <button id="expandAllBtn" type="button">Expand All</button>
+            <button id="collapseAllBtn" type="button">Collapse All</button>
+            <button id="copyJsonBtn" type="button">Copy Raw JSON</button>
+          </div>
+          <div id="detailMeta" class="muted" style="margin-bottom:10px; font-size:0.85rem;"></div>
+          <div id="treeViewer" class="tree-container">Select a page to inspect tree hierarchy.</div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script src="static/js/dom_tree.js"></script>
+
+
+</body></html>

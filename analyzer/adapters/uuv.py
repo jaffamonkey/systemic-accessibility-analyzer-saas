@@ -31,8 +31,6 @@ RULE_WCAG_MAP = {
     "image-alt": (["1.1.1"], "A"),
     "label": (["3.3.2", "4.1.2"], "A"),
     "landmark-one-main": (["1.3.1"], "A"),
-    
-    # Newly mapped rules to resolve blank WCAG reporting gaps
     "hidden-content": (["Best Practice"], None),
     "http-error-status": (["Best Practice"], None),
 }
@@ -165,6 +163,12 @@ def _push(
     needs_review=None,
     **extra,
 ):
+    # Omit issues containing hidden content analysis note
+    if "hidden content on the page should be analyzed" in str(message).lower():
+        return
+    if any("hidden content on the page should be analyzed" in str(v).lower() for v in extra.values() if isinstance(v, str)):
+        return
+
     softened = _soften_audit_note(rule_id, result_type, severity, message)
 
     row = {
@@ -303,7 +307,9 @@ def adapt_uuv(file, data):
             target = node.get("target") or []
             selector = target[0] if isinstance(target, list) and target else ""
             html = node.get("html") or ""
-            message = node.get("failureSummary") or violation.get("help") or violation.get("description") or rule_id
+            failure_summary = node.get("failureSummary") or ""
+            
+            message = violation.get("help") or violation.get("description") or failure_summary or rule_id
 
             _push(
                 out,
@@ -321,6 +327,7 @@ def adapt_uuv(file, data):
                 rule_name=rule_name,
                 helpUrl=violation.get("helpUrl"),
                 nodeCount=violation.get("nodeCount"),
+                failure_summary=failure_summary,
                 **common_meta,
             )
 
@@ -360,7 +367,9 @@ def adapt_uuv(file, data):
             target = node.get("target") or []
             selector = target[0] if isinstance(target, list) and target else ""
             html = node.get("html") or ""
-            message = node.get("failureSummary") or incomplete.get("help") or incomplete.get("description") or rule_id
+            failure_summary = node.get("failureSummary") or ""
+            
+            message = incomplete.get("help") or incomplete.get("description") or failure_summary or rule_id
 
             _push(
                 out,
@@ -379,6 +388,7 @@ def adapt_uuv(file, data):
                 helpUrl=incomplete.get("helpUrl"),
                 nodeCount=incomplete.get("nodeCount"),
                 axe_status="incomplete",
+                failure_summary=failure_summary,
                 **common_meta,
             )
             
@@ -420,4 +430,4 @@ def adapt_uuv(file, data):
     return out
 
 
-register_adapter(detect_uuv, adapt_uuv)
+register_agent = register_adapter(detect_uuv, adapt_uuv)

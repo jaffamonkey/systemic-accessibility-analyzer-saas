@@ -8,6 +8,8 @@ import re
 import json
 import asyncio
 import httpx
+from supabase import create_client, Client
+from dotenv import load_dotenv
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -27,9 +29,14 @@ from tools.service.job_db import (
 from tools.service.job_worker import run_job_in_background
 from tools.service.celery_worker import process_job_task
     
+load_dotenv()
 
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY")
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 AUTH_SERVICE_DIR = Path(__file__).resolve().parent
 ANALYSIS_REPO_DIR = "/app"
+
 
 app = FastAPI(title="Accessibility Service Starter")
 
@@ -160,7 +167,7 @@ class CredentialsRequest(BaseModel):
 class SubmitJobRequest(BaseModel):
     user_id: str | None = None
     job_name: str
-    target_urls: list[str] = Field(default_factory=list, max_length=10) # Enforces max limit
+    target_urls: list[str] = Field(default_factory=list, max_length=30) # Enforces max limit
     tools: list[str] = Field(default_factory=lambda: DEFAULT_TOOLS)
     target_wcag_level: str = Field(default="AA")
 
@@ -764,14 +771,44 @@ def home():
 async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTasks):
     tools = list(dict.fromkeys(request.tools))
     
-    # 1. --- ENFORCE THE "ONE JOB" QUOTA ---
+    # 1. --- ENFORCE THE "ONE JOB" QUOTA (FREE TIER ONLY) ---
+    user_tier = "free"
     if request.user_id:
-        existing_job = get_existing_user_job(request.user_id)
-        if existing_job:
-            raise HTTPException(
-                status_code=403, 
-                detail="Quota reached. Please delete your existing audit from the Hub before starting a new one."
-            )
+        try:
+            # Avoid .single() to prevent hard exceptions; query normally and inspect the list
+            res = supabase.table("profiles").select("subscription_tier").eq("id", request.user_id).execute()
+            print(f"DEBUG PROFILE QUERY RESULT FOR {request.user_id}: {res.data}")
+            
+            if res.data and len(res.data) > 0:
+                tier_val = res.data[0].get("subscription_tier")
+                if tier_val:
+                    user_tier = str(tier_val).strip().lower()
+        except Exception as e:
+            print(f"CRITICAL ERROR fetching user tier: {e}")
+
+        print(f"RESOLVED USER TIER: {user_tier}")
+
+        # CONCURRENCY CHECK: Prevent parallel runs (applies to ALL tiers to avoid 429 connection floods)
+        try:
+            active_jobs_res = supabase.table("jobs").select("id, status").eq("user_id", request.user_id).in_("status", ["queued", "running"]).execute()
+            if active_jobs_res.data and len(active_jobs_res.data) > 0:
+                raise HTTPException(
+                    status_code=403,
+                    detail="An audit is already in progress. Please wait for the current scan to finish before starting a new one."
+                )
+        except HTTPException as he:
+            raise he
+        except Exception as e:
+            print(f"Error checking active jobs: {e}")
+
+        # FREE TIER QUOTA CHECK: Strict 1-job limit requiring deletion (Free tier only)
+        if user_tier != "lifetime":
+            existing_job = get_existing_user_job(request.user_id)
+            if existing_job:
+                raise HTTPException(
+                    status_code=403, 
+                    detail="Quota reached. Please delete your existing audit from the Hub before starting a new one."
+                )
 
     # 2. --- RUN THE PRE-FLIGHT CHECK FIRST ---
     valid_urls, failed_logs = await sanitize_urls(request.target_urls)
@@ -782,7 +819,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
             detail="All provided URLs failed the pre-flight check (parked, 404, or unreachable)."
         )
         
-    # 3. Override the incoming request array with our clean, resolved list
     request.target_urls = valid_urls
     
     job_id = make_job_id(request.job_name)
@@ -792,13 +828,11 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
     job_dir = AUTH_SERVICE_DIR / "jobs" / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
 
-    # 4. --- LOG FAILURES DIRECTLY TO THE JOB FOLDER ---
     if failed_logs:
         (job_dir / "urls_failed_preflight.txt").write_text("\n".join(failed_logs), encoding="utf-8")
 
     config_path = job_dir / "incoming_job_config.json"
 
-    # 1. Your dictionary is already created perfectly here:
     config_payload = {
         "job_id": job_id,
         "job_name": request.job_name,
@@ -813,7 +847,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         "target_wcag_level": request.target_wcag_level,
     }
 
-    # 2. Hand the dictionary directly to the Celery task:
     process_job_task.delay(
         job_id=job_id,
         auth_service_dir=str(AUTH_SERVICE_DIR),
@@ -834,7 +867,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         "login_url": request.login_entry_url,
         "urls": request.target_urls,
         "tools": request.tools,
-        "target_wcag_level": request.target_wcag_level, # <-- ADD THIS LINE (Optional: If your DB schema tracks this)
+        "target_wcag_level": request.target_wcag_level,
         "dashboard_url": None,
         "workbook_url": None,
         "summary_path": None,
@@ -844,7 +877,6 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
     try:
         db_create_job(record)
     except Exception as e:
-        # Catch database integrity / duplicate key errors cleanly across Postgres
         raise HTTPException(
             status_code=409,
             detail=f"Job ID '{job_id}' already exists or a database conflict occurred: {e}"

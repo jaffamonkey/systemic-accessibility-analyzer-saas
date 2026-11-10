@@ -10,30 +10,34 @@ async function runOneUrl(url, reportsDir) {
   const base = safeSlug(url);
   const jsonPath = path.join(reportsDir, `${base}.json`);
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  const modelName = process.env.A11YHAWK_MODEL ?? DEFAULT_MODEL;
-  
-  console.log(`a11yhawk scanning ${url} using model: ${modelName}...`);
+  const apiKey = process.env.GEMINI_API_KEY || process.env.A11YHAWK_API_KEY;
+  // Use exact clean model identifier accepted by Google AI Studio
+  const modelName = process.env.A11YHAWK_MODEL || 'gemini-2.5-flash';
+
+  console.log(`a11yhawk scanning ${url} using Gemini model: ${modelName}...`);
 
   try {
     const scanOptions = {
+      mode: 'full',
       wcagVersion: '2.2',
       wcagLevel: 'AAA',
-      annotatedScreenshot: true,
+      annotatedScreenshot: false, // Must be false for Google AI Studio's OpenAI shim
       onProgress: (e) => console.log(`  [${base}] [${e.stage}] ${e.message}`),
     };
 
-    // Only attach the llm configuration block if the key exists
     if (apiKey) {
       scanOptions.llm = {
+        provider: 'openrouter',
         apiKey,
-        model: modelName,
+        baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+        model: 'gemini-2.5-flash',
       };
+    } else {
+      console.warn(`[${base}] Warning: No API key found. Defaulting to Lighthouse.`);
     }
 
     const report = await scan(url, scanOptions);
 
-    // 1. Primary JSON report payload for systemic analyzer ingestion
     const payload = {
       tool: 'a11yhawk',
       url,
@@ -41,12 +45,11 @@ async function runOneUrl(url, reportsDir) {
       result: report.structured,
       durationMs: report.durationMs,
       finalUrl: report.finalUrl,
-      usage: report.usage ?? null, // Captures token cost/usage if AI ran
+      usage: report.usage ?? null,
     };
 
     fs.writeFileSync(jsonPath, JSON.stringify(payload, null, 2), 'utf8');
 
-    // 2. Optional auxiliary reports (HTML, Markdown, Screenshots)
     try {
       if (report.markdown) {
         fs.writeFileSync(path.join(reportsDir, `${base}.md`), report.markdown, 'utf8');

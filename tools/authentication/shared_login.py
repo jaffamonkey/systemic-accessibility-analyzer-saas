@@ -790,7 +790,15 @@ def run_shared_login(config: JobConfig, job_dir: Path) -> AuthResult:
     hint = _hint_for_domain(config.login_entry_url)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=config.headless)
+        browser = p.chromium.launch(
+            headless=config.headless,
+            args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu"
+            ]
+        )
         context = browser.new_context(
             timezone_id="Europe/London",
             locale="en-GB",

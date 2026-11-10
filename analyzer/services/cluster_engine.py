@@ -11,6 +11,8 @@ from analyzer.analyzer.component_detector import detect_component
 from analyzer.services.design_system import detect_design_system_issue
 from analyzer.services.rule_formatter import format_rule_label
 from analyzer.services.component_mapper import normalize_component
+from analyzer.analyzer.component_learning import update_learning
+
 from analyzer.services.bi_fields import (
     humanize_slug,
     humanize_page_key,
@@ -36,6 +38,10 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
         dom = r.get("dom", "")
         selector = r.get("selector") or r.get("pattern") or ""
         
+        # 1. Update learning dictionary with this selector
+        update_learning(selector, user_learning_dict)
+
+        # 2. Process component and normalizations for this row
         raw_component = r.get("component") or detect_component(dom, selector, user_learning_dict)
         component = normalize_component(raw_component)
         
@@ -92,6 +98,11 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
             if page_display:
                 clusters[fp]["page_displays"].add(page_display)
 
+    # 🔍 Quick debug check (placed safely *after* all rows have been processed)
+    print(f"DEBUG: user_learning_dict currently has {len(user_learning_dict)} entries.")
+    for k, v in list(user_learning_dict.items())[:5]:
+        print(f"  - Pattern: {k} | Count: {v.get('count')}")
+
     for c in clusters.values():
         c["files"] = sorted(c["files"])
         c["page_displays"] = sorted(c.get("page_displays", []))
@@ -102,7 +113,7 @@ def build_clusters(rows: list, user_learning_dict: dict = None) -> list:
         c["tool_family_count"] = len(c["tool_families"])
         c["pages"] = len(c["files"])
         
-        c["root_cause"] = detect_design_system_issue(c)
+        c["root_cause"] = detect_design_system_issue(c, user_learning_dict)
         c["systemic"] = c["pages"] >= 3 and c["count"] >= 2
         c["rule_label"] = format_rule_label(c)
 

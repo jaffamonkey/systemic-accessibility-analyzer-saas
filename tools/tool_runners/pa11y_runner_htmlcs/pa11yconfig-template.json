@@ -8,12 +8,15 @@
       ],
       "ignoreHTTPSErrors": true
     },
-    "includeWarnings": true,
     "threshold": 1,
     "timeout": 2400000,
     "wait": 10000,
     "concurrency": 1,
     "standard": "WCAG2AAA",
+    "ignore": [
+      "warning",
+      "notice"
+    ],
     "runners": [
       "htmlcs"
     ],

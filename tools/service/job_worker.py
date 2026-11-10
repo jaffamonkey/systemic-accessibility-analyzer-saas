@@ -8,6 +8,8 @@ while `run_full_job` does the heavy lifting.
 
 from __future__ import annotations
 
+import time
+import shutil
 import json
 from datetime import datetime, UTC
 from pathlib import Path
@@ -17,15 +19,14 @@ from tools.service.job_db import update_job
 import os
 from dotenv import load_dotenv
 from supabase import create_client, Client
+from storage3.utils import StorageException
 
 # Load environment variables from the .env file FIRST
 load_dotenv()
 
-# Now initialize the Supabase client
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY")
 
-# Adding a quick safety check so it tells you exactly what's missing if it fails again
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise ValueError("Missing Supabase credentials in .env file!")
 
@@ -58,87 +59,90 @@ def run_job_in_background(
             skip_analysis=False,
         )
 
-        # 1. Define the summary_path (this got accidentally deleted!)
-        summary_path = auth_service_dir / "jobs" / job_id / "full_job_summary.json"
-
-       # ☁️ SUPABASE UPLOAD LOGIC ☁️
-        print(f"☁️ Uploading {job_id} to Supabase Storage...")
+        job_dir = auth_service_dir / "jobs" / job_id
+        summary_path = job_dir / "full_job_summary.json"
         
-        # 1. Upload the main summary file
         if not summary_path.exists():
             raise FileNotFoundError(f"Scanner finished, but missing summary file at {summary_path}")
-            
-        with open(summary_path, "rb") as f:
-            supabase.storage.from_("reports").upload(
-                file=f,
-                path=f"{job_id}/full_job_summary.json",
-                file_options={"content-type": "application/json", "upsert": "true", "cacheControl": "31536000"}
-            )
 
-        # 1.5 Upload the Excel workbook
-        excel_path = auth_service_dir / "jobs" / job_id / "analysis" / "accessibility_analysis.xlsx"
+        print(f"☁️ Preparing batched upload of loose files for {job_id} to Supabase Storage...")
+
+        # Build a manifest of all files to upload with their exact cloud destinations
+        upload_manifest = []
+
+        # 1. Main summary file
+        upload_manifest.append((summary_path, f"{job_id}/full_job_summary.json", "application/json"))
+
+        # 2. Excel Workbook
+        excel_path = job_dir / "analysis" / "accessibility_analysis.xlsx"
         if excel_path.exists():
-            print(f"☁️ Uploading {job_id} Excel Workbook to Supabase...")
-            with open(excel_path, "rb") as f:
-                supabase.storage.from_("reports").upload(
-                    file=f,
-                    path=f"{job_id}/accessibility_analysis.xlsx",
-                    file_options={
-                        # Explicitly set the Excel MIME type so browsers download it correctly
-                        "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
-                        "upsert": "true",
-                        "cacheControl": "31536000"
-                    }
-                )
+            upload_manifest.append((
+                excel_path, 
+                f"{job_id}/accessibility_analysis.xlsx", 
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            ))
 
-        # 2. Loop through and upload the entire 'analysis' folder (Dashboard & Static files)
-        analysis_dir = auth_service_dir / "jobs" / job_id / "analysis"
+        # 3. Analysis folder (HTML dashboards, assets, etc.)
+        analysis_dir = job_dir / "analysis"
         if analysis_dir.exists():
             for filepath in analysis_dir.rglob("*"):
                 if filepath.is_file():
-                    relative_path = filepath.relative_to(analysis_dir)
-                    cloud_path = f"{job_id}/{relative_path}"
-                    
-                    # 🚀 Automatically guess the correct content type (e.g., image/png, text/html)
-                    content_type, _ = mimetypes.guess_type(filepath)
-                    if not content_type:
-                        content_type = "application/octet-stream"
-                    
-                    with open(filepath, "rb") as f:
-                        supabase.storage.from_("reports").upload(
-                            file=f,
-                            path=cloud_path,
-                            file_options={"content-type": content_type, "upsert": "true", "cacheControl": "31536000"}
-                        )
+                    rel_path = filepath.relative_to(analysis_dir)
+                    ct, _ = mimetypes.guess_type(filepath)
+                    upload_manifest.append((filepath, f"{job_id}/{rel_path}", ct or "application/octet-stream"))
 
-        # 3. Loop through and upload the entire 'reports' folder (Raw JSON Tool Data)
-        reports_dir = auth_service_dir / "jobs" / job_id / "reports"
+        # 4. Reports folder (Raw tool JSONs, tabbing maps, previews)
+        reports_dir = job_dir / "reports"
         if reports_dir.exists():
             for filepath in reports_dir.rglob("*"):
                 if filepath.is_file():
-                    relative_path = filepath.relative_to(reports_dir)
-                    # Notice we add /reports/ into the cloud_path here!
-                    cloud_path = f"{job_id}/reports/{relative_path}"
-                    
-                    content_type, _ = mimetypes.guess_type(filepath)
-                    if not content_type:
-                        content_type = "application/octet-stream"
-                    
-                    with open(filepath, "rb") as f:
-                        supabase.storage.from_("reports").upload(
-                            file=f,
-                            path=cloud_path,
-                            file_options={"content-type": content_type, "upsert": "true", "cacheControl": "31536000"}
-                        )
+                    rel_path = filepath.relative_to(reports_dir)
+                    ct, _ = mimetypes.guess_type(filepath)
+                    upload_manifest.append((filepath, f"{job_id}/reports/{rel_path}", ct or "application/octet-stream"))
 
-        print("✅ Upload complete!")
+        # Execute batched uploads with connection pacing & retries
+        chunk_size = 8  # Keep concurrent connection count low and safe
+        max_retries = 3
+
+        for i in range(0, len(upload_manifest), chunk_size):
+            chunk = upload_manifest[i:i + chunk_size]
+            
+            for local_path, cloud_path, content_type in chunk:
+                success = False
+                for attempt in range(max_retries):
+                    try:
+                        with open(local_path, "rb") as f:
+                            supabase.storage.from_("reports").upload(
+                                file=f,
+                                path=cloud_path,
+                                file_options={
+                                    "content-type": content_type,
+                                    "upsert": "true",
+                                    "cacheControl": "31536000"
+                                }
+                            )
+                        success = True
+                        break
+                    except StorageException as e:
+                        if attempt == max_retries - 1:
+                            raise e
+                        time.sleep(0.3 * (2 ** attempt))
+                
+                if not success:
+                    raise RuntimeError(f"Failed to upload {local_path} after {max_retries} retries.")
+
+            # Brief breather between chunks to let Supabase release socket connections
+            time.sleep(0.15)
+
+        print("✅ All loose files uploaded successfully!")
+
+        # Clean up local job folder
+        shutil.rmtree(job_dir, ignore_errors=True)
         
-        # Dashboard hosting URLs
         ANALYSIS_BASE_URL = "https://accessibilityreview.co.uk"
         dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
         workbook_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/workbook"
 
-        # Determine if any stage of the pipeline failed
         has_error = (
             summary.get("auth", {}).get("status") == "error"
             or summary.get("analysis", {}).get("status") == "error"
@@ -155,9 +159,9 @@ def run_job_in_background(
             error_message=None if not has_error else json.dumps(summary),
         )
     except Exception as exc:
-        print(f"❌ PIPELINE FATAL CRASH: {repr(exc)}") # <--- ADD THIS
+        print(f"❌ PIPELINE FATAL CRASH: {repr(exc)}")
         import traceback
-        traceback.print_exc() # <--- ADD THIS TO SEE THE FULL TRACE
+        traceback.print_exc()
         
         update_job(
             job_id,

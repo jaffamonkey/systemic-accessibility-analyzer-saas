@@ -13,6 +13,7 @@ ALFA_ALIASES = {
     "sia-r5": "html-xml-lang-match",
     "sia-r85": "meta-refresh",
     "sia-r86": "meta-viewport",
+    "sia-r4": "document",
 
     # -------------------------------------------------------------------------
     # Images & Media
@@ -96,7 +97,6 @@ ALFA_ALIASES = {
     "sia-r61": "link-in-text-block",
     "sia-r65": "focus-visible",
     "sia-r66": "color-contrast-enhanced",
-    "sia-r69": "color-contrast",
     "sia-r70": "html-has-lang",
     "sia-r73": "line-height",
     "sia-r74": "text-formatting",

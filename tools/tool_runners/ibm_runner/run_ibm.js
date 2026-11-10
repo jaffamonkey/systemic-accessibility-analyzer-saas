@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+const { safeSlug, ensureJob, preparePage, getDeviceContextOptions } = require('../common/job_utils.cjs');
 
 // FORCE IBM CONFIG: Drop the config file into the exact directory Celery is executing from
 const ibmConfigPath = path.join(process.cwd(), 'achecker.js');
@@ -10,9 +10,8 @@ fs.writeFileSync(ibmConfigPath, `module.exports = {
     ruleArchive: 'latest',
     failLevels: ['violation'],
     reportLevels: ['violation'],
-    puppeteerArgs: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-dev-shm-usage', '--single-process']
+    puppeteerArgs: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-dev-shm-usage', '--single-process', '--disable-gpu']
 };`, 'utf8');
-
 
 const aChecker = require('accessibility-checker'); // Require this AFTER writing the config
 function lightenHtml(html, opts = {}) {
@@ -63,8 +62,13 @@ function extractFindings(report) {
   });
 }
 
-function shouldBlockRequest(url) {
+function shouldBlockRequest(url, resourceType) {
   const u = String(url || '').toLowerCase();
+
+  // Drop heavy static assets that IBM doesn't render or analyze
+  if (['image', 'media', 'font', 'stylesheet'].includes(resourceType)) {
+    return true;
+  }
 
   return (
     u.includes('doubleclick.net') ||
@@ -76,7 +80,6 @@ function shouldBlockRequest(url) {
     u.includes('google-analytics.com') ||
     u.includes('googletagmanager.com') ||
     u.includes('socket.io') ||
-    u.includes('googlesyndication') ||
     u.includes('adsbygoogle') ||
     u.includes('googlefc') ||
     u.includes('pagead')
@@ -86,6 +89,7 @@ function shouldBlockRequest(url) {
 async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   const contextOptions = {
     ignoreHTTPSErrors: true,
+    ...getDeviceContextOptions()
   };
 
   if (storageStatePath && fs.existsSync(storageStatePath)) {
@@ -99,8 +103,8 @@ async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   const page = await context.newPage();
 
   await page.route('**/*', async (route) => {
-    const requestUrl = route.request().url();
-    if (shouldBlockRequest(requestUrl)) {
+    const request = route.request();
+    if (shouldBlockRequest(request.url(), request.resourceType())) {
       await route.abort();
       return;
     }
@@ -110,11 +114,7 @@ async function runIbmForUrl(browser, url, storageStatePath, reportsDir) {
   try {
     console.log(`IBM loading page: ${url}`);
 
-    await page.goto(url, {
-      waitUntil: 'domcontentloaded',
-      timeout: 120000,
-    });
-
+    await preparePage(page, url);
     await page.waitForTimeout(1500);
 
     const base = safeSlug(url);
@@ -223,7 +223,7 @@ ${bodyHtml}
     // FIX: Close only the context per-page, leaving the shared browser open for the loop
     try {
       await context.close();
-    } catch (_) {}
+    } catch (_) { }
 
     const rogueFolder = path.join(process.cwd(), 'results');
     if (fs.existsSync(rogueFolder)) {

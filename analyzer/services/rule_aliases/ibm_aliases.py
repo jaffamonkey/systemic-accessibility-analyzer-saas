@@ -73,14 +73,13 @@ IBM_ALIASES = {
     "widget_tabbable_single": "focus-management",
 
     # -------------------------------------------------------------------------
-    # Content Visibility / Review Flags
+    # Content Visibility & Runner Mappings (Fixes Anomalies)
     # -------------------------------------------------------------------------
     "hidden-content": "hidden-content",
     "fail_no_alt": "missing-alt",
-    "img_alt_valid": "missing-alt",
     "fail_contrast": "color-contrast",
     "text_contrast_sufficient": "color-contrast",
-    "fail_acc_name": "link-name",
+    "fail_acc_name": "missing-alt",
     "input_label_exists": "label",
     "inputs-missing-label": "label",
     "html_lang_valid": "html-has-lang",
@@ -90,4 +89,23 @@ IBM_ALIASES = {
     "aria_complementary_labelled": "landmark-complementary-top-level",
     "aria_hidden_nontabbable": "aria-hidden-content",
     "a_text_purpose": "link-name",
+    
+    # Newly identified runner string variants:
+    "fail-label-not-unique": "landmarks",
+    "fail-acc-name": "missing-alt",
+    "fail-1": "visible-label",
+
+    # -------------------------------------------------------------------------
+    # ARIA & Attributes
+    # -------------------------------------------------------------------------
+    "aria_prohibited_attr": "aria-valid-attr",
+    "aria_allowed_attr": "aria-valid-attr",
+    "aria_invalid_value": "aria-valid-attr-value",
+
+    # -------------------------------------------------------------------------
+    # Names, Labels & Content
+    # -------------------------------------------------------------------------
+    "label_content_exists": "label-in-name",
+    "form_label_unique": "form-label",
+    "aria_navigation_label_unique": "landmarks",
 }

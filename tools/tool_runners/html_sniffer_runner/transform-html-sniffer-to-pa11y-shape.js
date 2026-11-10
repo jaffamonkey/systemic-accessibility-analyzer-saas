@@ -47,17 +47,6 @@ function inferImpact(type) {
   return 'minor';
 }
 
-// function inferCode(rule, message) {
-//   const text = `${rule} ${message}`.toLowerCase();
-
-//   if (text.includes('contrast')) return 'color-contrast';
-//   if (text.includes('heading') || text.includes('h1')) return 'page-has-heading-one';
-//   if (text.includes('new window') || text.includes('target="_blank"')) return 'link-opens-new-window';
-
-//   const parts = String(rule || '').split('.');
-//   return parts[parts.length - 1] || 'htmlcs-issue';
-// }
-
 function inferCode(rule) {
   return String(rule || '').trim() || 'htmlcs-issue';
 }

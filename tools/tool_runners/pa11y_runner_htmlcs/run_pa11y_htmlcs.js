@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { getDeviceContextOptions } = require('../common/job_utils.cjs');
 
 function readJsonIfExists(filePath) {
   if (!fs.existsSync(filePath)) {
@@ -186,11 +187,22 @@ for (const url of jobUrls) {
   }
 }
 
+const deviceContext = getDeviceContextOptions();
+
 const generatedConfig = {
   ...templateConfig,
   defaults: {
     ...(templateConfig.defaults || {}),
-    reporters: rewriteReporterDirs(templateConfig.defaults?.reporters, reportsDir)
+    reporters: rewriteReporterDirs(templateConfig.defaults?.reporters, reportsDir),
+    // Map Playwright context format into Puppeteer's expected viewport format
+    viewport: {
+      ...(templateConfig.defaults?.viewport || {}),
+      ...deviceContext.viewport,
+      isMobile: !!deviceContext.isMobile,
+      hasTouch: !!deviceContext.hasTouch
+    },
+    // Only set userAgent if the helper returns one (e.g., for mobile)
+    ...(deviceContext.userAgent ? { userAgent: deviceContext.userAgent } : {})
   },
   urls: mergeUrls(jobUrls, templateConfig.urls || [], perUrlOverrides)
 };

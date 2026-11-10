@@ -1,19 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
-
-// Import ONLY the preparePage helper from your common utils file
-const { preparePage } = require("../common/job_utils.cjs");
-
-function safeSlug(input) {
-  return String(input || "")
-    .replace(/^https?:\/\//i, "")
-    .replace(/#/, "-")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
-}
+const { safeSlug, preparePage, getDeviceContextOptions } = require("../common/job_utils.cjs");
 
 function readUrls(filePath) {
   return fs.readFileSync(filePath, "utf8").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
@@ -43,7 +31,9 @@ async function main() {
   const manifest = [];
 
   const browser = await chromium.launch();
-  const context = await browser.newContext();
+  const context = await browser.newContext({
+    ...getDeviceContextOptions()
+  });
   const page = await context.newPage();
 
   for (const url of urls) {
@@ -69,8 +59,20 @@ async function main() {
         window.scrollTo(0, 0); // Zip back up to the top
       });
 
-      // 3. Give the newly triggered network requests a moment to actually download the images
+      // 3. Give the newly triggered network requests a moment to download assets
       await page.waitForTimeout(2000); 
+
+      // 🛡️ Nuke any stubborn scroll-triggered cookie/consent banners from the DOM
+      await page.evaluate(() => {
+        const consentSelectors = [
+          '#onetrust-consent-sdk', '#CybotCookiebotDialog', '#didomi-host',
+          '.cookie-banner', '.gdpr-banner', '[id*="cookie" i]', '[class*="cookie" i]',
+          '[aria-label*="cookie" i]'
+        ];
+        consentSelectors.forEach(sel => {
+          document.querySelectorAll(sel).forEach(el => el.remove());
+        });
+      });
 
       await page.emulateMedia({ colorScheme: 'no-preference' });
       const session = await context.newCDPSession(page);
