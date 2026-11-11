@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { getDeviceContextOptions } from '../common/job_utils.cjs';
 
 function safeSlug(input) {
   return String(input || '')

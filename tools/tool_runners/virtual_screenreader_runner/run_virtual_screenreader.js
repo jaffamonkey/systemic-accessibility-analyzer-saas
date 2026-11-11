@@ -3,9 +3,8 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { JSDOM } = require('jsdom');
 const { virtual } = require('@guidepup/virtual-screen-reader');
-const { safeSlug, dismissCookieBanner } = require('../common/job_utils.cjs');
+const { safeSlug, dismissCookieBanner, getDeviceContextOptions } = require('../common/job_utils.cjs');
 
-// NEW: Helper utility to strip verbose structural screen reader noise
 function cleanScreenReaderLog(log) {
   if (!Array.isArray(log)) return [];
 

@@ -338,4 +338,5 @@ module.exports = {
   preflightCheck,
   dismissCookieBanner,
   preparePage,
+  getDeviceContextOptions
 };

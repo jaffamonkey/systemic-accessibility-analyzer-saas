@@ -1,7 +1,7 @@
 const { chromium } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { safeSlug, preparePage, ensureJob } = require("../common/job_utils.cjs");
+const { safeSlug, preparePage, ensureJob, getDeviceContextOptions } = require("../common/job_utils.cjs");
 
 (async () => {
   const jobDir = process.argv[2];
