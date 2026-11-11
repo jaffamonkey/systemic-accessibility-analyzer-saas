@@ -1088,21 +1088,23 @@ function renderDrilldownPage() {
                     </div>
                 </div>
             `;
-        } else {
-            const safeRuleId = escapeHtml(ruleIdKey);
-            const safeMessage = escapeHtml(i.message || i.description || "");
-            const safeDom = escapeHtml(i.dom || i.selector || "");
+        } else { }
+        // else {
+        //     const safeRuleId = escapeHtml(ruleIdKey);
+        //     const safeMessage = escapeHtml(i.message || i.description || "");
+        //     const safeDom = escapeHtml(i.dom || i.selector || "");
 
-            fixHtml = `
-                <div style="margin-top: 10px;" id="${uniqueContainerId}">
-                    <button 
-                        onclick="requestAiRemediation('${safeRuleId}', '${safeMessage}', '${safeDom}', '${uniqueContainerId}')"
-                        style="background: #047857; color: white; border: none; padding: 6px 12px; font-size: 0.75rem; border-radius: 4px; cursor: pointer;">
-                        Ask Gemini for Code Fix
-                    </button>
-                </div>
-            `;
-        }
+        //     fixHtml = `
+        //         <div style="margin-top: 10px;" id="${uniqueContainerId}">
+        //             <button 
+        //                 onclick="requestAiRemediation('${safeRuleId}', '${safeMessage}', '${safeDom}', '${uniqueContainerId}')"
+        //                 style="background: #047857; color: white; border: none; padding: 6px 12px; font-size: 0.75rem; border-radius: 4px; cursor: pointer;">
+        //                 Ask Gemini for Code Fix
+        //             </button>
+        //         </div>
+        //     `;
+        // }
+
 
         // 2. Single consolidated card append
         html += `
