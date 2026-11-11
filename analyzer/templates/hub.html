@@ -76,7 +76,8 @@
       </div>
 
       <!-- Subscriber Badge for Lifetime Users -->
-      <div id="subscriberBadge" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; margin-bottom: 24px; color: #166534; font-weight: 600; font-size: 0.95rem;">
+      <div id="subscriberBadge"
+        style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 12px 18px; border-radius: 8px; margin-bottom: 24px; color: #166534; font-weight: 600; font-size: 0.95rem;">
         ✨ Lifetime Subscriber Account — 30 URL limit, Learning Editor, API access and Job Downloads unlocked. Thank you
         for your support!
       </div>
@@ -93,7 +94,14 @@
               <input id="job_name" name="job_name" type="text" class="form-input"
                 placeholder="e.g., Q3 Checkout Flow Audit" required="">
             </div>
-
+            <div class="field">
+              <label for="target_wcag_level">Desktop or Mobile</label>
+              <select id="device_type" name="device_type">
+                <option value="mobile">Mobile</option>
+                <option value="desktop" selected="">Desktop (default)</option>
+              </select>
+              <div class="hint">Select viewport for the test run.</div>
+            </div>
             <div class="field">
               <label for="target_wcag_level">Target WCAG Level</label>
               <select id="target_wcag_level" name="target_wcag_level">
@@ -104,6 +112,7 @@
               <div class="hint">Automatically filters out strict errors above your target level.</div>
             </div>
           </div>
+
 
           <div class="field">
             <label for="target_urls">URLs to test</label>

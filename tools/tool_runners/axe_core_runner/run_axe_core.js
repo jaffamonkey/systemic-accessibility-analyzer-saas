@@ -5,14 +5,16 @@ const AxeBuilder = require("@axe-core/playwright").default;
 const { safeSlug, preparePage, getDeviceContextOptions } = require('../common/job_utils.cjs');
 
 function buildContextOptions(storageStatePath) {
-  // Merge the dynamic device options here
-  const options = { 
-    ignoreHTTPSErrors: true, 
-    ...getDeviceContextOptions() 
+  const options = {
+    ignoreHTTPSErrors: true,
+    ...getDeviceContextOptions()
   };
-  
+
   if (storageStatePath && fs.existsSync(storageStatePath)) {
     options.storageState = storageStatePath;
+    console.log(`axe-core using storage state: ${storageStatePath}`);
+  } else {
+    console.log("axe-core running without storage state for public job");
   }
   return options;
 }

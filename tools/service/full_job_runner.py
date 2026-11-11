@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 import concurrent.futures
+import os
 
 from tools.service.prepare_public_job import prepare_public_job
 
@@ -72,16 +73,17 @@ PUBLIC_TOOL_MODULES = {
     "a11yhawk": "service.run_a11yhawk",
 }
 
-def _run_command(cmd: list[str], *, cwd: Path | None = None, timeout: int | None = None) -> subprocess.CompletedProcess:
+def _run_command(cmd: list[str], *, cwd: Path | None = None, timeout: int | None = None, env: dict | None = None) -> subprocess.CompletedProcess:
     """Helper to safely execute external shell commands with an optional timeout."""
-    return subprocess.run(cmd, cwd=str(cwd) if cwd else None, check=False, timeout=timeout)
+    return subprocess.run(cmd, cwd=str(cwd) if cwd else None, check=False, timeout=timeout, env=env)
+
 
 def _load_status(path: Path) -> dict:
     if not path.exists():
         return {}
     return json.loads(path.read_text(encoding="utf-8"))
 
-def _execute_single_tool(tool: str, module: str, job_id: str, auth_service_dir: Path, reports_dir: Path) -> dict:
+def _execute_single_tool(tool: str, module: str, job_id: str, auth_service_dir: Path, reports_dir: Path, env: dict | None = None) -> dict:
     """
     Worker function to execute a single accessibility tool in an isolated subprocess.
     Designed to be run concurrently with a strict timeout.
@@ -95,7 +97,8 @@ def _execute_single_tool(tool: str, module: str, job_id: str, auth_service_dir: 
         result = _run_command(
             [sys.executable, "-m", module, f"jobs/{job_id}"],
             cwd=auth_service_dir,
-            timeout=300
+            timeout=300,
+            env=env
         )
     except subprocess.TimeoutExpired:
         print(f"⏱️ ❌ {tool} timed out after 5 minutes and was forcefully terminated!")
@@ -192,6 +195,11 @@ def run_full_job(
     username = str(credentials.get("username") or "").strip()
     password = str(credentials.get("password") or "").strip()
 
+    # Capture device type and inject it into a new environment dict
+    device_type = str(config_data.get("device_type") or "desktop").strip().lower()
+    job_env = os.environ.copy()
+    job_env["DEVICE_TYPE"] = device_type
+
     requires_auth = bool(login_entry_url or username or password)
     tool_modules = AUTH_TOOL_MODULES if requires_auth else PUBLIC_TOOL_MODULES
 
@@ -217,7 +225,8 @@ def run_full_job(
             f"jobs/{job_id}",
             str(job_config),
         ]
-        prepare_result = _run_command(prepare_cmd, cwd=auth_service_dir)
+        # Pass the environment so the login script loads the mobile layout if needed
+        prepare_result = _run_command(prepare_cmd, cwd=auth_service_dir, env=job_env)
 
         job_status = _load_status(status_path)
 
@@ -276,7 +285,8 @@ def run_full_job(
                 module, 
                 job_id, 
                 auth_service_dir, 
-                reports_dir
+                reports_dir,
+                job_env
             )
             future_to_tool[future] = tool
 

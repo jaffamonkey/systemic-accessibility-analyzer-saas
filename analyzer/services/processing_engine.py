@@ -264,8 +264,8 @@ def _extract_id_token(text: str) -> str | None:
 
 def _strip_positional_noise(text: str) -> str:
     """
-    Removes fragile pseudo-selectors (like nth-child) to prevent dynamic 
-    content shifts from breaking our systemic issue clustering.
+    Removes fragile pseudo-selectors and excessively long layout chains 
+    to prevent dynamic content shifts from breaking clustering.
     """
     if not text:
         return ""
@@ -273,7 +273,16 @@ def _strip_positional_noise(text: str) -> str:
     text = re.sub(r":nth-child\(\d+\)", "", text)
     text = re.sub(r":nth-of-type\(\d+\)", "", text)
     text = re.sub(r"\[\d+\]", "", text)
-    text = re.sub(r"\s*>\s*", " > ", text)
+    
+    # NEW: Truncate excessively long selector chains (common in UUV) 
+    # to just the last 2 meaningful parent-child relationships
+    parts = re.split(r"\s*>\s*|\s+", text)
+    parts = [p.strip() for p in parts if p.strip()]
+    if len(parts) > 2:
+        text = " > ".join(parts[-2:])
+    else:
+        text = " > ".join(parts)
+        
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 

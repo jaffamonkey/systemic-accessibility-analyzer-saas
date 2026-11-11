@@ -367,6 +367,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     job_name: fd.get("job_name").trim(),
     target_urls: urlArray,
     target_wcag_level: fd.get("target_wcag_level"),
+    device_type: fd.get("device_type"),
     tools: tools,
     login_entry_url: loginEntryUrl,
     credentials: credentials
