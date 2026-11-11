@@ -6,7 +6,7 @@ import { Playwright } from "@siteimprove/alfa-playwright";
 import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
-const { safeSlug, ensureJob, preparePage } = require("../common/job_utils.cjs");
+const { safeSlug, ensureJob, preparePage, getDeviceContextOptions } = require("../common/job_utils.cjs");
 
 function writeJson(filePath, data) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });

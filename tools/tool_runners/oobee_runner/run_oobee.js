@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const { scanPage } = require('@govtechsg/oobee');
 const fs = require('fs');
 const path = require('path');
-const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+const { safeSlug, ensureJob, preparePage, getDeviceContextOptions } = require('../common/job_utils.cjs');
 
 // Force Oobee's internal engine to run headless
 process.env.OOBEE_HEADLESS = 'yes';

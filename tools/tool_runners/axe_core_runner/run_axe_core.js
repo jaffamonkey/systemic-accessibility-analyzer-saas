@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { safeSlug, preparePage } = require('../common/job_utils.cjs');
+const { safeSlug, preparePage, getDeviceContextOptions } = require('../common/job_utils.cjs');
 
 function buildContextOptions(storageStatePath) {
   // Merge the dynamic device options here

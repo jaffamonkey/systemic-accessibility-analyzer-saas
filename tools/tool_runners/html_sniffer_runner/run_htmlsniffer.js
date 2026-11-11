@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { safeSlug, ensureJob, preparePage } = require('../common/job_utils.cjs');
+const { safeSlug, ensureJob, preparePage, getDeviceContextOptions } = require('../common/job_utils.cjs');
 
 function normalizeWhitespace(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();

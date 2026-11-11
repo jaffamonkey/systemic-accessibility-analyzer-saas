@@ -181,6 +181,8 @@ async function getVirtualScreenReaderLinesFromHtml(html) {
       ...getDeviceContextOptions() // Replaces viewport: { width: 1440, height: 1200 }
     };
 
+    const hasStorageState = storageStatePath && fs.existsSync(storageStatePath);
+
     if (hasStorageState) {
       contextOptions.storageState = storageStatePath;
     }
