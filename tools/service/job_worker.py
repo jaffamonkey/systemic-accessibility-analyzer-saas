@@ -20,6 +20,7 @@ import os
 from dotenv import load_dotenv
 from supabase import create_client, Client
 from storage3.utils import StorageException
+import logging
 
 # Load environment variables from the .env file FIRST
 load_dotenv()
@@ -31,6 +32,7 @@ if not SUPABASE_URL or not SUPABASE_KEY:
     raise ValueError("Missing Supabase credentials in .env file!")
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def utc_now() -> str:

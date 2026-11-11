@@ -75,7 +75,15 @@ PUBLIC_TOOL_MODULES = {
 
 def _run_command(cmd: list[str], *, cwd: Path | None = None, timeout: int | None = None, env: dict | None = None) -> subprocess.CompletedProcess:
     """Helper to safely execute external shell commands with an optional timeout."""
-    return subprocess.run(cmd, cwd=str(cwd) if cwd else None, check=False, timeout=timeout, env=env)
+    return subprocess.run(
+        cmd, 
+        cwd=str(cwd) if cwd else None, 
+        check=False, 
+        timeout=timeout, 
+        env=env,
+        capture_output=True, # <-- Prevents Node from spamming the container's stdout
+        text=True            # <-- Keeps the output as readable strings in memory if you need to debug later
+    )
 
 
 def _load_status(path: Path) -> dict:
