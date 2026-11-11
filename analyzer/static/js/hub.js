@@ -168,7 +168,8 @@ async function loadRecentJobs() {
     }
 
     if (jobs.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #6b7280;">No audits found. Launch a new analysis above!</td></tr>';
+      // Note: Updated colspan to 5 to account for the new Device column
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #6b7280;">No audits found. Launch a new analysis above!</td></tr>';
       return;
     }
 
@@ -193,12 +194,19 @@ async function loadRecentJobs() {
 
       const deleteBtn = `<button onclick="deleteJob('${job.id}', this.closest('tr'), this)" style="background:transparent; border:none; color:#991b1b; cursor:pointer; font-size:0.85rem; margin-left:12px; font-weight: 600;">Delete</button>`;
 
+      // Determine Device Icon (Defaults to desktop)
+      const deviceType = (job.device_type || 'desktop').toLowerCase();
+      const deviceIcon = deviceType === 'mobile'
+        ? `<svg title="Mobile Audit" style="vertical-align: middle; color: #6b7280;" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>`
+        : `<svg title="Desktop Audit" style="vertical-align: middle; color: #6b7280;" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>`;
+
       return `
             <tr>
               <td>${date}</td>
               <td>${job.id}</td> 
               <td><span class="status-pill ${statusClass}">${job.status}</span></td>
               <td>${reportLink} ${downloadBtn} ${deleteBtn}</td>
+              <td style="text-align: center;">${deviceIcon}</td>
             </tr>
           `;
     }).join('');
@@ -367,7 +375,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     job_name: fd.get("job_name").trim(),
     target_urls: urlArray,
     target_wcag_level: fd.get("target_wcag_level"),
-    device_type: fd.get("device_type"),
+    device_type: fd.get("device_type") || "desktop",
     tools: tools,
     login_entry_url: loginEntryUrl,
     credentials: credentials
