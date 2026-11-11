@@ -167,9 +167,10 @@ class CredentialsRequest(BaseModel):
 class SubmitJobRequest(BaseModel):
     user_id: str | None = None
     job_name: str
-    target_urls: list[str] = Field(default_factory=list, max_length=30) # Enforces max limit
+    target_urls: list[str] = Field(default_factory=list, max_length=30)
     tools: list[str] = Field(default_factory=lambda: DEFAULT_TOOLS)
     target_wcag_level: str = Field(default="AA")
+    device_type: str = Field(default="desktop") # <-- 1. Add this field
 
     login_entry_url: str | None = None
     credentials: CredentialsRequest | None = None
@@ -845,6 +846,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         ),
         "tools": tools,
         "target_wcag_level": request.target_wcag_level,
+        "device_type": request.device_type, # <-- 2. Add it to the config file
     }
 
     process_job_task.delay(
@@ -868,6 +870,7 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         "urls": request.target_urls,
         "tools": request.tools,
         "target_wcag_level": request.target_wcag_level,
+        "device_type": request.device_type, # <-- 3. Save it to the database
         "dashboard_url": None,
         "workbook_url": None,
         "summary_path": None,
