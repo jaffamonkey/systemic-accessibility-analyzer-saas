@@ -102,8 +102,8 @@
                 <input type="radio" name="job_type" value="visual" onchange="toggleJobType()">
                 <div class="toggle-content">
                   <span class="toggle-title">Visual Review</span>
-                  <span class="toggle-desc">Virtual Screenreader, Dom Tree, Color Contrast, Tabbing Map, Colorblind 
-                Viewer</span>
+                  <span class="toggle-desc">Virtual Screenreader, Dom Tree, Color Contrast, Tabbing Map, Colorblind
+                    Viewer</span>
                 </div>
               </label>
             </div>
@@ -114,14 +114,6 @@
               <input id="job_name" name="job_name" type="text" class="form-input"
                 placeholder="e.g., Q3 Checkout Flow Audit" required="">
             </div>
-            <div class="field">
-              <label for="device_type">Desktop or Mobile</label>
-              <select id="device_type" name="device_type">
-                <option value="mobile">Mobile</option>
-                <option value="desktop" selected="">Desktop (default)</option>
-              </select>
-              <div class="hint">Select viewport for the test run.</div>
-            </div>
             <div id="wcag-level-section" class="field">
               <label for="target_wcag_level">Target WCAG Level</label>
               <select id="target_wcag_level" name="target_wcag_level">
@@ -130,6 +122,14 @@
                 <option value="AAA">Level AAA (Strict / Enhanced)</option>
               </select>
               <div class="hint">Automatically filters out strict errors above your target level.</div>
+            </div>
+            <div class="field">
+              <label for="device_type">Desktop or Mobile</label>
+              <select id="device_type" name="device_type">
+                <option value="mobile">Mobile</option>
+                <option value="desktop" selected="">Desktop (default)</option>
+              </select>
+              <div class="hint">Select viewport for the test run.</div>
             </div>
           </div>
 
@@ -225,15 +225,15 @@ https://example.com/contact"></textarea>
       const engineSection = document.getElementById('engine-selection-section');
       const wcagSection = document.getElementById('wcag-level-section');
       const jobNameSection = document.getElementById('job-name-section');
-      
+
       if (jobType === 'visual') {
         engineSection.style.display = 'none';
         wcagSection.style.display = 'none';
         jobNameSection.style.gridColumn = '1 / -1'; // Makes Job Name span full width to fill the gap
-        
+
         // Auto-check visual explorer when switching to visual review
         const visCheckbox = document.querySelector('input[value="visual-explorer"]');
-        if(visCheckbox) visCheckbox.checked = true;
+        if (visCheckbox) visCheckbox.checked = true;
       } else {
         engineSection.style.display = 'block';
         wcagSection.style.display = 'flex';
