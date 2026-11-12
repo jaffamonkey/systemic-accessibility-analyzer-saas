@@ -14,7 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 import concurrent.futures
+import shutil
 import os
+import re
 
 from tools.service.prepare_public_job import prepare_public_job
 
@@ -356,9 +358,6 @@ def run_full_job(
             }
     else:
         print("\n👁️ Visual Mode: Skipping ETL, copying static frontend assets only...")
-        import shutil
-        import os
-        import re
         
         analysis_dir.mkdir(parents=True, exist_ok=True)
         
