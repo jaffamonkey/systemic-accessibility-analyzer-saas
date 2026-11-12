@@ -202,6 +202,21 @@ def run_full_job(
     login_entry_url = str(config_data.get("login_entry_url") or "").strip()
     username = str(credentials.get("username") or "").strip()
     password = str(credentials.get("password") or "").strip()
+    job_type = str(config_data.get("job_type") or "code").strip().lower()
+
+    # If it's a visual review, strip out all heavy code engines from the tools list
+    if job_type == "visual":
+        print(f"👁️ Visual Review Mode: Stripping out automated code engines for {job_id}")
+        visual_tools = [
+            "virtual-screenreader", "tab-map", "contrast-checker", 
+            "colorblind-checker", "dom-tree"
+        ]
+        tools = [t for t in tools if t in visual_tools or t == "visual-explorer"]
+        if not tools:
+            tools = ["visual-explorer"]
+            
+        # We can also safely skip the ETL analysis builder for visual reviews
+        skip_analysis = True
 
     # Capture device type and inject it into a new environment dict
     device_type = str(config_data.get("device_type") or "desktop").strip().lower()

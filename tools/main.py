@@ -197,6 +197,7 @@ class JobStatusResponse(BaseModel):
     public_slug: str
     status: str
     job_name: str | None = None
+    device_type: str | None = None
     dashboard_url: str | None = None
     workbook_url: str | None = None
     error_message: str | None = None
