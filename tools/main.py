@@ -907,10 +907,12 @@ def get_job_status(job_id: str):
         id=job["id"],
         public_slug=job["public_slug"],
         status=job["status"],
-        job_name=job["id"],
-        dashboard_url=job["dashboard_url"],
-        workbook_url=job["workbook_url"],
-        error_message=job["error_message"],
+        job_name=job.get("job_name", job["id"]),
+        job_type=job.get("job_type"), 
+        device_type=job.get("device_type"),
+        dashboard_url=job.get("dashboard_url"),
+        workbook_url=job.get("workbook_url"),
+        error_message=job.get("error_message"),
     )
 
 @app.post("/jobs/{job_id}/run-full")
