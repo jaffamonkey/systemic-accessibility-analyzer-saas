@@ -205,15 +205,18 @@ def run_full_job(
     job_type = str(config_data.get("job_type") or "code").strip().lower()
 
     # If it's a visual review, strip out all heavy code engines from the tools list
+    # If it's a visual review, strip out all heavy code engines from the tools list
     if job_type == "visual":
         print(f"👁️ Visual Review Mode: Stripping out automated code engines for {job_id}")
         visual_tools = [
             "virtual-screenreader", "tab-map", "contrast-checker", 
             "colorblind-checker", "dom-tree"
         ]
-        tools = [t for t in tools if t in visual_tools or t == "visual-explorer"]
+        # Only keep tools that are actively in the visual_tools list
+        tools = [t for t in tools if t in visual_tools]
         if not tools:
-            tools = ["visual-explorer"]
+            # If no specific visual tools survived the filter, run all 5 by default
+            tools = visual_tools
             
         # We can also safely skip the ETL analysis builder for visual reviews
         skip_analysis = True
