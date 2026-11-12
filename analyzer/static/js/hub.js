@@ -357,8 +357,11 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     return;
   }
 
+  const jobType = document.querySelector('input[name="job_type"]:checked').value;
   const tools = Array.from(document.querySelectorAll('input[name="tools"]:checked')).map(el => el.value);
-  if (tools.length === 0) {
+
+  // Only enforce the tool selection rule if it's a Code Check
+  if (jobType === 'code' && tools.length === 0) {
     statusEl.innerText = "Error: Please select at least one analysis engine.";
     statusEl.style.color = "#991b1b";
     submitBtn.disabled = false;
@@ -379,7 +382,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
   const { data: { session } } = await supabaseClient.auth.getSession();
 
   const jobType = document.querySelector('input[name="job_type"]:checked').value;
-  
+
   const payload = {
     user_id: session ? session.user.id : null,
     job_name: fd.get("job_name").trim(),
