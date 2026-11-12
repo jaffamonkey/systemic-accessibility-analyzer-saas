@@ -381,8 +381,6 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
 
   const { data: { session } } = await supabaseClient.auth.getSession();
 
-  const jobType = document.querySelector('input[name="job_type"]:checked').value;
-
   const payload = {
     user_id: session ? session.user.id : null,
     job_name: fd.get("job_name").trim(),
