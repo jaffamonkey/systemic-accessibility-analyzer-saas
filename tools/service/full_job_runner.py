@@ -14,9 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 import concurrent.futures
-import shutil
 import os
-import re
 
 from tools.service.prepare_public_job import prepare_public_job
 
@@ -358,14 +356,14 @@ def run_full_job(
             }
     else:
         print("\n👁️ Visual Mode: Skipping ETL, copying static frontend assets only...")
+        import shutil
+        import re
         
         analysis_dir.mkdir(parents=True, exist_ok=True)
         
         # 1. Agnostic recursive search for static assets and HTML templates
         static_dest = analysis_dir / "static"
         
-        # We will scan the entire application container recursively to find the assets.
-        # We collect all candidate paths and pick the best one.
         candidate_static = []
         candidate_htmls = []
         
@@ -374,27 +372,22 @@ def run_full_job(
             if any(skip in root for skip in ["node_modules", ".git", "venv", "jobs"]):
                 continue
                 
-            # Collect static directories
             if "static" in dirs:
                 static_path = Path(root) / "static"
-                # Validate it's the right static dir (contains css or js)
                 if (static_path / "css").exists() or (static_path / "js").exists():
                     candidate_static.append(static_path)
                     
-            # Collect HTML files
             for file in files:
                 if file.endswith(".html"):
                     candidate_htmls.append(Path(root) / file)
                     
-        # Copy the best static folder
         if candidate_static:
             shutil.copytree(candidate_static[0], static_dest, dirs_exist_ok=True)
             print(f"✅ Copied static assets from {candidate_static[0]}")
         else:
             print("⚠️ WARNING: Could not locate static folder.")
             
-        # Copy required HTML files
-        required_htmls = ["dashboard.html", "virtual_screenreader.html", "visual-explorer.html", "colorblind_report.html", "tab_map.html"]
+        required_htmls = ["dashboard.html", "virtual_screenreader.html", "visual-explorer.html", "colorblind_report.html", "tab_map.html", "dom_tree.html", "index.html"]
         for html_path in candidate_htmls:
             if html_path.name in required_htmls:
                 dest = analysis_dir / html_path.name
@@ -419,7 +412,17 @@ def run_full_job(
         (data_dir / "analysis.json").write_text(json.dumps(mock_analysis, indent=2), encoding="utf-8")
         print("✅ Generated mock data/analysis.json")
         
-        # 3. Determine the correct entry point
+        # 3. Simulate ETL Engine: Copy tool reports into the analysis directory so frontend fetches work natively
+        if reports_dir.exists():
+            for tool_folder in reports_dir.iterdir():
+                if tool_folder.is_dir():
+                    # Check if it's a visual tool (they don't generate massive json violation arrays, just manifests/images)
+                    if tool_folder.name in ["virtual-screenreader", "tab-map", "contrast-checker", "colorblind-checker", "dom-tree", "visual-preview"]:
+                        dest_folder = analysis_dir / tool_folder.name
+                        shutil.copytree(tool_folder, dest_folder, dirs_exist_ok=True)
+                        print(f"✅ Migrated {tool_folder.name} assets into analysis directory")
+        
+        # 4. Determine the correct entry point
         entry_point = "dashboard.html"
         for name in ["virtual_screenreader.html", "virtual-screenreader.html", "visual-explorer.html"]:
             if (analysis_dir / name).exists():
