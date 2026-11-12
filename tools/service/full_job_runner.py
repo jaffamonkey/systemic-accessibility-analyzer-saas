@@ -205,17 +205,15 @@ def run_full_job(
     job_type = str(config_data.get("job_type") or "code").strip().lower()
 
     # If it's a visual review, strip out all heavy code engines from the tools list
-    # If it's a visual review, strip out all heavy code engines from the tools list
     if job_type == "visual":
         print(f"👁️ Visual Review Mode: Stripping out automated code engines for {job_id}")
         visual_tools = [
             "virtual-screenreader", "tab-map", "contrast-checker", 
             "colorblind-checker", "dom-tree"
         ]
-        # Only keep tools that are actively in the visual_tools list
         tools = [t for t in tools if t in visual_tools]
         if not tools:
-            # If no specific visual tools survived the filter, run all 5 by default
+            # If no specific tools were passed, run them all by default
             tools = visual_tools
             
         # We can also safely skip the ETL analysis builder for visual reviews
@@ -356,6 +354,31 @@ def run_full_job(
                 "returncode": analysis_result.returncode,
                 "output_dir": str(analysis_dir),
             }
+    else:
+        print("\n👁️ Visual Mode: Skipping ETL, copying static frontend assets only...")
+        # Since we skipped the ETL pipeline, the analysis directory (which holds the HTML/CSS/JS) 
+        # was never created. We must manually copy the static web files so Supabase can serve them.
+        import shutil
+        analysis_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Copy the static web assets from the analyzer package
+        static_src = analysis_repo_dir / "analyzer" / "templates" / "static"
+        static_dest = analysis_dir / "static"
+        if static_src.exists():
+            shutil.copytree(static_src, static_dest, dirs_exist_ok=True)
+            
+        # Copy the visual explorer HTML templates
+        templates = ["visual-explorer.html", "colorblind_report.html", "tab_map.html"]
+        for tmpl in templates:
+            src_tmpl = analysis_repo_dir / "analyzer" / "templates" / tmpl
+            if src_tmpl.exists():
+                shutil.copy2(src_tmpl, analysis_dir / tmpl)
+                
+        summary["analysis"] = {
+            "status": "skipped",
+            "output_dir": str(analysis_dir),
+            "dashboard": str(analysis_dir / "visual-explorer.html"),
+        }
 
     _write_summary(job_dir, summary)
     return summary
