@@ -357,27 +357,72 @@ def run_full_job(
     else:
         print("\n👁️ Visual Mode: Skipping ETL, copying static frontend assets only...")
         import shutil
+        import os
+        import re
+        
         analysis_dir.mkdir(parents=True, exist_ok=True)
         
-        # Determine the source directory for templates (usually in the analyzer repo or auth root)
-        template_src_dir = analysis_repo_dir / "analyzer" / "templates"
-        if not template_src_dir.exists():
-            # Fallback to current directory if running in a different container structure
-            template_src_dir = auth_service_dir
-            
-        static_src = template_src_dir / "static"
+        # 1. Agnostic recursive search for static assets and HTML templates
         static_dest = analysis_dir / "static"
-        if static_src.exists():
-            shutil.copytree(static_src, static_dest, dirs_exist_ok=True)
-            
-        # Copy all HTML files that represent the visual dashboards and hub pages
-        for tmpl_path in template_src_dir.glob("*.html"):
-            if tmpl_path.is_file():
-                shutil.copy2(tmpl_path, analysis_dir / tmpl_path.name)
+        
+        # We will scan the entire application container recursively to find the assets.
+        # We collect all candidate paths and pick the best one.
+        candidate_static = []
+        candidate_htmls = []
+        
+        # Scan from the root app dir
+        for root, dirs, files in os.walk(str(auth_service_dir.parent) if auth_service_dir.parent.exists() else str(auth_service_dir)):
+            if any(skip in root for skip in ["node_modules", ".git", "venv", "jobs"]):
+                continue
                 
-        # If the visual UI entrypoint is named virtual_screenreader.html or visual-explorer.html, map it correctly
+            # Collect static directories
+            if "static" in dirs:
+                static_path = Path(root) / "static"
+                # Validate it's the right static dir (contains css or js)
+                if (static_path / "css").exists() or (static_path / "js").exists():
+                    candidate_static.append(static_path)
+                    
+            # Collect HTML files
+            for file in files:
+                if file.endswith(".html"):
+                    candidate_htmls.append(Path(root) / file)
+                    
+        # Copy the best static folder
+        if candidate_static:
+            shutil.copytree(candidate_static[0], static_dest, dirs_exist_ok=True)
+            print(f"✅ Copied static assets from {candidate_static[0]}")
+        else:
+            print("⚠️ WARNING: Could not locate static folder.")
+            
+        # Copy required HTML files
+        required_htmls = ["dashboard.html", "virtual_screenreader.html", "visual-explorer.html", "colorblind_report.html", "tab_map.html"]
+        for html_path in candidate_htmls:
+            if html_path.name in required_htmls:
+                dest = analysis_dir / html_path.name
+                if not dest.exists():
+                    shutil.copy2(html_path, dest)
+                    print(f"✅ Copied template {html_path.name}")
+                    
+        # 2. Generate a minimal data/analysis.json so the frontend JS doesn't crash on load
+        data_dir = analysis_dir / "data"
+        data_dir.mkdir(parents=True, exist_ok=True)
+        
+        def clean_name(url):
+            u = re.sub(r"^https?://", "", str(url).strip())
+            return re.sub(r"[^\w\-]", "_", u).strip("_")
+            
+        target_urls = config_data.get("target_urls", [])
+        mock_analysis = {
+            "summary": {"violations": 0},
+            "pages": [{"page": clean_name(u), "url": u, "page_display": u} for u in target_urls]
+        }
+        
+        (data_dir / "analysis.json").write_text(json.dumps(mock_analysis, indent=2), encoding="utf-8")
+        print("✅ Generated mock data/analysis.json")
+        
+        # 3. Determine the correct entry point
         entry_point = "dashboard.html"
-        for name in ["visual-explorer.html", "virtual-screenreader.html", "virtual_screenreader.html"]:
+        for name in ["virtual_screenreader.html", "virtual-screenreader.html", "visual-explorer.html"]:
             if (analysis_dir / name).exists():
                 entry_point = name
                 break
