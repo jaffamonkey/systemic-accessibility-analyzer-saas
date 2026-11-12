@@ -356,28 +356,36 @@ def run_full_job(
             }
     else:
         print("\n👁️ Visual Mode: Skipping ETL, copying static frontend assets only...")
-        # Since we skipped the ETL pipeline, the analysis directory (which holds the HTML/CSS/JS) 
-        # was never created. We must manually copy the static web files so Supabase can serve them.
         import shutil
         analysis_dir.mkdir(parents=True, exist_ok=True)
         
-        # Copy the static web assets from the analyzer package
-        static_src = analysis_repo_dir / "analyzer" / "templates" / "static"
+        # Determine the source directory for templates (usually in the analyzer repo or auth root)
+        template_src_dir = analysis_repo_dir / "analyzer" / "templates"
+        if not template_src_dir.exists():
+            # Fallback to current directory if running in a different container structure
+            template_src_dir = auth_service_dir
+            
+        static_src = template_src_dir / "static"
         static_dest = analysis_dir / "static"
         if static_src.exists():
             shutil.copytree(static_src, static_dest, dirs_exist_ok=True)
             
-        # Copy the visual explorer HTML templates
-        templates = ["visual-explorer.html", "colorblind_report.html", "tab_map.html"]
-        for tmpl in templates:
-            src_tmpl = analysis_repo_dir / "analyzer" / "templates" / tmpl
-            if src_tmpl.exists():
-                shutil.copy2(src_tmpl, analysis_dir / tmpl)
+        # Copy all HTML files that represent the visual dashboards and hub pages
+        for tmpl_path in template_src_dir.glob("*.html"):
+            if tmpl_path.is_file():
+                shutil.copy2(tmpl_path, analysis_dir / tmpl_path.name)
+                
+        # If the visual UI entrypoint is named virtual_screenreader.html or visual-explorer.html, map it correctly
+        entry_point = "dashboard.html"
+        for name in ["visual-explorer.html", "virtual-screenreader.html", "virtual_screenreader.html"]:
+            if (analysis_dir / name).exists():
+                entry_point = name
+                break
                 
         summary["analysis"] = {
             "status": "skipped",
             "output_dir": str(analysis_dir),
-            "dashboard": str(analysis_dir / "visual-explorer.html"),
+            "dashboard": str(analysis_dir / entry_point),
         }
 
     _write_summary(job_dir, summary)
