@@ -908,7 +908,7 @@ def get_job_status(job_id: str):
         public_slug=job["public_slug"],
         status=job["status"],
         job_name=job.get("job_name", job["id"]),
-        job_type=job.get("job_type"), 
+        job_type=job.get("job_type"),
         device_type=job.get("device_type"),
         dashboard_url=job.get("dashboard_url"),
         workbook_url=job.get("workbook_url"),
