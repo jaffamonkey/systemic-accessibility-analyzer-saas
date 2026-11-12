@@ -1,5 +1,5 @@
 
-const MANIFEST_PATH = "contrast/manifest.json";
+const MANIFEST_PATH = "contrast-checker/manifest.json";
 
 let manifest = [];
 let filteredManifest = [];
