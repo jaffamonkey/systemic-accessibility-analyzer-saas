@@ -387,7 +387,7 @@ def run_full_job(
         else:
             print("⚠️ WARNING: Could not locate static folder.")
             
-        required_htmls = ["dashboard.html", "virtual_screenreader.html", "visual-explorer.html", "colorblind_report.html", "tab_map.html", "dom_tree.html", "index.html"]
+        required_htmls = ["contrast_report.html", "virtual_screenreader.html", "visual-explorer.html", "colorblind_report.html", "tab_map.html", "dom_tree.html"]
         for html_path in candidate_htmls:
             if html_path.name in required_htmls:
                 dest = analysis_dir / html_path.name
