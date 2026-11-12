@@ -177,7 +177,7 @@ function renderResults(raw) {
 }
 
 async function loadPageJson(file) {
-  const res = await fetch(`contrast/${file}`, { cache: "no-store" });
+  const res = await fetch(`contrast-checker/${file}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Could not load page data: ${res.status}`);
   return await res.json();
 }
