@@ -273,3 +273,63 @@ th {
   margin: 20px 0 20px 0;
   line-height: 1.6;
 }
+/* --- JOB TYPE TOGGLE --- */
+.job-type-toggle {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+.toggle-option {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+}
+
+.toggle-option input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.toggle-content {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 2px solid #a7d7b9;
+  border-radius: 10px;
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.toggle-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #1f2937;
+  margin-bottom: 4px;
+}
+
+.toggle-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Checked State */
+.toggle-option input:checked ~ .toggle-content {
+  border-color: var(--primary);
+  background: #f8fbff;
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.toggle-option input:focus-visible ~ .toggle-content {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.toggle-option:hover .toggle-content {
+  border-color: #bfd3fb;
+}
+.toggle-option input:checked:hover ~ .toggle-content {
+  border-color: var(--primary);
+}

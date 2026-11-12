@@ -517,6 +517,11 @@ def dashboard_marketing(request: Request):
     """Serves the generic live dashboard template."""
     return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
 
+@app.get("/hub", response_class=HTMLResponse, include_in_schema=False)
+def dashboard_marketing(request: Request):
+    """Serves the generic live dashboard template."""
+    return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
+
 @app.get("/hub.html", response_class=HTMLResponse, include_in_schema=False)
 def hub_page(request: Request):
     """Serves the hub dashboard template directly."""

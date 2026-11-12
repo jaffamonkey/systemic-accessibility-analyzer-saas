@@ -171,6 +171,7 @@ class SubmitJobRequest(BaseModel):
     tools: list[str] = Field(default_factory=lambda: DEFAULT_TOOLS)
     target_wcag_level: str = Field(default="AA")
     device_type: str = Field(default="desktop") # <-- 1. Add this field
+    job_type: str = Field(default="code") # <-- NEW: support for code vs visual
 
     login_entry_url: str | None = None
     credentials: CredentialsRequest | None = None
@@ -846,7 +847,8 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         ),
         "tools": tools,
         "target_wcag_level": request.target_wcag_level,
-        "device_type": request.device_type, # <-- 2. Add it to the config file
+        "device_type": request.device_type, 
+        "job_type": request.job_type,
     }
 
     process_job_task.delay(
@@ -870,7 +872,8 @@ async def submit_job(request: SubmitJobRequest, background_tasks: BackgroundTask
         "urls": request.target_urls,
         "tools": request.tools,
         "target_wcag_level": request.target_wcag_level,
-        "device_type": request.device_type, # <-- 3. Save it to the database
+        "device_type": request.device_type, 
+        "job_type": request.job_type,
         "dashboard_url": None,
         "workbook_url": None,
         "summary_path": None,

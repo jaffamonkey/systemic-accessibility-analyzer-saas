@@ -88,8 +88,28 @@
           Analysis</h3>
 
         <form id="jobForm">
+          <div class="field" style="margin-bottom: 24px; grid-column: 1 / -1;">
+            <label style="margin-bottom: 8px;">Job Type</label>
+            <div class="job-type-toggle">
+              <label class="toggle-option">
+                <input type="radio" name="job_type" value="code" checked onchange="toggleJobType()">
+                <div class="toggle-content">
+                  <span class="toggle-title">Code Check</span>
+                  <span class="toggle-desc">Full WCAG analysis using multiple automated engines</span>
+                </div>
+              </label>
+              <label class="toggle-option">
+                <input type="radio" name="job_type" value="visual" onchange="toggleJobType()">
+                <div class="toggle-content">
+                  <span class="toggle-title">Visual Review</span>
+                  <span class="toggle-desc">Virtual Screenreader, Dom Tree View, Contrast View, Keyboard Tab Map, Colorblindness
+                View</span>
+                </div>
+              </label>
+            </div>
+          </div>
           <div class="grid">
-            <div class="field">
+            <div id="job-name-section" class="field">
               <label for="job_name">Job Name</label>
               <input id="job_name" name="job_name" type="text" class="form-input"
                 placeholder="e.g., Q3 Checkout Flow Audit" required="">
@@ -102,7 +122,7 @@
               </select>
               <div class="hint">Select viewport for the test run.</div>
             </div>
-            <div class="field">
+            <div id="wcag-level-section" class="field">
               <label for="target_wcag_level">Target WCAG Level</label>
               <select id="target_wcag_level" name="target_wcag_level">
                 <option value="A">Level A (Minimum Compliance)</option>
@@ -122,7 +142,7 @@ https://example.com/contact"></textarea>
             <div class="hint" id="urlLimitHint">Enter one URL per line.</div>
           </div>
 
-          <div class="field" style="grid-column: 1 / -1; margin-top: 14px;">
+          <div id="engine-selection-section" class="field" style="grid-column: 1 / -1; margin-top: 14px;">
             <label>Analysis Engines (choose at least one tool)</label>
             <div class="tools-grid">
               <label class="tool-item"><input type="checkbox" name="tools" value="axe-core"> Axe-Core</label>
@@ -140,9 +160,6 @@ https://example.com/contact"></textarea>
             </div>
             <label style="margin-top: 12px; display: block;">Optional Extras</label>
             <div class="tools-grid2">
-              <label class="tool-item"><input type="checkbox" name="tools" value="visual-explorer"> Visual
-                Explorer (Virtual Screenreader, Dom Tree View, Contrast View, Keyboard Tab Map, Colorblindness
-                View)</label>
               <label class="tool-item"><input type="checkbox" name="tools" value="nu-html-checker"> Nu Html
                 Checker (General code performance - report only displayed in the workbook)</label>
             </div>
@@ -202,6 +219,28 @@ https://example.com/contact"></textarea>
     </div>
   </div>
 
+  <script>
+    function toggleJobType() {
+      const jobType = document.querySelector('input[name="job_type"]:checked').value;
+      const engineSection = document.getElementById('engine-selection-section');
+      const wcagSection = document.getElementById('wcag-level-section');
+      const jobNameSection = document.getElementById('job-name-section');
+      
+      if (jobType === 'visual') {
+        engineSection.style.display = 'none';
+        wcagSection.style.display = 'none';
+        jobNameSection.style.gridColumn = '1 / -1'; // Makes Job Name span full width to fill the gap
+        
+        // Auto-check visual explorer when switching to visual review
+        const visCheckbox = document.querySelector('input[value="visual-explorer"]');
+        if(visCheckbox) visCheckbox.checked = true;
+      } else {
+        engineSection.style.display = 'block';
+        wcagSection.style.display = 'flex';
+        jobNameSection.style.gridColumn = 'auto'; // Revert to half-width
+      }
+    }
+  </script>
   <script src="static/js/hub.js"></script>
 
 

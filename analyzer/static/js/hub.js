@@ -183,9 +183,17 @@ async function loadRecentJobs() {
       if (job.status === 'running') statusClass = 'status-running';
       if (job.status === 'failed') statusClass = 'status-failed';
 
-      let reportLink = job.status === 'completed' || job.status === 'failed'
-        ? `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`
-        : `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
+      let reportLink = `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
+
+      if (job.status === 'completed' || job.status === 'failed') {
+        // Check the job type to route to the correct UI
+        if (job.job_type === 'visual') {
+          reportLink = `<a href="/jobs/${job.id}/virtual_screenreader" class="view-btn">Visual Review</a>`;
+        } else {
+          // Defaults to the standard code check dashboard
+          reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`;
+        }
+      }
 
       let downloadBtn = '';
       if (currentUserTier === 'lifetime' && job.status === 'completed') {
@@ -376,6 +384,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
     target_urls: urlArray,
     target_wcag_level: fd.get("target_wcag_level"),
     device_type: fd.get("device_type") || "desktop",
+    job_type: jobType,
     tools: tools,
     login_entry_url: loginEntryUrl,
     credentials: credentials
