@@ -141,8 +141,19 @@ def run_job_in_background(
         # Clean up local job folder
         shutil.rmtree(job_dir, ignore_errors=True)
         
+        # Read the job config to determine the job type so we can route the dashboard link correctly
+        config_data = {}
+        if job_config_path.exists():
+            config_data = json.loads(job_config_path.read_text(encoding="utf-8"))
+        job_type = str(config_data.get("job_type") or "code").strip().lower()
+        
         ANALYSIS_BASE_URL = "https://accessibilityreview.co.uk"
-        dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
+        
+        if job_type == "visual":
+            dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/virtual_screenreader"
+        else:
+            dashboard_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/dashboard"
+            
         workbook_url = f"{ANALYSIS_BASE_URL}/jobs/{job_id}/workbook"
 
         has_error = (

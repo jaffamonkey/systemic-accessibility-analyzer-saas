@@ -122,7 +122,7 @@ function buildTopNav() {
   const baseJobPath = jobId ? `/jobs/${jobId}` : null;
 
   const links = {
-    dashboardLink: baseJobPath ? `${baseJobPath}/dashboard` : '#',
+    dashboardLink: '/hub',
     virtualScreenreaderLink: baseJobPath ? `${baseJobPath}/virtual_screenreader.html` : '#',
     domTreeLink: baseJobPath ? `${baseJobPath}/dom_tree.html` : '#',
     tabMapLink: baseJobPath ? `${baseJobPath}/tab_map.html` : '#',
@@ -141,7 +141,7 @@ function buildTopNav() {
   });
 
   const currentMap = [
-    ['dashboardLink', /\/jobs\/[^/]+\/dashboard$/],
+    ['dashboardLink', /\/hub\/?$/],
     ['virtualScreenreaderLink', /\/jobs\/[^/]+\/virtual_screenreader\.html$/],
     ['domTreeLink', /\/jobs\/[^/]+\/dom_tree\.html$/],
     ['tabMapLink', /\/jobs\/[^/]+\/tab_map\.html$/],
