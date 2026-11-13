@@ -491,7 +491,7 @@ def get_user_jobs(user_id: str, user = Depends(verify_authenticated_user)):
     if user.id != user_id:
         raise HTTPException(status_code=403, detail="Access denied. Cannot access jobs for another user.")
     try:
-        response = supabase.table("jobs").select("id, public_slug, created_at, status, dashboard_url").eq("user_id", user_id).order("created_at", desc=True).execute()
+        response = supabase.table("jobs").select("id, public_slug, created_at, status, dashboard_url, job_type, device_type").eq("user_id", user_id).order("created_at", desc=True).execute()
         return {"jobs": response.data}
     except Exception as e:
         return {"jobs": [], "error": str(e)}
