@@ -170,8 +170,8 @@ class SubmitJobRequest(BaseModel):
     target_urls: list[str] = Field(default_factory=list, max_length=30)
     tools: list[str] = Field(default_factory=lambda: DEFAULT_TOOLS)
     target_wcag_level: str = Field(default="AA")
-    device_type: str = Field(default="desktop") # <-- 1. Add this field
-    job_type: str = Field(default="code") # <-- NEW: support for code vs visual
+    device_type: str = Field(default="desktop")
+    job_type: str = Field(default="code")
 
     login_entry_url: str | None = None
     credentials: CredentialsRequest | None = None

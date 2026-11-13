@@ -141,11 +141,14 @@ def run_job_in_background(
         # Clean up local job folder
         shutil.rmtree(job_dir, ignore_errors=True)
         
-        # Read the job config to determine the job type so we can route the dashboard link correctly
+        # Read the job config to determine the job type BEFORE cleaning up the folder!
         config_data = {}
         if job_config_path.exists():
             config_data = json.loads(job_config_path.read_text(encoding="utf-8"))
         job_type = str(config_data.get("job_type") or "code").strip().lower()
+        
+        # Clean up local job folder now that we have the data we need
+        shutil.rmtree(job_dir, ignore_errors=True)
         
         ANALYSIS_BASE_URL = "https://accessibilityreview.co.uk"
         
