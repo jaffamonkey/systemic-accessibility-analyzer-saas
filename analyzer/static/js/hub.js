@@ -186,9 +186,9 @@ async function loadRecentJobs() {
       let reportLink = `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
 
       if (job.status === 'completed' || job.status === 'failed') {
-        // Check the job type to route to the correct UI
-        if (job.job_type === 'visual') {
-          reportLink = `<a href="/jobs/${job.id}/virtual_screenreader" class="view-btn">Visual Review</a>`;
+        // Check the backend-generated URL instead of the missing job_type flag
+        if (job.dashboard_url && job.dashboard_url.includes('virtual_screenreader')) {
+          reportLink = `<a href="/jobs/${job.id}/virtual_screenreader.html" class="view-btn">Visual Review</a>`;
         } else {
           // Defaults to the standard code check dashboard
           reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`;

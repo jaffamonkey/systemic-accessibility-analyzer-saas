@@ -383,11 +383,6 @@ function updateSitePreviewLink(jobId) {
     if (link) link.href = JOB_BASE_PATH ? `${JOB_BASE_PATH}/site_preview.html` : "site_preview.html";
 }
 
-// function updateVirtualScreenreaderLink(jobId) {
-//     const link = document.getElementById("virtualScreenreaderLink");
-//     if (link) link.href = JOB_BASE_PATH ? `${JOB_BASE_PATH}/virtual_screenreader.html` : "virtual_screenreader.html";
-// }
-
 async function updateVirtualScreenreaderLink(jobId) {
     const link = document.getElementById("virtualScreenreaderLink");
     if (!link) return;
