@@ -39,7 +39,7 @@ def create_job(record: dict[str, Any]) -> None:
     """Inserts a new job record into the database."""
     data = {
         "id": record["id"],
-        "user_id": record.get("user_id"), # 👈 Add this new line!
+        "user_id": record.get("user_id"),
         "public_slug": record["public_slug"],
         "created_at": record["created_at"],
         "updated_at": record["updated_at"],
@@ -52,7 +52,14 @@ def create_job(record: dict[str, Any]) -> None:
         "workbook_url": record.get("workbook_url"),
         "summary_path": record.get("summary_path"),
         "error_message": record.get("error_message"),
+        "job_type": record.get("job_type"),
+        "device_type": record.get("device_type"),
+        "job_name": record.get("job_name")
     }
+    
+    # Filter out None values to prevent database schema errors if columns don't exist yet
+    data = {k: v for k, v in data.items() if v is not None}
+    
     supabase.table("jobs").insert(data).execute()
 
 def update_job(job_id: str, **fields: Any) -> None:
