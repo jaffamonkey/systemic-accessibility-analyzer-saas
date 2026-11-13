@@ -190,7 +190,7 @@ async function loadRecentJobs() {
         const type = (job.job_type || 'code').toLowerCase();
         
         if (type === 'visual') {
-          reportLink = `<a href="/jobs/${job.id}/virtual_screenreader.html" class="view-btn">Visual Review</a>`;
+          reportLink = `<a href="/jobs/${job.id}/virtual_screenreader.html" class="view-btn">Visual Review&nbsp;</a>`;
         } else {
           reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`;
         }
