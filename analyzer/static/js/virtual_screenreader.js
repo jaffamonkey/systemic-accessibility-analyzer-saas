@@ -46,7 +46,14 @@ async function init() {
   }
 
   const manifestUrl = `/jobs/${jobId}/virtual-screenreader/manifest.json`;
-  let manifest = await loadJson(manifestUrl);
+  let manifest = [];
+  try {
+      manifest = await loadJson(manifestUrl);
+  } catch (error) {
+      console.warn("Failed to load initial manifest, retrying once more...", error);
+      await new Promise(r => setTimeout(r, 1000));
+      manifest = await loadJson(manifestUrl); // Final fallback attempt
+  }
   let filtered = [...manifest];
   let currentLines = [];
 
