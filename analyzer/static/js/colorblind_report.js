@@ -2,6 +2,25 @@
 const MANIFEST_PATH = "colorblind-checker/manifest.json";
 let manifest = [];
 
+async function fetchWithRetry(url, options = {}, retries = 3) {
+    for (let i = 0; i < retries; i++) {
+        try {
+            const res = await fetch(url, options);
+            if (res.ok) return res;
+            if (res.status === 404 || res.status === 401 || res.status === 429) {
+                console.warn(`[Retry ${i + 1}/${retries}] Supabase dropped ${url}, retrying...`);
+                await new Promise(r => setTimeout(r, 400 * (i + 1)));
+                continue;
+            }
+            return res;
+        } catch (err) {
+            if (i === retries - 1) throw err;
+            await new Promise(r => setTimeout(r, 400 * (i + 1)));
+        }
+    }
+    throw new Error(`Failed to fetch ${url} after ${retries} attempts`);
+}
+
 function renderPageList() {
     const pageList = document.getElementById("pageList");
     pageList.innerHTML = '';
@@ -67,7 +86,7 @@ function renderResults(item) {
 
 async function init() {
     try {
-        const res = await fetch(MANIFEST_PATH, { cache: "no-store" });
+        const res = await fetchWithRetry(MANIFEST_PATH, { cache: "no-store" });
         if (!res.ok) throw new Error(`Status ${res.status}`);
         manifest = await res.json();
         renderPageList();

@@ -220,6 +220,27 @@ const DESIGN_SYSTEM_MAPPINGS = {
     feedback: ["alert", "error", "success", "warning", "hint", "tooltip", "status"]
 };
 
+async function fetchWithRetry(url, options = {}, retries = 3) {
+    for (let i = 0; i < retries; i++) {
+        try {
+            const res = await fetch(url, options);
+            if (res.ok) return res;
+            
+            // If we get a 404 or 401 from a rate limit / dropped connection, wait and try again
+            if (res.status === 404 || res.status === 401 || res.status === 429) {
+                console.warn(`[Retry ${i + 1}/${retries}] Supabase dropped ${url}, retrying...`);
+                await new Promise(r => setTimeout(r, 400 * (i + 1))); // Exponential backoff
+                continue;
+            }
+            return res; // If it's a hard error like 500, just return it
+        } catch (err) {
+            if (i === retries - 1) throw err;
+            await new Promise(r => setTimeout(r, 400 * (i + 1)));
+        }
+    }
+    throw new Error(`Failed to fetch ${url} after ${retries} attempts`);
+}
+
 function getMatchingRowsForCategory(categoryKey, allRows) {
     const keywords = DESIGN_SYSTEM_MAPPINGS[categoryKey] || [categoryKey];
     return allRows.filter(r => {
@@ -390,7 +411,7 @@ async function updateVirtualScreenreaderLink(jobId) {
     const summaryUrl = JOB_BASE_PATH ? `${JOB_BASE_PATH}/full_job_summary.json` : "full_job_summary.json";
 
     try {
-        const response = await fetch(summaryUrl);
+        const response = await fetchWithRetry(summaryUrl);
         if (!response.ok) {
             link.style.display = "none";
             return;
@@ -461,7 +482,7 @@ function setStaticMode(enabled) {
 }
 
 async function loadStaticAnalysis() {
-    const res = await fetch(STATIC_ANALYSIS_PATH, { cache: "no-store" });
+    const res = await fetchWithRetry(STATIC_ANALYSIS_PATH, { cache: "no-store" });
     if (!res.ok) throw new Error(`Static analysis load failed: ${res.status}`);
     const data = await res.json();
     applyAnalysisData(data);
@@ -1684,7 +1705,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     try {
-        const res = await fetch(STATIC_ANALYSIS_PATH, { method: "HEAD", cache: "no-store" });
+        const res = await fetchWithRetry(STATIC_ANALYSIS_PATH, { method: "HEAD", cache: "no-store" });
         if (res.ok) {
             setStaticMode(true);
             await loadStaticAnalysis();

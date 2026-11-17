@@ -165,10 +165,10 @@ def run_job_in_background(
             or any(v.get("status") == "error" for v in summary.get("tools", {}).values())
         )
 
-        # Give the Supabase Edge CDN a moment to flush its cache and make the newly uploaded CSS/JS/JSON files publicly accessible before redirecting the user's browser
+        # ⏳ Give the Supabase Edge CDN a few seconds to propagate the newly uploaded 
+        # CSS/JS/JSON files globally before telling the UI the link is ready to be clicked.
         if not has_error:
-            print("⏳ Waiting 3 seconds for Supabase CDN to propagate...")
-            time.sleep(3)
+            time.sleep(4)
 
         update_job(
             job_id,

@@ -15,6 +15,28 @@ const failedOnly = document.getElementById("failedOnly");
 const visibleOnly = document.getElementById("visibleOnly");
 const showHidden = document.getElementById("showHidden");
 
+
+async function fetchWithRetry(url, options = {}, retries = 3) {
+    for (let i = 0; i < retries; i++) {
+        try {
+            const res = await fetch(url, options);
+            if (res.ok) return res;
+            
+            // If we get a 404 or 401 from a rate limit / dropped connection, wait and try again
+            if (res.status === 404 || res.status === 401 || res.status === 429) {
+                console.warn(`[Retry ${i + 1}/${retries}] Supabase dropped ${url}, retrying...`);
+                await new Promise(r => setTimeout(r, 400 * (i + 1))); // Exponential backoff
+                continue;
+            }
+            return res; // If it's a hard error like 500, just return it
+        } catch (err) {
+            if (i === retries - 1) throw err;
+            await new Promise(r => setTimeout(r, 400 * (i + 1)));
+        }
+    }
+    throw new Error(`Failed to fetch ${url} after ${retries} attempts`);
+}
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -177,7 +199,7 @@ function renderResults(raw) {
 }
 
 async function loadPageJson(file) {
-  const res = await fetch(`contrast-checker/${file}`, { cache: "no-store" });
+  const res = await fetchWithRetry(`contrast-checker/${file}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Could not load page data: ${res.status}`);
   return await res.json();
 }
@@ -229,7 +251,7 @@ pageSearchInput.addEventListener('input', () => {
 });
 
 async function loadManifest() {
-  const res = await fetch(MANIFEST_PATH, { cache: "no-store" });
+  const res = await fetchWithRetry(MANIFEST_PATH, { cache: "no-store" });
   if (!res.ok) throw new Error(`Could not load manifest: ${res.status}`);
   manifest = await res.json();
   filteredManifest = [...manifest];

@@ -14,9 +14,21 @@ function escapeHtml(value) {
 }
 
 async function loadJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return await res.json();
+  for (let i = 0; i < 3; i++) {
+      try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (res.ok) return await res.json();
+          if (res.status === 404 || res.status === 401 || res.status === 429) {
+              console.warn(`[Retry ${i + 1}/3] Supabase dropped ${url}, retrying...`);
+              await new Promise(r => setTimeout(r, 400 * (i + 1)));
+              continue;
+          }
+          throw new Error(`HTTP ${res.status}`);
+      } catch (err) {
+          if (i === 2) throw err;
+          await new Promise(r => setTimeout(r, 400 * (i + 1)));
+      }
+  }
 }
 
 function createTreeNodeElement(node, isRoot = false) {
