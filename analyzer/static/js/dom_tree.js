@@ -106,7 +106,14 @@ async function init() {
   }
 
   const manifestUrl = `/jobs/${jobId}/dom-tree/manifest.json`;
-  let manifest = await loadJson(manifestUrl);
+  let manifest = [];
+  try {
+      manifest = await loadJson(manifestUrl);
+  } catch (error) {
+      console.warn("Failed to load initial manifest, retrying once more...", error);
+      await new Promise(r => setTimeout(r, 1000));
+      manifest = await loadJson(manifestUrl); // One final hail-mary attempt
+  }
   let filtered = [...manifest];
   let currentRawJson = '';
 
