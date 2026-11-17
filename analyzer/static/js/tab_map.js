@@ -170,15 +170,34 @@ async function init() {
   }
 
   function attachImageFallback(img, candidates, index = 0) {
+    let retryCount = 0;
+    const maxRetries = 3;
+
     img.onerror = () => {
+      // 1. Try to reload the exact same image first (absorbs dropped connections)
+      if (retryCount < maxRetries) {
+        retryCount++;
+        console.warn(`[Retry ${retryCount}/${maxRetries}] Image dropped by Supabase, retrying...`);
+        // Append a cache-busting timestamp to force the browser/CDN to retry the fetch
+        setTimeout(() => {
+          img.src = `${candidates[index]}?retry=${Date.now()}`;
+        }, 500 * retryCount);
+        return;
+      }
+
+      // 2. If it still fails after 3 tries, move to the next fallback candidate path
+      retryCount = 0; 
       const next = index + 1;
+      
       if (next < candidates.length) {
         attachImageFallback(img, candidates, next);
         img.src = candidates[next];
       } else {
         previewArea.innerHTML = '<div class="error-box">Image file could not be loaded for this view.</div>';
-        openFullBtn.disabled = true;
-        openFullBtn.onclick = null;
+        if (openFullBtn) {
+            openFullBtn.disabled = true;
+            openFullBtn.onclick = null;
+        }
       }
     };
   }
