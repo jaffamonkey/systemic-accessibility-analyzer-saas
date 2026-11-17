@@ -257,13 +257,20 @@ async function loadManifest() {
   filteredManifest = [...manifest];
   renderPageList();
 }
-
 async function init() {
   try {
     await loadManifest();
   } catch (err) {
-    document.getElementById("results").innerHTML =
-      `<div class="empty-state">Failed to load contrast report: ${escapeHtml(err.message)}</div>`;
+    console.warn("Initial contrast manifest load failed, attempting one final retry...");
+    await new Promise(r => setTimeout(r, 1000));
+    try {
+      await loadManifest();
+    } catch (finalErr) {
+      const resultsContainer = document.getElementById("results");
+      if (resultsContainer) {
+          resultsContainer.innerHTML = `<div class="empty-state">Failed to load contrast report: ${escapeHtml(finalErr.message)}</div>`;
+      }
+    }
   }
 }
 

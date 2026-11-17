@@ -252,9 +252,14 @@ function buildTopNav() {
 
 buildTopNav();
 
-init().catch((err) => {
-  const treeViewer = document.getElementById('treeViewer');
-  if (treeViewer) {
-    treeViewer.textContent = `Could not load DOM tree explorer: ${err.message}`;
-  }
+init().catch(async (err) => {
+  console.warn("DOM Tree init failed, attempting one final fallback reload...", err);
+  await new Promise(r => setTimeout(r, 1000));
+  
+  init().catch((finalErr) => {
+    const treeViewer = document.getElementById('treeViewer');
+    if (treeViewer) {
+      treeViewer.textContent = `Could not load DOM tree explorer: ${finalErr.message}`;
+    }
+  });
 });
