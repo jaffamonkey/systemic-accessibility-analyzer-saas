@@ -290,7 +290,7 @@ def run_full_job(
     # --- 2. TOOL EXECUTION PHASE (PARALLEL) ---
     print(f"\n⚡ Spawning {len(tools)} analysis tools concurrently...")
     
-    max_workers = 2
+    max_workers = 1
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_to_tool = {}
