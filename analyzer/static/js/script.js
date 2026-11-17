@@ -482,8 +482,17 @@ function setStaticMode(enabled) {
 }
 
 async function loadStaticAnalysis() {
-    const res = await fetchWithRetry(STATIC_ANALYSIS_PATH, { cache: "no-store" });
-    if (!res.ok) throw new Error(`Static analysis load failed: ${res.status}`);
+    let res;
+    try {
+        res = await fetchWithRetry(STATIC_ANALYSIS_PATH, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Static analysis load failed: ${res.status}`);
+    } catch (error) {
+        console.warn("Failed to load dashboard data, trying one last time...", error);
+        await new Promise(r => setTimeout(r, 1000));
+        res = await fetchWithRetry(STATIC_ANALYSIS_PATH, { cache: "no-store" }); // Hail-mary pass
+        if (!res.ok) throw new Error(`Static analysis load failed: ${res.status}`);
+    }
+    
     const data = await res.json();
     applyAnalysisData(data);
 
