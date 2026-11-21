@@ -57,97 +57,145 @@ from analyzer.services.ai_agent_service import get_ai_code_fix
 
 security = HTTPBearer(auto_error=False)
 
-async def verify_lifetime_subscriber(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Validates the Supabase JWT token and ensures the user has a lifetime subscription."""
-    if not credentials:
-        raise HTTPException(
-            status_code=401, 
-            detail="Authentication required. Click the 'Authorize' button in Swagger UI and enter your Supabase session token."
-        )
-    
-    token = credentials.credentials
-    try:
-        # Verify token with Supabase Auth
-        user_response = supabase.auth.get_user(token)
-        user = user_response.user
-        if not user:
-            raise HTTPException(status_code=401, detail="Invalid session token.")
-        
-        # Check subscription tier in Supabase profiles table
-        profile = supabase.table("profiles").select("subscription_tier").eq("id", user.id).single().execute()
-        tier = profile.data.get("subscription_tier", "free") if profile.data else "free"
-        
-        if tier != "lifetime":
-            raise HTTPException(
-                status_code=403, 
-                detail="Access denied. The API Swagger documentation is exclusive to lifetime subscribers."
-            )
-        return user
-    except Exception as e:
-        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
+import re
+import posixpath
+from urllib.parse import urlparse
 
-async def verify_authenticated_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    """Validates the Supabase JWT token and ensures the user is authenticated."""
-    if not credentials:
-        raise HTTPException(
-            status_code=401, 
-            detail="Authentication required. Please provide a valid Supabase session token."
-        )
-    
-    token = credentials.credentials
-    try:
-        user_response = supabase.auth.get_user(token)
-        user = user_response.user
-        if not user:
-            raise HTTPException(status_code=401, detail="Invalid session token.")
-        return user
-    except Exception as e:
-        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
-
-def verify_job_ownership(job_id: str, request: Request):
-    """Verifies that the user authenticated via Authorization header or cookie owns the job."""
-    token = None
-    
-    # 1. Check Authorization header first
-    auth_header = request.headers.get("Authorization")
-    if auth_header and auth_header.startswith("Bearer "):
-        token = auth_header.split(" ")[1]
-        
-    # 2. Fall back to the cookie if no header is present (for browser navigation)
-    if not token:
-        token = request.cookies.get("sb-access-token")
-        
-    if not token:
-        raise HTTPException(status_code=401, detail="Authentication required to access this job.")
-        
-    try:
-        user_response = supabase.auth.get_user(token)
-        user = user_response.user
-        if not user:
-            raise HTTPException(status_code=401, detail="Invalid session.")
-            
-        # Query Supabase to check who owns this job
-        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
-        if not job_record.data:
-            raise HTTPException(status_code=404, detail="Job not found.")
-            
-        job_user_id = job_record.data[0].get("user_id")
-        if job_user_id and job_user_id != user.id:
-            raise HTTPException(status_code=403, detail="Access denied. You do not own this audit.")
-            
-        return user
-    except HTTPException as he:
-        raise he
-    except Exception as e:
-        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
-
-# Load environment variables
+# Load environment variables BEFORE auth helpers & client init
 load_dotenv()
 
-# Initialize Supabase client
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY")
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+# Comma-separated list in Railway env, e.g. "you@example.com,co-admin@example.com"
+ADMIN_EMAILS = {
+    email.strip().lower()
+    for email in os.environ.get("ADMIN_EMAILS", "").split(",")
+    if email.strip()
+}
+INTERNAL_API_KEY = os.environ.get("INTERNAL_API_KEY", "").strip()
+
+security = HTTPBearer(auto_error=False)
+
+
+def _extract_token(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = None,
+) -> str | None:
+    """Extracts a Supabase JWT from either the Authorization header or the session cookie."""
+    if credentials and credentials.credentials:
+        return credentials.credentials
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.startswith("Bearer "):
+        return auth_header.split(" ", 1)[1].strip()
+    return request.cookies.get("sb-access-token")
+
+
+def _get_user_from_token(token: str | None):
+    if not token:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    try:
+        user_response = supabase.auth.get_user(token)
+        user = user_response.user
+        if not user:
+            raise HTTPException(status_code=401, detail="Invalid session token.")
+        return user
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Auth verification failed: {e}")
+        raise HTTPException(status_code=401, detail="Authentication failed.")
+
+
+async def verify_authenticated_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+):
+    """Validates the Supabase JWT token (Bearer header or cookie)."""
+    return _get_user_from_token(_extract_token(request, credentials))
+
+
+async def verify_lifetime_subscriber(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+):
+    """Validates JWT and enforces lifetime tier (fixes 403-swallowed-as-401 bug)."""
+    user = _get_user_from_token(_extract_token(request, credentials))
+    try:
+        profile = (
+            supabase.table("profiles")
+            .select("subscription_tier")
+            .eq("id", user.id)
+            .single()
+            .execute()
+        )
+        tier = (profile.data.get("subscription_tier", "free") if profile.data else "free").strip().lower()
+    except Exception as e:
+        print(f"Tier lookup failed for {user.id}: {e}")
+        raise HTTPException(status_code=500, detail="Could not verify subscription tier.")
+
+    if tier not in ("lifetime", "founder", "pro", "enterprise"):
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied. This feature requires a lifetime subscription.",
+        )
+    return user
+
+
+async def verify_admin_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+):
+    """Restricts admin pages and internal lists to emails listed in ADMIN_EMAILS."""
+    user = _get_user_from_token(_extract_token(request, credentials))
+    user_email = (getattr(user, "email", None) or "").strip().lower()
+    if not ADMIN_EMAILS or user_email not in ADMIN_EMAILS:
+        raise HTTPException(status_code=403, detail="Admin access required.")
+    return user
+
+
+async def verify_internal_or_admin(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+):
+    """Allows either a valid X-Internal-API-Key header or an authenticated admin user."""
+    provided_key = request.headers.get("X-Internal-API-Key", "").strip()
+    if INTERNAL_API_KEY and provided_key and secrets.compare_digest(provided_key, INTERNAL_API_KEY):
+        return {"internal": True}
+    return await verify_admin_user(request, credentials)
+
+
+def _validate_job_id(job_id: str) -> str:
+    """Rejects path traversal or illegal characters in job_id."""
+    if not job_id or not re.fullmatch(r"[A-Za-z0-9._-]+", job_id) or ".." in job_id:
+        raise HTTPException(status_code=400, detail="Invalid job ID.")
+    return job_id
+
+
+def verify_job_ownership(job_id: str, request: Request):
+    """Verifies job ownership and fails CLOSED if a job has no user_id."""
+    _validate_job_id(job_id)
+    user = _get_user_from_token(_extract_token(request))
+
+    try:
+        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+    except Exception as e:
+        print(f"Job ownership lookup failed for {job_id}: {e}")
+        raise HTTPException(status_code=500, detail="Could not verify job ownership.")
+
+    if not job_record.data:
+        raise HTTPException(status_code=404, detail="Job not found.")
+
+    job_user_id = job_record.data[0].get("user_id")
+    user_email = (getattr(user, "email", None) or "").strip().lower()
+    is_admin = bool(ADMIN_EMAILS and user_email in ADMIN_EMAILS)
+
+    # Fail closed: orphaned (NULL user_id) jobs are denied to non-admins
+    if not is_admin and (not job_user_id or job_user_id != user.id):
+        raise HTTPException(status_code=403, detail="Access denied. You do not own this audit.")
+
+    return user
 
 # -------------------------
 # ⚙️ CONFIGURATION & SETUP
@@ -173,7 +221,7 @@ print("REGISTERED DETECTORS:", [d.__name__ for d, _ in ADAPTERS])
 app = FastAPI(
     docs_url=None, 
     redoc_url=None, 
-    openapi_url="/openapi.json"  # <-- This tells FastAPI to generate the schema at this path
+    openapi_url=None,
 )
 
 # Mount global static assets (CSS, JS) for the dashboard
@@ -216,12 +264,10 @@ class AIFixRequest(BaseModel):
 # -------------------------
 
 @app.post("/api/generate-ai-fix")
-def generate_ai_fix_endpoint(request: AIFixRequest):
-    fix = get_ai_code_fix(
-        rule_id=request.rule_id,
-        message=request.message,
-        dom_snippet=request.dom_snippet
-    )
+def generate_ai_fix_endpoint(
+    request: AIFixRequest,
+    user=Depends(verify_lifetime_subscriber),
+):
     if not fix:
         raise HTTPException(status_code=500, detail="Could not generate AI fix.")
     return fix.model_dump()
@@ -248,22 +294,39 @@ def get_all_job_files(bucket_name: str, prefix: str) -> list[str]:
     return all_files
 
 def _cloud_response(job_id: str, relative_path: str, request: Request):
-    """Downloads a file from Supabase into memory after verifying job ownership."""
+    """Downloads a file from Supabase into memory after verifying ownership and path safety."""
     verify_job_ownership(job_id, request)
-    
+
     if "api/jobs" in relative_path:
         relative_path = relative_path.split("/")[-1]
     elif "jobs/" in relative_path:
         relative_path = relative_path.split("jobs/")[-1]
 
-    cloud_path = f"{job_id}/{relative_path}"
-    
+    # Reject traversal attempts before and after normalization
+    cleaned = relative_path.lstrip("/")
+    if not cleaned or "\\" in cleaned or ".." in cleaned.split("/"):
+        raise HTTPException(status_code=400, detail="Invalid file path.")
+
+    normalized = posixpath.normpath(cleaned)
+    if normalized in (".", "..") or normalized.startswith("../") or normalized.startswith("/"):
+        raise HTTPException(status_code=400, detail="Invalid file path.")
+
+    cloud_path = f"{job_id}/{normalized}"
+
     try:
         file_bytes = supabase.storage.from_("reports").download(cloud_path)
         content_type, _ = mimetypes.guess_type(cloud_path)
-        return Response(content=file_bytes, media_type=content_type or "application/octet-stream")
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=f"Cloud file not found: {cloud_path}")
+        return Response(
+            content=file_bytes,
+            media_type=content_type or "application/octet-stream",
+            headers={
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "same-origin",
+                "X-Frame-Options": "SAMEORIGIN",
+            },
+        )
+    except Exception:
+        raise HTTPException(status_code=404, detail="File not found.")
 
 def deep_purge_bucket_folder(bucket: str, path: str):
     """Recursively drills into Supabase 'folders' and deletes every single file."""
@@ -424,13 +487,13 @@ def landing_page(request: Request):
     return templates.TemplateResponse(request=request, name="index.html", context={"request": request})
     
 @app.post("/analyze")
-def analyze(request: AnalyzeRequest):
+def analyze(request: AnalyzeRequest, _=Depends(verify_internal_or_admin)):
     """Generates the raw JSON analysis payload in memory without saving to disk."""
     payload, _, _, _ = _build_api_payload(request.folder, user_id=request.user_id)
     return payload
 
 @app.post("/export-xlsx")
-def export_xlsx_report(request: AnalyzeRequest):
+def export_xlsx_report(request: AnalyzeRequest, _=Depends(verify_internal_or_admin)):
     """Generates and returns the Excel workbook."""
     _, rows, clusters, metrics = _build_api_payload(request.folder, user_id=request.user_id)
     output = Path("accessibility_analysis.xlsx")
@@ -438,14 +501,19 @@ def export_xlsx_report(request: AnalyzeRequest):
     return FileResponse(output, filename="accessibility_analysis.xlsx")
 
 @app.post("/build-analysis")
-def build_analysis(request: BuildAnalysisRequest):
+def build_analysis(request: BuildAnalysisRequest, _=Depends(verify_internal_or_admin)):
     try:
         return build_analysis_outputs(Path(request.reports_dir), Path(request.output_dir), user_id=request.user_id) # Pass request.user_id here
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 @app.post("/jobs/{job_id}/run-analysis")
-def run_analysis_for_job(job_id: str, request: JobRunAnalysisRequest):
+def run_analysis_for_job(
+    job_id: str,
+    request: JobRunAnalysisRequest,
+    _=Depends(verify_internal_or_admin),
+):
+    _validate_job_id(job_id)
     """Runs the pipeline for a specific Job ID, managed by the Auth Service."""
     try:
         job_dir, reports_dir, output_dir = _resolve_job_dirs(
@@ -473,7 +541,7 @@ def run_analysis_for_job(job_id: str, request: JobRunAnalysisRequest):
         raise HTTPException(status_code=400, detail=str(exc))
 
 @app.get("/api/recent-jobs", include_in_schema=False)
-def get_recent_jobs():
+def get_recent_jobs(_=Depends(verify_admin_user)):
     """Fetches the latest public analysis runs from the cloud database."""
     try:
         response = supabase.table("jobs").select("id, public_slug, created_at, status, dashboard_url").order("created_at", desc=True).limit(50).execute()
@@ -681,7 +749,11 @@ def feedback_page(request: Request):
     return templates.TemplateResponse(request, "feedback.html", {})
 
 @app.get("/messages_list", response_class=HTMLResponse, include_in_schema=False)
-async def messages_list_page(request: Request, page: int = 1):
+async def messages_list_page(
+    request: Request,
+    page: int = Query(1, ge=1),
+    _=Depends(verify_admin_user),
+):
     page_size = 15
     start = (page - 1) * page_size
     end = start + page_size - 1
@@ -783,7 +855,11 @@ from fastapi import Request, Query
 from fastapi.responses import HTMLResponse
 
 @app.get("/jobs-list", response_class=HTMLResponse, include_in_schema=False)
-async def jobs_list_page(request: Request, page: int = Query(1, ge=1)):
+async def jobs_list_page(
+    request: Request,
+    page: int = Query(1, ge=1),
+    _=Depends(verify_admin_user),
+):
     page_size = 20
     start = (page - 1) * page_size
     end = start + page_size - 1
@@ -847,21 +923,28 @@ async def jobs_list_page(request: Request, page: int = Query(1, ge=1)):
             }
         )
         
-@app.post("/api/jobs")
-async def start_new_job(request_data: dict, user = Depends(verify_authenticated_user)):
-    user_id = request_data.get("user_id")
-    if not user_id:
-        return {"error": "user_id is required to start a job"}
-    if user.id != user_id:
-        raise HTTPException(status_code=403, detail="Access denied.")
-    
-    urls = request_data.get("urls", [])
-    
-    # Default user tier
-    user_tier = "free"
-    is_lifetime = False
+class StartJobRequest(BaseModel):
+    user_id: str
+    urls: list[str]
+    tools: list[str] = []
+    login_url: str | None = None
+    target_site_name: str = "audit"
 
-    # 1. --- ENFORCE TIER, JOB, AND STORAGE QUOTAS ---
+
+@app.post("/api/jobs")
+async def start_new_job(
+    request_data: StartJobRequest,
+    user=Depends(verify_authenticated_user),
+):
+    if user.id != request_data.user_id:
+        raise HTTPException(status_code=403, detail="Access denied.")
+
+    user_id = request_data.user_id
+    urls = [u.strip() for u in request_data.urls if u.strip()]
+    if not urls:
+        raise HTTPException(status_code=422, detail="At least one URL is required.")
+
+    user_tier = "free"
     try:
         res = supabase.from_("profiles").select("subscription_tier").eq("id", user_id).single().execute()
         if res.data and res.data.get("subscription_tier"):
@@ -871,54 +954,28 @@ async def start_new_job(request_data: dict, user = Depends(verify_authenticated_
 
     is_lifetime = user_tier in ("lifetime", "founder", "pro", "enterprise")
 
-    # Define storage limits in bytes (1 GB for free, 50 GB for lifetime)
-    STORAGE_LIMIT_FREE = 1 * 1024 * 1024 * 1024       # 1 GB
-    STORAGE_LIMIT_LIFETIME = 50 * 1024 * 1024 * 1024  # 50 GB
-    max_allowed_storage = STORAGE_LIMIT_LIFETIME if is_lifetime else STORAGE_LIMIT_FREE
-
-    # Calculate current storage used by this user's job files
-    current_storage_bytes = 0
-    try:
-        user_jobs = db_get_jobs_for_user(user_id) if 'db_get_jobs_for_user' in globals() else []
-        for job in user_jobs:
-            j_id = job.get("id")
-            if j_id:
-                j_dir = AUTH_SERVICE_DIR / "jobs" / j_id
-                if j_dir.exists():
-                    for f in j_dir.rglob("*"):
-                        if f.is_file():
-                            current_storage_bytes += f.stat().st_size
-    except Exception as e:
-        print(f"Error calculating storage usage: {e}")
-
-    # Enforce Storage Quota
-    if current_storage_bytes >= max_allowed_storage:
-        limit_label = "50 GB" if is_lifetime else "1 GB"
+    # Enforce URL limits for BOTH free and lifetime tiers
+    max_urls = 30 if is_lifetime else 5
+    if len(urls) > max_urls:
         raise HTTPException(
-            status_code=403,
-            detail=f"Storage quota reached ({limit_label} limit for {'Lifetime' if is_lifetime else 'Free'} tier). Please delete older audits to free up space."
+            status_code=422,
+            detail=f"Maximum of {max_urls} URLs allowed for your tier (you provided {len(urls)}).",
         )
 
-    # Free tier enforcement: Max 1 active job (auto-purge the old one for free users)
     if not is_lifetime:
         existing_job = get_existing_user_job(user_id)
         if existing_job:
             old_job_id = existing_job["id"]
             purge_job_storage("reports", old_job_id)
             delete_job_record(old_job_id)
-    else:
-        # Lifetime users can have multiple jobs, but you can add a URL limit check here if desired
-        max_urls = 50
-        if len(urls) > max_urls:
-            raise HTTPException(
-                status_code=422,
-                detail=f"Maximum of {max_urls} URLs allowed for your tier (you provided {len(urls)})."
-            )
+
+    # Strictly slugify target_site_name to prevent storage path injection
+    safe_site = re.sub(r"[^a-zA-Z0-9-]+", "-", request_data.target_site_name.lower()).strip("-") or "audit"
+    safe_site = safe_site[:40]
 
     current_time = datetime.now(timezone.utc)
-    target_site = request_data.get("target_site_name", "audit") 
-    new_job_id = f"{target_site}-{current_time.strftime('%Y%m%d-%H%M%S')}"
-    new_slug = secrets.token_urlsafe(12).replace('-', '').replace('_', '')[:16]
+    new_job_id = f"{safe_site}-{current_time.strftime('%Y%m%d-%H%M%S')}"
+    new_slug = secrets.token_urlsafe(12).replace("-", "").replace("_", "")[:16]
 
     create_job({
         "id": new_job_id,
@@ -928,14 +985,14 @@ async def start_new_job(request_data: dict, user = Depends(verify_authenticated_
         "updated_at": current_time.isoformat(),
         "status": "queued",
         "urls": urls,
-        "tools": request_data.get("tools", []),
-        "login_url": request_data.get("login_url"),
+        "tools": request_data.tools,
+        "login_url": request_data.login_url,
         "dashboard_url": f"/dashboard/{new_job_id}",
         "workbook_url": f"/workbook/{new_job_id}",
     })
-    
+
     return {"status": "Job started successfully", "job_id": new_job_id}
-    
+
 # -------------------------------------------------------------
 # CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
@@ -1031,32 +1088,22 @@ def download_job_files(job_id: str, request: Request):
         print(f"Critical error generating zip for job {job_id}: {e}")
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
-@app.get("/jobs/{job_id}/{file_path:path}")
-def proxy_jobs_prefixed_assets(job_id: str, file_path: str, request: Request):
-    return _cloud_response(job_id, file_path, request)
-
-@app.get("/{job_id}/{file_path:path}")
-def proxy_root_assets(job_id: str, file_path: str, request: Request):
-    return _cloud_response(job_id, file_path, request)
-
 @app.get("/openapi.json", include_in_schema=False)
-async def get_open_api_endpoint(user = Depends(verify_lifetime_subscriber)):
+async def get_open_api_endpoint(user=Depends(verify_lifetime_subscriber)):
     return app.openapi()
 
 @app.get("/docs", include_in_schema=False)
-async def custom_swagger_ui_html() -> HTMLResponse:
+async def custom_swagger_ui_html(user=Depends(verify_lifetime_subscriber)) -> HTMLResponse:
     swagger_response = get_swagger_ui_html(
         openapi_url="/openapi.json",
-        title=app.title + " - API Docs",
+        title=f"{app.title} - API Docs",
     )
-    
     html_content = swagger_response.body.decode("utf-8")
-    
-    custom_banner_script = """
+
+    custom_banner_script = r"""
     <script>
     window.addEventListener('load', function() {
         setTimeout(function() {
-            // Helper to find Supabase session token from localStorage dynamically
             function getSupabaseToken() {
                 for (let i = 0; i < localStorage.length; i++) {
                     const key = localStorage.key(i);
@@ -1069,120 +1116,70 @@ async def custom_swagger_ui_html() -> HTMLResponse:
                         } catch (e) {}
                     }
                 }
-                return 'Log in via the Hub to generate session token';
+                return null;
             }
 
             const token = getSupabaseToken();
+            const swaggerEl = document.querySelector('.swagger-ui');
+            if (!swaggerEl) return;
 
-            // Create the full interactive Tailwind-styled card container
             const cardWrapper = document.createElement('div');
-            cardWrapper.style.padding = '20px';
-            cardWrapper.style.background = '#f8fafc';
-            cardWrapper.style.borderBottom = '1px solid #e2e8f0';
-            cardWrapper.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-            
+            cardWrapper.style.cssText = 'padding: 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;';
+
             cardWrapper.innerHTML = `
                 <div style="max-width: 800px; margin: 0 auto; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
                         <div>
-                            <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #111827;">Active API Access Token</h3>
-                            <p style="margin: 4px 0 0 0; font-size: 13px; color: #6b7280;">Use this token to authenticate requests against your protected endpoints.</p>
+                            <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #111827;">Active API Access Token</h2>
+                            <p style="margin: 4px 0 0 0; font-size: 13px; color: #4b5563;">Use this token with the Authorize button below to authenticate requests against protected endpoints.</p>
                         </div>
-                        <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 2px 8px; font-size: 11px; font-weight: 500; border-radius: 6px;">Lifetime Tier</span>
+                        <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: 6px;">Lifetime Tier</span>
                     </div>
-                    <div style="display: flex; gap: 8px; margin-top: 12px;">
-                        <input type="password" id="swagger-active-token" readonly value="${token}" style="flex-grow: 1; padding: 8px 12px; font-size: 13px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; color: #374151;" />
-                        <button type="button" id="copy-token-btn" style="padding: 8px 16px; font-size: 13px; font-weight: 600; color: #374151; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; transition: background 0.15s;">
+                    <div style="display: flex; gap: 8px; margin-top: 12px; align-items: center;">
+                        <label for="swagger-active-token" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">Active API Access Token</label>
+                        <input type="password" id="swagger-active-token" readonly style="flex-grow: 1; padding: 8px 12px; font-size: 13px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; color: #374151;" />
+                        <button type="button" id="copy-token-btn" style="padding: 8px 16px; font-size: 13px; font-weight: 600; color: #374151; background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer;">
                             Copy
                         </button>
                     </div>
                 </div>
             `;
 
-            // Insert before the main Swagger UI container
-            const swaggerEl = document.querySelector('.swagger-ui');
-            if (swaggerEl) {
-                swaggerEl.prepend(cardWrapper);
-                
-                // Bind copy action
-                document.getElementById('copy-token-btn').addEventListener('click', function() {
-                    const input = document.getElementById('swagger-active-token');
-                    navigator.clipboard.writeText(input.value);
-                    this.innerText = 'Copied!';
-                    setTimeout(() => { this.innerText = 'Copy'; }, 2000);
+            swaggerEl.prepend(cardWrapper);
+
+            const input = document.getElementById('swagger-active-token');
+            const copyBtn = document.getElementById('copy-token-btn');
+
+            if (token) {
+                input.value = token;
+                copyBtn.addEventListener('click', async function() {
+                    try {
+                        await navigator.clipboard.writeText(input.value);
+                        copyBtn.textContent = 'Copied!';
+                        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+                    } catch (err) {
+                        copyBtn.textContent = 'Copy failed';
+                        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+                    }
                 });
+            } else {
+                input.type = 'text';
+                input.value = 'Log in via the Hub to generate a session token';
+                copyBtn.disabled = true;
+                copyBtn.style.opacity = '0.5';
+                copyBtn.style.cursor = 'not-allowed';
             }
         }, 500);
     });
     </script>
     </body>
     """
-    
+
     modified_html = html_content.replace("</body>", custom_banner_script)
-    return HTMLResponse(content=modified_html)
-    swagger_response = get_swagger_ui_html(
-        openapi_url="/openapi.json",
-        title=app.title + " - API Docs",
+    return HTMLResponse(
+        content=modified_html,
+        headers={"Cache-Control": "no-store"},
     )
-    
-    html_content = swagger_response.body.decode("utf-8")
-    
-    custom_banner_script = """
-    <script>
-    window.addEventListener('load', function() {
-        setTimeout(function() {
-            const banner = document.createElement('div');
-            banner.innerHTML = `
-                <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 14px; color: #334155;">
-                        <strong>Lifetime Tier Tip:</strong> Remember to authorize requests using your active token via the green <strong>Authorize</strong> button above.
-                    </span>
-                </div>
-            `;
-            const swaggerEl = document.querySelector('.swagger-ui');
-            if (swaggerEl) {
-                swaggerEl.prepend(banner);
-            }
-        }, 500);
-    });
-    </script>
-    </body>
-    """
-    
-    modified_html = html_content.replace("</body>", custom_banner_script)
-    return HTMLResponse(content=modified_html)
-    # Explicitly pass "/openapi.json" here
-    swagger_response = get_swagger_ui_html(
-        openapi_url="/openapi.json",
-        title=app.title + " - API Docs",
-    )
-    
-    html_content = swagger_response.body.decode("utf-8")
-    
-    custom_banner_script = """
-    <script>
-    window.addEventListener('load', function() {
-        setTimeout(function() {
-            const banner = document.createElement('div');
-            banner.innerHTML = `
-                <div style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 20px; font-family: sans-serif; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 14px; color: #334155;">
-                        <strong>Lifetime Tier Tip:</strong> Remember to authorize requests using your active token via the green <strong>Authorize</strong> button above.
-                    </span>
-                </div>
-            `;
-            const swaggerEl = document.querySelector('.swagger-ui');
-            if (swaggerEl) {
-                swaggerEl.prepend(banner);
-            }
-        }, 500);
-    });
-    </script>
-    </body>
-    """
-    
-    modified_html = html_content.replace("</body>", custom_banner_script)
-    return HTMLResponse(content=modified_html)
 
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
@@ -1209,7 +1206,7 @@ async def enforce_canonical_domain(request: Request, call_next):
     
     # Check for broad CMS/PHP probes safely
     if not is_bot_probe:
-        cms_probes = ["wp-", "wordpress", "wlwmanifest", "drupal", "joomla", "magento", "accessibility-checker"]
+        cms_probes = ["wp-", "wordpress", "wlwmanifest", "drupal", "joomla", "magento"]
         # Only trigger if it matches the start of a segment rather than deep inside an app route
         is_bot_probe = any(any(seg.startswith(probe) for probe in cms_probes) for seg in path_segments)
 
@@ -1232,14 +1229,14 @@ async def enforce_canonical_domain(request: Request, call_next):
 @app.post("/api/submit-message")
 async def submit_message(
     request: Request,
-    message: str = Form(...),
-    sender_name: str = Form(default="Anonymous"),
-    sender_email: str = Form(default=""),
-    category: str = Form(default="General")  # <-- Make sure this parameter is here
+    message: str = Form(..., max_length=5000),
+    sender_name: str = Form(default="Anonymous", max_length=120),
+    sender_email: str = Form(default="", max_length=254),
+    category: str = Form(default="General", max_length=60),
 ):
     if not sender_email:
         sender_email = "authenticated_user@system"
-        
+
     if sender_name == "Anonymous" and "@" in sender_email:
         sender_name = sender_email.split("@")[0]
 
@@ -1248,22 +1245,29 @@ async def submit_message(
             "sender_name": sender_name,
             "sender_email": sender_email,
             "contact_info": sender_email,
-            "category": category,  # <-- Make sure this is passed to Supabase
+            "category": category,
             "message": message,
             "page_url": str(request.url),
-            "status": "unread"
+            "status": "unread",
         }).execute()
-        
-        referer = request.headers.get("referer", "/")
-        return RedirectResponse(url=f"{referer}?submitted=true", status_code=303)
+
+        # Only allow same-origin relative redirects
+        raw_referer = request.headers.get("referer", "/")
+        parsed = urlparse(raw_referer)
+        allowed_hosts = {"", "accessibilityreview.co.uk", "www.accessibilityreview.co.uk", "localhost"}
+        safe_path = parsed.path if (parsed.hostname or "") in allowed_hosts and parsed.path.startswith("/") else "/"
+        return RedirectResponse(url=f"{safe_path}?submitted=true", status_code=303)
     except Exception as e:
         print(f"Error saving message: {e}")
         raise HTTPException(status_code=500, detail="Could not save message.")
 
-# 2. Admin / Internal Viewer Endpoint (similar to your jobs-list)
-# 2. Admin / Internal Viewer Endpoint (similar to your jobs-list)
+
 @app.get("/admin/messages", response_class=HTMLResponse, include_in_schema=False)
-async def view_messages(request: Request, page: int = 1):
+async def view_messages(
+    request: Request,
+    page: int = Query(1, ge=1),
+    _=Depends(verify_admin_user),
+):
     page_size = 15
     start = (page - 1) * page_size
     end = start + page_size - 1
@@ -1321,3 +1325,12 @@ async def view_messages(request: Request, page: int = 1):
                 "messages": [], "page": 1, "total_pages": 1, "total_count": 0
             }
         )
+
+@app.get("/jobs/{job_id}/{file_path:path}")
+def proxy_jobs_prefixed_assets(job_id: str, file_path: str, request: Request):
+    return _cloud_response(job_id, file_path, request)
+
+
+@app.get("/{job_id}/{file_path:path}")
+def proxy_root_assets(job_id: str, file_path: str, request: Request):
+    return _cloud_response(job_id, file_path, request)

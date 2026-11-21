@@ -14,21 +14,24 @@ function escapeHtml(value) {
 }
 
 async function loadJson(url) {
+  let lastStatus = null;
   for (let i = 0; i < 3; i++) {
-      try {
-          const res = await fetch(url, { cache: 'no-store' });
-          if (res.ok) return await res.json();
-          if (res.status === 404 || res.status === 401 || res.status === 429) {
-              console.warn(`[Retry ${i + 1}/3] Supabase dropped ${url}, retrying...`);
-              await new Promise(r => setTimeout(r, 400 * (i + 1)));
-              continue;
-          }
-          throw new Error(`HTTP ${res.status}`);
-      } catch (err) {
-          if (i === 2) throw err;
-          await new Promise(r => setTimeout(r, 400 * (i + 1)));
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) return await res.json();
+      lastStatus = res.status;
+      if (res.status === 404 || res.status === 401 || res.status === 429) {
+        console.warn(`[Retry ${i + 1}/3] Supabase dropped ${url} (${res.status}), retrying...`);
+        await new Promise(r => setTimeout(r, 400 * (i + 1)));
+        continue;
       }
+      throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      if (i === 2) throw err;
+      await new Promise(r => setTimeout(r, 400 * (i + 1)));
+    }
   }
+  throw new Error(`HTTP ${lastStatus || 'unknown'} after 3 retries`);
 }
 
 function createTreeNodeElement(node, isRoot = false) {

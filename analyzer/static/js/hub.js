@@ -4,6 +4,21 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUserTier = 'free';
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+function isLifetimeTier(tier) {
+  return ['lifetime', 'founder', 'pro', 'enterprise'].includes(
+    String(tier || '').trim().toLowerCase()
+  );
+}
+
 // Check URL hash immediately on load for recovery mode
 if (window.location.hash && window.location.hash.includes('type=recovery')) {
   document.getElementById("password-update-section").style.display = "block";
@@ -96,7 +111,7 @@ async function checkAuth() {
       profile = newProfile;
     }
 
-    if (profile) {
+    if (profile && profile.subscription_tier) {
       currentUserTier = profile.subscription_tier;
     }
   } catch (err) {
@@ -105,25 +120,25 @@ async function checkAuth() {
   }
 
   const urlLimitHint = document.getElementById('urlLimitHint');
-  const userId = session.user.id;
+  const encodedUserId = encodeURIComponent(session.user.id);
 
   // Populate & reveal Learning Inspector
   const inspectorLink = document.getElementById('inspectorLink');
-  inspectorLink.href = `/component_learning_inspector.html?user_id=${userId}`;
+  inspectorLink.href = `/component_learning_inspector.html?user_id=${encodedUserId}`;
   inspectorLink.style.display = 'inline-flex';
 
-  if (currentUserTier === 'lifetime') {
+  if (isLifetimeTier(currentUserTier)) {
     document.getElementById('subscriberBadge').style.display = 'block';
     document.getElementById('upgradeBanner').style.display = 'none';
     urlLimitHint.innerText = 'Enter one URL per line (Maximum 30 URLs for lifetime subscribers).';
 
     // Populate & reveal API Docs & Editor links
     const swaggerLink = document.getElementById('swaggerLink');
-    swaggerLink.href = `/docs?user_id=${userId}`;
+    swaggerLink.href = `/docs?user_id=${encodedUserId}`;
     swaggerLink.style.display = 'inline-flex';
 
     const editorLink = document.getElementById('editorLink');
-    editorLink.href = `/component_learning_editor.html?user_id=${userId}`;
+    editorLink.href = `/component_learning_editor.html?user_id=${encodedUserId}`;
     editorLink.style.display = 'inline-flex';
   } else {
     document.getElementById('upgradeBanner').style.display = 'flex';
@@ -153,22 +168,29 @@ async function loadRecentJobs() {
     const statusEl = document.getElementById('formStatus');
 
     const headers = await getAuthHeaders();
-    const response = await fetch(`/api/user-jobs/${session.user.id}`, { headers });
+    const response = await fetch(`/api/user-jobs/${encodeURIComponent(session.user.id)}`, { headers });
+    if (!response.ok) {
+      console.warn(`Failed to refresh jobs list: HTTP ${response.status}`);
+      return;
+    }
+
     const data = await response.json();
     const jobs = data.jobs || [];
+    const hasLifetime = isLifetimeTier(currentUserTier);
 
     // Free tier restriction: max 1 active job
-    if (currentUserTier === 'free' && jobs.length >= 1) {
+    if (!hasLifetime && jobs.length >= 1) {
       submitBtn.disabled = true;
       statusEl.innerText = "Free tier limit: You have an active audit. Delete your existing audit below to run a new one.";
       statusEl.style.color = "#92400e";
-    } else {
+    } else if (!isSubmitting) {
       submitBtn.disabled = false;
-      statusEl.innerText = "";
+      if (statusEl.innerText.startsWith("Free tier limit:")) {
+        statusEl.innerText = "";
+      }
     }
 
     if (jobs.length === 0) {
-      // Note: Updated colspan to 5 to account for the new Device column
       tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #6b7280;">No audits found. Launch a new analysis above!</td></tr>';
       return;
     }
@@ -178,32 +200,36 @@ async function loadRecentJobs() {
         day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
 
+      const rawId = String(job.id ?? '');
+      const safeId = escapeHtml(rawId);
+      const encodedId = encodeURIComponent(rawId);
+      const rawStatus = String(job.status ?? 'queued');
+      const safeStatus = escapeHtml(rawStatus);
+
       let statusClass = 'status-queued';
-      if (job.status === 'completed') statusClass = 'status-completed';
-      if (job.status === 'running') statusClass = 'status-running';
-      if (job.status === 'failed') statusClass = 'status-failed';
+      if (rawStatus === 'completed') statusClass = 'status-completed';
+      if (rawStatus === 'running') statusClass = 'status-running';
+      if (rawStatus === 'failed') statusClass = 'status-failed';
 
       let reportLink = `<span style="color: #9ca3af; font-size: 0.85rem;">Processing...</span>`;
 
-      if (job.status === 'completed' || job.status === 'failed') {
-        // Read the job_type directly from the database record!
+      if (rawStatus === 'completed' || rawStatus === 'failed') {
         const type = (job.job_type || 'code').toLowerCase();
-        
+
         if (type === 'visual') {
-          reportLink = `<a href="/jobs/${job.id}/virtual_screenreader.html" class="view-btn">Visual Explorer</a>`;
+          reportLink = `<a href="/jobs/${encodedId}/virtual_screenreader.html" class="view-btn">Visual Explorer</a>`;
         } else {
-          reportLink = `<a href="/jobs/${job.id}/dashboard" class="view-btn">View Dashboard</a>`;
+          reportLink = `<a href="/jobs/${encodedId}/dashboard" class="view-btn">View Dashboard</a>`;
         }
       }
 
       let downloadBtn = '';
-      if (currentUserTier === 'lifetime' && job.status === 'completed') {
-        downloadBtn = `<a href="#" onclick="downloadJobReport('${job.id}', this); return false;" class="view-btn" style="background: #f0fdf4; border-color: #bbf7d0; color: #166534; margin-left: 6px; cursor: pointer;">Download</a>`;
+      if (hasLifetime && rawStatus === 'completed') {
+        downloadBtn = `<a href="#" data-action="download" data-job-id="${safeId}" class="view-btn" style="background: #f0fdf4; border-color: #bbf7d0; color: #166534; margin-left: 6px; cursor: pointer;">Download</a>`;
       }
 
-      const deleteBtn = `<button onclick="deleteJob('${job.id}', this.closest('tr'), this)" style="background:transparent; border:none; color:#991b1b; cursor:pointer; font-size:0.85rem; margin-left:12px; font-weight: 600;">Delete</button>`;
+      const deleteBtn = `<button type="button" data-action="delete" data-job-id="${safeId}" style="background:transparent; border:none; color:#991b1b; cursor:pointer; font-size:0.85rem; margin-left:12px; font-weight: 600;">Delete</button>`;
 
-      // Determine Device Icon (Defaults to desktop)
       const deviceType = (job.device_type || 'desktop').toLowerCase();
       const deviceIcon = deviceType === 'mobile'
         ? `<svg title="Mobile Audit" style="vertical-align: middle; color: #6b7280;" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>`
@@ -211,14 +237,27 @@ async function loadRecentJobs() {
 
       return `
             <tr>
-              <td>${date}</td>
-              <td>${job.id}</td> 
-              <td><span class="status-pill ${statusClass}">${job.status}</span></td>
+              <td>${escapeHtml(date)}</td>
+              <td>${safeId}</td>
+              <td><span class="status-pill ${statusClass}">${safeStatus}</span></td>
               <td>${reportLink} ${downloadBtn} ${deleteBtn}</td>
               <td style="text-align: center;">${deviceIcon}</td>
             </tr>
           `;
     }).join('');
+
+    tbody.querySelectorAll('[data-action="download"]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.downloadJobReport(el.getAttribute('data-job-id'), el);
+      });
+    });
+
+    tbody.querySelectorAll('[data-action="delete"]').forEach(el => {
+      el.addEventListener('click', () => {
+        window.deleteJob(el.getAttribute('data-job-id'), el.closest('tr'), el);
+      });
+    });
   } catch (error) {
     console.error('Failed to load jobs:', error);
   }
@@ -243,7 +282,6 @@ function showNotification(message, type = "info") {
   }, 4000);
 }
 
-
 // 3. Delete Job with Notifications & Loading State
 window.deleteJob = async function (jobId, rowElement, buttonElement) {
   if (!confirm("Are you sure you want to delete this audit and all its stored files?")) return;
@@ -260,7 +298,7 @@ window.deleteJob = async function (jobId, rowElement, buttonElement) {
 
   try {
     const headers = await getAuthHeaders();
-    const res = await fetch(`/api/jobs/${jobId}`, {
+    const res = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
       method: 'DELETE',
       headers: headers
     });
@@ -283,7 +321,6 @@ window.deleteJob = async function (jobId, rowElement, buttonElement) {
   }
 };
 
-
 // 4. Download Job Report with Notifications & Loading State
 window.downloadJobReport = async function (jobId, buttonElement) {
   const originalText = buttonElement ? buttonElement.textContent : "Download";
@@ -294,7 +331,11 @@ window.downloadJobReport = async function (jobId, buttonElement) {
   showNotification("Generating report package. Please keep this window open...", "info");
 
   try {
-    const response = await fetch(`/jobs/${jobId}/download`, { method: "GET" });
+    const headers = await getAuthHeaders();
+    const response = await fetch(`/jobs/${encodeURIComponent(jobId)}/download`, {
+      method: "GET",
+      headers: headers
+    });
     if (!response.ok) throw new Error("Server failed to download package.");
 
     const blob = await response.blob();
@@ -319,7 +360,7 @@ window.downloadJobReport = async function (jobId, buttonElement) {
   }
 };
 
-// 4. Form Submission & Tier-based URL Validation
+// 5. Form Submission & Tier-based URL Validation
 let isSubmitting = false;
 
 document.getElementById('jobForm').addEventListener('submit', async (e) => {
@@ -338,7 +379,7 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
   const targetUrlsStr = fd.get("target_urls")?.trim() || "";
   const urlArray = targetUrlsStr.split('\n').map(u => u.trim()).filter(u => u.length > 0);
 
-  const maxAllowedUrls = currentUserTier === 'lifetime' ? 30 : 5;
+  const maxAllowedUrls = isLifetimeTier(currentUserTier) ? 30 : 5;
 
   if (urlArray.length === 0) {
     statusEl.innerText = "Error: Please enter at least one target URL.";
@@ -405,13 +446,17 @@ document.getElementById('jobForm').addEventListener('submit', async (e) => {
   if (isLocal) API_BASE = "http://localhost:8000";
 
   try {
+    const authHeaders = await getAuthHeaders();
     const res = await fetch(`${API_BASE}/jobs`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders
+      },
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      const errorData = await res.json();
+      const errorData = await res.json().catch(() => ({}));
       throw new Error(`Backend rejected data: ${JSON.stringify(errorData.detail || errorData)}`);
     }
 

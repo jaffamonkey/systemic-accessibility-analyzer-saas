@@ -1,4 +1,3 @@
-
 const DEFAULT_DATA_URL = 'component_learning.json';
 let allEntries = [];
 let filteredEntries = [];
@@ -18,23 +17,44 @@ const prevPageBtn = document.getElementById('prevPageBtn');
 const nextPageBtn = document.getElementById('nextPageBtn');
 const sourceInfo = document.getElementById('sourceInfo');
 
-
 function getUserId() {
   const params = new URLSearchParams(window.location.search);
   return params.get('user_id');
+}
+
+function getSupabaseToken() {
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        if (data && data.access_token) return data.access_token;
+      } catch (e) { }
+    }
+  }
+  return null;
+}
+
+async function apiFetch(url, options = {}) {
+  const token = getSupabaseToken();
+  const headers = { ...(options.headers || {}) };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return fetch(url, { ...options, headers });
 }
 
 async function loadData() {
   const userId = getUserId();
 
   if (!userId) {
-    throw new Error("Missing user_id in URL parameter. Cannot fetch cloud data.");
+    throw new Error('Missing user_id in URL parameter. Cannot fetch cloud data.');
   }
 
-  const dataUrl = `/api/component-learning?user_id=${userId}`;
-  sourceInfo.textContent = `Source: Cloud Database`;
+  const dataUrl = `/api/component-learning?user_id=${encodeURIComponent(userId)}&_t=${Date.now()}`;
+  sourceInfo.textContent = 'Source: Cloud Database';
 
-  const response = await fetch(dataUrl, { cache: 'no-store' });
+  const response = await apiFetch(dataUrl, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Failed to load data: HTTP ${response.status}`);
 
   const data = await response.json();
@@ -42,6 +62,7 @@ async function loadData() {
   populateComponentFilter();
   renderSummary();
   applyFilters();
+  renderDetail();
 }
 
 function escapeHtml(value) {
@@ -95,9 +116,11 @@ function toEntries(obj) {
 }
 
 function populateComponentFilter() {
+  const current = componentFilter.value;
   const components = [...new Set(allEntries.map(item => item.component).filter(Boolean))].sort();
   componentFilter.innerHTML = '<option value="">All components</option>' +
     components.map(component => `<option value="${escapeHtml(component)}">${escapeHtml(component)}</option>`).join('');
+  if (components.includes(current)) componentFilter.value = current;
 }
 
 function renderSummary() {
@@ -266,10 +289,22 @@ function downloadJson() {
 }
 
 function wireEvents() {
-  [searchInput, componentFilter, qualityFilter, minCountInput, sortSelect, pageSizeSelect].forEach(el => { el.addEventListener('input', applyFilters); el.addEventListener('change', applyFilters); });
-  prevPageBtn.addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderTable(); });
-  nextPageBtn.addEventListener('click', () => { const totalPages = Math.max(1, Math.ceil(filteredEntries.length / Number(pageSizeSelect.value))); currentPage = Math.min(totalPages, currentPage + 1); renderTable(); });
-  document.querySelectorAll('.chip').forEach(chip => { chip.addEventListener('click', () => toggleChip(chip.dataset.chip)); });
+  [searchInput, componentFilter, qualityFilter, minCountInput, sortSelect, pageSizeSelect].forEach(el => {
+    el.addEventListener('input', applyFilters);
+    el.addEventListener('change', applyFilters);
+  });
+  prevPageBtn.addEventListener('click', () => {
+    currentPage = Math.max(1, currentPage - 1);
+    renderTable();
+  });
+  nextPageBtn.addEventListener('click', () => {
+    const totalPages = Math.max(1, Math.ceil(filteredEntries.length / Number(pageSizeSelect.value)));
+    currentPage = Math.min(totalPages, currentPage + 1);
+    renderTable();
+  });
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => toggleChip(chip.dataset.chip));
+  });
 
   document.getElementById('reloadBtn').addEventListener('click', async () => {
     activeKey = null;
@@ -277,7 +312,6 @@ function wireEvents() {
   });
   document.getElementById('downloadBtn').addEventListener('click', downloadJson);
 
-  // Safely attach an alert to the editor buttons in the detail panel
   ['assignBtn', 'clearBtn', 'deleteBtn'].forEach(id => {
     const btn = document.getElementById(id);
     if (btn) {
@@ -290,10 +324,13 @@ function wireEvents() {
 
 async function initialise() {
   try {
-    await loadData(); // <-- Changed from loadFromUrl()
+    await loadData();
   } catch (error) {
-    document.querySelector('.layout').innerHTML = `<section class="panel" style="grid-column:1 / -1;"><div class="panel-head">Load error</div><div class="panel-body"><div class="status-note warn">Could not load component learning data. ${escapeHtml(error.message)}</div></div></section>`;
-    setStatus('Failed to connect to cloud database.', 'error');
+    console.error('Failed to load component learning data:', error);
+    const layout = document.querySelector('.layout');
+    if (layout) {
+      layout.innerHTML = `<section class="panel" style="grid-column:1 / -1;"><div class="panel-head">Load error</div><div class="panel-body"><div class="status-note warn">Could not load component learning data. ${escapeHtml(error.message)}</div></div></section>`;
+    }
   }
 }
 
