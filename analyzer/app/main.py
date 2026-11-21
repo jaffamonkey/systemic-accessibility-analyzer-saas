@@ -17,7 +17,6 @@ import mimetypes
 import io
 import zipfile
 import math
-from fastapi.responses import HTMLResponse, RedirectResponse
 from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
@@ -127,10 +126,13 @@ async def verify_lifetime_subscriber(
             supabase.table("profiles")
             .select("subscription_tier")
             .eq("id", user.id)
-            .single()
             .execute()
         )
-        tier = (profile.data.get("subscription_tier", "free") if profile.data else "free").strip().lower()
+        tier = (
+            profile.data[0].get("subscription_tier", "free")
+            if profile.data
+            else "free"
+        ).strip().lower()
     except Exception as e:
         print(f"Tier lookup failed for {user.id}: {e}")
         raise HTTPException(status_code=500, detail="Could not verify subscription tier.")
@@ -268,6 +270,11 @@ def generate_ai_fix_endpoint(
     request: AIFixRequest,
     user=Depends(verify_lifetime_subscriber),
 ):
+    fix = get_ai_code_fix(
+        rule_id=request.rule_id,
+        message=request.message,
+        dom_snippet=request.dom_snippet,
+    )
     if not fix:
         raise HTTPException(status_code=500, detail="Could not generate AI fix.")
     return fix.model_dump()
@@ -361,10 +368,6 @@ def _resolve_job_dirs(job_id: str, jobs_base_dir: str | None = None, reports_dir
     resolved_reports = Path(reports_dir).resolve() if reports_dir else job_dir / "reports"
     resolved_output = Path(output_dir).resolve() if output_dir else job_dir / "analysis"
     return job_dir, resolved_reports, resolved_output
-
-def _resolve_analysis_dir(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None) -> Path:
-    base = _resolve_base_dir(jobs_base_dir)
-    return Path(analysis_dir).resolve() if analysis_dir else (base / job_id / "analysis")
 
 def _file_response(file_path: Path, error_detail: str) -> FileResponse:
     """Helper to serve local files securely or raise 404."""
@@ -514,7 +517,6 @@ def run_analysis_for_job(
     _=Depends(verify_internal_or_admin),
 ):
     _validate_job_id(job_id)
-    """Runs the pipeline for a specific Job ID, managed by the Auth Service."""
     try:
         job_dir, reports_dir, output_dir = _resolve_job_dirs(
             job_id=job_id,
@@ -565,20 +567,23 @@ def get_user_jobs(user_id: str, user = Depends(verify_authenticated_user)):
         return {"jobs": [], "error": str(e)}
 
 @app.delete("/api/jobs/{job_id}")
-def delete_user_job(job_id: str, user = Depends(verify_authenticated_user)):
-    """Securely deletes a job and its cloud files after verifying ownership."""
+def delete_user_job(job_id: str, user=Depends(verify_authenticated_user)):
+    _validate_job_id(job_id)
     try:
-        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).single().execute()
-        if not job_record.data or job_record.data.get("user_id") != user.id:
+        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+        if not job_record.data:
+            raise HTTPException(status_code=404, detail="Job not found.")
+        if job_record.data[0].get("user_id") != user.id:
             raise HTTPException(status_code=403, detail="Access denied. You do not own this job.")
-            
+
         deep_purge_bucket_folder("reports", job_id)
         delete_job_record(job_id)
         return {"status": "success"}
-    except HTTPException as he:
-        raise he
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"Error deleting job {job_id}: {e}")
+        raise HTTPException(status_code=500, detail="Could not delete job.")
 
 @app.get("/dashboard", response_class=HTMLResponse, include_in_schema=False)
 def dashboard_marketing(request: Request):
@@ -741,7 +746,7 @@ def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
 
 @app.get("/login.html", response_class=HTMLResponse, include_in_schema=False)
-def login_page(request: Request):
+def login_page2(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={"request": request})
 
 @app.get("/feedback", response_class=HTMLResponse, include_in_schema=False)
@@ -813,46 +818,6 @@ async def messages_list_page(
                 "total_count": 0
             }
         )
-
-# -------------------------
-# JOBS LIST (UI & API)
-# -------------------------
-
-def get_recent_jobs_data():
-    """Fetches and formats jobs from Supabase so we don't repeat code."""
-    try:
-        response = supabase.table("jobs").select(
-            "id, public_slug, created_at, status"
-        ).eq("status", "completed").order("created_at", desc=True).limit(20).execute()
-        
-        recent_jobs = response.data or []
-        
-        for job in recent_jobs:
-            job["name"] = job.get("id", "Unknown Job")
-            job["slug"] = job.get("public_slug", "")
-            job["status"] = job.get("status", "queued")
-            
-            raw_date = job.get("created_at")
-            if raw_date:
-                try:
-                    dt = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
-                    job["started_at"] = dt.strftime("%d %b %Y, %H:%M")
-                except Exception:
-                    job["started_at"] = raw_date 
-            else:
-                job["started_at"] = "Unknown"
-                
-            job["completed_at"] = ""
-            
-        return recent_jobs
-    except Exception as e:
-        print(f"Error fetching public jobs: {e}")
-        return []
-
-import math
-from datetime import datetime
-from fastapi import Request, Query
-from fastapi.responses import HTMLResponse
 
 @app.get("/jobs-list", response_class=HTMLResponse, include_in_schema=False)
 async def jobs_list_page(
@@ -1011,36 +976,6 @@ def workbook_for_job(job_id: str, request: Request):
         return RedirectResponse(url=signed_url_data["signedURL"])
     except Exception:
         raise HTTPException(status_code=404, detail=f"Workbook not found in cloud for job {job_id}")
-
-@app.get("/{job_id}/contrast_report.html")
-def contrast_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "contrast_report.html"
-    return _file_response(preview_path, f"No contrast report found for job {job_id}")
-
-@app.get("/{job_id}/dom_tree.html")
-def dom_tree_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "dom_tree.html"
-    return _file_response(preview_path, f"No dom tree report found for job {job_id}")
-
-@app.get("/{job_id}/colorblind_report.html")
-def colorblind_report_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "colorblind_report.html"
-    return _file_response(preview_path, f"No colorblind report found for job {job_id}")
-
-@app.get("/{job_id}/virtual_screenreader.html")
-def virtual_screenreader_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "virtual_screenreader.html"
-    return _file_response(preview_path, f"No virtual screenreader page found for job {job_id}")
-
-@app.get("/{job_id}/tab_map.html")
-def tab_map_for_job(job_id: str, jobs_base_dir: str | None = None, analysis_dir: str | None = None):
-    resolved_analysis_dir = _resolve_analysis_dir(job_id, jobs_base_dir, analysis_dir)
-    preview_path = resolved_analysis_dir / "tab_map.html"
-    return _file_response(preview_path, f"No tab map found for job {job_id}")
 
 @app.get("/jobs/{job_id}/download")
 def download_job_files(job_id: str, request: Request):
