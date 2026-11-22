@@ -75,9 +75,6 @@ ADMIN_EMAILS = {
 }
 INTERNAL_API_KEY = os.environ.get("INTERNAL_API_KEY", "").strip()
 
-security = HTTPBearer(auto_error=False)
-
-
 def _extract_token(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = None,
@@ -591,7 +588,7 @@ def dashboard_marketing(request: Request):
     return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
 
 @app.get("/hub", response_class=HTMLResponse, include_in_schema=False)
-def dashboard_marketing(request: Request):
+def hub_page2(request: Request):
     """Serves the generic live dashboard template."""
     return templates.TemplateResponse(request=request, name="hub.html", context={"request": request})
 
