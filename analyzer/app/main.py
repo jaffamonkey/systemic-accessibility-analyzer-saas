@@ -17,6 +17,16 @@ import mimetypes
 import io
 import zipfile
 import math
+import hashlib
+import ipaddress
+import posixpath
+import re
+import socket
+import tempfile
+import threading
+import time
+
+from urllib.parse import urlparse
 from io import BytesIO
 from pathlib import Path
 from datetime import datetime, timezone
@@ -75,6 +85,49 @@ ADMIN_EMAILS = {
 }
 INTERNAL_API_KEY = os.environ.get("INTERNAL_API_KEY", "").strip()
 
+_CACHE_MISSING = object()
+
+class _TTLCache:
+    """Bounded, thread-safe in-memory TTL cache for auth and job ownership lookups."""
+
+    def __init__(self, ttl_seconds: int = 60, max_size: int = 1024):
+        self._ttl = ttl_seconds
+        self._max_size = max_size
+        self._store: dict[str, tuple[float, object]] = {}
+        self._lock = threading.Lock()
+
+    def get(self, key: str):
+        now = time.monotonic()
+        with self._lock:
+            entry = self._store.get(key)
+            if entry is None:
+                return _CACHE_MISSING
+            expires_at, value = entry
+            if now >= expires_at:
+                self._store.pop(key, None)
+                return _CACHE_MISSING
+            return value
+
+    def set(self, key: str, value: object) -> None:
+        now = time.monotonic()
+        with self._lock:
+            if len(self._store) >= self._max_size:
+                expired = [k for k, (exp, _) in self._store.items() if now >= exp]
+                for k in expired:
+                    self._store.pop(k, None)
+                if len(self._store) >= self._max_size:
+                    self._store.pop(next(iter(self._store)), None)
+            self._store[key] = (now + self._ttl, value)
+
+    def invalidate(self, key: str) -> None:
+        with self._lock:
+            self._store.pop(key, None)
+
+
+_AUTH_USER_CACHE = _TTLCache(ttl_seconds=45, max_size=512)
+_JOB_OWNER_CACHE = _TTLCache(ttl_seconds=60, max_size=2048)
+
+
 def _extract_token(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = None,
@@ -91,11 +144,19 @@ def _extract_token(
 def _get_user_from_token(token: str | None):
     if not token:
         raise HTTPException(status_code=401, detail="Authentication required.")
+
+    # Never store raw JWTs as dict keys in memory
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    cached_user = _AUTH_USER_CACHE.get(token_hash)
+    if cached_user is not _CACHE_MISSING:
+        return cached_user
+
     try:
         user_response = supabase.auth.get_user(token)
         user = user_response.user
         if not user:
             raise HTTPException(status_code=401, detail="Invalid session token.")
+        _AUTH_USER_CACHE.set(token_hash, user)
         return user
     except HTTPException:
         raise
@@ -104,7 +165,7 @@ def _get_user_from_token(token: str | None):
         raise HTTPException(status_code=401, detail="Authentication failed.")
 
 
-async def verify_authenticated_user(
+def verify_authenticated_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ):
@@ -112,11 +173,11 @@ async def verify_authenticated_user(
     return _get_user_from_token(_extract_token(request, credentials))
 
 
-async def verify_lifetime_subscriber(
+def verify_lifetime_subscriber(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ):
-    """Validates JWT and enforces lifetime tier (fixes 403-swallowed-as-401 bug)."""
+    """Validates JWT and enforces lifetime tier."""
     user = _get_user_from_token(_extract_token(request, credentials))
     try:
         profile = (
@@ -142,7 +203,7 @@ async def verify_lifetime_subscriber(
     return user
 
 
-async def verify_admin_user(
+def verify_admin_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ):
@@ -154,7 +215,7 @@ async def verify_admin_user(
     return user
 
 
-async def verify_internal_or_admin(
+def verify_internal_or_admin(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ):
@@ -162,7 +223,7 @@ async def verify_internal_or_admin(
     provided_key = request.headers.get("X-Internal-API-Key", "").strip()
     if INTERNAL_API_KEY and provided_key and secrets.compare_digest(provided_key, INTERNAL_API_KEY):
         return {"internal": True}
-    return await verify_admin_user(request, credentials)
+    return verify_admin_user(request, credentials)
 
 
 def _validate_job_id(job_id: str) -> str:
@@ -173,24 +234,27 @@ def _validate_job_id(job_id: str) -> str:
 
 
 def verify_job_ownership(job_id: str, request: Request):
-    """Verifies job ownership and fails CLOSED if a job has no user_id."""
+    """Verifies job ownership (with short TTL cache) and fails CLOSED on orphaned jobs."""
     _validate_job_id(job_id)
     user = _get_user_from_token(_extract_token(request))
 
-    try:
-        job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
-    except Exception as e:
-        print(f"Job ownership lookup failed for {job_id}: {e}")
-        raise HTTPException(status_code=500, detail="Could not verify job ownership.")
+    job_user_id = _JOB_OWNER_CACHE.get(job_id)
+    if job_user_id is _CACHE_MISSING:
+        try:
+            job_record = supabase.table("jobs").select("user_id").eq("id", job_id).execute()
+        except Exception as e:
+            print(f"Job ownership lookup failed for {job_id}: {e}")
+            raise HTTPException(status_code=500, detail="Could not verify job ownership.")
 
-    if not job_record.data:
-        raise HTTPException(status_code=404, detail="Job not found.")
+        if not job_record.data:
+            raise HTTPException(status_code=404, detail="Job not found.")
 
-    job_user_id = job_record.data[0].get("user_id")
+        job_user_id = job_record.data[0].get("user_id")
+        _JOB_OWNER_CACHE.set(job_id, job_user_id)
+
     user_email = (getattr(user, "email", None) or "").strip().lower()
     is_admin = bool(ADMIN_EMAILS and user_email in ADMIN_EMAILS)
 
-    # Fail closed: orphaned (NULL user_id) jobs are denied to non-admins
     if not is_admin and (not job_user_id or job_user_id != user.id):
         raise HTTPException(status_code=403, detail="Access denied. You do not own this audit.")
 
@@ -297,8 +361,10 @@ def get_all_job_files(bucket_name: str, prefix: str) -> list[str]:
         print(f"Error listing prefix {prefix}: {e}")
     return all_files
 
+_STATIC_ASSET_EXTS = {".css", ".js", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".woff2"}
+
 def _cloud_response(job_id: str, relative_path: str, request: Request):
-    """Downloads a file from Supabase into memory after verifying ownership and path safety."""
+    """Downloads a file from Supabase with short retries after verifying ownership and path safety."""
     verify_job_ownership(job_id, request)
 
     if "api/jobs" in relative_path:
@@ -306,7 +372,6 @@ def _cloud_response(job_id: str, relative_path: str, request: Request):
     elif "jobs/" in relative_path:
         relative_path = relative_path.split("jobs/")[-1]
 
-    # Reject traversal attempts before and after normalization
     cleaned = relative_path.lstrip("/")
     if not cleaned or "\\" in cleaned or ".." in cleaned.split("/"):
         raise HTTPException(status_code=400, detail="Invalid file path.")
@@ -317,20 +382,35 @@ def _cloud_response(job_id: str, relative_path: str, request: Request):
 
     cloud_path = f"{job_id}/{normalized}"
 
-    try:
-        file_bytes = supabase.storage.from_("reports").download(cloud_path)
-        content_type, _ = mimetypes.guess_type(cloud_path)
-        return Response(
-            content=file_bytes,
-            media_type=content_type or "application/octet-stream",
-            headers={
-                "X-Content-Type-Options": "nosniff",
-                "Referrer-Policy": "same-origin",
-                "X-Frame-Options": "SAMEORIGIN",
-            },
-        )
-    except Exception:
+    file_bytes = None
+    last_error = None
+    for attempt in range(3):
+        try:
+            file_bytes = supabase.storage.from_("reports").download(cloud_path)
+            break
+        except Exception as e:
+            last_error = e
+            if attempt < 2:
+                time.sleep(0.2 * (attempt + 1))
+
+    if file_bytes is None:
+        print(f"Cloud file fetch failed for {cloud_path}: {last_error}")
         raise HTTPException(status_code=404, detail="File not found.")
+
+    content_type, _ = mimetypes.guess_type(cloud_path)
+    ext = posixpath.splitext(normalized)[1].lower()
+    cache_header = "private, max-age=3600" if ext in _STATIC_ASSET_EXTS else "private, max-age=300"
+
+    return Response(
+        content=file_bytes,
+        media_type=content_type or "application/octet-stream",
+        headers={
+            "Cache-Control": cache_header,
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "same-origin",
+            "X-Frame-Options": "SAMEORIGIN",
+        },
+    )
 
 def deep_purge_bucket_folder(bucket: str, path: str):
     """Recursively drills into Supabase 'folders' and deletes every single file."""
@@ -575,6 +655,7 @@ def delete_user_job(job_id: str, user=Depends(verify_authenticated_user)):
 
         deep_purge_bucket_folder("reports", job_id)
         delete_job_record(job_id)
+        _JOB_OWNER_CACHE.invalidate(job_id)
         return {"status": "success"}
     except HTTPException:
         raise
@@ -669,30 +750,34 @@ class BulkDeleteRequest(BaseModel):
     patterns: list[str]
 
 @app.post("/api/learn-component/bulk-delete")
-def bulk_delete_component_learning(request: BulkDeleteRequest, user = Depends(verify_authenticated_user)):
+def bulk_delete_component_learning(request: BulkDeleteRequest, user=Depends(verify_authenticated_user)):
     if user.id != request.user_id:
         raise HTTPException(status_code=403, detail="Access denied.")
-    
+
     if not request.patterns:
         return {"status": "ok", "deleted": 0}
-    
+
     try:
         total_deleted = 0
-        for pattern in request.patterns:
-            res = supabase.table("component_knowledge") \
-                .delete(count="exact") \
-                .eq("user_id", request.user_id) \
-                .eq("pattern", pattern) \
+        chunk_size = 100
+        for i in range(0, len(request.patterns), chunk_size):
+            chunk = request.patterns[i:i + chunk_size]
+            res = (
+                supabase.table("component_knowledge")
+                .delete(count="exact")
+                .eq("user_id", request.user_id)
+                .in_("pattern", chunk)
                 .execute()
-            
+            )
             if res.count:
                 total_deleted += res.count
             elif res.data:
                 total_deleted += len(res.data)
-        
+
         return {"status": "ok", "message": f"Successfully deleted {total_deleted} patterns"}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"Bulk delete failed for user {request.user_id}: {e}")
+        raise HTTPException(status_code=500, detail="Could not delete patterns.")
 
 @app.delete("/api/learn-component")
 def delete_component_learning(request: DeleteComponentRequest, user = Depends(verify_authenticated_user)):
@@ -885,6 +970,47 @@ async def jobs_list_page(
             }
         )
         
+_BLOCKED_HOST_SUFFIXES = (".local", ".internal", ".localhost", ".lan", ".home.arpa")
+
+
+def _validate_public_url(raw_url: str) -> str:
+    """Ensures a target or login URL is public HTTP(S) and does not resolve to private/internal IPs."""
+    url = raw_url.strip()
+    parsed = urlparse(url)
+
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise HTTPException(status_code=422, detail=f"Invalid URL (must be http/https): {url}")
+
+    if parsed.username or parsed.password:
+        raise HTTPException(status_code=422, detail="Embedded credentials in URLs are not allowed.")
+
+    host = parsed.hostname.lower().rstrip(".")
+    if host == "localhost" or host.endswith(_BLOCKED_HOST_SUFFIXES):
+        raise HTTPException(status_code=422, detail=f"Internal hostnames are not permitted: {host}")
+
+    # Resolve all A/AAAA records and verify every target IP is globally routable
+    ips_to_check = []
+    try:
+        ips_to_check.append(ipaddress.ip_address(host))
+    except ValueError:
+        try:
+            addr_info = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+            ips_to_check = [ipaddress.ip_address(entry[4][0]) for entry in addr_info]
+        except socket.gaierror:
+            raise HTTPException(status_code=422, detail=f"Could not resolve hostname: {host}")
+
+    if not ips_to_check:
+        raise HTTPException(status_code=422, detail=f"Could not resolve hostname: {host}")
+
+    for ip in ips_to_check:
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if not ip.is_global:
+            raise HTTPException(status_code=422, detail=f"Target URL resolves to a restricted address: {host}")
+
+    return url
+
+
 class StartJobRequest(BaseModel):
     user_id: str
     urls: list[str]
@@ -894,7 +1020,7 @@ class StartJobRequest(BaseModel):
 
 
 @app.post("/api/jobs")
-async def start_new_job(
+def start_new_job(
     request_data: StartJobRequest,
     user=Depends(verify_authenticated_user),
 ):
@@ -902,27 +1028,30 @@ async def start_new_job(
         raise HTTPException(status_code=403, detail="Access denied.")
 
     user_id = request_data.user_id
-    urls = [u.strip() for u in request_data.urls if u.strip()]
-    if not urls:
+    raw_urls = [u.strip() for u in request_data.urls if u.strip()]
+    if not raw_urls:
         raise HTTPException(status_code=422, detail="At least one URL is required.")
 
     user_tier = "free"
     try:
-        res = supabase.from_("profiles").select("subscription_tier").eq("id", user_id).single().execute()
-        if res.data and res.data.get("subscription_tier"):
-            user_tier = str(res.data.get("subscription_tier")).strip().lower()
+        res = supabase.from_("profiles").select("subscription_tier").eq("id", user_id).execute()
+        if res.data and res.data[0].get("subscription_tier"):
+            user_tier = str(res.data[0].get("subscription_tier")).strip().lower()
     except Exception as e:
         print(f"Could not fetch user tier, defaulting to free: {e}")
 
     is_lifetime = user_tier in ("lifetime", "founder", "pro", "enterprise")
 
-    # Enforce URL limits for BOTH free and lifetime tiers
+    # Enforce URL limits BEFORE doing DNS lookups
     max_urls = 30 if is_lifetime else 5
-    if len(urls) > max_urls:
+    if len(raw_urls) > max_urls:
         raise HTTPException(
             status_code=422,
-            detail=f"Maximum of {max_urls} URLs allowed for your tier (you provided {len(urls)}).",
+            detail=f"Maximum of {max_urls} URLs allowed for your tier (you provided {len(raw_urls)}).",
         )
+
+    urls = [_validate_public_url(u) for u in raw_urls]
+    safe_login_url = _validate_public_url(request_data.login_url) if request_data.login_url else None
 
     if not is_lifetime:
         existing_job = get_existing_user_job(user_id)
@@ -930,8 +1059,8 @@ async def start_new_job(
             old_job_id = existing_job["id"]
             purge_job_storage("reports", old_job_id)
             delete_job_record(old_job_id)
+            _JOB_OWNER_CACHE.invalidate(old_job_id)
 
-    # Strictly slugify target_site_name to prevent storage path injection
     safe_site = re.sub(r"[^a-zA-Z0-9-]+", "-", request_data.target_site_name.lower()).strip("-") or "audit"
     safe_site = safe_site[:40]
 
@@ -948,7 +1077,7 @@ async def start_new_job(
         "status": "queued",
         "urls": urls,
         "tools": request_data.tools,
-        "login_url": request_data.login_url,
+        "login_url": safe_login_url,
         "dashboard_url": f"/dashboard/{new_job_id}",
         "workbook_url": f"/workbook/{new_job_id}",
     })
@@ -974,51 +1103,56 @@ def workbook_for_job(job_id: str, request: Request):
     except Exception:
         raise HTTPException(status_code=404, detail=f"Workbook not found in cloud for job {job_id}")
 
+def _iter_spooled_file(tmp_file, chunk_size: int = 65536):
+    try:
+        tmp_file.seek(0)
+        while True:
+            chunk = tmp_file.read(chunk_size)
+            if not chunk:
+                break
+            yield chunk
+    finally:
+        tmp_file.close()
+
 @app.get("/jobs/{job_id}/download")
 def download_job_files(job_id: str, request: Request):
     verify_job_ownership(job_id, request)
     bucket_name = "reports"
-    
+    zip_buffer = tempfile.SpooledTemporaryFile(max_size=10 * 1024 * 1024)
+
     try:
-        # Recursively fetch all nested files
         file_paths = get_all_job_files(bucket_name, job_id)
-        
         if not file_paths:
+            zip_buffer.close()
             raise HTTPException(status_code=404, detail="No files found for this job.")
-        
-        zip_buffer = BytesIO()
+
         files_added = 0
-        
         with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
             for file_path in file_paths:
                 try:
-                    response = supabase.storage.from_(bucket_name).download(file_path)
-                    if response:
-                        # Safe relative path extraction using string manipulation instead of os.path
-                        arcname = file_path.removeprefix(f"{job_id}/").lstrip("/")
-                        if not arcname:
-                            arcname = os.path.basename(file_path)
-                            
-                        zip_file.writestr(arcname, response)
+                    file_data = supabase.storage.from_(bucket_name).download(file_path)
+                    if file_data:
+                        arcname = file_path.removeprefix(f"{job_id}/").lstrip("/") or os.path.basename(file_path)
+                        zip_file.writestr(arcname, file_data)
                         files_added += 1
                 except Exception as file_err:
                     print(f"Failed to download individual file {file_path}: {file_err}")
-                    
+
         if files_added == 0:
+            zip_buffer.close()
             raise HTTPException(status_code=404, detail="Found job files, but failed to download any of their contents.")
-            
-        zip_buffer.seek(0)
+
         return StreamingResponse(
-            zip_buffer,
+            _iter_spooled_file(zip_buffer),
             media_type="application/zip",
-            headers={"Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"}
+            headers={"Content-Disposition": f"attachment; filename=accessibility-audit-{job_id}.zip"},
         )
-        
-    except HTTPException as he:
-        raise he
+    except HTTPException:
+        raise
     except Exception as e:
+        zip_buffer.close()
         print(f"Critical error generating zip for job {job_id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Could not generate report archive.")
 
 @app.get("/openapi.json", include_in_schema=False)
 async def get_open_api_endpoint(user=Depends(verify_lifetime_subscriber)):
@@ -1155,7 +1289,13 @@ async def enforce_canonical_domain(request: Request, call_next):
         target_url = request.url.replace(hostname="accessibilityreview.co.uk")
         return RedirectResponse(url=str(target_url), status_code=301)
 
-    return await call_next(request)
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
 
 # 1. Public Submission Endpoint (called via form POST or fetch)
 @app.post("/api/submit-message")
