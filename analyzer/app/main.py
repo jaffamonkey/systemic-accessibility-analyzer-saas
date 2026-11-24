@@ -1087,11 +1087,16 @@ def start_new_job(
 # -------------------------------------------------------------
 # CLOUD DASHBOARD & ASSET PROXY CATCH-ALLS (MUST BE AT BOTTOM)
 # -------------------------------------------------------------
-
-@app.get("/jobs/{job_id}/dashboard")
-@app.get("/dashboard/{job_id}")
+@app.get("/jobs/{job_id}/dashboard", include_in_schema=False)
 def dashboard_for_job(job_id: str, request: Request):
     return _cloud_response(job_id, "dashboard.html", request)
+
+
+@app.get("/dashboard/{job_id}", include_in_schema=False)
+def redirect_dashboard_for_job(job_id: str):
+    _validate_job_id(job_id)
+    return RedirectResponse(url=f"/jobs/{job_id}/dashboard", status_code=307)
+
 
 @app.get("/jobs/{job_id}/workbook")
 @app.get("/workbook/{job_id}")
@@ -1113,6 +1118,25 @@ def _iter_spooled_file(tmp_file, chunk_size: int = 65536):
             yield chunk
     finally:
         tmp_file.close()
+
+@app.get("/api/jobs/{job_id}/analysis")
+def get_job_analysis_json(
+    job_id: str,
+    request: Request,
+    summary_only: bool = Query(default=False, description="Omit raw rows and clusters for a lightweight metrics payload"),
+):
+    """Returns the structured JSON metrics and findings for a completed job."""
+    res = _cloud_response(job_id, "data/analysis.json", request)
+    if not summary_only:
+        return res
+
+    data = json.loads(res.body)
+    data.pop("rows", None)
+    data.pop("clusters", None)
+    return JSONResponse(
+        content=data,
+        headers={"Cache-Control": "private, max-age=300"},
+    )
 
 @app.get("/jobs/{job_id}/download")
 def download_job_files(job_id: str, request: Request):
