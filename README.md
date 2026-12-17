@@ -1,10 +1,10 @@
-# 🛠 Local Development Setup: Systemic Accessibility Analyzer
+# Local Development Setup: Systemic Accessibility Analyzer
 
 This guide covers running the Systemic Accessibility Analyzer pipeline locally. The architecture requires Python (FastAPI & Celery), Node.js (Analysis engines & Playwright), and Redis (Task broker).
 
 ---
 
-## 🧠 How It Works Locally (The API, Redis, & Celery)
+## How It Works Locally (The API, Redis, & Celery)
 
 Because accessibility scans take several minutes to run, they cannot be handled directly by the web server (FastAPI), or the website would freeze while waiting for the tools to finish. 
 
